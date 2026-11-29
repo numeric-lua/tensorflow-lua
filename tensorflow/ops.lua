@@ -374,6 +374,39 @@ function Ops.hsv_to_rgb(graph, images, name, dtype)
   return typed_unary(graph, "HSVToRGB", images, name, dtype)
 end
 
+local function patch_list(values, label)
+  if type(values) ~= "table" or #values ~= 4 then
+    error("extract_image_patches " .. label .. " must contain four integers", 3)
+  end
+  for i, value in ipairs(values) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("extract_image_patches " .. label ..
+        " values must be positive integers (index " .. tostring(i) .. ")", 3)
+    end
+  end
+  return values
+end
+
+function Ops.extract_image_patches(graph, images, ksizes, strides, rates, name,
+    dtype, padding)
+  name = name or "extract_image_patches"
+  padding = padding or "VALID"
+  if padding ~= "VALID" and padding ~= "SAME" then
+    error("extract_image_patches padding must be VALID or SAME", 3)
+  end
+  local value_dtype = input_dtype(images, dtype)
+  local desc = graph:new_operation("ExtractImagePatches", name)
+  desc:add_input(images)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksizes", patch_list(ksizes, "ksizes"))
+  desc:set_int_list("strides", patch_list(strides, "strides"))
+  desc:set_int_list("rates", patch_list(rates, "rates"))
+  desc:set_string("padding", padding)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.per_image_standardization(graph, images, name, dtype, epsilon)
   epsilon = epsilon or 1e-8
   if type(epsilon) ~= "number" or epsilon <= 0 then

@@ -200,6 +200,7 @@ tf.image = {
   adjust_gamma = Ops.adjust_gamma,
   rgb_to_hsv = Ops.rgb_to_hsv,
   hsv_to_rgb = Ops.hsv_to_rgb,
+  extract_image_patches = Ops.extract_image_patches,
 }
 
 tf.debugging = {

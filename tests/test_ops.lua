@@ -1539,6 +1539,24 @@ test("converts between RGB and HSV", function()
   session:close()
 end)
 
+test("extracts image patches", function()
+  local graph = tf.Graph.new()
+  local images = tf.constant(graph, { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } },
+    "patches_x", "float32")
+  local patches = tf.image.extract_image_patches(graph, images,
+    { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, "patches", "float32")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { patches })[1]
+  assert_eq(table.concat(result:shape(), ","), "1,2,2,1")
+  assert_eq(result:totable()[1][1][1][1], 1)
+  assert_eq(result:totable()[1][2][2][1], 4)
+  assert_error(function()
+    tf.image.extract_image_patches(graph, images, { 1, 1, 1, 0 },
+      { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, "patches_bad")
+  end, "positive")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
