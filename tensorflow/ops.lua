@@ -2959,4 +2959,10 @@ function Ops.bohman_window(graph, length, periodic, name)
     name or "bohman_window", "float32")
 end
 
+function Ops.nuttall_window(graph, length, periodic, name)
+  return constant(graph,
+    Signal.window_values("nuttall", length, periodic, nil),
+    name or "nuttall_window", "float32")
+end
+
 return Ops

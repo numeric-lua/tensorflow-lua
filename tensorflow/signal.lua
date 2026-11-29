@@ -60,6 +60,10 @@ function Signal.window_values(kind, length, periodic, beta, param)
       local ratio = math.abs(2 * i / (length - 1) - 1)
       value = (1 - ratio) * math.cos(math.pi * ratio) +
         math.sin(math.pi * ratio) / math.pi
+    elseif kind == "nuttall" then
+      value = 0.355768 - 0.487396 * math.cos(scale * i) +
+        0.144232 * math.cos(2 * scale * i) -
+        0.012604 * math.cos(3 * scale * i)
     elseif kind == "kaiser" then
       local ratio = 2 * i / (length - 1) - 1
       value = bessel_i0(beta * math.sqrt(math.max(0, 1 - ratio * ratio))) /
