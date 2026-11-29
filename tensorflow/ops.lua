@@ -351,6 +351,21 @@ function Ops.adjust_gamma(graph, images, gamma, name, dtype)
   return Ops.pow(graph, images, gamma, name or "adjust_gamma", dtype)
 end
 
+function Ops.check_numerics(graph, input, name, message, dtype)
+  name = name or "check_numerics"
+  if type(message) ~= "string" then
+    error("check_numerics message must be a string", 3)
+  end
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("CheckNumerics", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_string("message", message)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.per_image_standardization(graph, images, name, dtype, epsilon)
   epsilon = epsilon or 1e-8
   if type(epsilon) ~= "number" or epsilon <= 0 then

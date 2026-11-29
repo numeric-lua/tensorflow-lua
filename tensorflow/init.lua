@@ -198,6 +198,10 @@ tf.image = {
   adjust_gamma = Ops.adjust_gamma,
 }
 
+tf.debugging = {
+  check_numerics = Ops.check_numerics,
+}
+
 tf.signal = {
   hann_window = Ops.hann_window,
   hamming_window = Ops.hamming_window,

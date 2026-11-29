@@ -48,7 +48,7 @@ test("exposes the public API surface", function()
     "ceil", "round", "sign", "rsqrt", "reciprocal",
     "save_v2", "restore_v2", "save_checkpoint", "checkpoint_metadata",
     "load_checkpoint", "load_saved_model", "version", "train", "nn", "image",
-    "signal", "layers",
+    "signal", "debugging", "layers",
     "losses", "metrics", "callbacks", "data", "eager", "schedules",
     "Functional",
   }
