@@ -297,6 +297,7 @@ tf.string_split = Ops.string_split
 tf.as_string = Ops.as_string
 tf.string_strip = Ops.string_strip
 tf.string_to_hash_bucket_fast = Ops.string_to_hash_bucket_fast
+tf.string_to_hash_bucket_strong = Ops.string_to_hash_bucket_strong
 tf.cross = Ops.cross
 tf.one_hot = Ops.one_hot
 tf.exp = Ops.exp

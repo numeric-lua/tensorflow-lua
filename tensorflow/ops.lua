@@ -1829,6 +1829,33 @@ function Ops.string_to_hash_bucket_fast(graph, input, num_buckets, name)
   return output
 end
 
+function Ops.string_to_hash_bucket_strong(graph, input, num_buckets, key, name)
+  if string_dtype(input) ~= "string" then
+    error("string_to_hash_bucket_strong expects a string input", 3)
+  end
+  if type(num_buckets) ~= "number" or num_buckets % 1 ~= 0 or
+      num_buckets < 1 then
+    error("string_to_hash_bucket_strong num_buckets must be positive", 3)
+  end
+  if type(key) ~= "table" or #key ~= 2 then
+    error("string_to_hash_bucket_strong key must contain two integers", 3)
+  end
+  for i, value in ipairs(key) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value == 0 then
+      error("string_to_hash_bucket_strong key[" .. i ..
+        "] must be a non-zero integer", 3)
+    end
+  end
+  name = name or "string_to_hash_bucket_strong"
+  local desc = graph:new_operation("StringToHashBucketStrong", name)
+  desc:add_input(input)
+  desc:set_int("num_buckets", num_buckets)
+  desc:set_int_list("key", key)
+  local output = desc:finish()
+  output.dtype = "int64"
+  return output
+end
+
 function Ops.cross(graph, a, b, name, dtype)
   name = name or "cross"
   local value_dtype = input_dtype(a, dtype)
