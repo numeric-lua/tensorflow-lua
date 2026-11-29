@@ -644,6 +644,15 @@ test("executes eager top-k and space/batch transforms", function()
   assert_eq(top[1]:totable()[1], 0.5)
   assert_true(math.abs(top[1]:totable()[2] - 0.3) < 1e-6)
   assert_eq(table.concat(top[2]:totable(), ","), "1,2")
+  local sort_input = context:constant({ 3, 1, 4, 2 })
+  assert_eq(table.concat(context:sort(sort_input, 4):totable(), ","),
+    "1,2,3,4")
+  assert_eq(table.concat(context:argsort(sort_input, 4):totable(), ","),
+    "1,3,0,2")
+  assert_eq(table.concat(context:sort(sort_input, 4, true):totable(), ","),
+    "4,3,2,1")
+  assert_eq(table.concat(context:argsort(sort_input, 4, true):totable(), ","),
+    "2,0,3,1")
   local hits = context:in_top_k(
     context:constant({ { 0.1, 0.5, 0.3, 0.2 }, { 0.9, 0.1, 0, 0 } }),
     context:constant({ 1, 3 }, "int32"), 2)

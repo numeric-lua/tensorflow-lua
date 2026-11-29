@@ -670,6 +670,25 @@ function Context:top_k(a, k, sorted)
     { attrs = { T = a:dtype(), sorted = sorted ~= false }, num_outputs = 2 })
 end
 
+local function sorted_top_k(context, a, length, descending)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 1 then
+    error("eager sort length must be a positive integer", 2)
+  end
+  local outputs = context:top_k(a, length, true)
+  if descending == true then return outputs[1], outputs[2] end
+  return context:reverse(outputs[1], { 0 }),
+    context:reverse(outputs[2], { 0 })
+end
+
+function Context:sort(a, length, descending)
+  return (sorted_top_k(self, a, length, descending))
+end
+
+function Context:argsort(a, length, descending)
+  local _, indices = sorted_top_k(self, a, length, descending)
+  return indices
+end
+
 function Context:in_top_k(predictions, targets, k)
   if type(k) ~= "number" or k % 1 ~= 0 or k < 1 then
     error("eager in_top_k expects a positive integer k", 2)
