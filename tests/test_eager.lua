@@ -309,6 +309,20 @@ test("executes eager cholesky, triangular solve, QR, and bincount", function()
   context:close()
 end)
 
+test("executes eager image resizing", function()
+  local context = tf.eager.Context.new()
+  local images = context:constant({ { { { 1 }, { 2 } }, { { 3 }, { 4 } } } })
+  local bilinear = context:resize_bilinear(images, { 4, 4 })
+  local nearest = context:resize_nearest_neighbor(images, { 4, 4 })
+  assert_eq(table.concat(bilinear:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(nearest:shape(), ","), "1,4,4,1")
+  assert_true(math.abs(bilinear:totable()[1][1][1][1] - 1) < 1e-5)
+  assert_eq(nearest:totable()[1][4][4][1], 4)
+  assert_error(function() context:resize_bilinear(images, { 0, 4 }) end,
+    "positive")
+  context:close()
+end)
+
 test("executes eager eigen, SVD, and random tensors", function()
   local context = tf.eager.Context.new()
   local eig = context:self_adjoint_eig(
