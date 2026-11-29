@@ -464,6 +464,23 @@ function Ops.matrix_determinant(graph, input, name, dtype)
   return typed_unary(graph, "MatrixDeterminant", input, name, dtype)
 end
 
+function Ops.log_matrix_determinant(graph, input, name, dtype)
+  name = name or "log_matrix_determinant"
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("LogMatrixDeterminant", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = value_dtype },
+  }
+end
+
+function Ops.logdet(graph, input, name, dtype)
+  return Ops.log_matrix_determinant(graph, input, name, dtype)[2]
+end
+
 function Ops.matrix_solve(graph, matrix, rhs, name, dtype, adjoint)
   name = name or "matrix_solve"
   local value_dtype = input_dtype(matrix, dtype)
