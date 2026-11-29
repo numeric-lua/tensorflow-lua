@@ -805,6 +805,40 @@ function Context:ifft3d(a)
   return complex_transform(self, "IFFT3D", a)
 end
 
+local function fft_shift(context, a, axes, ifft)
+  local shape = a:shape()
+  if type(axes) == "number" then axes = { axes } end
+  if axes == nil then
+    axes = {}
+    for i = 1, #shape do axes[i] = i - 1 end
+  end
+  if type(axes) ~= "table" or #axes == 0 then
+    error("eager fft shift expects an axis or non-empty axes table", 2)
+  end
+  local shifts = {}
+  for i, axis in ipairs(axes) do
+    if type(axis) ~= "number" or axis % 1 ~= 0 then
+      error("eager fft shift axes must be integers", 2)
+    end
+    local dimension = shape[axis + 1]
+    if dimension == nil or dimension <= 0 then
+      error("eager fft shift requires a static dimension for axis " ..
+        tostring(axis), 2)
+    end
+    shifts[i] = ifft and math.floor((dimension + 1) / 2) or
+      math.floor(dimension / 2)
+  end
+  return context:roll(a, shifts, axes)
+end
+
+function Context:fftshift(a, axes)
+  return fft_shift(self, a, axes, false)
+end
+
+function Context:ifftshift(a, axes)
+  return fft_shift(self, a, axes, true)
+end
+
 local function fft_length_table(length, label)
   if type(length) ~= "table" or #length == 0 then
     error("eager " .. label .. " expects a non-empty fft_length table", 2)

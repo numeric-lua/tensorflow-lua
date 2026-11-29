@@ -119,8 +119,8 @@ test("exposes the public API surface", function()
     "cumsum",
     "cumprod",
     "real", "imag", "fft", "ifft", "fft2d", "ifft2d", "fft3d", "ifft3d",
-    "rfft", "irfft", "zeros", "ones", "broadcast_to",
-    "roll", "maximum", "minimum",
+    "rfft", "irfft", "fftshift", "ifftshift", "zeros", "ones",
+    "broadcast_to", "roll", "maximum", "minimum",
   }
   for _, name in ipairs(eager_methods) do
     assert_true(type(tf.eager.Context[name]) == "function",

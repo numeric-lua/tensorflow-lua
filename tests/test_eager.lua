@@ -397,6 +397,11 @@ test("executes eager cumulative and complex transforms", function()
     assert_true(math.abs(restored_real[i] - value) < 1e-5,
       tostring(restored_real[i]))
   end
+  local bins = context:constant({ 1, 2, 3, 4, 5 })
+  assert_eq(table.concat(context:fftshift(bins):totable(), ","),
+    "4,5,1,2,3")
+  assert_eq(table.concat(context:ifftshift(bins):totable(), ","),
+    "3,4,5,1,2")
   assert_error(function() context:rfft(values, { 4 }) end, "float32")
   assert_error(function() context:cumsum(values, 0.5) end, "integer axis")
   context:close()
