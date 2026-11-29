@@ -1291,6 +1291,22 @@ function Context:matrix_logarithm(a)
   return unary(self, "MatrixLogarithm", a)
 end
 
+function Context:matrix_power(a, power)
+  if type(power) ~= "number" or power % 1 ~= 0 or power < 0 then
+    error("eager matrix_power power must be a non-negative integer", 2)
+  end
+  if power == 0 then
+    local shape = a:shape()
+    if #shape ~= 2 or shape[1] ~= shape[2] then
+      error("eager matrix_power 0 requires a square matrix", 2)
+    end
+    return self:eye(shape[1], a:dtype())
+  end
+  local result = a
+  for _ = 2, power do result = self:matmul(result, a) end
+  return result
+end
+
 function Context:matrix_rank(a, tol)
   tol = tol or 1e-6
   if type(tol) ~= "number" or tol < 0 then
