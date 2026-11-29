@@ -1349,6 +1349,10 @@ function Context:eig(a)
     { attrs = { T = real_dtype, Tout = complex_dtype }, num_outputs = 2 })
 end
 
+function Context:eigvals(a)
+  return self:eig(a)[1]
+end
+
 function Context:svd(a, compute_uv, full_matrices)
   local count = compute_uv ~= false and 3 or 1
   return self:execute("Svd", { a },

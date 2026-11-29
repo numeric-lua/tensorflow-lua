@@ -121,7 +121,7 @@ test("exposes the public API surface", function()
     "matrix_inverse", "matrix_determinant", "log_matrix_determinant",
     "logdet", "matrix_solve", "matrix_solve_ls", "cholesky",
     "matrix_triangular_solve", "tridiagonal_solve", "qr", "self_adjoint_eig",
-    "eig", "svd",
+    "eig", "eigvals", "svd",
     "random_uniform", "random_normal", "random_shuffle", "random_poisson",
     "random_gamma", "stateless_uniform", "stateless_normal", "bincount",
     "segment_sum", "segment_mean", "segment_min", "segment_max",
