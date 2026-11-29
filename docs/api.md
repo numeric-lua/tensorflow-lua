@@ -1069,8 +1069,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `tensor_scatter_nd_add`, `tensor_scatter_nd_sub`, `tensor_scatter_nd_min`,
 `tensor_scatter_nd_max`, `unique`, `unique_with_counts`, `sequence_mask`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
-`matrix_set_diag`, `matrix_inverse`, `matrix_determinant`,
-`log_matrix_determinant`, `logdet`, `slogdet`, `trace`, `matrix_solve`,
+`matrix_set_diag`, `matrix_inverse`, `matrix_square_root`, `matrix_logarithm`,
+`matrix_rank`, `matrix_determinant`, `log_matrix_determinant`, `logdet`,
+`slogdet`, `trace`, `matrix_solve`,
 `matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`,
 `qr`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
@@ -1181,6 +1182,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_band_part(graph, x, num_lower, num_upper[, name[, dtype]])` | MatrixBandPart |
 | `tf.matrix_set_diag(graph, x, diagonal[, name[, dtype]])` | MatrixSetDiag |
 | `tf.matrix_inverse(graph, x[, name[, dtype[, adjoint]]])` | MatrixInverse |
+| `tf.matrix_square_root(graph, x[, name[, dtype]])` | MatrixSquareRoot |
+| `tf.matrix_logarithm(graph, x[, name[, dtype]])` | MatrixLogarithm (complex input) |
+| `tf.matrix_rank(graph, x[, name[, dtype[, tol]]])` | SVD-based rank |
 | `tf.matrix_determinant(graph, x[, name[, dtype]])` | MatrixDeterminant |
 | `tf.log_matrix_determinant(graph, x[, name[, dtype]])` | LogMatrixDeterminant (sign, log_abs_det) |
 | `tf.logdet(graph, x[, name[, dtype]])` | log absolute determinant |

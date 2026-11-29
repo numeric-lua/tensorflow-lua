@@ -48,7 +48,8 @@
   `tf.signal.bohman_window`, `tf.signal.nuttall_window`,
   `tf.signal.flat_top_window`, `tf.image.per_image_standardization`,
   `tf.image.adjust_gamma`, `tf.pow`, `tf.debugging.check_numerics`,
-  `tf.eigvals`, and `tf.slogdet`, plus eager equivalents;
+  `tf.eigvals`, `tf.slogdet`, `tf.matrix_square_root`,
+  `tf.matrix_logarithm`, and `tf.matrix_rank`, plus eager equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
   `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
@@ -104,7 +105,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 340 dependency-free tests.
+- 343 dependency-free tests.
 
 ## 2.8.0
 
