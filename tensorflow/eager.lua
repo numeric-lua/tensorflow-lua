@@ -1802,6 +1802,24 @@ function Context:unsorted_segment_prod(data, segment_ids, num_segments)
     segment_ids, num_segments)
 end
 
+function Context:unsorted_segment_join(inputs, segment_ids, num_segments,
+    separator)
+  if inputs:dtype() ~= "string" then
+    error("eager unsorted_segment_join expects string inputs", 2)
+  end
+  if type(separator) ~= "string" then
+    error("eager unsorted_segment_join separator must be a string", 2)
+  end
+  if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
+      num_segments < 1 then
+    error("eager unsorted_segment_join num_segments must be positive", 2)
+  end
+  return self:execute("UnsortedSegmentJoin", {
+    inputs, segment_ids, self:constant(num_segments, "int32"),
+  }, { attrs = { separator = { string = separator },
+    Tindices = segment_ids:dtype(), Tnumsegments = "int32" } })[1]
+end
+
 local function string_unit(unit)
   unit = unit or "BYTE"
   if unit ~= "BYTE" and unit ~= "UTF8_CHAR" then

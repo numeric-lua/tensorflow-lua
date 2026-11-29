@@ -980,15 +980,20 @@ test("reduces unsorted segment values", function()
   local minimum = tf.unsorted_segment_min(graph, data, ids, 2, "useg_min")
   local maximum = tf.unsorted_segment_max(graph, data, ids, 2, "useg_max")
   local product = tf.unsorted_segment_prod(graph, data, ids, 2, "useg_prod")
+  local words = tf.constant(graph, { "a", "b", "c" }, "useg_words", "string")
+  local word_ids = tf.constant(graph, { 0, 0, 1 }, "useg_word_ids", "int32")
+  local joined = tf.unsorted_segment_join(graph, words, word_ids, 2, "-",
+    "useg_join")
   local session = tf.Session.new(graph)
   local result = session:run({
     [data] = { 1, 2, 3, 4 },
     [ids] = { 1, 0, 1, 0 },
-  }, { sum, minimum, maximum, product })
+  }, { sum, minimum, maximum, product, joined })
   assert_eq(table.concat(result[1]:totable(), ","), "6,4")
   assert_eq(table.concat(result[2]:totable(), ","), "2,1")
   assert_eq(table.concat(result[3]:totable(), ","), "4,3")
   assert_eq(table.concat(result[4]:totable(), ","), "8,3")
+  assert_eq(table.concat(result[5]:totable(), ","), "a-b,c")
   assert_error(function()
     tf.unsorted_segment_sum(graph, data, ids, 0, "useg_bad")
   end, "positive")
