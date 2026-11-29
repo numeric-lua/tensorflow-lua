@@ -2377,6 +2377,31 @@ function Ops.l2_normalize(graph, input, axis, name, dtype, epsilon)
   return output
 end
 
+function Ops.global_norm(graph, tensors, name, dtype)
+  if type(tensors) ~= "table" or #tensors == 0 then
+    error("global_norm expects a non-empty tensor list", 3)
+  end
+  name = name or "global_norm"
+  local value_dtype = input_dtype(tensors[1], dtype)
+  local tf = require("tensorflow")
+  local total
+  for i, tensor in ipairs(tensors) do
+    local shape = graph:shape(tensor)
+    if shape == nil then
+      error("global_norm requires tensors with static rank", 3)
+    end
+    local axes = {}
+    for axis = 1, #shape do axes[axis] = axis - 1 end
+    local squared = tf.square(graph, tensor, name .. "/squared_" .. i,
+      value_dtype)
+    local sum = Ops.reduce_sum(graph, squared, axes, name .. "/sum_" .. i,
+      value_dtype)
+    total = total == nil and sum or tf.add(graph, total, sum,
+      name .. "/total_" .. i, value_dtype)
+  end
+  return Ops.sqrt(graph, total, name, value_dtype)
+end
+
 local function unique_outputs(result, name, value_dtype, index_dtype, count)
   local outputs = {
     { oper = result.oper, index = 0, name = name .. ":0", dtype = value_dtype },

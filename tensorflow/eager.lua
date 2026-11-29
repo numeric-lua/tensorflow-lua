@@ -688,6 +688,23 @@ function Context:l2_normalize(a, axis, epsilon)
   return self:div(a, self:maximum(norm, eps))
 end
 
+function Context:global_norm(tensors)
+  if type(tensors) ~= "table" or #tensors == 0 then
+    error("eager global_norm expects a non-empty tensor list", 2)
+  end
+  local total
+  for _, tensor in ipairs(tensors) do
+    local shape = tensor:shape()
+    local axes = {}
+    for axis = 1, #shape do axes[axis] = axis - 1 end
+    local squared = self:square(tensor)
+    local sum = #axes == 0 and squared or
+      self:reduce_sum(squared, axes)
+    total = total == nil and sum or self:add(total, sum)
+  end
+  return self:sqrt(total)
+end
+
 function Context:reduce_logsumexp(a, axes, keep_dims)
   if type(axes) ~= "table" then
     error("eager reduce_logsumexp expects an axes table", 2)
