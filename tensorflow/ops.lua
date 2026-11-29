@@ -366,6 +366,14 @@ function Ops.check_numerics(graph, input, name, message, dtype)
   return output
 end
 
+function Ops.rgb_to_hsv(graph, images, name, dtype)
+  return typed_unary(graph, "RGBToHSV", images, name, dtype)
+end
+
+function Ops.hsv_to_rgb(graph, images, name, dtype)
+  return typed_unary(graph, "HSVToRGB", images, name, dtype)
+end
+
 function Ops.per_image_standardization(graph, images, name, dtype, epsilon)
   epsilon = epsilon or 1e-8
   if type(epsilon) ~= "number" or epsilon <= 0 then
