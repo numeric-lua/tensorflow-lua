@@ -940,6 +940,26 @@ test("suppresses overlapping image boxes", function()
   session:close()
 end)
 
+test("suppresses boxes per class and batch", function()
+  local graph = tf.Graph.new()
+  local boxes = tf.constant(graph, {
+    { { { 0, 0, 1, 1 } }, { { 0, 2, 1, 3 } } },
+  }, "cnms_boxes", "float32")
+  local scores = tf.constant(graph, {
+    { { 0.9 }, { 0.8 } },
+  }, "cnms_scores", "float32")
+  local outputs = tf.image.combined_non_max_suppression(graph, boxes, scores,
+    1, 1, 0.5, 0, "cnms")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { outputs[1], outputs[2], outputs[3],
+    outputs[4] })
+  assert_eq(result[4]:totable()[1], 1)
+  assert_eq(table.concat(result[1]:shape(), ","), "1,1,4")
+  assert_true(math.abs(result[2]:totable()[1][1] - 0.9) < 1e-5)
+  assert_eq(result[3]:totable()[1][1], 0)
+  session:close()
+end)
+
 test("generates stateless random tensors", function()
   local graph = tf.Graph.new()
   local first = tf.stateless_uniform(graph, { 2, 2 }, { 1, 2 }, "su_first")

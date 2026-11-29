@@ -488,6 +488,50 @@ function Ops.non_max_suppression_overlaps(graph, overlaps, scores,
     dtype = "int32" }
 end
 
+function Ops.combined_non_max_suppression(graph, boxes, scores,
+    max_output_size_per_class, max_total_size, iou_threshold, score_threshold,
+    name, dtype, options)
+  for label, value in pairs({
+      max_output_size_per_class = max_output_size_per_class,
+      max_total_size = max_total_size }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("combined_non_max_suppression " .. label ..
+        " must be a positive integer", 3)
+    end
+  end
+  if type(iou_threshold) ~= "number" or type(score_threshold) ~= "number" then
+    error("combined_non_max_suppression thresholds must be numbers", 3)
+  end
+  options = options or {}
+  name = name or "combined_non_max_suppression"
+  local value_dtype = input_dtype(boxes, dtype)
+  local per_class_op = constant(graph, max_output_size_per_class,
+    name .. "/per_class", "int32")
+  local total_op = constant(graph, max_total_size, name .. "/total", "int32")
+  local iou_op = constant(graph, iou_threshold, name .. "/iou", value_dtype)
+  local score_op = constant(graph, score_threshold, name .. "/score",
+    value_dtype)
+  local desc = graph:new_operation("CombinedNonMaxSuppression", name)
+  desc:add_input(boxes)
+  desc:add_input(scores)
+  desc:add_input(per_class_op)
+  desc:add_input(total_op)
+  desc:add_input(iou_op)
+  desc:add_input(score_op)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("pad_per_class", options.pad_per_class == true)
+  desc:set_bool("clip_boxes", options.clip_boxes ~= false)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0",
+      dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int32" },
+    { oper = result.oper, index = 3, name = name .. ":3", dtype = "int32" },
+  }
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)
