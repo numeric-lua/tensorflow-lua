@@ -554,6 +554,38 @@ test("trains linear regression with Yogi", function()
   session:close()
 end)
 
+test("applies weight decay in Lion and Yogi", function()
+  for _, kind in ipairs({ "lion", "yogi" }) do
+    local graph = tf.Graph.new()
+    local variable = tf.variable(graph, 10, "wd_v_" .. kind)
+    local zero = tf.constant(graph, 0, "wd_zero_" .. kind, "float32")
+    local updates, _, state = tf.train[kind](graph, nil, { variable }, {
+      gradients = { zero },
+      learning_rate = 0.1,
+      weight_decay = 0.5,
+      name = "WD_" .. kind,
+    })
+    local session = tf.Session.new(graph)
+    local init = { variable.initializer }
+    for _, initializer in ipairs(state.initializers) do
+      init[#init + 1] = initializer
+    end
+    session:run({}, {}, init)
+    session:run({}, {}, updates)
+    local value = session:run({}, { variable.read })[1]:totable()
+    assert_true(math.abs(value - 9.5) < 1e-6, tostring(value))
+    session:close()
+  end
+  assert_error(function()
+    local graph = tf.Graph.new()
+    local variable = tf.variable(graph, 1, "wd_bad")
+    tf.train.lion(graph, nil, { variable }, {
+      gradients = { tf.constant(graph, 0, "wd_bad_zero") },
+      weight_decay = -1,
+    })
+  end, "non-negative")
+end)
+
 test("trains with named optimizer entrypoints", function()
   local graph, x, target, w, b, loss = linear_problem()
   local updates = tf.train.sgd(graph, loss, { w, b },
