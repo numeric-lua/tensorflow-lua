@@ -326,6 +326,32 @@ function Ops.adjust_contrast(graph, images, factor, name, dtype)
   return output
 end
 
+function Ops.per_image_standardization(graph, images, name, dtype, epsilon)
+  epsilon = epsilon or 1e-8
+  if type(epsilon) ~= "number" or epsilon <= 0 then
+    error("per_image_standardization epsilon must be positive", 3)
+  end
+  local shape = graph:shape(images)
+  if shape ~= nil and #shape ~= 4 then
+    error("per_image_standardization expects a 4-D image tensor", 3)
+  end
+  name = name or "per_image_standardization"
+  local value_dtype = input_dtype(images, dtype)
+  local tf = require("tensorflow")
+  local mean = Ops.reduce_mean(graph, images, { 1, 2, 3 },
+    name .. "/mean", value_dtype, true)
+  local centered = tf.sub(graph, images, mean, name .. "/centered",
+    value_dtype)
+  local variance = Ops.reduce_mean(graph,
+    tf.square(graph, centered, name .. "/squared", value_dtype),
+    { 1, 2, 3 }, name .. "/variance", value_dtype, true)
+  local stddev = Ops.sqrt(graph, variance, name .. "/stddev", value_dtype)
+  local epsilon_op = constant(graph, epsilon, name .. "/epsilon", value_dtype)
+  local denominator = Ops.maximum(graph, stddev, epsilon_op,
+    name .. "/denominator", value_dtype)
+  return Ops.div(graph, centered, denominator, name, value_dtype)
+end
+
 local function nms_common(graph, boxes, max_output_size, name, dtype)
   if type(max_output_size) ~= "number" or max_output_size % 1 ~= 0 or
       max_output_size < 1 then

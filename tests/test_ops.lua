@@ -1143,6 +1143,31 @@ test("builds signal windows", function()
   session:close()
 end)
 
+test("standardizes images per image", function()
+  local graph = tf.Graph.new()
+  local images = tf.constant(graph, { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } },
+    "std_x", "float32")
+  local standardized = tf.image.per_image_standardization(graph, images, "std")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { standardized })[1]:totable()[1]
+  local values = { result[1][1][1], result[1][2][1], result[2][1][1],
+    result[2][2][1] }
+  local mean = 0
+  local variance = 0
+  for _, value in ipairs(values) do mean = mean + value end
+  mean = mean / #values
+  for _, value in ipairs(values) do
+    variance = variance + (value - mean) ^ 2
+  end
+  variance = variance / #values
+  assert_true(math.abs(mean) < 1e-5)
+  assert_true(math.abs(variance - 1) < 1e-5)
+  assert_error(function()
+    tf.image.per_image_standardization(graph, images, "std_bad", nil, 0)
+  end, "positive")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
