@@ -1769,6 +1769,39 @@ function Context:segment_prod(data, segment_ids)
   return segment_reduction(self, "SegmentProd", data, segment_ids)
 end
 
+local function unsorted_segment_reduction(context, op_type, data, segment_ids,
+    num_segments)
+  if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
+      num_segments < 1 then
+    error("eager " .. op_type:lower() ..
+      " num_segments must be a positive integer", 2)
+  end
+  return context:execute(op_type, {
+    data, segment_ids, context:constant(num_segments, "int32"),
+  }, { attrs = { T = data:dtype(), Tindices = segment_ids:dtype(),
+    Tnumsegments = "int32" } })[1]
+end
+
+function Context:unsorted_segment_sum(data, segment_ids, num_segments)
+  return unsorted_segment_reduction(self, "UnsortedSegmentSum", data,
+    segment_ids, num_segments)
+end
+
+function Context:unsorted_segment_min(data, segment_ids, num_segments)
+  return unsorted_segment_reduction(self, "UnsortedSegmentMin", data,
+    segment_ids, num_segments)
+end
+
+function Context:unsorted_segment_max(data, segment_ids, num_segments)
+  return unsorted_segment_reduction(self, "UnsortedSegmentMax", data,
+    segment_ids, num_segments)
+end
+
+function Context:unsorted_segment_prod(data, segment_ids, num_segments)
+  return unsorted_segment_reduction(self, "UnsortedSegmentProd", data,
+    segment_ids, num_segments)
+end
+
 local function string_unit(unit)
   unit = unit or "BYTE"
   if unit ~= "BYTE" and unit ~= "UTF8_CHAR" then

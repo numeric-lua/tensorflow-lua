@@ -326,6 +326,24 @@ test("executes eager sorted segment reductions", function()
   context:close()
 end)
 
+test("executes eager unsorted segment reductions", function()
+  local context = tf.eager.Context.new()
+  local data = context:constant({ 1, 2, 3, 4 })
+  local ids = context:constant({ 1, 0, 1, 0 }, "int32")
+  assert_eq(table.concat(
+    context:unsorted_segment_sum(data, ids, 2):totable(), ","), "6,4")
+  assert_eq(table.concat(
+    context:unsorted_segment_min(data, ids, 2):totable(), ","), "2,1")
+  assert_eq(table.concat(
+    context:unsorted_segment_max(data, ids, 2):totable(), ","), "4,3")
+  assert_eq(table.concat(
+    context:unsorted_segment_prod(data, ids, 2):totable(), ","), "8,3")
+  assert_error(function()
+    context:unsorted_segment_sum(data, ids, 0)
+  end, "positive")
+  context:close()
+end)
+
 test("executes eager image resizing", function()
   local context = tf.eager.Context.new()
   local images = context:constant({ { { { 1 }, { 2 } }, { { 3 }, { 4 } } } })
