@@ -1013,6 +1013,14 @@ function Context:pad_to_bounding_box(a, top, left, target_height, target_width)
   }, "CONSTANT")
 end
 
+function Context:flip_left_right(a)
+  return self:reverse(a, { 2 })
+end
+
+function Context:flip_up_down(a)
+  return self:reverse(a, { 1 })
+end
+
 function Context:matrix_band_part(a, num_lower, num_upper)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("eager matrix_band_part num_lower must be an integer >= -1", 2)

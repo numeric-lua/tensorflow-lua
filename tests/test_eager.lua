@@ -346,6 +346,14 @@ test("executes eager image resizing", function()
   local padded = context:pad_to_bounding_box(images, 1, 1, 3, 3)
   assert_eq(table.concat(padded:shape(), ","), "1,3,3,1")
   assert_eq(padded:totable()[1][2][2][1], 1)
+  local flat = context:constant({ { { { 1 }, { 2 }, { 3 } },
+    { { 4 }, { 5 }, { 6 } } } })
+  local flipped = context:flip_left_right(flat):totable()[1]
+  assert_eq(flipped[1][1][1], 3)
+  assert_eq(flipped[2][1][1], 6)
+  local vertical = context:flip_up_down(flat):totable()[1]
+  assert_eq(vertical[1][1][1], 4)
+  assert_eq(vertical[2][1][1], 1)
   assert_error(function() context:resize_bilinear(images, { 0, 4 }) end,
     "positive")
   context:close()
