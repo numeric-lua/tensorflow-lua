@@ -420,6 +420,51 @@ test("extracts complex parts and applies FFTs", function()
   session:close()
 end)
 
+test("applies multidimensional and real FFTs", function()
+  local graph = tf.Graph.new()
+  local complex2 = tf.placeholder(graph, "complex64", { 2, 2 }, "fft2_x")
+  local fft2 = tf.fft2d(graph, complex2, "fft2")
+  local ifft2 = tf.ifft2d(graph, fft2, "ifft2")
+  local complex3 = tf.placeholder(graph, "complex64", { 2, 2, 2 }, "fft3_x")
+  local fft3 = tf.fft3d(graph, complex3, "fft3")
+  local ifft3 = tf.ifft3d(graph, fft3, "ifft3")
+  local real = tf.placeholder(graph, "float32", { 4 }, "rfft_x")
+  local rfft = tf.rfft(graph, real, { 4 }, "rfft")
+  local irfft = tf.irfft(graph, rfft, { 4 }, "irfft")
+  local session = tf.Session.new(graph)
+  local c2 = tf.tensor({
+    { tf.complex(1, 0), tf.complex(0, 0) },
+    { tf.complex(0, 0), tf.complex(0, 0) },
+  })
+  local c3 = tf.tensor({
+    { { tf.complex(1, 0), tf.complex(0, 0) },
+      { tf.complex(0, 0), tf.complex(0, 0) } },
+    { { tf.complex(0, 0), tf.complex(0, 0) },
+      { tf.complex(0, 0), tf.complex(0, 0) } },
+  })
+  local result = session:run({
+    [complex2] = c2,
+    [complex3] = c3,
+    [real] = { 1, 2, 3, 4 },
+  }, { fft2, ifft2, fft3, ifft3, rfft, irfft })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2,2")
+  assert_eq(table.concat(result[4]:shape(), ","), "2,2,2")
+  assert_true(math.abs(result[2]:totable()[1][1].real - 1) < 1e-5)
+  assert_true(math.abs(result[4]:totable()[1][1][1].real - 1) < 1e-5)
+  assert_eq(table.concat(result[5]:shape(), ","), "3")
+  assert_eq(table.concat(result[6]:shape(), ","), "4")
+  local restored = result[6]:totable()
+  for i, value in ipairs({ 1, 2, 3, 4 }) do
+    assert_true(math.abs(restored[i] - value) < 1e-5, tostring(restored[i]))
+  end
+  assert_error(function()
+    tf.rfft(graph, real, { 0 }, "rfft_bad")
+  end, "positive")
+  session:close()
+end)
+
 test("measures, slices, and parses strings", function()
   local graph = tf.Graph.new()
   local text = tf.placeholder(graph, "string", { 2 }, "str_x")

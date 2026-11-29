@@ -328,6 +328,81 @@ function Ops.ifft(graph, input, name, dtype)
   return complex_transform(graph, "IFFT", input, name, dtype)
 end
 
+function Ops.fft2d(graph, input, name, dtype)
+  return complex_transform(graph, "FFT2D", input, name, dtype)
+end
+
+function Ops.ifft2d(graph, input, name, dtype)
+  return complex_transform(graph, "IFFT2D", input, name, dtype)
+end
+
+function Ops.fft3d(graph, input, name, dtype)
+  return complex_transform(graph, "FFT3D", input, name, dtype)
+end
+
+function Ops.ifft3d(graph, input, name, dtype)
+  return complex_transform(graph, "IFFT3D", input, name, dtype)
+end
+
+local function fft_length_table(length, label)
+  if type(length) ~= "table" or #length == 0 then
+    error(label .. " expects a non-empty fft_length table", 3)
+  end
+  for i, dimension in ipairs(length) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 1 then
+      error(label .. " fft_length must contain positive integers (index " ..
+        tostring(i) .. ")", 3)
+    end
+  end
+  return length
+end
+
+function Ops.rfft(graph, input, fft_length, name, dtype)
+  local real_dtype = input_dtype(input, nil)
+  if real_dtype ~= "float32" and real_dtype ~= "float64" then
+    error("rfft expects float32 or float64 input", 3)
+  end
+  if dtype ~= nil and dtype ~= "complex64" and dtype ~= "complex128" then
+    error("rfft dtype must be complex64 or complex128", 3)
+  end
+  name = name or "rfft"
+  local complex_dtype = dtype or
+    (real_dtype == "float64" and "complex128" or "complex64")
+  local length_op = constant(graph, fft_length_table(fft_length, "rfft"),
+    name .. "/fft_length", "int32")
+  local desc = graph:new_operation("RFFT", name)
+  desc:add_input(input)
+  desc:add_input(length_op)
+  desc:set_type("Treal", real_dtype)
+  desc:set_type("Tcomplex", complex_dtype)
+  local output = desc:finish()
+  output.dtype = complex_dtype
+  return output
+end
+
+function Ops.irfft(graph, input, fft_length, name, dtype)
+  local complex_dtype = input_dtype(input, nil)
+  if complex_dtype ~= "complex64" and complex_dtype ~= "complex128" then
+    error("irfft expects complex64 or complex128 input", 3)
+  end
+  if dtype ~= nil and dtype ~= "float32" and dtype ~= "float64" then
+    error("irfft dtype must be float32 or float64", 3)
+  end
+  name = name or "irfft"
+  local real_dtype = dtype or
+    (complex_dtype == "complex128" and "float64" or "float32")
+  local length_op = constant(graph, fft_length_table(fft_length, "irfft"),
+    name .. "/fft_length", "int32")
+  local desc = graph:new_operation("IRFFT", name)
+  desc:add_input(input)
+  desc:add_input(length_op)
+  desc:set_type("Treal", real_dtype)
+  desc:set_type("Tcomplex", complex_dtype)
+  local output = desc:finish()
+  output.dtype = real_dtype
+  return output
+end
+
 function Ops.identity(graph, input, name, dtype)
   return typed_unary(graph, "Identity", input, name, dtype)
 end
