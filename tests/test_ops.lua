@@ -763,6 +763,28 @@ test("resizes image tensors", function()
   session:close()
 end)
 
+test("crops and resizes image boxes", function()
+  local graph = tf.Graph.new()
+  local images = tf.placeholder(graph, "float32", { 1, 2, 2, 1 }, "crop_img")
+  local boxes = tf.constant(graph, { { 0, 0, 1, 1 } }, "crop_boxes",
+    "float32")
+  local box_ind = tf.constant(graph, { 0 }, "crop_ind", "int32")
+  local crops = tf.image.crop_and_resize(graph, images, boxes, box_ind,
+    { 2, 2 }, "crop")
+  local session = tf.Session.new(graph)
+  local result = session:run({
+    [images] = { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } },
+  }, { crops })[1]
+  assert_eq(table.concat(result:shape(), ","), "1,2,2,1")
+  assert_true(math.abs(result:totable()[1][1][1][1] - 1) < 1e-5)
+  assert_true(math.abs(result:totable()[1][2][2][1] - 4) < 1e-5)
+  assert_error(function()
+    tf.image.crop_and_resize(graph, images, boxes, box_ind, { 2, 2 },
+      "crop_bad", nil, { method = "cubic" })
+  end, "method")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

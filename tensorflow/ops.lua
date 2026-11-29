@@ -176,6 +176,34 @@ function Ops.resize_area(graph, images, size, name, dtype, options)
   return resize_images(graph, "ResizeArea", images, size, name, dtype, options)
 end
 
+function Ops.crop_and_resize(graph, image, boxes, box_ind, crop_size, name,
+    dtype, options)
+  options = options or {}
+  name = name or "crop_and_resize"
+  local value_dtype = input_dtype(image, dtype)
+  local method = options.method or "bilinear"
+  if method ~= "bilinear" and method ~= "nearest" then
+    error("crop_and_resize method must be bilinear or nearest", 3)
+  end
+  local extrapolation = options.extrapolation_value or 0
+  if type(extrapolation) ~= "number" then
+    error("crop_and_resize extrapolation_value must be a number", 3)
+  end
+  local size_op = constant(graph, resize_size(crop_size, "crop_and_resize"),
+    name .. "/crop_size", "int32")
+  local desc = graph:new_operation("CropAndResize", name)
+  desc:add_input(image)
+  desc:add_input(boxes)
+  desc:add_input(box_ind)
+  desc:add_input(size_op)
+  desc:set_type("T", value_dtype)
+  desc:set_string("method", method)
+  desc:set_float("extrapolation_value", extrapolation)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)

@@ -182,6 +182,7 @@ tf.image = {
   resize_nearest_neighbor = Ops.resize_nearest_neighbor,
   resize_bicubic = Ops.resize_bicubic,
   resize_area = Ops.resize_area,
+  crop_and_resize = Ops.crop_and_resize,
 }
 
 tf.eager = Eager
