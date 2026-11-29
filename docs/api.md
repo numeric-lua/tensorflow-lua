@@ -393,9 +393,10 @@ training.
 
 Adds AMSGrad updates using momentum, variance, and max-variance state variables.
 Options: `learning_rate`/`lr` (default `0.001`), `beta1` (0.9), `beta2`
-(0.999), `epsilon` (1e-8), and `name`. Returns `targets, gradients, state`;
-initialize each variable and every `state.initializers` entry before training.
-This implementation does not apply bias correction or weight decay.
+(0.999), `epsilon` (1e-8), `weight_decay`/`wd`, and `name`. Returns
+`targets, gradients, state`; initialize each variable and every
+`state.initializers` entry before training. This implementation does not apply
+bias correction.
 
 ### `tf.train.nadam(graph, loss, variables[, opts])`
 
@@ -1075,6 +1076,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
 `irfft`, `fftshift`, `ifftshift`, `sort`, `argsort`, `resize_bilinear`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`, `crop_and_resize`,
+`central_crop`, `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `string_length`, `substr`, `string_to_number`,
 `string_lower`, `string_upper`, `regex_replace`, `regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
@@ -1214,6 +1216,10 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.resize_bicubic(graph, images, size[, name[, dtype[, opts]]])` | ResizeBicubic |
 | `tf.image.resize_area(graph, images, size[, name[, dtype[, opts]]])` | ResizeArea |
 | `tf.image.crop_and_resize(graph, images, boxes, box_ind, crop_size[, name[, dtype[, opts]]])` | CropAndResize |
+| `tf.image.central_crop(graph, images, fraction[, name[, dtype]])` | central Slice |
+| `tf.image.pad_to_bounding_box(graph, images, top, left, target_height, target_width[, name[, dtype]])` | Pad |
+| `tf.image.flip_left_right(graph, images[, name[, dtype]])` | ReverseV2 axis 2 |
+| `tf.image.flip_up_down(graph, images[, name[, dtype]])` | ReverseV2 axis 1 |
 | `tf.reduce_mean(graph, x, axes[, name[, dtype[, keep_dims]]])` | Mean |
 | `tf.reduce_sum`, `tf.reduce_max`, `tf.reduce_min` | Sum/Max/Min reductions |
 | `tf.reduce_prod(graph, x, axes[, name[, dtype[, keep_dims]]])` | Prod |

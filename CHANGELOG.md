@@ -27,10 +27,11 @@
   `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d`, `tf.rfft`, `tf.irfft`, `tf.sort`,
   `tf.argsort`, `tf.fftshift`, `tf.ifftshift`, `tf.image.resize_bilinear`,
   `tf.image.resize_nearest_neighbor`, `tf.image.resize_bicubic`,
-  `tf.image.resize_area`, and `tf.image.crop_and_resize`, plus eager
-  equivalents;
+  `tf.image.resize_area`, `tf.image.crop_and_resize`, `tf.image.central_crop`,
+  `tf.image.pad_to_bounding_box`, `tf.image.flip_left_right`, and
+  `tf.image.flip_up_down`, plus eager equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
-  `tf.train.nadam`, and `tf.train.radam`;
+  `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
 - add `Graph:function_count`, `Graph:function_names`, and `Graph:function_def`
   for registered graph functions;
@@ -84,7 +85,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 312 dependency-free tests.
+- 314 dependency-free tests.
 
 ## 2.8.0
 
