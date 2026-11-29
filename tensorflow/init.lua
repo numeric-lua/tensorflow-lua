@@ -403,6 +403,7 @@ tf.bessel_y0 = Ops.bessel_y0
 tf.bessel_k0 = Ops.bessel_k0
 tf.bessel_j1 = Ops.bessel_j1
 tf.bessel_y1 = Ops.bessel_y1
+tf.bessel_k1 = Ops.bessel_k1
 tf.zeta = Ops.zeta
 tf.igamma = Ops.igamma
 tf.igammac = Ops.igammac
