@@ -847,6 +847,12 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
     math.exp(-1)) < 1e-5)
   assert_true(math.abs(context:polygamma(zero, one):totable() +
     0.5772156649) < 1e-5)
+  local xlogy = context:xlogy(context:constant({ 0, 2 }),
+    context:constant({ 0, 3 })):totable()
+  assert_true(math.abs(xlogy[2] - 2 * math.log(3)) < 1e-5)
+  local xdivy = context:xdivy(context:constant({ 0, 2 }),
+    context:constant({ 0, 4 })):totable()
+  assert_true(math.abs(xdivy[2] - 0.5) < 1e-6)
   local function bits(list)
     local text = {}
     for i, value in ipairs(list) do text[i] = tostring(value) end

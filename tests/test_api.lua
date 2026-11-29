@@ -109,7 +109,7 @@ test("exposes the public API surface", function()
     "bessel_k0", "bessel_j1", "bessel_y1", "bessel_k1", "bessel_i0e",
     "bessel_i1e", "bessel_k0e", "bessel_k1e", "lgamma", "digamma", "zeta",
     "igamma", "igammac",
-    "polygamma", "betainc", "is_nan", "is_inf", "is_finite",
+    "polygamma", "xlogy", "xdivy", "betainc", "is_nan", "is_inf", "is_finite",
     "reduce_variance", "reduce_stddev", "norm", "l2_normalize", "global_norm",
     "matrix_diag",
     "matrix_diag_part", "trace", "eye", "hann_window", "hamming_window",
