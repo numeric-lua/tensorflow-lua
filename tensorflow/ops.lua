@@ -407,6 +407,23 @@ function Ops.extract_image_patches(graph, images, ksizes, strides, rates, name,
   return output
 end
 
+function Ops.rgb_to_grayscale(graph, images, name, dtype)
+  name = name or "rgb_to_grayscale"
+  local value_dtype = input_dtype(images, dtype)
+  local tf = require("tensorflow")
+  local weights = constant(graph, { 0.2989, 0.587, 0.114 },
+    name .. "/weights", value_dtype)
+  local weighted = tf.mul(graph, images, weights, name .. "/weighted",
+    value_dtype)
+  return Ops.reduce_sum(graph, weighted, { -1 }, name, value_dtype, true)
+end
+
+function Ops.grayscale_to_rgb(graph, images, name, dtype)
+  name = name or "grayscale_to_rgb"
+  local value_dtype = input_dtype(images, dtype)
+  return Ops.tile(graph, images, { 1, 1, 1, 3 }, name, value_dtype)
+end
+
 function Ops.per_image_standardization(graph, images, name, dtype, epsilon)
   epsilon = epsilon or 1e-8
   if type(epsilon) ~= "number" or epsilon <= 0 then

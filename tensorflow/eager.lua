@@ -621,6 +621,15 @@ function Context:extract_image_patches(images, ksizes, strides, rates, padding)
       padding = { string = padding } } })[1]
 end
 
+function Context:rgb_to_grayscale(a)
+  local weights = self:constant({ 0.2989, 0.587, 0.114 }, a:dtype())
+  return self:reduce_sum(self:mul(a, weights), { -1 }, true)
+end
+
+function Context:grayscale_to_rgb(a)
+  return self:tile(a, { 1, 1, 1, 3 })
+end
+
 function Context:cast(a, dst_dtype)
   local dtype = Tensor.dtype_info(dst_dtype)
   return self:execute("Cast", { a },
