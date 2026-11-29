@@ -125,6 +125,48 @@ function Ops.eye(graph, size, name, dtype)
   return Ops.matrix_diag(graph, diagonal, name, dtype)
 end
 
+local function resize_size(size, label)
+  if type(size) ~= "table" or #size ~= 2 then
+    error(label .. " size must contain height and width", 3)
+  end
+  for i, dimension in ipairs(size) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 1 then
+      error(label .. " dimensions must be positive integers (index " ..
+        tostring(i) .. ")", 3)
+    end
+  end
+  return size
+end
+
+local function resize_images(graph, op_type, images, size, name, dtype, options)
+  options = options or {}
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(images, dtype)
+  local size_op = constant(graph, resize_size(size, op_type:lower()),
+    name .. "/size", "int32")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(images)
+  desc:add_input(size_op)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("align_corners", options.align_corners == true)
+  if op_type == "ResizeBilinear" then
+    desc:set_bool("half_pixel_centers", options.half_pixel_centers == true)
+  end
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.resize_bilinear(graph, images, size, name, dtype, options)
+  return resize_images(graph, "ResizeBilinear", images, size, name, dtype,
+    options)
+end
+
+function Ops.resize_nearest_neighbor(graph, images, size, name, dtype, options)
+  return resize_images(graph, "ResizeNearestNeighbor", images, size, name,
+    dtype, options)
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)

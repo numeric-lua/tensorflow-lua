@@ -47,7 +47,8 @@ test("exposes the public API surface", function()
     "is_finite", "floor",
     "ceil", "round", "sign", "rsqrt", "reciprocal",
     "save_v2", "restore_v2", "save_checkpoint", "checkpoint_metadata",
-    "load_checkpoint", "load_saved_model", "version", "train", "nn", "layers",
+    "load_checkpoint", "load_saved_model", "version", "train", "nn", "image",
+    "layers",
     "losses", "metrics", "callbacks", "data", "eager", "schedules",
     "Functional",
   }

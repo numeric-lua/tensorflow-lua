@@ -731,6 +731,29 @@ test("computes gamma-related special functions", function()
   session:close()
 end)
 
+test("resizes image tensors", function()
+  local graph = tf.Graph.new()
+  local images = tf.placeholder(graph, "float32", { 1, 2, 2, 1 }, "img_x")
+  local bilinear = tf.image.resize_bilinear(graph, images, { 4, 4 },
+    "resize_bilinear")
+  local nearest = tf.image.resize_nearest_neighbor(graph, images, { 4, 4 },
+    "resize_nearest")
+  local session = tf.Session.new(graph)
+  local result = session:run({
+    [images] = { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } },
+  }, { bilinear, nearest })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,4,4,1")
+  assert_true(math.abs(result[1]:totable()[1][1][1][1] - 1) < 1e-5)
+  assert_true(math.abs(result[1]:totable()[1][4][4][1] - 4) < 1e-5)
+  assert_eq(result[2]:totable()[1][1][1][1], 1)
+  assert_eq(result[2]:totable()[1][4][4][1], 4)
+  assert_error(function()
+    tf.image.resize_bilinear(graph, images, { 0, 4 }, "resize_bad")
+  end, "positive")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

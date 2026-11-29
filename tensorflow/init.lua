@@ -177,6 +177,11 @@ tf.nn = {
   softplus = Ops.softplus,
 }
 
+tf.image = {
+  resize_bilinear = Ops.resize_bilinear,
+  resize_nearest_neighbor = Ops.resize_nearest_neighbor,
+}
+
 tf.eager = Eager
 tf.layers = Layers
 tf.losses = Losses
