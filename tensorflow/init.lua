@@ -196,6 +196,11 @@ tf.image = {
   non_max_suppression_overlaps = Ops.non_max_suppression_overlaps,
 }
 
+tf.signal = {
+  hann_window = Ops.hann_window,
+  hamming_window = Ops.hamming_window,
+}
+
 tf.eager = Eager
 tf.layers = Layers
 tf.losses = Losses

@@ -4,6 +4,7 @@
 local ffi = require("ffi")
 local capi = require("tensorflow.capi")
 local Tensor = require("tensorflow.tensor")
+local Signal = require("tensorflow.signal")
 
 local Ops = {}
 
@@ -2858,6 +2859,17 @@ function Ops.in_top_k(graph, predictions, targets, k, name, targets_dtype)
   local output = desc:finish()
   output.dtype = "bool"
   return output
+end
+
+function Ops.hann_window(graph, length, periodic, name)
+  return constant(graph, Signal.window_values("hann", length, periodic, nil),
+    name or "hann_window", "float32")
+end
+
+function Ops.hamming_window(graph, length, periodic, name)
+  return constant(graph,
+    Signal.window_values("hamming", length, periodic, nil),
+    name or "hamming_window", "float32")
 end
 
 return Ops
