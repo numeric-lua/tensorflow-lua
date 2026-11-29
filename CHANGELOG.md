@@ -24,12 +24,13 @@
   `tf.regex_full_match`, `tf.cross`, `tf.einsum`, `tf.lgamma`, `tf.digamma`,
   `tf.erfinv`, `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma`,
   `tf.betainc`, `tf.random_poisson`, `tf.random_gamma`, `tf.eye`, `tf.fft2d`,
-  `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d`, `tf.rfft`, `tf.irfft`, `tf.sort`, and
-  `tf.argsort`, plus eager equivalents;
+  `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d`, `tf.rfft`, `tf.irfft`, `tf.sort`,
+  `tf.argsort`, `tf.fftshift`, `tf.ifftshift`, `tf.image.resize_bilinear`, and
+  `tf.image.resize_nearest_neighbor`, plus eager equivalents;
 - add `weight_decay` options to `tf.train.lion` and `tf.train.yogi`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
-- add `Graph:function_count` and `Graph:function_names` for registered graph
-  functions;
+- add `Graph:function_count`, `Graph:function_names`, and `Graph:function_def`
+  for registered graph functions;
 - add `tf.registered_ops` for exporting TensorFlow's serialized OpList;
 - add `rmsprop` `centered` option routing to centered RMSProp;
 - add `tf.train.amsgrad` with momentum, variance, and max-variance state;
@@ -80,7 +81,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 308 dependency-free tests.
+- 311 dependency-free tests.
 
 ## 2.8.0
 

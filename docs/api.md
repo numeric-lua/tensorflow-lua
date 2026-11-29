@@ -90,6 +90,8 @@ Returns the graph's operation names in TensorFlow's iteration order.
 
 Return the number and names of `TF_Function` definitions registered in the graph.
 The returned function handles are released after the names are copied.
+`graph:function_def(name)` returns the serialized `FunctionDef` bytes for one
+registered function.
 
 ### `graph:node_def(output)`
 
@@ -1071,7 +1073,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `self_adjoint_eig`, `svd`, `bincount`, `norm`, `l2_normalize`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
-`irfft`, `sort`, `argsort`, `string_length`, `substr`, `string_to_number`,
+`irfft`, `fftshift`, `ifftshift`, `sort`, `argsort`, `resize_bilinear`,
+`resize_nearest_neighbor`, `string_length`, `substr`, `string_to_number`,
 `string_lower`, `string_upper`, `regex_replace`, `regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
@@ -1199,10 +1202,14 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.fft2d`, `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d` | multidimensional complex FFTs |
 | `tf.rfft(graph, x, fft_length[, name[, dtype]])` | RFFT |
 | `tf.irfft(graph, x, fft_length[, name[, dtype]])` | IRFFT |
+| `tf.fftshift(graph, x[, axes[, name[, dtype]]])` | frequency-bin shift |
+| `tf.ifftshift(graph, x[, axes[, name[, dtype]]])` | inverse frequency-bin shift |
 | `tf.norm(graph, x, axes[, ord[, name[, dtype[, keep_dims]]]])` | composed L1/L2 norm |
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
 | `tf.broadcast_to(graph, x, shape[, name[, dtype]])` | BroadcastTo |
 | `tf.roll(graph, x, shift, axis[, name[, dtype]])` | Roll |
+| `tf.image.resize_bilinear(graph, images, size[, name[, dtype[, opts]]])` | ResizeBilinear |
+| `tf.image.resize_nearest_neighbor(graph, images, size[, name[, dtype[, opts]]])` | ResizeNearestNeighbor |
 | `tf.reduce_mean(graph, x, axes[, name[, dtype[, keep_dims]]])` | Mean |
 | `tf.reduce_sum`, `tf.reduce_max`, `tf.reduce_min` | Sum/Max/Min reductions |
 | `tf.reduce_prod(graph, x, axes[, name[, dtype[, keep_dims]]])` | Prod |
