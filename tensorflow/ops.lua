@@ -204,6 +204,59 @@ function Ops.crop_and_resize(graph, image, boxes, box_ind, crop_size, name,
   return output
 end
 
+local function image_shape4(graph, images, label)
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error(label .. " expects a 4-D image tensor with static rank", 3)
+  end
+  if shape[1] <= 0 or shape[2] <= 0 or shape[3] <= 0 then
+    error(label .. " requires static height and width", 3)
+  end
+  return shape
+end
+
+function Ops.central_crop(graph, images, fraction, name, dtype)
+  if type(fraction) ~= "number" or fraction <= 0 or fraction > 1 then
+    error("central_crop fraction must be greater than 0 and at most 1", 3)
+  end
+  name = name or "central_crop"
+  local shape = image_shape4(graph, images, "central_crop")
+  local height, width = shape[2], shape[3]
+  local crop_height = math.max(1, math.floor(height * fraction))
+  local crop_width = math.max(1, math.floor(width * fraction))
+  local top = math.floor((height - crop_height) / 2)
+  local left = math.floor((width - crop_width) / 2)
+  return Ops.slice(graph, images, { 0, top, left, 0 },
+    { -1, crop_height, crop_width, -1 }, name, dtype)
+end
+
+function Ops.pad_to_bounding_box(graph, images, top, left, target_height,
+    target_width, name, dtype)
+  for label, value in pairs({ top = top, left = left,
+      target_height = target_height, target_width = target_width }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 0 then
+      error("pad_to_bounding_box " .. label ..
+        " must be a non-negative integer", 3)
+    end
+  end
+  name = name or "pad_to_bounding_box"
+  local shape = image_shape4(graph, images, "pad_to_bounding_box")
+  local height, width = shape[2], shape[3]
+  if target_height < height + top then
+    error("pad_to_bounding_box target height is smaller than the image", 3)
+  end
+  if target_width < width + left then
+    error("pad_to_bounding_box target width is smaller than the image", 3)
+  end
+  local paddings = {
+    { 0, 0 },
+    { top, target_height - height - top },
+    { left, target_width - width - left },
+    { 0, 0 },
+  }
+  return Ops.pad(graph, images, paddings, "CONSTANT", name, dtype)
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)

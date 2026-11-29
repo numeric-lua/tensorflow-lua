@@ -785,6 +785,42 @@ test("crops and resizes image boxes", function()
   session:close()
 end)
 
+test("crops and pads images to bounding boxes", function()
+  local graph = tf.Graph.new()
+  local grid = tf.placeholder(graph, "float32", { 1, 4, 4, 1 }, "cc_x")
+  local centered = tf.image.central_crop(graph, grid, 0.5, "cc")
+  local small = tf.placeholder(graph, "float32", { 1, 2, 2, 1 }, "pb_x")
+  local padded = tf.image.pad_to_bounding_box(graph, small, 1, 1, 3, 3, "pb")
+  local session = tf.Session.new(graph)
+  local result = session:run({
+    [grid] = { {
+      { { 1 }, { 2 }, { 3 }, { 4 } },
+      { { 5 }, { 6 }, { 7 }, { 8 } },
+      { { 9 }, { 10 }, { 11 }, { 12 } },
+      { { 13 }, { 14 }, { 15 }, { 16 } },
+    } },
+    [small] = { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } },
+  }, { centered, padded })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  local crop = result[1]:totable()[1]
+  assert_eq(crop[1][1][1], 6)
+  assert_eq(crop[1][2][1], 7)
+  assert_eq(crop[2][1][1], 10)
+  assert_eq(crop[2][2][1], 11)
+  assert_eq(table.concat(result[2]:shape(), ","), "1,3,3,1")
+  local pad = result[2]:totable()[1]
+  assert_eq(pad[1][1][1], 0)
+  assert_eq(pad[2][2][1], 1)
+  assert_eq(pad[3][3][1], 4)
+  assert_error(function()
+    tf.image.central_crop(graph, grid, 0, "cc_bad")
+  end, "greater than 0")
+  assert_error(function()
+    tf.image.pad_to_bounding_box(graph, small, 1, 1, 2, 2, "pb_bad")
+  end, "smaller")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
