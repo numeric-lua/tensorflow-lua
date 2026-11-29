@@ -786,6 +786,13 @@ function Context:matrix_diag_part(a)
   return unary(self, "MatrixDiagPart", a)
 end
 
+function Context:eye(size, dtype)
+  if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
+    error("eager eye expects a positive integer size", 2)
+  end
+  return self:matrix_diag(self:ones({ size }, dtype))
+end
+
 function Context:matrix_band_part(a, num_lower, num_upper)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("eager matrix_band_part num_lower must be an integer >= -1", 2)

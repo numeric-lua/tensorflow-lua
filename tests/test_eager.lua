@@ -262,6 +262,11 @@ test("executes eager linear algebra and zero/one constructors", function()
     context:constant({ { 2 }, { 8 } }))
   assert_true(math.abs(solution:totable()[1][1] - 1) < 1e-5)
   assert_true(math.abs(solution:totable()[2][1] - 2) < 1e-5)
+  local identity = context:eye(3, "float64")
+  assert_eq(table.concat(identity:shape(), ","), "3,3")
+  assert_eq(identity:dtype(), "float64")
+  assert_eq(table.concat(identity:totable()[2], ","), "0,1,0")
+  assert_error(function() context:eye(0) end, "positive")
   local least_squares = context:matrix_solve_ls(
     context:constant({ { 2, 0 }, { 0, 4 } }),
     context:constant({ { 2 }, { 8 } }), 0)
