@@ -323,6 +323,15 @@ test("executes eager eigen, SVD, and random tensors", function()
   end
   local normal = context:random_normal({ 2, 2 })
   assert_eq(table.concat(normal:shape(), ","), "2,2")
+  local poisson = context:random_poisson({ 3 }, 2.0, "int32", 11)
+  assert_eq(table.concat(poisson:shape(), ","), "3")
+  assert_eq(poisson:dtype(), "int32")
+  for _, value in ipairs(poisson:totable()) do
+    assert_true(value >= 0 and value % 1 == 0, tostring(value))
+  end
+  local gamma = context:random_gamma({ 2, 2 }, 2.0, "float32", 11)
+  assert_eq(table.concat(gamma:shape(), ","), "2,2")
+  assert_eq(gamma:dtype(), "float32")
   local shuffled = context:random_shuffle(
     context:constant({ 1, 2, 3, 4 }, "int32"), 3):totable()
   local seen, total = {}, 0
@@ -337,6 +346,10 @@ test("executes eager eigen, SVD, and random tensors", function()
     "integer")
   assert_error(function()
     context:random_shuffle(context:constant({ 1 }, "int32"), 1.5)
+  end, "integer")
+  assert_error(function() context:random_poisson({}, 1.0) end, "non-empty")
+  assert_error(function()
+    context:random_gamma({ 2 }, 1.0, "float32", 1.5)
   end, "integer")
   context:close()
 end)

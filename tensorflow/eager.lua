@@ -383,6 +383,50 @@ function Context:random_normal(shape, dtype, seed)
   return random_tensor(self, "RandomStandardNormal", shape, dtype, seed)
 end
 
+local function random_distribution(context, op_type, shape, parameter, dtype,
+    seed)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("eager " .. op_type:lower() .. " expects a non-empty shape table", 2)
+  end
+  for i, dimension in ipairs(shape) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 0 then
+      error("eager " .. op_type:lower() ..
+        " dimensions must be non-negative integers (index " ..
+        tostring(i) .. ")", 2)
+    end
+  end
+  if seed ~= nil and (type(seed) ~= "number" or seed % 1 ~= 0) then
+    error("eager " .. op_type:lower() .. " seed must be an integer", 2)
+  end
+  local shape_tensor = context:constant(shape, "int32")
+  local parameter_tensor
+  if getmetatable(parameter) == ETensor then
+    parameter_tensor = parameter
+  else
+    parameter_tensor = context:constant(parameter, "float32")
+  end
+  local value_dtype = dtype or
+    (op_type == "RandomPoissonV2" and "int32" or "float32")
+  local attrs = {
+    S = "int32",
+    dtype = value_dtype,
+    seed = { int = seed or 0 },
+    seed2 = { int = 0 },
+  }
+  attrs[op_type == "RandomPoissonV2" and "R" or "T"] =
+    parameter_tensor:dtype()
+  return context:execute(op_type, { shape_tensor, parameter_tensor },
+    { attrs = attrs })[1]
+end
+
+function Context:random_poisson(shape, rate, dtype, seed)
+  return random_distribution(self, "RandomPoissonV2", shape, rate, dtype, seed)
+end
+
+function Context:random_gamma(shape, alpha, dtype, seed)
+  return random_distribution(self, "RandomGamma", shape, alpha, dtype, seed)
+end
+
 local function cumulative(context, op_type, a, axis, exclusive, reverse)
   axis = axis or 0
   if type(axis) ~= "number" or axis % 1 ~= 0 then
