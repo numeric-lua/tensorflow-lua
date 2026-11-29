@@ -302,6 +302,22 @@ function Ops.transpose_image(graph, images, name, dtype)
     name or "transpose_image", dtype)
 end
 
+function Ops.adjust_contrast(graph, images, factor, name, dtype)
+  if type(factor) ~= "number" then
+    error("adjust_contrast factor must be a number", 3)
+  end
+  name = name or "adjust_contrast"
+  local value_dtype = input_dtype(images, dtype)
+  local factor_op = constant(graph, factor, name .. "/factor", "float32")
+  local desc = graph:new_operation("AdjustContrastv2", name)
+  desc:add_input(images)
+  desc:add_input(factor_op)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)

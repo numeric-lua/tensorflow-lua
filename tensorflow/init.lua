@@ -189,6 +189,7 @@ tf.image = {
   flip_up_down = Ops.flip_up_down,
   adjust_saturation = Ops.adjust_saturation,
   adjust_hue = Ops.adjust_hue,
+  adjust_contrast = Ops.adjust_contrast,
   transpose_image = Ops.transpose_image,
 }
 

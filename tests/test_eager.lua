@@ -363,6 +363,8 @@ test("executes eager image resizing", function()
   assert_true(math.abs(gray[2] - gray[3]) < 1e-5)
   local same_hue = context:adjust_hue(pixel, 0):totable()[1][1][1]
   assert_true(math.abs(same_hue[1] - 0.5) < 1e-5)
+  local contrast = context:adjust_contrast(pixel, 1):totable()[1][1][1]
+  assert_true(math.abs(contrast[1] - 0.5) < 1e-5)
   assert_error(function() context:adjust_saturation(pixel, "high") end,
     "number")
   assert_error(function() context:resize_bilinear(images, { 0, 4 }) end,
