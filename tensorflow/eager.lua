@@ -1278,6 +1278,32 @@ function Context:non_max_suppression_overlaps(overlaps, scores,
   })[1]
 end
 
+function Context:combined_non_max_suppression(boxes, scores,
+    max_output_size_per_class, max_total_size, iou_threshold, score_threshold,
+    options)
+  for label, value in pairs({
+      max_output_size_per_class = max_output_size_per_class,
+      max_total_size = max_total_size }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("eager combined_non_max_suppression " .. label ..
+        " must be a positive integer", 2)
+    end
+  end
+  if type(iou_threshold) ~= "number" or type(score_threshold) ~= "number" then
+    error("eager combined_non_max_suppression thresholds must be numbers", 2)
+  end
+  options = options or {}
+  return self:execute("CombinedNonMaxSuppression", {
+    boxes, scores,
+    self:constant(max_output_size_per_class, "int32"),
+    self:constant(max_total_size, "int32"),
+    self:constant(iou_threshold, boxes:dtype()),
+    self:constant(score_threshold, boxes:dtype()),
+  }, { attrs = { T = boxes:dtype(),
+    pad_per_class = options.pad_per_class == true,
+    clip_boxes = options.clip_boxes ~= false }, num_outputs = 4 })
+end
+
 function Context:matrix_band_part(a, num_lower, num_upper)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("eager matrix_band_part num_lower must be an integer >= -1", 2)

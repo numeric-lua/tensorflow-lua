@@ -123,7 +123,7 @@ test("exposes the public API surface", function()
     "flip_left_right", "flip_up_down", "transpose_image", "adjust_saturation",
     "adjust_hue", "adjust_contrast", "non_max_suppression",
     "non_max_suppression_with_scores", "non_max_suppression_overlaps",
-    "matrix_band_part", "matrix_set_diag",
+    "combined_non_max_suppression", "matrix_band_part", "matrix_set_diag",
     "matrix_inverse", "matrix_square_root", "matrix_logarithm", "matrix_power",
     "matrix_rank", "matrix_determinant", "log_matrix_determinant",
     "logdet", "slogdet", "matrix_solve", "matrix_solve_ls", "cholesky",

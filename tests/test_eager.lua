@@ -562,6 +562,23 @@ test("executes eager non-max suppression", function()
   context:close()
 end)
 
+test("executes eager combined non-max suppression", function()
+  local context = tf.eager.Context.new()
+  local boxes = context:constant({
+    { { { 0, 0, 1, 1 } }, { { 0, 2, 1, 3 } } },
+  })
+  local scores = context:constant({
+    { { 0.9 }, { 0.8 } },
+  })
+  local outputs = context:combined_non_max_suppression(boxes, scores, 1, 1,
+    0.5, 0)
+  assert_eq(outputs[4]:totable()[1], 1)
+  assert_eq(table.concat(outputs[1]:shape(), ","), "1,1,4")
+  assert_true(math.abs(outputs[2]:totable()[1][1] - 0.9) < 1e-5)
+  assert_eq(outputs[3]:totable()[1][1], 0)
+  context:close()
+end)
+
 test("executes eager Hann, Hamming, and Kaiser windows", function()
   local context = tf.eager.Context.new()
   local window = context:hann_window(4, false)
