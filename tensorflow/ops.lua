@@ -526,6 +526,21 @@ function Ops.cholesky(graph, input, name, dtype)
   return typed_unary(graph, "Cholesky", input, name, dtype)
 end
 
+function Ops.tridiagonal_solve(graph, diagonals, rhs, name, dtype, options)
+  options = options or {}
+  name = name or "tridiagonal_solve"
+  local value_dtype = input_dtype(diagonals, dtype)
+  local desc = graph:new_operation("TridiagonalSolve", name)
+  desc:add_input(diagonals)
+  desc:add_input(rhs)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("partial_pivoting", options.partial_pivoting ~= false)
+  desc:set_bool("perturb_singular", options.perturb_singular == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.matrix_triangular_solve(graph, matrix, rhs, lower, adjoint, name,
     dtype)
   name = name or "matrix_triangular_solve"

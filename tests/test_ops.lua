@@ -1082,6 +1082,23 @@ test("computes general matrix eigenvalues", function()
   session:close()
 end)
 
+test("solves tridiagonal systems", function()
+  local graph = tf.Graph.new()
+  local diagonals = tf.constant(graph, {
+    { 0, 0 },
+    { 2, 2 },
+    { 0, 0 },
+  }, "tri_diagonals", "float32")
+  local rhs = tf.constant(graph, { { 1 }, { 1 } }, "tri_rhs", "float32")
+  local solution = tf.tridiagonal_solve(graph, diagonals, rhs, "tri_solve")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { solution })[1]
+  assert_eq(table.concat(result:shape(), ","), "2,1")
+  assert_true(math.abs(result:totable()[1][1] - 0.5) < 1e-5)
+  assert_true(math.abs(result:totable()[2][1] - 0.5) < 1e-5)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

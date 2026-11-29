@@ -1228,6 +1228,14 @@ function Context:matrix_triangular_solve(matrix, rhs, lower, adjoint)
       adjoint = adjoint == true } })[1]
 end
 
+function Context:tridiagonal_solve(diagonals, rhs, options)
+  options = options or {}
+  return self:execute("TridiagonalSolve", { diagonals, rhs },
+    { attrs = { T = diagonals:dtype(),
+      partial_pivoting = options.partial_pivoting ~= false,
+      perturb_singular = options.perturb_singular == true } })[1]
+end
+
 function Context:qr(a, full_matrices)
   return self:execute("Qr", { a },
     { attrs = { T = a:dtype(), full_matrices = full_matrices ~= false },
