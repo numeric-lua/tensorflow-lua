@@ -1442,6 +1442,17 @@ function Context:regex_replace(a, pattern, rewrite, replace_global)
     { attrs = { replace_global = replace_global ~= false } })[1]
 end
 
+function Context:regex_full_match(a, pattern)
+  if a:dtype() ~= "string" then
+    error("eager regex_full_match expects a string input", 2)
+  end
+  if type(pattern) ~= "string" then
+    error("eager regex_full_match pattern must be a string", 2)
+  end
+  local pattern_tensor = self:constant(pattern, "string")
+  return self:execute("RegexFullMatch", { a, pattern_tensor })[1]
+end
+
 function Context:string_join(inputs, separator)
   if type(inputs) ~= "table" or #inputs == 0 then
     error("eager string_join expects a non-empty input list", 2)
