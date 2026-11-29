@@ -1189,6 +1189,14 @@ function Context:per_image_standardization(a, epsilon)
   return self:div(centered, denominator)
 end
 
+function Context:check_numerics(a, message)
+  if type(message) ~= "string" then
+    error("eager check_numerics message must be a string", 2)
+  end
+  return self:execute("CheckNumerics", { a },
+    { attrs = { T = a:dtype(), message = { string = message } } })[1]
+end
+
 local function nms_max(context, max_output_size, name)
   if type(max_output_size) ~= "number" or max_output_size % 1 ~= 0 or
       max_output_size < 1 then

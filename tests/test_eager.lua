@@ -393,6 +393,17 @@ test("executes eager per-image standardization", function()
   context:close()
 end)
 
+test("executes eager numeric checks", function()
+  local context = tf.eager.Context.new()
+  local values = context:constant({ 1, 2 })
+  assert_eq(table.concat(context:check_numerics(values, "bad"):totable(), ","),
+    "1,2")
+  assert_error(function()
+    context:check_numerics(context:constant({ 0 / 0, 1 }), "bad numbers")
+  end, "bad numbers")
+  context:close()
+end)
+
 test("executes eager gamma adjustment", function()
   local context = tf.eager.Context.new()
   local values = context:constant({ 1, 4, 9 })

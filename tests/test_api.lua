@@ -111,7 +111,7 @@ test("exposes the public API surface", function()
     "kaiser_window", "bartlett_window", "blackman_window", "gaussian_window",
     "bartlett_hann_window", "bohman_window", "nuttall_window",
     "flat_top_window", "resize_bilinear", "per_image_standardization",
-    "adjust_gamma", "pow",
+    "adjust_gamma", "pow", "check_numerics",
     "resize_nearest_neighbor", "resize_bicubic", "resize_area",
     "crop_and_resize", "central_crop", "pad_to_bounding_box",
     "flip_left_right", "flip_up_down", "transpose_image", "adjust_saturation",
