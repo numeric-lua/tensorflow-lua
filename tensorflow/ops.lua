@@ -297,6 +297,11 @@ function Ops.adjust_hue(graph, images, delta, name, dtype)
   return output
 end
 
+function Ops.transpose_image(graph, images, name, dtype)
+  return Ops.transpose(graph, images, { 0, 2, 1, 3 },
+    name or "transpose_image", dtype)
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)

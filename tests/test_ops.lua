@@ -840,6 +840,21 @@ test("flips image tensors", function()
   session:close()
 end)
 
+test("transposes image height and width", function()
+  local graph = tf.Graph.new()
+  local images = tf.placeholder(graph, "float32", { 1, 2, 3, 1 }, "ti_x")
+  local transposed = tf.image.transpose_image(graph, images, "ti")
+  local session = tf.Session.new(graph)
+  local result = session:run({
+    [images] = { { { { 1 }, { 2 }, { 3 } }, { { 4 }, { 5 }, { 6 } } } },
+  }, { transposed })[1]
+  assert_eq(table.concat(result:shape(), ","), "1,3,2,1")
+  assert_eq(result:totable()[1][1][1][1], 1)
+  assert_eq(result:totable()[1][1][2][1], 4)
+  assert_eq(result:totable()[1][3][1][1], 3)
+  session:close()
+end)
+
 test("adjusts image saturation and hue", function()
   local graph = tf.Graph.new()
   local images = tf.placeholder(graph, "float32", { 1, 1, 1, 3 }, "adj_x")
