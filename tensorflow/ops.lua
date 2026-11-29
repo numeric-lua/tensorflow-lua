@@ -2890,4 +2890,10 @@ function Ops.blackman_window(graph, length, periodic, name)
     name or "blackman_window", "float32")
 end
 
+function Ops.gaussian_window(graph, length, stddev, name)
+  return constant(graph,
+    Signal.window_values("gaussian", length, false, nil, stddev or 0.5),
+    name or "gaussian_window", "float32")
+end
+
 return Ops

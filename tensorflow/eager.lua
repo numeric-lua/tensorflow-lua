@@ -987,6 +987,11 @@ function Context:blackman_window(length, periodic)
     "float32")
 end
 
+function Context:gaussian_window(length, stddev)
+  return self:constant(Signal.window_values("gaussian", length, false, nil,
+    stddev or 0.5), "float32")
+end
+
 local function resize_size(size, label)
   if type(size) ~= "table" or #size ~= 2 then
     error("eager " .. label .. " size must contain height and width", 2)
