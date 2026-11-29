@@ -318,7 +318,7 @@ function Ops.adjust_contrast(graph, images, factor, name, dtype)
   return output
 end
 
-local function nms_common(graph, boxes, scores, max_output_size, name, dtype)
+local function nms_common(graph, boxes, max_output_size, name, dtype)
   if type(max_output_size) ~= "number" or max_output_size % 1 ~= 0 or
       max_output_size < 1 then
     error(name .. " max_output_size must be a positive integer", 3)
@@ -334,8 +334,8 @@ function Ops.non_max_suppression(graph, boxes, scores, max_output_size,
     error("non_max_suppression thresholds must be numbers", 3)
   end
   name = name or "non_max_suppression"
-  local value_dtype, max_op = nms_common(graph, boxes, scores, max_output_size,
-    name, dtype)
+  local value_dtype, max_op = nms_common(graph, boxes, max_output_size, name,
+    dtype)
   local iou_op = constant(graph, iou_threshold, name .. "/iou", value_dtype)
   local score_op = constant(graph, score_threshold, name .. "/score",
     value_dtype)
@@ -366,8 +366,8 @@ function Ops.non_max_suppression_with_scores(graph, boxes, scores,
     end
   end
   name = name or "non_max_suppression_with_scores"
-  local value_dtype, max_op = nms_common(graph, boxes, scores, max_output_size,
-    name, dtype)
+  local value_dtype, max_op = nms_common(graph, boxes, max_output_size, name,
+    dtype)
   local iou_op = constant(graph, iou_threshold, name .. "/iou", value_dtype)
   local score_op = constant(graph, score_threshold, name .. "/score",
     value_dtype)
@@ -397,8 +397,8 @@ function Ops.non_max_suppression_overlaps(graph, overlaps, scores,
     error("non_max_suppression_overlaps thresholds must be numbers", 3)
   end
   name = name or "non_max_suppression_overlaps"
-  local _, max_op = nms_common(graph, overlaps, scores, max_output_size,
-    name, "float32")
+  local _, max_op = nms_common(graph, overlaps, max_output_size, name,
+    "float32")
   local overlap_op = constant(graph, overlap_threshold, name .. "/overlap",
     "float32")
   local score_op = constant(graph, score_threshold, name .. "/score",
