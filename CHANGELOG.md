@@ -20,14 +20,16 @@
   `tf.l2_normalize`, `tf.string_length`, `tf.substr`, `tf.string_to_number`,
   `tf.string_lower`, `tf.string_upper`, `tf.regex_replace`, `tf.string_join`,
   `tf.as_string`, `tf.string_strip`, `tf.string_to_hash_bucket_fast`,
-  `tf.string_to_hash_bucket_strong`, `tf.string_split`, `tf.cross`, `tf.einsum`,
-  `tf.lgamma`, and `tf.digamma`, plus eager equivalents;
+  `tf.string_to_hash_bucket_strong`, `tf.string_format`, `tf.string_split`,
+  `tf.cross`, `tf.einsum`, `tf.lgamma`, `tf.digamma`, `tf.random_poisson`, and
+  `tf.random_gamma`, plus eager equivalents;
 - add `tf.registered_ops` for exporting TensorFlow's serialized OpList;
 - add `rmsprop` `centered` option routing to centered RMSProp;
 - add `tf.train.amsgrad` with momentum, variance, and max-variance state;
 - add `tf.train.nadam` with bias-corrected Nesterov Adam updates;
 - add `tf.train.radam` with rectified Adam updates;
 - add `tf.train.lion` with sign-based momentum updates;
+- add `tf.train.yogi` with adaptive variance updates;
 - add `tf.train.exponential_moving_average` with synced shadow variables and
   update targets;
 - add `tf.train.gradient_accumulation` for accumulator, reset, and averaged
@@ -70,7 +72,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 299 dependency-free tests.
+- 301 dependency-free tests.
 
 ## 2.8.0
 

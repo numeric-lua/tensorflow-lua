@@ -338,7 +338,7 @@ Supplying `momentum`/`nesterov` routes through `tf.train.momentum`.
 
 Builds an optimizer from a case-insensitive name. Supported kinds are `sgd`/
 `gradient_descent`, `adam`, `adamw`, `amsgrad`, `nadam`, `radam`, `lion`,
-`adamax`, `rmsprop`, `centered_rmsprop`, `adagrad`, `adadelta`, `ftrl`,
+`yogi`, `adamax`, `rmsprop`, `centered_rmsprop`, `adagrad`, `adadelta`, `ftrl`,
 `proximal_adagrad`, and `momentum`. Unknown names raise a Lua error.
 
 ### `tf.train.exponential_moving_average(graph, variables, decay[, opts])`
@@ -413,6 +413,14 @@ variable. Options: `learning_rate`/`lr` (default `0.0001`), `beta1` (0.9),
 `beta2` (0.99), and `name`. Returns `targets, gradients, state`; initialize each
 variable and every `state.initializers` entry before training. Weight decay is
 not applied.
+
+### `tf.train.yogi(graph, loss, variables[, opts])`
+
+Adds Yogi adaptive updates with momentum and variance state. Options:
+`learning_rate`/`lr` (default `0.01`), `beta1` (0.9), `beta2` (0.999),
+`epsilon` (1e-3), and `name`. Returns `targets, gradients, state`; initialize
+each variable and every `state.initializers` entry before training. Weight decay
+is not applied.
 
 ### `tf.train.adamw(graph, loss, variables[, opts])`
 
@@ -1059,8 +1067,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `real`, `imag`, `fft`, `ifft`, `string_length`, `substr`, `string_to_number`,
 `string_lower`, `string_upper`, `regex_replace`, `string_join`, `as_string`,
 `string_strip`, `string_to_hash_bucket_fast`,
-`string_to_hash_bucket_strong`, `string_split`, `cross`, `einsum`, `lgamma`,
-`digamma`, `broadcast_to`, `roll`, `zeros`, `ones`, `slice`, `pad`, `tile`,
+`string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
+`einsum`, `lgamma`, `digamma`, `random_poisson`, `random_gamma`,
+`broadcast_to`, `roll`, `zeros`, `ones`, `slice`, `pad`, `tile`,
 `where`, `reverse`, `reverse_sequence`,
 `invert_permutation`, `split`,
 `one_hot`, `equal`/`not_equal`/`greater`/`greater_equal`/`less`/`less_equal`,
@@ -1159,6 +1168,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_strip(graph, x[, name])` | StringStrip |
 | `tf.string_to_hash_bucket_fast(graph, x, num_buckets[, name])` | StringToHashBucketFast |
 | `tf.string_to_hash_bucket_strong(graph, x, num_buckets, key[, name])` | StringToHashBucketStrong |
+| `tf.string_format(graph, template, inputs[, name[, opts]])` | StringFormat |
 | `tf.string_split(graph, x, separator[, skip_empty[, name]])` | StringSplit (indices, values, shape) |
 | `tf.cross(graph, a, b[, name[, dtype]])` | Cross |
 | `tf.einsum(graph, equation, inputs[, name[, dtype]])` | Einsum |
@@ -1166,6 +1176,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.random_uniform(graph, shape[, name[, dtype[, seed]]])` | RandomUniform |
 | `tf.random_normal(graph, shape[, name[, dtype[, seed]]])` | RandomStandardNormal |
 | `tf.random_shuffle(graph, x[, name[, seed]])` | RandomShuffle |
+| `tf.random_poisson(graph, shape, rate[, name[, dtype[, seed]]])` | RandomPoissonV2 |
+| `tf.random_gamma(graph, shape, alpha[, name[, dtype[, seed]]])` | RandomGamma |
 | `tf.cumsum(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumsum |
 | `tf.cumprod(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumprod |
 | `tf.real(graph, x[, name[, out_dtype]])` | Real |
