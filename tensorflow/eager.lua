@@ -970,6 +970,49 @@ function Context:crop_and_resize(image, boxes, box_ind, crop_size, options)
       extrapolation_value = { float = extrapolation } } })[1]
 end
 
+local function image_shape4(a, label)
+  local shape = a:shape()
+  if #shape ~= 4 or shape[2] <= 0 or shape[3] <= 0 then
+    error("eager " .. label ..
+      " expects a 4-D image with static height and width", 2)
+  end
+  return shape
+end
+
+function Context:central_crop(a, fraction)
+  if type(fraction) ~= "number" or fraction <= 0 or fraction > 1 then
+    error("eager central_crop fraction must be greater than 0 and at most 1",
+      2)
+  end
+  local shape = image_shape4(a, "central_crop")
+  local crop_height = math.max(1, math.floor(shape[2] * fraction))
+  local crop_width = math.max(1, math.floor(shape[3] * fraction))
+  local top = math.floor((shape[2] - crop_height) / 2)
+  local left = math.floor((shape[3] - crop_width) / 2)
+  return self:slice(a, { 0, top, left, 0 },
+    { -1, crop_height, crop_width, -1 })
+end
+
+function Context:pad_to_bounding_box(a, top, left, target_height, target_width)
+  for label, value in pairs({ top = top, left = left,
+      target_height = target_height, target_width = target_width }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 0 then
+      error("eager pad_to_bounding_box " .. label ..
+        " must be a non-negative integer", 2)
+    end
+  end
+  local shape = image_shape4(a, "pad_to_bounding_box")
+  if target_height < shape[2] + top or target_width < shape[3] + left then
+    error("eager pad_to_bounding_box target is smaller than the image", 2)
+  end
+  return self:pad(a, {
+    { 0, 0 },
+    { top, target_height - shape[2] - top },
+    { left, target_width - shape[3] - left },
+    { 0, 0 },
+  }, "CONSTANT")
+end
+
 function Context:matrix_band_part(a, num_lower, num_upper)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("eager matrix_band_part num_lower must be an integer >= -1", 2)

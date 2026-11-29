@@ -334,6 +334,18 @@ test("executes eager image resizing", function()
   assert_eq(nearest:totable()[1][4][4][1], 4)
   assert_true(math.abs(bicubic:totable()[1][1][1][1] - 1) < 1e-5)
   assert_true(math.abs(area:totable()[1][4][4][1] - 4) < 1e-5)
+  local grid = context:constant({ {
+    { { 1 }, { 2 }, { 3 }, { 4 } },
+    { { 5 }, { 6 }, { 7 }, { 8 } },
+    { { 9 }, { 10 }, { 11 }, { 12 } },
+    { { 13 }, { 14 }, { 15 }, { 16 } },
+  } })
+  local center = context:central_crop(grid, 0.5)
+  assert_eq(table.concat(center:shape(), ","), "1,2,2,1")
+  assert_eq(center:totable()[1][1][1][1], 6)
+  local padded = context:pad_to_bounding_box(images, 1, 1, 3, 3)
+  assert_eq(table.concat(padded:shape(), ","), "1,3,3,1")
+  assert_eq(padded:totable()[1][2][2][1], 1)
   assert_error(function() context:resize_bilinear(images, { 0, 4 }) end,
     "positive")
   context:close()
