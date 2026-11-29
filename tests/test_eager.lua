@@ -793,6 +793,11 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
   local two = context:constant(2)
   local half = context:constant(0.5)
   assert_true(math.abs(context:erfinv(zero):totable()) < 1e-6)
+  local bessel_input = context:constant({ 0, 1 })
+  assert_true(math.abs(
+    context:bessel_i0(bessel_input):totable()[2] - 1.2660658) < 1e-5)
+  assert_true(math.abs(
+    context:bessel_i1(bessel_input):totable()[2] - 0.5651591) < 1e-5)
   assert_true(math.abs(context:zeta(two, one):totable() - math.pi ^ 2 / 6) <
     1e-4)
   assert_true(math.abs(context:betainc(one, one, half):totable() - 0.5) <

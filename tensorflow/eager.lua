@@ -1409,6 +1409,14 @@ function Context:erfinv(a)
   return unary(self, "Erfinv", a)
 end
 
+function Context:bessel_i0(a)
+  return unary(self, "BesselI0", a)
+end
+
+function Context:bessel_i1(a)
+  return unary(self, "BesselI1", a)
+end
+
 local function binary_special(context, op_type, a, b)
   return context:execute(op_type, { a, b },
     { attrs = { T = a:dtype() } })[1]
