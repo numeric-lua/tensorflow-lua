@@ -2036,6 +2036,37 @@ function Context:sparse_segment_sqrt_n(data, indices, segment_ids)
     segment_ids)
 end
 
+local function sparse_segment_num(context, op_type, data, indices,
+    segment_ids, num_segments)
+  if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
+      num_segments < 1 then
+    error("eager " .. op_type:lower() ..
+      " num_segments must be a positive integer", 2)
+  end
+  return context:execute(op_type, {
+    data, indices, segment_ids, context:constant(num_segments, "int32"),
+  }, { attrs = { T = data:dtype(), Tidx = indices:dtype(),
+    Tsegmentids = segment_ids:dtype(), Tnumsegments = "int32" } })[1]
+end
+
+function Context:sparse_segment_sum_with_num_segments(data, indices,
+    segment_ids, num_segments)
+  return sparse_segment_num(self, "SparseSegmentSumWithNumSegments", data,
+    indices, segment_ids, num_segments)
+end
+
+function Context:sparse_segment_mean_with_num_segments(data, indices,
+    segment_ids, num_segments)
+  return sparse_segment_num(self, "SparseSegmentMeanWithNumSegments", data,
+    indices, segment_ids, num_segments)
+end
+
+function Context:sparse_segment_sqrt_n_with_num_segments(data, indices,
+    segment_ids, num_segments)
+  return sparse_segment_num(self, "SparseSegmentSqrtNWithNumSegments", data,
+    indices, segment_ids, num_segments)
+end
+
 local function unsorted_segment_reduction(context, op_type, data, segment_ids,
     num_segments)
   if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
