@@ -415,6 +415,10 @@ test("measures, slices, and parses strings", function()
   local split = tf.string_split(graph, split_values, "-", true, "str_split")
   local strong = tf.string_to_hash_bucket_strong(graph, hash_values, 10,
     { 1, 2 }, "str_strong")
+  local format = tf.string_format(graph, "%d + %d", {
+    tf.constant(graph, 3, "str_format_a", "int32"),
+    tf.constant(graph, 4, "str_format_b", "int32"),
+  }, "str_format")
   local session = tf.Session.new(graph)
   local result = session:run({
     [text] = { "abc", "hello" },
@@ -424,7 +428,7 @@ test("measures, slices, and parses strings", function()
     [hash_values] = { "a", "b", "a" },
     [split_values] = { "a-b", "c" },
   }, { lengths, slice, parsed, lower, upper, replaced, joined, formatted,
-    stripped, buckets, split[1], split[2], split[3], strong })
+    stripped, buckets, split[1], split[2], split[3], strong, format })
   assert_eq(table.concat(result[1]:totable(), ","), "3,5")
   assert_eq(result[2]:totable()[1], "bc")
   assert_eq(result[2]:totable()[2], "el")
@@ -448,6 +452,7 @@ test("measures, slices, and parses strings", function()
   assert_eq(strong_values[1], strong_values[3])
   assert_true(strong_values[1] >= 0 and strong_values[1] < 10,
     tostring(strong_values[1]))
+  assert_eq(result[15]:totable(), "3 + 4")
   assert_error(function()
     tf.string_length(graph, tf.constant(graph, 1, "str_bad"), "str_bad")
   end, "string input")

@@ -1773,6 +1773,33 @@ function Ops.string_join(graph, inputs, separator, name)
   return output
 end
 
+function Ops.string_format(graph, template, inputs, name, options)
+  options = options or {}
+  if type(template) ~= "string" then
+    error("string_format template must be a string", 3)
+  end
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error("string_format expects a non-empty input list", 3)
+  end
+  local placeholder = options.placeholder or "%d"
+  local summarize = options.summarize or 3
+  if type(placeholder) ~= "string" then
+    error("string_format placeholder must be a string", 3)
+  end
+  if type(summarize) ~= "number" or summarize % 1 ~= 0 or summarize < 0 then
+    error("string_format summarize must be a non-negative integer", 3)
+  end
+  name = name or "string_format"
+  local desc = graph:new_operation("StringFormat", name)
+  desc:add_inputs(inputs)
+  desc:set_string("template", template)
+  desc:set_string("placeholder", placeholder)
+  desc:set_int("summarize", summarize)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 function Ops.string_split(graph, input, separator, skip_empty, name)
   if string_dtype(input) ~= "string" then
     error("string_split expects a string input", 3)
