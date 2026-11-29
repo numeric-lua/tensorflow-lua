@@ -1519,6 +1519,10 @@ function Context:xdivy(a, b)
   return binary_special(self, "Xdivy", a, b)
 end
 
+function Context:xlog1py(a, b)
+  return binary_special(self, "Xlog1py", a, b)
+end
+
 function Context:betainc(a, b, x)
   return self:execute("Betainc", { a, b, x },
     { attrs = { T = a:dtype() } })[1]
