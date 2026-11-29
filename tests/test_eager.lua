@@ -798,6 +798,11 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
     context:bessel_i0(bessel_input):totable()[2] - 1.2660658) < 1e-5)
   assert_true(math.abs(
     context:bessel_i1(bessel_input):totable()[2] - 0.5651591) < 1e-5)
+  assert_true(math.abs(context:bessel_j0(bessel_input):totable()[2] -
+    0.7651977) < 1e-5)
+  assert_true(math.abs(
+    context:bessel_y0(context:constant({ 1 })):totable()[1] - 0.08825696) <
+    1e-5)
   assert_true(math.abs(context:zeta(two, one):totable() - math.pi ^ 2 / 6) <
     1e-4)
   assert_true(math.abs(context:betainc(one, one, half):totable() - 0.5) <
