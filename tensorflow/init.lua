@@ -191,6 +191,9 @@ tf.image = {
   adjust_hue = Ops.adjust_hue,
   adjust_contrast = Ops.adjust_contrast,
   transpose_image = Ops.transpose_image,
+  non_max_suppression = Ops.non_max_suppression,
+  non_max_suppression_with_scores = Ops.non_max_suppression_with_scores,
+  non_max_suppression_overlaps = Ops.non_max_suppression_overlaps,
 }
 
 tf.eager = Eager

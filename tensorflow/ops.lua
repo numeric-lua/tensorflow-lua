@@ -318,6 +318,102 @@ function Ops.adjust_contrast(graph, images, factor, name, dtype)
   return output
 end
 
+local function nms_common(graph, boxes, scores, max_output_size, name, dtype)
+  if type(max_output_size) ~= "number" or max_output_size % 1 ~= 0 or
+      max_output_size < 1 then
+    error(name .. " max_output_size must be a positive integer", 3)
+  end
+  local value_dtype = input_dtype(boxes, dtype)
+  local max_op = constant(graph, max_output_size, name .. "/max", "int32")
+  return value_dtype, max_op
+end
+
+function Ops.non_max_suppression(graph, boxes, scores, max_output_size,
+    iou_threshold, score_threshold, name, dtype, pad_to_max_output_size)
+  if type(iou_threshold) ~= "number" or type(score_threshold) ~= "number" then
+    error("non_max_suppression thresholds must be numbers", 3)
+  end
+  name = name or "non_max_suppression"
+  local value_dtype, max_op = nms_common(graph, boxes, scores, max_output_size,
+    name, dtype)
+  local iou_op = constant(graph, iou_threshold, name .. "/iou", value_dtype)
+  local score_op = constant(graph, score_threshold, name .. "/score",
+    value_dtype)
+  local desc = graph:new_operation("NonMaxSuppressionV4", name)
+  desc:add_input(boxes)
+  desc:add_input(scores)
+  desc:add_input(max_op)
+  desc:add_input(iou_op)
+  desc:add_input(score_op)
+  desc:set_type("T", value_dtype)
+  desc:set_type("T_threshold", value_dtype)
+  desc:set_bool("pad_to_max_output_size", pad_to_max_output_size == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int32" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "int32" },
+  }
+end
+
+function Ops.non_max_suppression_with_scores(graph, boxes, scores,
+    max_output_size, iou_threshold, score_threshold, soft_nms_sigma, name,
+    dtype, pad_to_max_output_size)
+  for label, value in pairs({ iou_threshold = iou_threshold,
+      score_threshold = score_threshold, soft_nms_sigma = soft_nms_sigma }) do
+    if type(value) ~= "number" then
+      error("non_max_suppression_with_scores " .. label ..
+        " must be a number", 3)
+    end
+  end
+  name = name or "non_max_suppression_with_scores"
+  local value_dtype, max_op = nms_common(graph, boxes, scores, max_output_size,
+    name, dtype)
+  local iou_op = constant(graph, iou_threshold, name .. "/iou", value_dtype)
+  local score_op = constant(graph, score_threshold, name .. "/score",
+    value_dtype)
+  local sigma_op = constant(graph, soft_nms_sigma, name .. "/sigma",
+    value_dtype)
+  local desc = graph:new_operation("NonMaxSuppressionV5", name)
+  desc:add_input(boxes)
+  desc:add_input(scores)
+  desc:add_input(max_op)
+  desc:add_input(iou_op)
+  desc:add_input(score_op)
+  desc:add_input(sigma_op)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("pad_to_max_output_size", pad_to_max_output_size == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int32" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int32" },
+  }
+end
+
+function Ops.non_max_suppression_overlaps(graph, overlaps, scores,
+    max_output_size, overlap_threshold, score_threshold, name)
+  if type(overlap_threshold) ~= "number" or
+      type(score_threshold) ~= "number" then
+    error("non_max_suppression_overlaps thresholds must be numbers", 3)
+  end
+  name = name or "non_max_suppression_overlaps"
+  local _, max_op = nms_common(graph, overlaps, scores, max_output_size,
+    name, "float32")
+  local overlap_op = constant(graph, overlap_threshold, name .. "/overlap",
+    "float32")
+  local score_op = constant(graph, score_threshold, name .. "/score",
+    "float32")
+  local desc = graph:new_operation("NonMaxSuppressionWithOverlaps", name)
+  desc:add_input(overlaps)
+  desc:add_input(scores)
+  desc:add_input(max_op)
+  desc:add_input(overlap_op)
+  desc:add_input(score_op)
+  local result = desc:finish()
+  return { oper = result.oper, index = 0, name = name .. ":0",
+    dtype = "int32" }
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)

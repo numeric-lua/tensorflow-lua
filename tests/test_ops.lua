@@ -889,6 +889,43 @@ test("adjusts image saturation, hue, and contrast", function()
   session:close()
 end)
 
+test("suppresses overlapping image boxes", function()
+  local graph = tf.Graph.new()
+  local boxes = tf.constant(graph, {
+    { 0, 0, 1, 1 },
+    { 0, 0, 1, 0.9 },
+    { 0, 2, 1, 3 },
+  }, "nms_boxes", "float32")
+  local scores = tf.constant(graph, { 0.9, 0.8, 0.7 }, "nms_scores_in",
+    "float32")
+  local selected = tf.image.non_max_suppression(graph, boxes, scores, 2, 0.5,
+    0, "nms")
+  local scored = tf.image.non_max_suppression_with_scores(graph, boxes, scores,
+    2, 0.5, 0, 0, "nms_scores")
+  local overlaps = tf.constant(graph, {
+    { 1, 0.9, 0 },
+    { 0.9, 1, 0 },
+    { 0, 0, 1 },
+  }, "nms_overlaps_in", "float32")
+  local overlap_selected = tf.image.non_max_suppression_overlaps(graph,
+    overlaps, scores, 2, 0.5, 0, "nms_overlaps")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { selected[1], selected[2], scored[1],
+    scored[2], scored[3], overlap_selected })
+  assert_eq(table.concat(result[1]:totable(), ","), "0,2")
+  assert_eq(result[2]:totable(), 2)
+  assert_eq(table.concat(result[3]:totable(), ","), "0,2")
+  local selected_scores = result[4]:totable()
+  assert_true(math.abs(selected_scores[1] - 0.9) < 1e-5)
+  assert_true(math.abs(selected_scores[2] - 0.7) < 1e-5)
+  assert_eq(result[5]:totable(), 2)
+  assert_eq(table.concat(result[6]:totable(), ","), "0,2")
+  assert_error(function()
+    tf.image.non_max_suppression(graph, boxes, scores, 0, 0.5, 0, "nms_bad")
+  end, "positive")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
