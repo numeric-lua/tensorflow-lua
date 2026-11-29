@@ -1280,6 +1280,10 @@ function Context:matrix_inverse(a, adjoint)
     { attrs = { T = a:dtype(), adjoint = adjoint == true } })[1]
 end
 
+function Context:matrix_square_root(a)
+  return unary(self, "MatrixSquareRoot", a)
+end
+
 function Context:matrix_determinant(a)
   return unary(self, "MatrixDeterminant", a)
 end

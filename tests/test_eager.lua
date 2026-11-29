@@ -257,6 +257,10 @@ test("executes eager linear algebra and zero/one constructors", function()
   assert_true(math.abs(inverse:totable()[2][2] - 0.4) < 1e-5)
   local determinant = context:matrix_determinant(matrix)
   assert_true(math.abs(determinant:totable() - 10) < 1e-5)
+  local root = context:matrix_square_root(
+    context:constant({ { 4, 0 }, { 0, 9 } })):totable()
+  assert_true(math.abs(root[1][1] - 2) < 1e-5)
+  assert_true(math.abs(root[2][2] - 3) < 1e-5)
   local logdet_pair = context:log_matrix_determinant(matrix)
   assert_true(math.abs(logdet_pair[1]:totable() - 1) < 1e-5)
   assert_true(math.abs(
