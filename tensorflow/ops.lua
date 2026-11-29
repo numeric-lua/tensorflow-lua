@@ -906,6 +906,68 @@ function Ops.random_normal(graph, shape, name, dtype, seed)
   return random_tensor(graph, "RandomStandardNormal", shape, name, dtype, seed)
 end
 
+local function stateless_random(graph, op_type, shape, seed, name, dtype,
+    mean, stddev)
+  if type(shape) ~= "table" or #shape == 0 then
+    error(op_type:lower() .. " expects a non-empty shape table", 3)
+  end
+  for i, dimension in ipairs(shape) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 0 then
+      error(op_type:lower() ..
+        " dimensions must be non-negative integers (index " ..
+        tostring(i) .. ")", 3)
+    end
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error(op_type:lower() .. " seed must contain two integers", 3)
+  end
+  for i, value in ipairs(seed) do
+    if type(value) ~= "number" or value % 1 ~= 0 then
+      error(op_type:lower() .. " seed values must be integers (index " ..
+        tostring(i) .. ")", 3)
+    end
+  end
+  local value_dtype = dtype_name(dtype or "float32")
+  if value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error(op_type:lower() .. " dtype must be float32 or float64", 3)
+  end
+  name = name or op_type:lower()
+  local shape_op = constant(graph, shape, name .. "/shape", "int32")
+  local seed_op = constant(graph, seed, name .. "/seed", "int32")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(shape_op)
+  desc:add_input(seed_op)
+  desc:set_type("dtype", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  if mean ~= nil or stddev ~= nil then
+    mean = mean or 0
+    stddev = stddev or 1
+    if type(mean) ~= "number" or type(stddev) ~= "number" then
+      error(op_type:lower() .. " mean and stddev must be numbers", 3)
+    end
+    if mean ~= 0 or stddev ~= 1 then
+      local mean_op = constant(graph, mean, name .. "/mean", value_dtype)
+      local stddev_op = constant(graph, stddev, name .. "/stddev", value_dtype)
+      local tf = require("tensorflow")
+      output = tf.add(graph, tf.mul(graph, output, stddev_op,
+        name .. "/scaled", value_dtype), mean_op, name .. "/shifted",
+        value_dtype)
+    end
+  end
+  return output
+end
+
+function Ops.stateless_uniform(graph, shape, seed, name, dtype)
+  return stateless_random(graph, "StatelessRandomUniform", shape, seed, name,
+    dtype)
+end
+
+function Ops.stateless_normal(graph, shape, seed, name, dtype, mean, stddev)
+  return stateless_random(graph, "StatelessRandomNormal", shape, seed, name,
+    dtype, mean, stddev)
+end
+
 local function cumulative(graph, op_type, input, axis, name, dtype, exclusive,
     reverse)
   axis = axis or 0
