@@ -309,6 +309,23 @@ test("executes eager cholesky, triangular solve, QR, and bincount", function()
   context:close()
 end)
 
+test("executes eager sorted segment reductions", function()
+  local context = tf.eager.Context.new()
+  local data = context:constant({ 1, 2, 3, 4 })
+  local ids = context:constant({ 0, 0, 1, 1 }, "int32")
+  assert_eq(table.concat(context:segment_sum(data, ids):totable(), ","),
+    "3,7")
+  assert_eq(table.concat(context:segment_mean(data, ids):totable(), ","),
+    "1.5,3.5")
+  assert_eq(table.concat(context:segment_min(data, ids):totable(), ","),
+    "1,3")
+  assert_eq(table.concat(context:segment_max(data, ids):totable(), ","),
+    "2,4")
+  assert_eq(table.concat(context:segment_prod(data, ids):totable(), ","),
+    "2,12")
+  context:close()
+end)
+
 test("executes eager image resizing", function()
   local context = tf.eager.Context.new()
   local images = context:constant({ { { { 1 }, { 2 } }, { { 3 }, { 4 } } } })

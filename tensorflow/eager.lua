@@ -1744,6 +1744,31 @@ function Context:bincount(values, size, weights, dtype)
     { attrs = { T = weight_tensor:dtype() } })[1]
 end
 
+local function segment_reduction(context, op_type, data, segment_ids)
+  return context:execute(op_type, { data, segment_ids },
+    { attrs = { T = data:dtype(), Tindices = segment_ids:dtype() } })[1]
+end
+
+function Context:segment_sum(data, segment_ids)
+  return segment_reduction(self, "SegmentSum", data, segment_ids)
+end
+
+function Context:segment_mean(data, segment_ids)
+  return segment_reduction(self, "SegmentMean", data, segment_ids)
+end
+
+function Context:segment_min(data, segment_ids)
+  return segment_reduction(self, "SegmentMin", data, segment_ids)
+end
+
+function Context:segment_max(data, segment_ids)
+  return segment_reduction(self, "SegmentMax", data, segment_ids)
+end
+
+function Context:segment_prod(data, segment_ids)
+  return segment_reduction(self, "SegmentProd", data, segment_ids)
+end
+
 local function string_unit(unit)
   unit = unit or "BYTE"
   if unit ~= "BYTE" and unit ~= "UTF8_CHAR" then

@@ -118,6 +118,8 @@ test("exposes the public API surface", function()
     "cholesky", "matrix_triangular_solve", "qr", "self_adjoint_eig", "svd",
     "random_uniform", "random_normal", "random_shuffle", "random_poisson",
     "random_gamma", "stateless_uniform", "stateless_normal", "bincount",
+    "segment_sum", "segment_mean", "segment_min", "segment_max",
+    "segment_prod",
     "string_length", "substr", "string_to_number", "string_lower",
     "string_upper", "regex_replace", "regex_full_match", "string_join",
     "as_string",
