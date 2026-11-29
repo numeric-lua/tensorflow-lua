@@ -1284,6 +1284,13 @@ function Context:matrix_square_root(a)
   return unary(self, "MatrixSquareRoot", a)
 end
 
+function Context:matrix_logarithm(a)
+  if a:dtype() ~= "complex64" and a:dtype() ~= "complex128" then
+    error("eager matrix_logarithm expects complex64 or complex128 input", 2)
+  end
+  return unary(self, "MatrixLogarithm", a)
+end
+
 function Context:matrix_determinant(a)
   return unary(self, "MatrixDeterminant", a)
 end
