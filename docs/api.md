@@ -401,17 +401,17 @@ This implementation does not apply bias correction or weight decay.
 
 Adds bias-corrected Nesterov Adam updates with momentum and variance state.
 Options: `learning_rate`/`lr` (default `0.001`), `beta1` (0.9), `beta2`
-(0.999), `epsilon` (1e-8), and `name`. Returns `targets, gradients, state`;
-initialize each variable and every `state.initializers` entry before training.
-Weight decay is not applied.
+(0.999), `epsilon` (1e-8), `weight_decay`/`wd`, and `name`. Returns
+`targets, gradients, state`; initialize each variable and every
+`state.initializers` entry before training.
 
 ### `tf.train.radam(graph, loss, variables[, opts])`
 
 Adds rectified Adam updates with bias-corrected momentum/variance and adaptive
 rectification. Options: `learning_rate`/`lr` (default `0.001`), `beta1` (0.9),
-`beta2` (0.999), `epsilon` (1e-8), and `name`. Returns
+`beta2` (0.999), `epsilon` (1e-8), `weight_decay`/`wd`, and `name`. Returns
 `targets, gradients, state`; initialize each variable and every
-`state.initializers` entry before training. Weight decay is not applied.
+`state.initializers` entry before training.
 
 ### `tf.train.lion(graph, loss, variables[, opts])`
 
@@ -1074,7 +1074,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
 `irfft`, `fftshift`, `ifftshift`, `sort`, `argsort`, `resize_bilinear`,
-`resize_nearest_neighbor`, `string_length`, `substr`, `string_to_number`,
+`resize_nearest_neighbor`, `resize_bicubic`, `resize_area`, `crop_and_resize`,
+`string_length`, `substr`, `string_to_number`,
 `string_lower`, `string_upper`, `regex_replace`, `regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
@@ -1210,6 +1211,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.roll(graph, x, shift, axis[, name[, dtype]])` | Roll |
 | `tf.image.resize_bilinear(graph, images, size[, name[, dtype[, opts]]])` | ResizeBilinear |
 | `tf.image.resize_nearest_neighbor(graph, images, size[, name[, dtype[, opts]]])` | ResizeNearestNeighbor |
+| `tf.image.resize_bicubic(graph, images, size[, name[, dtype[, opts]]])` | ResizeBicubic |
+| `tf.image.resize_area(graph, images, size[, name[, dtype[, opts]]])` | ResizeArea |
+| `tf.image.crop_and_resize(graph, images, boxes, box_ind, crop_size[, name[, dtype[, opts]]])` | CropAndResize |
 | `tf.reduce_mean(graph, x, axes[, name[, dtype[, keep_dims]]])` | Mean |
 | `tf.reduce_sum`, `tf.reduce_max`, `tf.reduce_min` | Sum/Max/Min reductions |
 | `tf.reduce_prod(graph, x, axes[, name[, dtype[, keep_dims]]])` | Prod |
