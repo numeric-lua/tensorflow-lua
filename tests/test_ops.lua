@@ -1603,6 +1603,29 @@ test("draws bounding boxes", function()
   session:close()
 end)
 
+test("crops images to bounding boxes", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, {
+    {
+      { { 1 }, { 2 }, { 3 } },
+      { { 4 }, { 5 }, { 6 } },
+      { { 7 }, { 8 }, { 9 } },
+    },
+  }, "crop_box_x", "float32")
+  local cropped = tf.image.crop_to_bounding_box(graph, image, 1, 1, 2, 2,
+    "crop_box")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { cropped })[1]:totable()[1]
+  assert_eq(result[1][1][1], 5)
+  assert_eq(result[1][2][1], 6)
+  assert_eq(result[2][1][1], 8)
+  assert_eq(result[2][2][1], 9)
+  assert_error(function()
+    tf.image.crop_to_bounding_box(graph, image, 2, 2, 2, 2, "crop_bad")
+  end, "exceeds")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

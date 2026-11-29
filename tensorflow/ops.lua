@@ -443,6 +443,30 @@ function Ops.draw_bounding_boxes(graph, images, boxes, name, dtype)
   return output
 end
 
+function Ops.crop_to_bounding_box(graph, images, offset_height, offset_width,
+    target_height, target_width, name, dtype)
+  for label, value in pairs({ offset_height = offset_height,
+      offset_width = offset_width, target_height = target_height,
+      target_width = target_width }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or
+        (label:find("target") and value < 1) or
+        (label:find("offset") and value < 0) then
+      error("crop_to_bounding_box " .. label .. " is invalid", 3)
+    end
+  end
+  name = name or "crop_to_bounding_box"
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("crop_to_bounding_box expects a 4-D image tensor", 3)
+  end
+  if offset_height + target_height > shape[2] or
+      offset_width + target_width > shape[3] then
+    error("crop_to_bounding_box target exceeds the image bounds", 3)
+  end
+  return Ops.slice(graph, images, { 0, offset_height, offset_width, 0 },
+    { -1, target_height, target_width, -1 }, name, dtype)
+end
+
 function Ops.rgb_to_grayscale(graph, images, name, dtype)
   name = name or "rgb_to_grayscale"
   local value_dtype = input_dtype(images, dtype)

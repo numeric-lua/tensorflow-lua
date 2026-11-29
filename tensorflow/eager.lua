@@ -1245,6 +1245,26 @@ function Context:pad_to_bounding_box(a, top, left, target_height, target_width)
   }, "CONSTANT")
 end
 
+function Context:crop_to_bounding_box(a, offset_height, offset_width,
+    target_height, target_width)
+  for label, value in pairs({ offset_height = offset_height,
+      offset_width = offset_width, target_height = target_height,
+      target_width = target_width }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or
+        (label:find("target") and value < 1) or
+        (label:find("offset") and value < 0) then
+      error("eager crop_to_bounding_box " .. label .. " is invalid", 2)
+    end
+  end
+  local shape = image_shape4(a, "crop_to_bounding_box")
+  if offset_height + target_height > shape[2] or
+      offset_width + target_width > shape[3] then
+    error("eager crop_to_bounding_box target exceeds bounds", 2)
+  end
+  return self:slice(a, { 0, offset_height, offset_width, 0 },
+    { -1, target_height, target_width, -1 })
+end
+
 function Context:flip_left_right(a)
   return self:reverse(a, { 2 })
 end

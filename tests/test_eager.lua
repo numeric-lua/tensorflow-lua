@@ -539,6 +539,8 @@ test("executes eager image resizing", function()
     context:constant({ { { { 1, 1, 1 } } } }),
     context:constant({ { { 0, 0, 1, 1 } } }))
   assert_eq(table.concat(boxed:shape(), ","), "1,1,1,3")
+  local cropped = context:crop_to_bounding_box(images, 0, 0, 1, 1)
+  assert_eq(table.concat(cropped:shape(), ","), "1,1,1,1")
   assert_error(function() context:adjust_saturation(pixel, "high") end,
     "number")
   assert_error(function() context:resize_bilinear(images, { 0, 4 }) end,

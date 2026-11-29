@@ -203,6 +203,7 @@ tf.image = {
   extract_image_patches = Ops.extract_image_patches,
   extract_glimpse = Ops.extract_glimpse,
   draw_bounding_boxes = Ops.draw_bounding_boxes,
+  crop_to_bounding_box = Ops.crop_to_bounding_box,
   rgb_to_grayscale = Ops.rgb_to_grayscale,
   grayscale_to_rgb = Ops.grayscale_to_rgb,
 }
