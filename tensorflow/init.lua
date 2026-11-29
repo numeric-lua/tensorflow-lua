@@ -187,6 +187,8 @@ tf.image = {
   pad_to_bounding_box = Ops.pad_to_bounding_box,
   flip_left_right = Ops.flip_left_right,
   flip_up_down = Ops.flip_up_down,
+  adjust_saturation = Ops.adjust_saturation,
+  adjust_hue = Ops.adjust_hue,
 }
 
 tf.eager = Eager

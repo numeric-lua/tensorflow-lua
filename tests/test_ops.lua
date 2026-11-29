@@ -840,6 +840,33 @@ test("flips image tensors", function()
   session:close()
 end)
 
+test("adjusts image saturation and hue", function()
+  local graph = tf.Graph.new()
+  local images = tf.placeholder(graph, "float32", { 1, 1, 1, 3 }, "adj_x")
+  local gray = tf.image.adjust_saturation(graph, images, 0, "sat_gray")
+  local saturated = tf.image.adjust_saturation(graph, images, 1, "sat_one")
+  local same_hue = tf.image.adjust_hue(graph, images, 0, "hue_zero")
+  local shifted_hue = tf.image.adjust_hue(graph, images, 0.5, "hue_half")
+  local session = tf.Session.new(graph)
+  local result = session:run({ [images] = { { { { 0.5, 0.2, 0.1 } } } } },
+    { gray, saturated, same_hue, shifted_hue })
+  local gray_values = result[1]:totable()[1][1][1]
+  assert_true(math.abs(gray_values[1] - gray_values[2]) < 1e-5)
+  assert_true(math.abs(gray_values[2] - gray_values[3]) < 1e-5)
+  local saturated_values = result[2]:totable()[1][1][1]
+  assert_true(math.abs(saturated_values[1] - 0.5) < 1e-5)
+  assert_true(math.abs(saturated_values[2] - 0.2) < 1e-5)
+  local same_values = result[3]:totable()[1][1][1]
+  assert_true(math.abs(same_values[1] - 0.5) < 1e-5)
+  local shifted_values = result[4]:totable()[1][1][1]
+  assert_true(math.abs(shifted_values[1] - 0.5) > 1e-3,
+    tostring(shifted_values[1]))
+  assert_error(function()
+    tf.image.adjust_saturation(graph, images, "high", "sat_bad")
+  end, "number")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
