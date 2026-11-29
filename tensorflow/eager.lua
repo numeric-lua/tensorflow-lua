@@ -649,6 +649,11 @@ function Context:extract_glimpse(image, size, offsets, options)
     noise = { string = noise } } })[1]
 end
 
+function Context:draw_bounding_boxes(images, boxes)
+  return self:execute("DrawBoundingBoxes", { images, boxes },
+    { attrs = { T = images:dtype() } })[1]
+end
+
 function Context:rgb_to_grayscale(a)
   local weights = self:constant({ 0.2989, 0.587, 0.114 }, a:dtype())
   return self:reduce_sum(self:mul(a, weights), { -1 }, true)
