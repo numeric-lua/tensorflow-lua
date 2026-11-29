@@ -2191,6 +2191,31 @@ function Ops.top_k(graph, input, k, name, dtype, sorted)
   }
 end
 
+local function sorted_top_k(graph, input, length, name, dtype, descending)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 1 then
+    error("sort length must be a positive integer", 3)
+  end
+  local outputs = Ops.top_k(graph, input, length, name .. "/top_k", dtype, true)
+  local values, indices = outputs[1], outputs[2]
+  if descending ~= true then
+    values = Ops.reverse(graph, values, { 0 }, name .. "/values", dtype)
+    indices = Ops.reverse(graph, indices, { 0 }, name .. "/indices")
+    indices.dtype = "int32"
+  end
+  return values, indices
+end
+
+function Ops.sort(graph, input, length, name, dtype, descending)
+  return (sorted_top_k(graph, input, length, name or "sort", dtype,
+    descending))
+end
+
+function Ops.argsort(graph, input, length, name, dtype, descending)
+  local _, indices = sorted_top_k(graph, input, length, name or "argsort",
+    dtype, descending)
+  return indices
+end
+
 function Ops.in_top_k(graph, predictions, targets, k, name, targets_dtype)
   if type(k) ~= "number" or k % 1 ~= 0 or k < 1 then
     error("in_top_k expects a positive integer k", 3)

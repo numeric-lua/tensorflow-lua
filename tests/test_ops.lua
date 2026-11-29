@@ -69,6 +69,26 @@ test("finds top-k values and in-top-k targets", function()
   session:close()
 end)
 
+test("sorts values and indices", function()
+  local graph = tf.Graph.new()
+  local input = tf.placeholder(graph, "float32", { 4 }, "sort_x")
+  local ascending = tf.sort(graph, input, 4, "sort_asc")
+  local ascending_indices = tf.argsort(graph, input, 4, "argsort_asc")
+  local descending = tf.sort(graph, input, 4, "sort_desc", nil, true)
+  local descending_indices = tf.argsort(graph, input, 4, "argsort_desc", nil,
+    true)
+  local session = tf.Session.new(graph)
+  local result = session:run({ [input] = { 3, 1, 4, 2 } }, { ascending,
+    ascending_indices, descending, descending_indices })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,2,3,4")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,3,0,2")
+  assert_eq(table.concat(result[3]:totable(), ","), "4,3,2,1")
+  assert_eq(table.concat(result[4]:totable(), ","), "2,0,3,1")
+  assert_error(function() tf.sort(graph, input, 0, "sort_bad") end,
+    "positive")
+  session:close()
+end)
+
 test("batches matrix multiplication and log-softmax", function()
   local graph = tf.Graph.new()
   local a = tf.placeholder(graph, "float32", { 2, 2, 3 }, "bmm_a")
