@@ -1363,6 +1363,34 @@ function Context:string_join(inputs, separator)
   })[1]
 end
 
+function Context:string_format(template, inputs, options)
+  options = options or {}
+  if type(template) ~= "string" then
+    error("eager string_format template must be a string", 2)
+  end
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error("eager string_format expects a non-empty input list", 2)
+  end
+  for i, input in ipairs(inputs) do
+    if getmetatable(input) ~= ETensor then
+      error("eager string_format input " .. i .. " must be a tensor", 2)
+    end
+  end
+  local placeholder = options.placeholder or "%d"
+  local summarize = options.summarize or 3
+  if type(placeholder) ~= "string" then
+    error("eager string_format placeholder must be a string", 2)
+  end
+  if type(summarize) ~= "number" or summarize % 1 ~= 0 or summarize < 0 then
+    error("eager string_format summarize must be a non-negative integer", 2)
+  end
+  return self:execute("StringFormat", { }, {
+    input_lists = { inputs },
+    attrs = { template = { string = template },
+      placeholder = { string = placeholder }, summarize = { int = summarize } },
+  })[1]
+end
+
 function Context:string_split(a, separator, skip_empty)
   if a:dtype() ~= "string" then
     error("eager string_split expects a string input", 2)

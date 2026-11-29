@@ -375,6 +375,10 @@ test("executes eager string operations", function()
   local joined = context:string_join({ text, text }, "-")
   assert_eq(joined:totable()[1], "abc-abc")
   assert_eq(joined:totable()[2], "de-de")
+  local formatted = context:string_format("%d + %d", {
+    context:constant(3, "int32"), context:constant(4, "int32"),
+  })
+  assert_eq(formatted:totable(), "3 + 4")
   assert_eq(table.concat(context:as_string(
     context:constant({ 1, 2 }, "int32")):totable(), ","), "1,2")
   assert_eq(context:string_strip(context:constant({ " a ", " b " }))
@@ -415,6 +419,7 @@ test("executes eager string operations", function()
   assert_error(function()
     context:string_to_hash_bucket_strong(context:constant({ "a" }), 10, { 1 })
   end, "two integers")
+  assert_error(function() context:string_format("%d", {}) end, "non-empty")
   assert_error(function()
     context:string_split(context:constant({ "a" }), 1)
   end, "separator")
