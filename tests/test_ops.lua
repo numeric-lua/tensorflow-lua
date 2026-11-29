@@ -1045,6 +1045,29 @@ test("computes matrix traces", function()
   session:close()
 end)
 
+test("computes general matrix eigenvalues", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 0 }, { 0, 3 } }, "eig_x",
+    "float32")
+  local eig = tf.eig(graph, matrix, "eig")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { eig[1], eig[2] })
+  assert_eq(result[1]:dtype(), "complex64")
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2")
+  local values = result[1]:totable()
+  local first = math.abs(values[1].real - 2) < 1e-5 or
+    math.abs(values[1].real - 3) < 1e-5
+  local second = math.abs(values[2].real - 2) < 1e-5 or
+    math.abs(values[2].real - 3) < 1e-5
+  assert_true(first and second)
+  assert_error(function()
+    tf.eig(graph, tf.constant(graph, { tf.complex(1, 0) }, "eig_bad",
+      "complex64"), "eig_bad")
+  end, "float32")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

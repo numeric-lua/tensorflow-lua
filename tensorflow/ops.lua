@@ -573,6 +573,30 @@ function Ops.self_adjoint_eig(graph, input, compute_v, name, dtype)
   }
 end
 
+function Ops.eig(graph, input, name, dtype, out_dtype)
+  name = name or "eig"
+  local real_dtype = input_dtype(input, dtype)
+  if real_dtype ~= "float32" and real_dtype ~= "float64" then
+    error("eig expects float32 or float64 input", 3)
+  end
+  local complex_dtype = out_dtype or
+    (real_dtype == "float64" and "complex128" or "complex64")
+  if complex_dtype ~= "complex64" and complex_dtype ~= "complex128" then
+    error("eig out_dtype must be complex64 or complex128", 3)
+  end
+  local desc = graph:new_operation("Eig", name)
+  desc:add_input(input)
+  desc:set_type("T", real_dtype)
+  desc:set_type("Tout", complex_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0",
+      dtype = complex_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = complex_dtype },
+  }
+end
+
 function Ops.svd(graph, input, compute_uv, full_matrices, name, dtype)
   name = name or "svd"
   local value_dtype = input_dtype(input, dtype)
