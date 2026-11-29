@@ -440,6 +440,8 @@ test("lists graph functions", function()
   local graph = tf.Graph.new()
   assert_eq(graph:function_count(), 0)
   assert_eq(#graph:function_names(), 0)
+  assert_error(function() graph:function_def("missing") end, "not found")
+  assert_error(function() graph:function_def("") end, "non-empty")
 end)
 
 test("renders a human-readable graph debug string", function()

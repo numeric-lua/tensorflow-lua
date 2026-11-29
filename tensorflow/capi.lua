@@ -74,6 +74,7 @@ TF_Operation* TF_GraphNextOperation(TF_Graph*, size_t*);
 int TF_GraphNumFunctions(TF_Graph*);
 int TF_GraphGetFunctions(TF_Graph*, TF_Function**, int, TF_Status*);
 const char* TF_FunctionName(TF_Function*);
+void TF_FunctionToFunctionDef(TF_Function*, TF_Buffer*, TF_Status*);
 void TF_DeleteFunction(TF_Function*);
 int TF_GraphGetTensorNumDims(TF_Graph*, TF_Output, TF_Status*);
 void TF_GraphGetTensorShape(TF_Graph*, TF_Output, int64_t*, int, TF_Status*);

@@ -108,6 +108,55 @@ function Graph:function_names()
   return result
 end
 
+function Graph:function_def(name)
+  if type(name) ~= "string" or name == "" then
+    error("function_def expects a non-empty function name", 2)
+  end
+  local lib = capi.load()
+  local count = lib.TF_GraphNumFunctions(self:handle())
+  if count <= 0 then
+    error("graph function '" .. name .. "' not found", 2)
+  end
+  local functions = ffi.new("TF_Function*[?]", count)
+  local status = capi.status()
+  local ok, result = pcall(function()
+    local returned = lib.TF_GraphGetFunctions(self:handle(), functions, count,
+      status)
+    capi.check(status, "graph function list")
+    local target
+    for i = 1, returned do
+      local function_handle = functions[i - 1]
+      if function_handle ~= nil and
+          ffi.string(lib.TF_FunctionName(function_handle)) == name then
+        target = function_handle
+        break
+      end
+    end
+    if target == nil then
+      error("graph function '" .. name .. "' not found", 2)
+    end
+    local buffer = ffi.gc(capi.require(lib.TF_NewBuffer(), "TF_NewBuffer"),
+      function(pointer) lib.TF_DeleteBuffer(pointer) end)
+    local export_status = capi.status()
+    lib.TF_FunctionToFunctionDef(target, buffer, export_status)
+    capi.check(export_status, "function export")
+    local struct = lib.TF_GetBuffer(buffer)
+    if struct.length > 0 and struct.data == nil then
+      error("TF_FunctionToFunctionDef returned no data", 2)
+    end
+    local data = struct.length > 0 and ffi.string(struct.data, struct.length) or
+      ""
+    ffi.gc(buffer, nil)
+    lib.TF_DeleteBuffer(buffer)
+    return data
+  end)
+  for i = 0, count - 1 do
+    if functions[i] ~= nil then lib.TF_DeleteFunction(functions[i]) end
+  end
+  if not ok then error(result, 2) end
+  return result
+end
+
 function Graph:shape(value)
   local lib = capi.load()
   local operation, index = resolve_operation(self, value)
