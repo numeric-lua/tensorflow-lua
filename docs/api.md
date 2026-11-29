@@ -1070,15 +1070,15 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `tensor_scatter_nd_max`, `unique`, `unique_with_counts`, `sequence_mask`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
 `matrix_set_diag`, `matrix_inverse`, `matrix_square_root`, `matrix_logarithm`,
-`matrix_rank`, `matrix_determinant`, `log_matrix_determinant`, `logdet`,
-`slogdet`, `trace`, `matrix_solve`,
+`matrix_power`, `matrix_rank`, `matrix_determinant`, `log_matrix_determinant`,
+`logdet`, `slogdet`, `trace`, `matrix_solve`,
 `matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`,
 `qr`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
 `segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
 `sparse_segment_sqrt_n`, `unsorted_segment_sum`, `unsorted_segment_min`,
 `unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
-`norm`, `l2_normalize`,
+`norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
 `irfft`, `fftshift`, `ifftshift`, `hann_window`, `hamming_window`,
@@ -1098,7 +1098,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
 `einsum`, `lgamma`, `digamma`, `erfinv`, `bessel_i0`, `bessel_i1`, `bessel_j0`,
 `bessel_y0`, `bessel_k0`, `bessel_j1`, `bessel_y1`, `bessel_k1`, `bessel_i0e`,
-`bessel_i1e`, `zeta`, `igamma`, `igammac`,
+`bessel_i1e`, `bessel_k0e`, `bessel_k1e`, `zeta`, `igamma`, `igammac`,
 `polygamma`, `betainc`, `random_poisson`, `random_gamma`,
 `broadcast_to`, `roll`, `zeros`, `ones`, `slice`, `pad`, `tile`,
 `where`, `reverse`, `reverse_sequence`,
@@ -1151,7 +1151,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.erf`, `tf.erfc` | elementwise error functions |
 | `tf.lgamma`, `tf.digamma`, `tf.erfinv` | elementwise log-gamma, digamma, inverse error |
 | `tf.bessel_i0`, `tf.bessel_i1`, `tf.bessel_j0`, `tf.bessel_y0`, `tf.bessel_k0`, `tf.bessel_j1`, `tf.bessel_y1`, `tf.bessel_k1` | elementwise Bessel functions |
-| `tf.bessel_i0e`, `tf.bessel_i1e` | exponentially scaled Bessel I |
+| `tf.bessel_i0e`, `tf.bessel_i1e`, `tf.bessel_k0e`, `tf.bessel_k1e` | exponentially scaled Bessel functions |
 | `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma` | binary special functions |
 | `tf.betainc(graph, a, b, x[, name[, dtype]])` | regularized incomplete beta |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
@@ -1188,6 +1188,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_inverse(graph, x[, name[, dtype[, adjoint]]])` | MatrixInverse |
 | `tf.matrix_square_root(graph, x[, name[, dtype]])` | MatrixSquareRoot |
 | `tf.matrix_logarithm(graph, x[, name[, dtype]])` | MatrixLogarithm (complex input) |
+| `tf.matrix_power(graph, x, power[, name[, dtype]])` | repeated MatMul |
 | `tf.matrix_rank(graph, x[, name[, dtype[, tol]]])` | SVD-based rank |
 | `tf.matrix_determinant(graph, x[, name[, dtype]])` | MatrixDeterminant |
 | `tf.log_matrix_determinant(graph, x[, name[, dtype]])` | LogMatrixDeterminant (sign, log_abs_det) |
@@ -1258,6 +1259,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.signal.flat_top_window(graph, length[, periodic[, name]])` | flat-top window constant |
 | `tf.norm(graph, x, axes[, ord[, name[, dtype[, keep_dims]]]])` | composed L1/L2 norm |
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
+| `tf.global_norm(graph, {a, b, ...}[, name[, dtype]])` | composed global L2 norm |
 | `tf.broadcast_to(graph, x, shape[, name[, dtype]])` | BroadcastTo |
 | `tf.roll(graph, x, shift, axis[, name[, dtype]])` | Roll |
 | `tf.image.resize_bilinear(graph, images, size[, name[, dtype[, opts]]])` | ResizeBilinear |
