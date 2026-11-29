@@ -1407,6 +1407,28 @@ function Context:string_to_hash_bucket_fast(a, num_buckets)
     { attrs = { num_buckets = { int = num_buckets } } })[1]
 end
 
+function Context:string_to_hash_bucket_strong(a, num_buckets, key)
+  if a:dtype() ~= "string" then
+    error("eager string_to_hash_bucket_strong expects a string input", 2)
+  end
+  if type(num_buckets) ~= "number" or num_buckets % 1 ~= 0 or
+      num_buckets < 1 then
+    error("eager string_to_hash_bucket_strong num_buckets must be positive", 2)
+  end
+  if type(key) ~= "table" or #key ~= 2 then
+    error("eager string_to_hash_bucket_strong key must contain two integers", 2)
+  end
+  for i, value in ipairs(key) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value == 0 then
+      error("eager string_to_hash_bucket_strong key[" .. i ..
+        "] must be a non-zero integer", 2)
+    end
+  end
+  return self:execute("StringToHashBucketStrong", { a },
+    { attrs = { num_buckets = { int = num_buckets },
+      key = { ints = key } } })[1]
+end
+
 function Context:cross(a, b)
   return self:execute("Cross", { a, b }, { attrs = { T = a:dtype() } })[1]
 end
