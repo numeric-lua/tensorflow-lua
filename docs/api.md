@@ -1070,9 +1070,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `tensor_scatter_nd_max`, `unique`, `unique_with_counts`, `sequence_mask`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
 `matrix_set_diag`, `matrix_inverse`, `matrix_determinant`,
-`log_matrix_determinant`, `logdet`, `trace`, `matrix_solve`, `matrix_solve_ls`,
-`cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`, `qr`,
-`self_adjoint_eig`, `eig`, `svd`,
+`log_matrix_determinant`, `logdet`, `slogdet`, `trace`, `matrix_solve`,
+`matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`,
+`qr`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
 `segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
 `sparse_segment_sqrt_n`, `unsorted_segment_sum`, `unsorted_segment_min`,
@@ -1109,7 +1109,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sigmoid`, `tanh`, `softmax`,
 `log_softmax`, `softplus`, `exp`, `log`, `sqrt`, `floor`, `ceil`, `round`,
 `sign`, `rsqrt`, `reciprocal`, `zeros_like`, `ones_like`, `identity`,
-`stop_gradient`, `erf`, `erfc`, `is_nan`, `is_inf`, `is_finite`, `abs`,
+`stop_gradient`, `erf`, `erfc`, `is_nan`, `is_inf`, `is_finite`,
+`check_numerics`, `abs`,
 `square`, and `reshape`.
 Reduction methods accept an integer axes table and an optional `keep_dims`
 boolean. `pad` accepts `CONSTANT`, `REFLECT`, or `SYMMETRIC`; `split` accepts a
@@ -1149,6 +1150,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma` | binary special functions |
 | `tf.betainc(graph, a, b, x[, name[, dtype]])` | regularized incomplete beta |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
+| `tf.debugging.check_numerics(graph, x, message[, name[, dtype]])` | CheckNumerics |
 | `tf.zeros_like(graph, x[, name[, dtype]])` | ZerosLike |
 | `tf.ones_like(graph, x[, name[, dtype]])` | OnesLike |
 | `tf.identity(graph, x[, name[, dtype]])` | Identity |
@@ -1182,6 +1184,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_determinant(graph, x[, name[, dtype]])` | MatrixDeterminant |
 | `tf.log_matrix_determinant(graph, x[, name[, dtype]])` | LogMatrixDeterminant (sign, log_abs_det) |
 | `tf.logdet(graph, x[, name[, dtype]])` | log absolute determinant |
+| `tf.slogdet(graph, x[, name[, dtype]])` | sign and log absolute determinant |
 | `tf.trace(graph, x[, name[, dtype]])` | sum of diagonal via MatrixDiagPart + Sum |
 | `tf.matrix_solve(graph, matrix, rhs[, name[, dtype[, adjoint]]])` | MatrixSolve |
 | `tf.matrix_solve_ls(graph, matrix, rhs[, l2_regularizer[, name[, dtype[, fast]]]])` | MatrixSolveLs |
@@ -1191,6 +1194,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.qr(graph, x[, full_matrices[, name[, dtype]]])` | Qr (q, r) |
 | `tf.self_adjoint_eig(graph, x[, compute_v[, name[, dtype]]])` | SelfAdjointEigV2 (values, vectors) |
 | `tf.eig(graph, x[, name[, dtype[, out_dtype]]])` | Eig (values, vectors) |
+| `tf.eigvals(graph, x[, name[, dtype[, out_dtype]]])` | eigenvalues only |
 | `tf.svd(graph, x[, compute_uv[, full_matrices[, name[, dtype]]]])` | Svd (s, u, v) |
 | `tf.bincount(graph, values, size[, weights[, name[, dtype]]])` | Bincount |
 | `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`, `tf.segment_max`, `tf.segment_prod` | sorted segment reductions |
