@@ -2485,6 +2485,31 @@ function Ops.string_to_number(graph, input, name, out_dtype)
   return output
 end
 
+function Ops.encode_base64(graph, input, name, pad)
+  if string_dtype(input) ~= "string" then
+    error("encode_base64 expects a string input", 3)
+  end
+  name = name or "encode_base64"
+  local desc = graph:new_operation("EncodeBase64", name)
+  desc:add_input(input)
+  desc:set_bool("pad", pad ~= false)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.decode_base64(graph, input, name)
+  if string_dtype(input) ~= "string" then
+    error("decode_base64 expects a string input", 3)
+  end
+  name = name or "decode_base64"
+  local desc = graph:new_operation("DecodeBase64", name)
+  desc:add_input(input)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 function Ops.string_lower(graph, input, name)
   if string_dtype(input) ~= "string" then
     error("string_lower expects a string input", 3)
