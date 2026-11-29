@@ -2884,4 +2884,10 @@ function Ops.bartlett_window(graph, length, periodic, name)
     name or "bartlett_window", "float32")
 end
 
+function Ops.blackman_window(graph, length, periodic, name)
+  return constant(graph,
+    Signal.window_values("blackman", length, periodic, nil),
+    name or "blackman_window", "float32")
+end
+
 return Ops

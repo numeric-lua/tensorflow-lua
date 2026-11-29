@@ -201,6 +201,7 @@ tf.signal = {
   hamming_window = Ops.hamming_window,
   kaiser_window = Ops.kaiser_window,
   bartlett_window = Ops.bartlett_window,
+  blackman_window = Ops.blackman_window,
 }
 
 tf.eager = Eager
