@@ -206,6 +206,7 @@ tf.signal = {
   blackman_window = Ops.blackman_window,
   gaussian_window = Ops.gaussian_window,
   bartlett_hann_window = Ops.bartlett_hann_window,
+  bohman_window = Ops.bohman_window,
 }
 
 tf.eager = Eager
