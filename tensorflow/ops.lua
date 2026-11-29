@@ -535,6 +535,52 @@ function Ops.random_shuffle(graph, input, name, seed)
   return output
 end
 
+local function random_distribution(graph, op_type, shape, parameter, name,
+    output_dtype, seed)
+  if type(shape) ~= "table" or #shape == 0 then
+    error(op_type:lower() .. " expects a non-empty shape table", 3)
+  end
+  for i, dimension in ipairs(shape) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 0 then
+      error(op_type:lower() ..
+        " dimensions must be non-negative integers (index " ..
+        tostring(i) .. ")", 3)
+    end
+  end
+  if seed ~= nil and (type(seed) ~= "number" or seed % 1 ~= 0) then
+    error(op_type:lower() .. " seed must be an integer", 3)
+  end
+  name = name or op_type:lower()
+  local parameter_dtype = input_dtype(parameter, nil)
+  local value_dtype = dtype_name(output_dtype or
+    (op_type == "RandomPoissonV2" and "int32" or "float32"))
+  local shape_op = constant(graph, shape, name .. "/shape", "int32")
+  local parameter_op = constant(graph, parameter, name .. "/parameter",
+    parameter_dtype)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(shape_op)
+  desc:add_input(parameter_op)
+  desc:set_type("S", "int32")
+  desc:set_type(op_type == "RandomPoissonV2" and "R" or "T",
+    parameter_dtype)
+  desc:set_type("dtype", value_dtype)
+  desc:set_int("seed", seed or 0)
+  desc:set_int("seed2", 0)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.random_poisson(graph, shape, rate, name, dtype, seed)
+  return random_distribution(graph, "RandomPoissonV2", shape, rate, name,
+    dtype or "int32", seed)
+end
+
+function Ops.random_gamma(graph, shape, alpha, name, dtype, seed)
+  return random_distribution(graph, "RandomGamma", shape, alpha, name,
+    dtype or "float32", seed)
+end
+
 function Ops.range(graph, start, limit, delta, name, dtype)
   name = name or "range"
   local value_dtype = dtype_name(dtype)

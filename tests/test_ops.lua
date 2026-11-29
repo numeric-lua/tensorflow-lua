@@ -221,6 +221,33 @@ test("shuffles tensors without changing their elements", function()
   session:close()
 end)
 
+test("samples Poisson and gamma distributions", function()
+  local graph = tf.Graph.new()
+  local poisson = tf.random_poisson(graph, { 3 }, 2.0, "poisson", "int32", 11)
+  local gamma = tf.random_gamma(graph, { 2, 2 }, 2.0, "gamma", "float32", 11)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { poisson, gamma })
+  assert_eq(table.concat(result[1]:shape(), ","), "3")
+  assert_eq(result[1]:dtype(), "int32")
+  for _, value in ipairs(result[1]:totable()) do
+    assert_true(value >= 0 and value % 1 == 0, tostring(value))
+  end
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2")
+  assert_eq(result[2]:dtype(), "float32")
+  for _, row in ipairs(result[2]:totable()) do
+    for _, value in ipairs(row) do
+      assert_true(value > 0, tostring(value))
+    end
+  end
+  assert_error(function()
+    tf.random_poisson(graph, {}, 1.0, "poisson_bad")
+  end, "non-empty")
+  assert_error(function()
+    tf.random_gamma(graph, { 2 }, 1.0, "gamma_bad", "float32", 1.5)
+  end, "integer")
+  session:close()
+end)
+
 test("computes cumulative sums and products", function()
   local graph = tf.Graph.new()
   local value = tf.placeholder(graph, "int32", { 3 }, "cum_x")
