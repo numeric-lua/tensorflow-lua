@@ -418,6 +418,22 @@ function Context:stateless_uniform(shape, seed, dtype)
   return stateless_random(self, "StatelessRandomUniform", shape, seed, dtype)
 end
 
+function Context:stateless_normal(shape, seed, dtype, mean, stddev)
+  local output = stateless_random(self, "StatelessRandomNormal", shape, seed,
+    dtype)
+  mean = mean or 0
+  stddev = stddev or 1
+  if type(mean) ~= "number" or type(stddev) ~= "number" then
+    error("eager stateless_normal mean and stddev must be numbers", 2)
+  end
+  if mean ~= 0 or stddev ~= 1 then
+    local scale = self:constant(stddev, output:dtype())
+    local shift = self:constant(mean, output:dtype())
+    output = self:add(self:mul(output, scale), shift)
+  end
+  return output
+end
+
 local function random_distribution(context, op_type, shape, parameter, dtype,
     seed)
   if type(shape) ~= "table" or #shape == 0 then

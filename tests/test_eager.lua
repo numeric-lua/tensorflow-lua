@@ -372,7 +372,7 @@ test("executes eager image resizing", function()
   context:close()
 end)
 
-test("executes eager stateless uniform sampling", function()
+test("executes eager stateless random sampling", function()
   local context = tf.eager.Context.new()
   local first = context:stateless_uniform({ 2, 2 }, { 1, 2 })
   local second = context:stateless_uniform({ 2, 2 }, { 1, 2 })
@@ -380,6 +380,11 @@ test("executes eager stateless uniform sampling", function()
   assert_eq(table.concat(first:totable()[1], ","),
     table.concat(second:totable()[1], ","))
   assert_true(first:totable()[1][1] >= 0 and first:totable()[1][1] < 1)
+  local normal = context:stateless_normal({ 2, 2 }, { 3, 4 }, "float32", 2,
+    0.5)
+  assert_eq(table.concat(normal:shape(), ","), "2,2")
+  assert_eq(normal:dtype(), "float32")
+  assert_true(type(normal:totable()[1][1]) == "number")
   assert_error(function() context:stateless_uniform({ 2 }, { 1 }) end,
     "two integers")
   context:close()
