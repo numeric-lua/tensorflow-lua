@@ -267,6 +267,8 @@ test("executes eager linear algebra and zero/one constructors", function()
   })):totable()
   assert_true(math.abs(logm[1][1].real) < 1e-5)
   assert_true(math.abs(logm[2][2].imag) < 1e-5)
+  assert_eq(context:matrix_rank(
+    context:constant({ { 1, 0 }, { 0, 0 } })):totable(), 1)
   local logdet_pair = context:log_matrix_determinant(matrix)
   assert_true(math.abs(logdet_pair[1]:totable() - 1) < 1e-5)
   assert_true(math.abs(

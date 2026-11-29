@@ -118,7 +118,7 @@ test("exposes the public API surface", function()
     "adjust_hue", "adjust_contrast", "non_max_suppression",
     "non_max_suppression_with_scores", "non_max_suppression_overlaps",
     "matrix_band_part", "matrix_set_diag",
-    "matrix_inverse", "matrix_square_root", "matrix_logarithm",
+    "matrix_inverse", "matrix_square_root", "matrix_logarithm", "matrix_rank",
     "matrix_determinant", "log_matrix_determinant",
     "logdet", "slogdet", "matrix_solve", "matrix_solve_ls", "cholesky",
     "matrix_triangular_solve", "tridiagonal_solve", "qr", "self_adjoint_eig",

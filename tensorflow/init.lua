@@ -294,6 +294,7 @@ tf.matrix_set_diag = Ops.matrix_set_diag
 tf.matrix_inverse = Ops.matrix_inverse
 tf.matrix_square_root = Ops.matrix_square_root
 tf.matrix_logarithm = Ops.matrix_logarithm
+tf.matrix_rank = Ops.matrix_rank
 tf.matrix_determinant = Ops.matrix_determinant
 tf.log_matrix_determinant = Ops.log_matrix_determinant
 tf.logdet = Ops.logdet

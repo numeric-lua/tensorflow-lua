@@ -552,6 +552,23 @@ function Ops.matrix_logarithm(graph, input, name, dtype)
   return output
 end
 
+function Ops.matrix_rank(graph, input, name, dtype, tol)
+  tol = tol or 1e-6
+  if type(tol) ~= "number" or tol < 0 then
+    error("matrix_rank tol must be a non-negative number", 3)
+  end
+  name = name or "matrix_rank"
+  local value_dtype = input_dtype(input, dtype)
+  local singular = Ops.svd(graph, input, false, false, name .. "/svd",
+    value_dtype)[1]
+  local tolerance = constant(graph, tol, name .. "/tol", value_dtype)
+  local mask = Ops.greater(graph, singular, tolerance, name .. "/mask",
+    value_dtype)
+  local cast = Ops.cast(graph, mask, "bool", "int32", name .. "/cast")
+  cast.dtype = "int32"
+  return Ops.reduce_sum(graph, cast, { -1 }, name, "int32")
+end
+
 function Ops.matrix_determinant(graph, input, name, dtype)
   return typed_unary(graph, "MatrixDeterminant", input, name, dtype)
 end

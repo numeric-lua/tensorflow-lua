@@ -1291,6 +1291,16 @@ function Context:matrix_logarithm(a)
   return unary(self, "MatrixLogarithm", a)
 end
 
+function Context:matrix_rank(a, tol)
+  tol = tol or 1e-6
+  if type(tol) ~= "number" or tol < 0 then
+    error("eager matrix_rank tol must be a non-negative number", 2)
+  end
+  local singular = self:svd(a, true, false)[1]
+  local mask = self:greater(singular, self:constant(tol, a:dtype()))
+  return self:reduce_sum(self:cast(mask, "int32"), { -1 })
+end
+
 function Context:matrix_determinant(a)
   return unary(self, "MatrixDeterminant", a)
 end

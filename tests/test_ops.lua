@@ -1272,6 +1272,21 @@ test("computes matrix logarithms", function()
   session:close()
 end)
 
+test("computes matrix rank", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 1, 0 }, { 0, 0 } }, "rank_x",
+    "float32")
+  local rank = tf.matrix_rank(graph, matrix, "rank")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { rank })[1]
+  assert_eq(result:dtype(), "int32")
+  assert_eq(result:totable(), 1)
+  assert_error(function()
+    tf.matrix_rank(graph, matrix, "rank_bad", nil, -1)
+  end, "non-negative")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
