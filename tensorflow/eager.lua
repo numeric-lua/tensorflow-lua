@@ -977,6 +977,11 @@ function Context:kaiser_window(length, beta, periodic)
     beta or 0), "float32")
 end
 
+function Context:bartlett_window(length, periodic)
+  return self:constant(Signal.window_values("bartlett", length, periodic, nil),
+    "float32")
+end
+
 local function resize_size(size, label)
   if type(size) ~= "table" or #size ~= 2 then
     error("eager " .. label .. " size must contain height and width", 2)
