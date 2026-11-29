@@ -40,8 +40,10 @@
   `tf.unsorted_segment_prod`, `tf.unsorted_segment_join`,
   `tf.sparse_segment_sum`, `tf.sparse_segment_mean`,
   `tf.sparse_segment_sqrt_n`, `tf.log_matrix_determinant`, `tf.logdet`,
-  `tf.trace`, `tf.eig`, `tf.encode_base64`, `tf.decode_base64`, and
-  `tf.tridiagonal_solve`, plus eager equivalents;
+  `tf.trace`, `tf.eig`, `tf.encode_base64`, `tf.decode_base64`,
+  `tf.tridiagonal_solve`, `tf.signal.hann_window`,
+  `tf.signal.hamming_window`, and `tf.signal.kaiser_window`, plus eager
+  equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
   `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
@@ -97,7 +99,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 331 dependency-free tests.
+- 333 dependency-free tests.
 
 ## 2.8.0
 
