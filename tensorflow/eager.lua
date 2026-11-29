@@ -315,6 +315,11 @@ function Context:matvec(matrix, vector)
   return self:squeeze(self:matmul(matrix, column), 1)
 end
 
+function Context:vecmat(vector, matrix)
+  local row = self:expand_dims(vector, 0)
+  return self:squeeze(self:matmul(row, matrix), 0)
+end
+
 function Context:batch_matmul(a, b, options)
   options = options or {}
   local adj_x = options.adj_x
