@@ -937,6 +937,22 @@ function Context:resize_nearest_neighbor(a, size, options)
     { attrs = { T = a:dtype(), align_corners = options.align_corners == true } })[1]
 end
 
+function Context:resize_bicubic(a, size, options)
+  options = options or {}
+  local size_tensor = self:constant(resize_size(size, "resize_bicubic"),
+    "int32")
+  return self:execute("ResizeBicubic", { a, size_tensor },
+    { attrs = { T = a:dtype(), align_corners = options.align_corners == true,
+      half_pixel_centers = options.half_pixel_centers == true } })[1]
+end
+
+function Context:resize_area(a, size, options)
+  options = options or {}
+  local size_tensor = self:constant(resize_size(size, "resize_area"), "int32")
+  return self:execute("ResizeArea", { a, size_tensor },
+    { attrs = { T = a:dtype(), align_corners = options.align_corners == true } })[1]
+end
+
 function Context:matrix_band_part(a, num_lower, num_upper)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("eager matrix_band_part num_lower must be an integer >= -1", 2)
