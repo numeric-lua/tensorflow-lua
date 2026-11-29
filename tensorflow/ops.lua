@@ -626,6 +626,17 @@ function Ops.matrix_power(graph, input, power, name, dtype)
   return result
 end
 
+function Ops.matvec(graph, matrix, vector, name, dtype)
+  name = name or "matvec"
+  local value_dtype = input_dtype(matrix, dtype)
+  local tf = require("tensorflow")
+  local column = Ops.expand_dims(graph, vector, 1, name .. "/column",
+    value_dtype)
+  local product = tf.matmul(graph, matrix, column, name .. "/matmul",
+    value_dtype)
+  return Ops.squeeze(graph, product, 1, name, value_dtype)
+end
+
 function Ops.matrix_rank(graph, input, name, dtype, tol)
   tol = tol or 1e-6
   if type(tol) ~= "number" or tol < 0 then

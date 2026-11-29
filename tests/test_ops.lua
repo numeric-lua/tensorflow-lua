@@ -1488,6 +1488,18 @@ test("computes cumulative log-sum-exp", function()
   session:close()
 end)
 
+test("multiplies matrices by vectors", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "matvec_m",
+    "float32")
+  local vector = tf.constant(graph, { 5, 6 }, "matvec_v", "float32")
+  local result = tf.matvec(graph, matrix, vector, "matvec")
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { result })[1]:totable()
+  assert_eq(table.concat(values, ","), "17,39")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
