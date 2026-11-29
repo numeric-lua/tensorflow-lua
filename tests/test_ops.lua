@@ -446,6 +446,7 @@ test("measures, slices, and parses strings", function()
     tf.constant(graph, 3, "str_format_a", "int32"),
     tf.constant(graph, 4, "str_format_b", "int32"),
   }, "str_format")
+  local matched = tf.regex_full_match(graph, text, "a.*", "str_match")
   local session = tf.Session.new(graph)
   local result = session:run({
     [text] = { "abc", "hello" },
@@ -455,7 +456,7 @@ test("measures, slices, and parses strings", function()
     [hash_values] = { "a", "b", "a" },
     [split_values] = { "a-b", "c" },
   }, { lengths, slice, parsed, lower, upper, replaced, joined, formatted,
-    stripped, buckets, split[1], split[2], split[3], strong, format })
+    stripped, buckets, split[1], split[2], split[3], strong, format, matched })
   assert_eq(table.concat(result[1]:totable(), ","), "3,5")
   assert_eq(result[2]:totable()[1], "bc")
   assert_eq(result[2]:totable()[2], "el")
@@ -480,6 +481,11 @@ test("measures, slices, and parses strings", function()
   assert_true(strong_values[1] >= 0 and strong_values[1] < 10,
     tostring(strong_values[1]))
   assert_eq(result[15]:totable(), "3 + 4")
+  assert_eq(tostring(result[16]:totable()[1]), "true")
+  assert_eq(tostring(result[16]:totable()[2]), "false")
+  assert_error(function()
+    tf.regex_full_match(graph, text, 1, "str_match_bad")
+  end, "pattern")
   assert_error(function()
     tf.string_length(graph, tf.constant(graph, 1, "str_bad"), "str_bad")
   end, "string input")

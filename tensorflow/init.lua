@@ -302,6 +302,7 @@ tf.string_to_number = Ops.string_to_number
 tf.string_lower = Ops.string_lower
 tf.string_upper = Ops.string_upper
 tf.regex_replace = Ops.regex_replace
+tf.regex_full_match = Ops.regex_full_match
 tf.string_join = Ops.string_join
 tf.string_format = Ops.string_format
 tf.string_split = Ops.string_split

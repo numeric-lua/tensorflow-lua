@@ -1867,6 +1867,23 @@ function Ops.regex_replace(graph, input, pattern, rewrite, replace_global, name)
   return output
 end
 
+function Ops.regex_full_match(graph, input, pattern, name)
+  if string_dtype(input) ~= "string" then
+    error("regex_full_match expects a string input", 3)
+  end
+  if type(pattern) ~= "string" then
+    error("regex_full_match pattern must be a string", 3)
+  end
+  name = name or "regex_full_match"
+  local pattern_op = constant(graph, pattern, name .. "/pattern", "string")
+  local desc = graph:new_operation("RegexFullMatch", name)
+  desc:add_input(input)
+  desc:add_input(pattern_op)
+  local output = desc:finish()
+  output.dtype = "bool"
+  return output
+end
+
 function Ops.string_join(graph, inputs, separator, name)
   if type(inputs) ~= "table" or #inputs == 0 then
     error("string_join expects a non-empty input list", 3)
