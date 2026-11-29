@@ -6,6 +6,7 @@ local ffi = require("ffi")
 ffi.cdef[[
 typedef struct TF_Status TF_Status;
 typedef struct TF_Graph TF_Graph;
+typedef struct TF_Function TF_Function;
 typedef struct TF_Session TF_Session;
 typedef struct TF_SessionOptions TF_SessionOptions;
 typedef struct TF_Operation TF_Operation;
@@ -70,6 +71,10 @@ TF_Graph* TF_NewGraph(void);
 void TF_DeleteGraph(TF_Graph*);
 TF_Operation* TF_GraphOperationByName(TF_Graph*, const char*);
 TF_Operation* TF_GraphNextOperation(TF_Graph*, size_t*);
+int TF_GraphNumFunctions(TF_Graph*);
+int TF_GraphGetFunctions(TF_Graph*, TF_Function**, int, TF_Status*);
+const char* TF_FunctionName(TF_Function*);
+void TF_DeleteFunction(TF_Function*);
 int TF_GraphGetTensorNumDims(TF_Graph*, TF_Output, TF_Status*);
 void TF_GraphGetTensorShape(TF_Graph*, TF_Output, int64_t*, int, TF_Status*);
 void TF_GraphSetTensorShape(TF_Graph*, TF_Output, const int64_t*, int,

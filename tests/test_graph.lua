@@ -436,6 +436,12 @@ test("decodes graph version metadata", function()
   assert_eq(#info.bad_consumers, 0)
 end)
 
+test("lists graph functions", function()
+  local graph = tf.Graph.new()
+  assert_eq(graph:function_count(), 0)
+  assert_eq(#graph:function_names(), 0)
+end)
+
 test("renders a human-readable graph debug string", function()
   local graph = tf.Graph.new()
   local x = tf.placeholder(graph, "float32", { 2 }, "debug_x")

@@ -76,6 +76,38 @@ function Graph:operations()
   return names
 end
 
+function Graph:function_count()
+  local lib = capi.load()
+  return tonumber(lib.TF_GraphNumFunctions(self:handle()))
+end
+
+function Graph:function_names()
+  local lib = capi.load()
+  local count = lib.TF_GraphNumFunctions(self:handle())
+  if count <= 0 then return {} end
+  local functions = ffi.new("TF_Function*[?]", count)
+  local status = capi.status()
+  local ok, result = pcall(function()
+    local returned = lib.TF_GraphGetFunctions(self:handle(), functions, count,
+      status)
+    capi.check(status, "graph function list")
+    local names = {}
+    for i = 1, returned do
+      local function_handle = functions[i - 1]
+      if function_handle == nil then
+        error("TF_GraphGetFunctions returned a nil function", 2)
+      end
+      names[i] = ffi.string(lib.TF_FunctionName(function_handle))
+    end
+    return names
+  end)
+  for i = 0, count - 1 do
+    if functions[i] ~= nil then lib.TF_DeleteFunction(functions[i]) end
+  end
+  if not ok then error(result, 2) end
+  return result
+end
+
 function Graph:shape(value)
   local lib = capi.load()
   local operation, index = resolve_operation(self, value)
