@@ -950,6 +950,28 @@ test("generates stateless random tensors", function()
   session:close()
 end)
 
+test("reduces sorted segment values", function()
+  local graph = tf.Graph.new()
+  local data = tf.placeholder(graph, "float32", { 4 }, "seg_data")
+  local ids = tf.placeholder(graph, "int32", { 4 }, "seg_ids")
+  local sum = tf.segment_sum(graph, data, ids, "seg_sum")
+  local mean = tf.segment_mean(graph, data, ids, "seg_mean")
+  local minimum = tf.segment_min(graph, data, ids, "seg_min")
+  local maximum = tf.segment_max(graph, data, ids, "seg_max")
+  local product = tf.segment_prod(graph, data, ids, "seg_prod")
+  local session = tf.Session.new(graph)
+  local result = session:run({
+    [data] = { 1, 2, 3, 4 },
+    [ids] = { 0, 0, 1, 1 },
+  }, { sum, mean, minimum, maximum, product })
+  assert_eq(table.concat(result[1]:totable(), ","), "3,7")
+  assert_eq(table.concat(result[2]:totable(), ","), "1.5,3.5")
+  assert_eq(table.concat(result[3]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[4]:totable(), ","), "2,4")
+  assert_eq(table.concat(result[5]:totable(), ","), "2,12")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

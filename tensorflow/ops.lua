@@ -2223,6 +2223,130 @@ function Ops.bincount(graph, values, size, weights, name, dtype)
   return output
 end
 
+local function segment_indices_dtype(indices, explicit)
+  return dtype_name(explicit or
+    (type(indices) == "table" and indices.dtype) or "int32")
+end
+
+local function segment_reduction(graph, op_type, data, segment_ids, name, dtype,
+    indices_dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(data, dtype)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(data)
+  desc:add_input(segment_ids)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tindices", segment_indices_dtype(segment_ids, indices_dtype))
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.segment_sum(graph, data, segment_ids, name, dtype, indices_dtype)
+  return segment_reduction(graph, "SegmentSum", data, segment_ids, name,
+    dtype, indices_dtype)
+end
+
+function Ops.segment_mean(graph, data, segment_ids, name, dtype, indices_dtype)
+  return segment_reduction(graph, "SegmentMean", data, segment_ids, name,
+    dtype, indices_dtype)
+end
+
+function Ops.segment_min(graph, data, segment_ids, name, dtype, indices_dtype)
+  return segment_reduction(graph, "SegmentMin", data, segment_ids, name,
+    dtype, indices_dtype)
+end
+
+function Ops.segment_max(graph, data, segment_ids, name, dtype, indices_dtype)
+  return segment_reduction(graph, "SegmentMax", data, segment_ids, name,
+    dtype, indices_dtype)
+end
+
+function Ops.segment_prod(graph, data, segment_ids, name, dtype, indices_dtype)
+  return segment_reduction(graph, "SegmentProd", data, segment_ids, name,
+    dtype, indices_dtype)
+end
+
+local function unsorted_segment_reduction(graph, op_type, data, segment_ids,
+    num_segments, name, dtype, indices_dtype)
+  if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
+      num_segments < 1 then
+    error(op_type:lower() .. " num_segments must be a positive integer", 3)
+  end
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(data, dtype)
+  local num_op = constant(graph, num_segments, name .. "/num_segments",
+    "int32")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(data)
+  desc:add_input(segment_ids)
+  desc:add_input(num_op)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tindices", segment_indices_dtype(segment_ids, indices_dtype))
+  desc:set_type("Tnumsegments", "int32")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.unsorted_segment_sum(graph, data, segment_ids, num_segments, name,
+    dtype, indices_dtype)
+  return unsorted_segment_reduction(graph, "UnsortedSegmentSum", data,
+    segment_ids, num_segments, name, dtype, indices_dtype)
+end
+
+function Ops.unsorted_segment_mean(graph, data, segment_ids, num_segments,
+    name, dtype, indices_dtype)
+  return unsorted_segment_reduction(graph, "UnsortedSegmentMean", data,
+    segment_ids, num_segments, name, dtype, indices_dtype)
+end
+
+function Ops.unsorted_segment_min(graph, data, segment_ids, num_segments, name,
+    dtype, indices_dtype)
+  return unsorted_segment_reduction(graph, "UnsortedSegmentMin", data,
+    segment_ids, num_segments, name, dtype, indices_dtype)
+end
+
+function Ops.unsorted_segment_max(graph, data, segment_ids, num_segments, name,
+    dtype, indices_dtype)
+  return unsorted_segment_reduction(graph, "UnsortedSegmentMax", data,
+    segment_ids, num_segments, name, dtype, indices_dtype)
+end
+
+function Ops.unsorted_segment_prod(graph, data, segment_ids, num_segments,
+    name, dtype, indices_dtype)
+  return unsorted_segment_reduction(graph, "UnsortedSegmentProd", data,
+    segment_ids, num_segments, name, dtype, indices_dtype)
+end
+
+function Ops.unsorted_segment_join(graph, inputs, segment_ids, num_segments,
+    separator, name, indices_dtype)
+  local input_dtype_value = type(inputs) == "table" and inputs.dtype or "string"
+  if input_dtype_value ~= "string" then
+    error("unsorted_segment_join expects string inputs", 3)
+  end
+  if type(separator) ~= "string" then
+    error("unsorted_segment_join separator must be a string", 3)
+  end
+  if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
+      num_segments < 1 then
+    error("unsorted_segment_join num_segments must be a positive integer", 3)
+  end
+  name = name or "unsorted_segment_join"
+  local num_op = constant(graph, num_segments, name .. "/num_segments",
+    "int32")
+  local desc = graph:new_operation("UnsortedSegmentJoin", name)
+  desc:add_input(inputs)
+  desc:add_input(segment_ids)
+  desc:add_input(num_op)
+  desc:set_string("separator", separator)
+  desc:set_type("Tindices", segment_indices_dtype(segment_ids, indices_dtype))
+  desc:set_type("Tnumsegments", "int32")
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 local function string_unit(unit)
   unit = unit or "BYTE"
   if unit ~= "BYTE" and unit ~= "UTF8_CHAR" then
