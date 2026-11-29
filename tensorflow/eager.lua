@@ -1441,6 +1441,14 @@ function Context:bessel_k1(a)
   return unary(self, "BesselK1", a)
 end
 
+function Context:bessel_i0e(a)
+  return unary(self, "BesselI0e", a)
+end
+
+function Context:bessel_i1e(a)
+  return unary(self, "BesselI1e", a)
+end
+
 local function binary_special(context, op_type, a, b)
   return context:execute(op_type, { a, b },
     { attrs = { T = a:dtype() } })[1]
