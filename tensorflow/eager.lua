@@ -554,6 +554,20 @@ function Context:div(a, b)
   return self:execute("RealDiv", { a, b }, { attrs = { T = a:dtype() } })[1]
 end
 
+function Context:pow(a, exponent)
+  local exponent_tensor = type(exponent) == "number" and
+    self:constant(exponent, a:dtype()) or exponent
+  return self:execute("Pow", { a, exponent_tensor },
+    { attrs = { T = a:dtype() } })[1]
+end
+
+function Context:adjust_gamma(a, gamma)
+  if type(gamma) ~= "number" or gamma <= 0 then
+    error("eager adjust_gamma gamma must be positive", 2)
+  end
+  return self:pow(a, gamma)
+end
+
 function Context:cast(a, dst_dtype)
   local dtype = Tensor.dtype_info(dst_dtype)
   return self:execute("Cast", { a },

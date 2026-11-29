@@ -393,6 +393,17 @@ test("executes eager per-image standardization", function()
   context:close()
 end)
 
+test("executes eager gamma adjustment", function()
+  local context = tf.eager.Context.new()
+  local values = context:constant({ 1, 4, 9 })
+  assert_eq(table.concat(context:adjust_gamma(values, 0.5):totable(), ","),
+    "1,2,3")
+  assert_eq(table.concat(context:pow(values, 2):totable(), ","),
+    "1,16,81")
+  assert_error(function() context:adjust_gamma(values, 0) end, "positive")
+  context:close()
+end)
+
 test("executes eager image resizing", function()
   local context = tf.eager.Context.new()
   local images = context:constant({ { { { 1 }, { 2 } }, { { 3 }, { 4 } } } })
