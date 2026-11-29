@@ -1293,6 +1293,10 @@ function Context:logdet(a)
   return self:log_matrix_determinant(a)[2]
 end
 
+function Context:slogdet(a)
+  return self:log_matrix_determinant(a)
+end
+
 function Context:matrix_solve(matrix, rhs, adjoint)
   return self:execute("MatrixSolve", { matrix, rhs },
     { attrs = { T = matrix:dtype(), adjoint = adjoint == true } })[1]

@@ -295,6 +295,7 @@ tf.matrix_inverse = Ops.matrix_inverse
 tf.matrix_determinant = Ops.matrix_determinant
 tf.log_matrix_determinant = Ops.log_matrix_determinant
 tf.logdet = Ops.logdet
+tf.slogdet = Ops.slogdet
 tf.matrix_solve = Ops.matrix_solve
 tf.matrix_solve_ls = Ops.matrix_solve_ls
 tf.cholesky = Ops.cholesky

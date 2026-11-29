@@ -555,6 +555,10 @@ function Ops.logdet(graph, input, name, dtype)
   return Ops.log_matrix_determinant(graph, input, name, dtype)[2]
 end
 
+function Ops.slogdet(graph, input, name, dtype)
+  return Ops.log_matrix_determinant(graph, input, name or "slogdet", dtype)
+end
+
 function Ops.matrix_solve(graph, matrix, rhs, name, dtype, adjoint)
   name = name or "matrix_solve"
   local value_dtype = input_dtype(matrix, dtype)

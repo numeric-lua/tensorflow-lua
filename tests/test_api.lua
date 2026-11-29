@@ -119,7 +119,7 @@ test("exposes the public API surface", function()
     "non_max_suppression_with_scores", "non_max_suppression_overlaps",
     "matrix_band_part", "matrix_set_diag",
     "matrix_inverse", "matrix_determinant", "log_matrix_determinant",
-    "logdet", "matrix_solve", "matrix_solve_ls", "cholesky",
+    "logdet", "slogdet", "matrix_solve", "matrix_solve_ls", "cholesky",
     "matrix_triangular_solve", "tridiagonal_solve", "qr", "self_adjoint_eig",
     "eig", "eigvals", "svd",
     "random_uniform", "random_normal", "random_shuffle", "random_poisson",
