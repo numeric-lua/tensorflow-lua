@@ -43,8 +43,10 @@
   `tf.trace`, `tf.eig`, `tf.encode_base64`, `tf.decode_base64`,
   `tf.tridiagonal_solve`, `tf.signal.hann_window`,
   `tf.signal.hamming_window`, `tf.signal.kaiser_window`,
-  `tf.signal.bartlett_window`, `tf.signal.blackman_window`, and
-  `tf.signal.gaussian_window`, plus eager equivalents;
+  `tf.signal.bartlett_window`, `tf.signal.blackman_window`,
+  `tf.signal.gaussian_window`, `tf.signal.bartlett_hann_window`,
+  `tf.image.per_image_standardization`, `tf.image.adjust_gamma`, and `tf.pow`,
+  plus eager equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
   `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
@@ -100,7 +102,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 333 dependency-free tests.
+- 337 dependency-free tests.
 
 ## 2.8.0
 
