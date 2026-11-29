@@ -1097,7 +1097,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
 `einsum`, `lgamma`, `digamma`, `erfinv`, `bessel_i0`, `bessel_i1`, `bessel_j0`,
-`bessel_y0`, `bessel_k0`, `zeta`, `igamma`, `igammac`,
+`bessel_y0`, `bessel_k0`, `bessel_j1`, `bessel_y1`, `bessel_k1`, `bessel_i0e`,
+`bessel_i1e`, `zeta`, `igamma`, `igammac`,
 `polygamma`, `betainc`, `random_poisson`, `random_gamma`,
 `broadcast_to`, `roll`, `zeros`, `ones`, `slice`, `pad`, `tile`,
 `where`, `reverse`, `reverse_sequence`,
@@ -1149,7 +1150,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.exp`, `tf.log`, `tf.sqrt`, `tf.floor`, `tf.ceil`, `tf.round`, `tf.sign`, `tf.rsqrt`, `tf.reciprocal` | elementwise unary ops |
 | `tf.erf`, `tf.erfc` | elementwise error functions |
 | `tf.lgamma`, `tf.digamma`, `tf.erfinv` | elementwise log-gamma, digamma, inverse error |
-| `tf.bessel_i0`, `tf.bessel_i1`, `tf.bessel_j0`, `tf.bessel_y0`, `tf.bessel_k0` | elementwise Bessel functions |
+| `tf.bessel_i0`, `tf.bessel_i1`, `tf.bessel_j0`, `tf.bessel_y0`, `tf.bessel_k0`, `tf.bessel_j1`, `tf.bessel_y1`, `tf.bessel_k1` | elementwise Bessel functions |
+| `tf.bessel_i0e`, `tf.bessel_i1e` | exponentially scaled Bessel I |
 | `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma` | binary special functions |
 | `tf.betainc(graph, a, b, x[, name[, dtype]])` | regularized incomplete beta |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
