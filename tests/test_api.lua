@@ -15,7 +15,7 @@ test("exposes the public API surface", function()
     "tensor_scatter_nd_max", "unique", "unique_with_counts", "sequence_mask",
     "registered_ops",
     "cast", "concat", "clip_by_value", "add_n", "zeros_like", "ones_like",
-    "identity", "stop_gradient", "real", "imag", "fft", "ifft", "diag",
+    "identity", "stop_gradient", "real", "imag", "fft", "ifft", "eye", "diag",
     "diag_part", "matrix_diag",
     "matrix_diag_part", "matrix_band_part", "matrix_set_diag",
     "matrix_inverse", "matrix_determinant", "matrix_solve", "matrix_solve_ls",

@@ -116,6 +116,15 @@ function Ops.matrix_diag_part(graph, input, name, dtype)
   return typed_unary(graph, "MatrixDiagPart", input, name, dtype)
 end
 
+function Ops.eye(graph, size, name, dtype)
+  if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
+    error("eye expects a positive integer size", 3)
+  end
+  name = name or "eye"
+  local diagonal = Ops.ones(graph, { size }, name .. "/diagonal", dtype)
+  return Ops.matrix_diag(graph, diagonal, name, dtype)
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)

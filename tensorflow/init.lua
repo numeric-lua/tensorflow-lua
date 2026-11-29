@@ -246,6 +246,7 @@ tf.diag = Ops.diag
 tf.diag_part = Ops.diag_part
 tf.matrix_diag = Ops.matrix_diag
 tf.matrix_diag_part = Ops.matrix_diag_part
+tf.eye = Ops.eye
 tf.matrix_band_part = Ops.matrix_band_part
 tf.matrix_set_diag = Ops.matrix_set_diag
 tf.matrix_inverse = Ops.matrix_inverse
