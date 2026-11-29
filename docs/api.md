@@ -1070,7 +1070,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `tensor_scatter_nd_max`, `unique`, `unique_with_counts`, `sequence_mask`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
 `matrix_set_diag`, `matrix_inverse`, `matrix_square_root`, `matrix_logarithm`,
-`matrix_power`, `matrix_rank`, `matrix_determinant`, `log_matrix_determinant`,
+`matrix_power`, `matvec`, `vecmat`, `outer`, `matrix_rank`,
+`matrix_determinant`, `log_matrix_determinant`,
 `logdet`, `slogdet`, `trace`, `matrix_solve`,
 `matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`,
 `qr`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
@@ -1196,6 +1197,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_square_root(graph, x[, name[, dtype]])` | MatrixSquareRoot |
 | `tf.matrix_logarithm(graph, x[, name[, dtype]])` | MatrixLogarithm (complex input) |
 | `tf.matrix_power(graph, x, power[, name[, dtype]])` | repeated MatMul |
+| `tf.matvec(graph, matrix, vector[, name[, dtype]])` | matrix-vector product |
+| `tf.vecmat(graph, vector, matrix[, name[, dtype]])` | vector-matrix product |
+| `tf.outer(graph, a, b[, name[, dtype]])` | outer product |
 | `tf.matrix_rank(graph, x[, name[, dtype[, tol]]])` | SVD-based rank |
 | `tf.matrix_determinant(graph, x[, name[, dtype]])` | MatrixDeterminant |
 | `tf.log_matrix_determinant(graph, x[, name[, dtype]])` | LogMatrixDeterminant (sign, log_abs_det) |
