@@ -108,7 +108,7 @@ test("exposes the public API surface", function()
     "polygamma", "betainc", "is_nan", "is_inf", "is_finite",
     "reduce_variance", "reduce_stddev", "norm", "l2_normalize", "matrix_diag",
     "matrix_diag_part", "trace", "eye", "hann_window", "hamming_window",
-    "kaiser_window", "bartlett_window", "resize_bilinear",
+    "kaiser_window", "bartlett_window", "blackman_window", "resize_bilinear",
     "resize_nearest_neighbor", "resize_bicubic", "resize_area",
     "crop_and_resize", "central_crop", "pad_to_bounding_box",
     "flip_left_right", "flip_up_down", "transpose_image", "adjust_saturation",
