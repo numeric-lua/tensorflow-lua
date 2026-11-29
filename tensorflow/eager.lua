@@ -1240,6 +1240,17 @@ function Context:self_adjoint_eig(a, compute_v)
       num_outputs = 2 })
 end
 
+function Context:eig(a)
+  local real_dtype = a:dtype()
+  if real_dtype ~= "float32" and real_dtype ~= "float64" then
+    error("eager eig expects float32 or float64 input", 2)
+  end
+  local complex_dtype = real_dtype == "float64" and "complex128" or
+    "complex64"
+  return self:execute("Eig", { a },
+    { attrs = { T = real_dtype, Tout = complex_dtype }, num_outputs = 2 })
+end
+
 function Context:svd(a, compute_uv, full_matrices)
   local count = compute_uv ~= false and 3 or 1
   return self:execute("Svd", { a },
