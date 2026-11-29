@@ -354,6 +354,9 @@ test("executes eager image resizing", function()
   local vertical = context:flip_up_down(flat):totable()[1]
   assert_eq(vertical[1][1][1], 4)
   assert_eq(vertical[2][1][1], 1)
+  local transposed = context:transpose_image(flat)
+  assert_eq(table.concat(transposed:shape(), ","), "1,3,2,1")
+  assert_eq(transposed:totable()[1][1][2][1], 4)
   local pixel = context:constant({ { { { 0.5, 0.2, 0.1 } } } })
   local gray = context:adjust_saturation(pixel, 0):totable()[1][1][1]
   assert_true(math.abs(gray[1] - gray[2]) < 1e-5)

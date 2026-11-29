@@ -1021,6 +1021,10 @@ function Context:flip_up_down(a)
   return self:reverse(a, { 1 })
 end
 
+function Context:transpose_image(a)
+  return self:transpose(a, { 0, 2, 1, 3 })
+end
+
 function Context:adjust_saturation(a, factor)
   if type(factor) ~= "number" then
     error("eager adjust_saturation factor must be a number", 2)
