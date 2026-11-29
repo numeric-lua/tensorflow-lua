@@ -33,13 +33,18 @@
   `tf.image.adjust_saturation`, `tf.image.adjust_hue`,
   `tf.image.adjust_contrast`, `tf.image.non_max_suppression`,
   `tf.image.non_max_suppression_with_scores`,
-  `tf.image.non_max_suppression_overlaps`, `tf.stateless_uniform`,
+  `tf.image.non_max_suppression_overlaps`,
+  `tf.image.non_max_suppression_padded`,
+  `tf.image.combined_non_max_suppression`, `tf.stateless_uniform`,
   `tf.stateless_normal`, `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`,
   `tf.segment_max`, `tf.segment_prod`, `tf.unsorted_segment_sum`,
   `tf.unsorted_segment_min`, `tf.unsorted_segment_max`,
   `tf.unsorted_segment_prod`, `tf.unsorted_segment_join`,
   `tf.sparse_segment_sum`, `tf.sparse_segment_mean`,
-  `tf.sparse_segment_sqrt_n`, `tf.log_matrix_determinant`, `tf.logdet`,
+  `tf.sparse_segment_sqrt_n`, `tf.sparse_segment_sum_with_num_segments`,
+  `tf.sparse_segment_mean_with_num_segments`,
+  `tf.sparse_segment_sqrt_n_with_num_segments`,
+  `tf.log_matrix_determinant`, `tf.logdet`,
   `tf.trace`, `tf.eig`, `tf.encode_base64`, `tf.decode_base64`,
   `tf.tridiagonal_solve`, `tf.signal.hann_window`,
   `tf.signal.hamming_window`, `tf.signal.kaiser_window`,
@@ -110,7 +115,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 354 dependency-free tests.
+- 358 dependency-free tests.
 
 ## 2.8.0
 

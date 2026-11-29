@@ -1076,7 +1076,10 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `qr`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
 `segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
-`sparse_segment_sqrt_n`, `unsorted_segment_sum`, `unsorted_segment_min`,
+`sparse_segment_sqrt_n`, `sparse_segment_sum_with_num_segments`,
+`sparse_segment_mean_with_num_segments`,
+`sparse_segment_sqrt_n_with_num_segments`, `unsorted_segment_sum`,
+`unsorted_segment_min`,
 `unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
@@ -1091,7 +1094,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `central_crop`, `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
 `non_max_suppression`, `non_max_suppression_with_scores`,
-`non_max_suppression_overlaps`, `stateless_uniform`, `stateless_normal`,
+`non_max_suppression_overlaps`, `non_max_suppression_padded`,
+`combined_non_max_suppression`, `stateless_uniform`, `stateless_normal`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `string_lower`, `string_upper`, `regex_replace`,
 `regex_full_match`,
@@ -1211,6 +1215,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.bincount(graph, values, size[, weights[, name[, dtype]]])` | Bincount |
 | `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`, `tf.segment_max`, `tf.segment_prod` | sorted segment reductions |
 | `tf.sparse_segment_sum`, `tf.sparse_segment_mean`, `tf.sparse_segment_sqrt_n` | sparse segment reductions |
+| `tf.sparse_segment_sum_with_num_segments`, `tf.sparse_segment_mean_with_num_segments`, `tf.sparse_segment_sqrt_n_with_num_segments` | sparse reductions with explicit size |
 | `tf.unsorted_segment_sum`, `tf.unsorted_segment_min`, `tf.unsorted_segment_max`, `tf.unsorted_segment_prod` | unsorted segment reductions |
 | `tf.unsorted_segment_join(graph, inputs, segment_ids, num_segments, separator[, name[, indices_dtype]])` | UnsortedSegmentJoin |
 | `tf.string_length(graph, x[, name[, unit]])` | StringLength |
@@ -1284,6 +1289,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.non_max_suppression(graph, boxes, scores, max_output_size, iou_threshold, score_threshold[, name[, dtype[, pad]]])` | NonMaxSuppressionV4 |
 | `tf.image.non_max_suppression_with_scores(graph, boxes, scores, max_output_size, iou_threshold, score_threshold, soft_nms_sigma[, name[, dtype[, pad]]])` | NonMaxSuppressionV5 |
 | `tf.image.non_max_suppression_overlaps(graph, overlaps, scores, max_output_size, overlap_threshold, score_threshold[, name])` | NonMaxSuppressionWithOverlaps |
+| `tf.image.non_max_suppression_padded(graph, boxes, scores, max_output_size, iou_threshold, score_threshold[, name[, dtype]])` | padded NonMaxSuppressionV4 |
+| `tf.image.combined_non_max_suppression(graph, boxes, scores, max_per_class, max_total, iou_threshold, score_threshold[, name[, dtype[, opts]]])` | CombinedNonMaxSuppression |
 | `tf.reduce_mean(graph, x, axes[, name[, dtype[, keep_dims]]])` | Mean |
 | `tf.reduce_sum`, `tf.reduce_max`, `tf.reduce_min` | Sum/Max/Min reductions |
 | `tf.reduce_prod(graph, x, axes[, name[, dtype[, keep_dims]]])` | Prod |
