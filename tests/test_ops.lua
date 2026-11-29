@@ -660,6 +660,33 @@ test("computes gamma-related special functions", function()
   session:close()
 end)
 
+test("computes additional special functions", function()
+  local graph = tf.Graph.new()
+  local function c(value, name)
+    return tf.constant(graph, value, name, "float32")
+  end
+  local erfinv = tf.erfinv(graph, c(0, "sf_erfinv_x"), "sf_erfinv")
+  local zeta = tf.zeta(graph, c(2, "sf_zeta_a"), c(1, "sf_zeta_b"), "sf_zeta")
+  local betainc = tf.betainc(graph, c(1, "sf_beta_a"), c(1, "sf_beta_b"),
+    c(0.5, "sf_beta_x"), "sf_betainc")
+  local igamma = tf.igamma(graph, c(1, "sf_igamma_a"), c(1, "sf_igamma_x"),
+    "sf_igamma")
+  local igammac = tf.igammac(graph, c(1, "sf_igammac_a"),
+    c(1, "sf_igammac_x"), "sf_igammac")
+  local polygamma = tf.polygamma(graph, c(0, "sf_poly_a"),
+    c(1, "sf_poly_x"), "sf_polygamma")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { erfinv, zeta, betainc, igamma, igammac,
+    polygamma })
+  assert_true(math.abs(result[1]:totable()) < 1e-6)
+  assert_true(math.abs(result[2]:totable() - math.pi ^ 2 / 6) < 1e-4)
+  assert_true(math.abs(result[3]:totable() - 0.5) < 1e-6)
+  assert_true(math.abs(result[4]:totable() - (1 - math.exp(-1))) < 1e-5)
+  assert_true(math.abs(result[5]:totable() - math.exp(-1)) < 1e-5)
+  assert_true(math.abs(result[6]:totable() + 0.5772156649) < 1e-5)
+  session:close()
+end)
+
 test("builds zero/one tensors and stops gradients", function()
   local graph = tf.Graph.new()
   local x = tf.placeholder(graph, "float32", { 2, 2 }, "like_x")

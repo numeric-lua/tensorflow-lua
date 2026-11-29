@@ -376,6 +376,51 @@ function Ops.digamma(graph, input, name, dtype)
   return typed_unary(graph, "Digamma", input, name, dtype)
 end
 
+function Ops.erfinv(graph, input, name, dtype)
+  return typed_unary(graph, "Erfinv", input, name, dtype)
+end
+
+local function binary_special(graph, op_type, a, b, name, dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(a, dtype)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(a)
+  desc:add_input(b)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.zeta(graph, a, b, name, dtype)
+  return binary_special(graph, "Zeta", a, b, name, dtype)
+end
+
+function Ops.igamma(graph, a, b, name, dtype)
+  return binary_special(graph, "Igamma", a, b, name, dtype)
+end
+
+function Ops.igammac(graph, a, b, name, dtype)
+  return binary_special(graph, "Igammac", a, b, name, dtype)
+end
+
+function Ops.polygamma(graph, a, b, name, dtype)
+  return binary_special(graph, "Polygamma", a, b, name, dtype)
+end
+
+function Ops.betainc(graph, a, b, x, name, dtype)
+  name = name or "betainc"
+  local value_dtype = input_dtype(a, dtype)
+  local desc = graph:new_operation("Betainc", name)
+  desc:add_input(a)
+  desc:add_input(b)
+  desc:add_input(x)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 local function bool_unary(graph, op_type, input, name)
   local output = unary(graph, op_type, input, name, input_dtype(input, nil))
   output.dtype = "bool"
