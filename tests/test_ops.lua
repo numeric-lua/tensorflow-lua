@@ -1082,6 +1082,23 @@ test("computes general matrix eigenvalues", function()
   session:close()
 end)
 
+test("computes matrix eigenvalues only", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 0 }, { 0, 3 } }, "eigvals_x",
+    "float32")
+  local values = tf.eigvals(graph, matrix, "eigvals")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { values })[1]
+  assert_eq(result:dtype(), "complex64")
+  assert_eq(table.concat(result:shape(), ","), "2")
+  local list = result:totable()
+  assert_true((math.abs(list[1].real - 2) < 1e-5 and
+    math.abs(list[2].real - 3) < 1e-5) or
+    (math.abs(list[1].real - 3) < 1e-5 and
+      math.abs(list[2].real - 2) < 1e-5))
+  session:close()
+end)
+
 test("solves tridiagonal systems", function()
   local graph = tf.Graph.new()
   local diagonals = tf.constant(graph, {

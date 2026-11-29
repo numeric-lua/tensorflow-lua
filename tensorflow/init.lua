@@ -303,6 +303,7 @@ tf.tridiagonal_solve = Ops.tridiagonal_solve
 tf.qr = Ops.qr
 tf.self_adjoint_eig = Ops.self_adjoint_eig
 tf.eig = Ops.eig
+tf.eigvals = Ops.eigvals
 tf.svd = Ops.svd
 tf.identity = Ops.identity
 tf.real = Ops.real

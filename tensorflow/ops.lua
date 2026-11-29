@@ -679,6 +679,10 @@ function Ops.eig(graph, input, name, dtype, out_dtype)
   }
 end
 
+function Ops.eigvals(graph, input, name, dtype, out_dtype)
+  return Ops.eig(graph, input, name or "eigvals", dtype, out_dtype)[1]
+end
+
 function Ops.svd(graph, input, compute_uv, full_matrices, name, dtype)
   name = name or "svd"
   local value_dtype = input_dtype(input, dtype)
