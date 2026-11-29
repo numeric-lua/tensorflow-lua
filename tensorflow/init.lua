@@ -199,6 +199,7 @@ tf.image = {
 tf.signal = {
   hann_window = Ops.hann_window,
   hamming_window = Ops.hamming_window,
+  kaiser_window = Ops.kaiser_window,
 }
 
 tf.eager = Eager

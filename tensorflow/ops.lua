@@ -2872,4 +2872,10 @@ function Ops.hamming_window(graph, length, periodic, name)
     name or "hamming_window", "float32")
 end
 
+function Ops.kaiser_window(graph, length, beta, periodic, name)
+  return constant(graph,
+    Signal.window_values("kaiser", length, periodic, beta or 0),
+    name or "kaiser_window", "float32")
+end
+
 return Ops
