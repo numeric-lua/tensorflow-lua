@@ -2267,6 +2267,39 @@ function Ops.segment_prod(graph, data, segment_ids, name, dtype, indices_dtype)
     dtype, indices_dtype)
 end
 
+local function sparse_segment(graph, op_type, data, indices, segment_ids, name,
+    dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(data, dtype)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(data)
+  desc:add_input(indices)
+  desc:add_input(segment_ids)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tidx", segment_indices_dtype(indices, nil))
+  desc:set_type("Tsegmentids", segment_indices_dtype(segment_ids, nil))
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.sparse_segment_sum(graph, data, indices, segment_ids, name, dtype)
+  return sparse_segment(graph, "SparseSegmentSum", data, indices, segment_ids,
+    name, dtype)
+end
+
+function Ops.sparse_segment_mean(graph, data, indices, segment_ids, name,
+    dtype)
+  return sparse_segment(graph, "SparseSegmentMean", data, indices, segment_ids,
+    name, dtype)
+end
+
+function Ops.sparse_segment_sqrt_n(graph, data, indices, segment_ids, name,
+    dtype)
+  return sparse_segment(graph, "SparseSegmentSqrtN", data, indices,
+    segment_ids, name, dtype)
+end
+
 local function unsorted_segment_reduction(graph, op_type, data, segment_ids,
     num_segments, name, dtype, indices_dtype)
   if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
