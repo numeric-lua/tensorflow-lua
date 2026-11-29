@@ -559,6 +559,9 @@ test("executes eager non-max suppression", function()
   local overlap_selected = context:non_max_suppression_overlaps(overlaps,
     scores, 2, 0.5, 0)
   assert_eq(table.concat(overlap_selected:totable(), ","), "0,2")
+  local padded = context:non_max_suppression_padded(boxes, scores, 3, 0.5, 0)
+  assert_eq(table.concat(padded[1]:shape(), ","), "3")
+  assert_eq(padded[2]:totable(), 2)
   context:close()
 end)
 

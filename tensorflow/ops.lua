@@ -429,6 +429,13 @@ function Ops.non_max_suppression(graph, boxes, scores, max_output_size,
   }
 end
 
+function Ops.non_max_suppression_padded(graph, boxes, scores, max_output_size,
+    iou_threshold, score_threshold, name, dtype)
+  return Ops.non_max_suppression(graph, boxes, scores, max_output_size,
+    iou_threshold, score_threshold, name or "non_max_suppression_padded", dtype,
+    true)
+end
+
 function Ops.non_max_suppression_with_scores(graph, boxes, scores,
     max_output_size, iou_threshold, score_threshold, soft_nms_sigma, name,
     dtype, pad_to_max_output_size)

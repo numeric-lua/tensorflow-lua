@@ -1241,6 +1241,12 @@ function Context:non_max_suppression(boxes, scores, max_output_size,
     num_outputs = 2 })
 end
 
+function Context:non_max_suppression_padded(boxes, scores, max_output_size,
+    iou_threshold, score_threshold)
+  return self:non_max_suppression(boxes, scores, max_output_size, iou_threshold,
+    score_threshold, true)
+end
+
 function Context:non_max_suppression_with_scores(boxes, scores,
     max_output_size, iou_threshold, score_threshold, soft_nms_sigma,
     pad_to_max_output_size)
