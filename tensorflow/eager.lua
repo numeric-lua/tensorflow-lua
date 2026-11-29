@@ -1904,6 +1904,21 @@ function Context:string_to_number(a, out_dtype)
     { attrs = { out_type = output_dtype } })[1]
 end
 
+function Context:encode_base64(a, pad)
+  if a:dtype() ~= "string" then
+    error("eager encode_base64 expects a string input", 2)
+  end
+  return self:execute("EncodeBase64", { a },
+    { attrs = { pad = pad ~= false } })[1]
+end
+
+function Context:decode_base64(a)
+  if a:dtype() ~= "string" then
+    error("eager decode_base64 expects a string input", 2)
+  end
+  return self:execute("DecodeBase64", { a })[1]
+end
+
 function Context:string_lower(a)
   if a:dtype() ~= "string" then
     error("eager string_lower expects a string input", 2)

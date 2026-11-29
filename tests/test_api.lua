@@ -124,7 +124,7 @@ test("exposes the public API surface", function()
     "sparse_segment_sqrt_n", "unsorted_segment_sum", "unsorted_segment_min",
     "unsorted_segment_max", "unsorted_segment_prod",
     "unsorted_segment_join", "string_length", "substr", "string_to_number",
-    "string_lower",
+    "encode_base64", "decode_base64", "string_lower",
     "string_upper", "regex_replace", "regex_full_match", "string_join",
     "as_string",
     "string_strip", "string_to_hash_bucket_fast",
