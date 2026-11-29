@@ -326,6 +326,20 @@ test("executes eager sorted segment reductions", function()
   context:close()
 end)
 
+test("executes eager sparse segment reductions", function()
+  local context = tf.eager.Context.new()
+  local data = context:constant({ 1, 2, 3 })
+  local indices = context:constant({ 0, 2 }, "int32")
+  local ids = context:constant({ 0, 1 }, "int32")
+  assert_eq(table.concat(
+    context:sparse_segment_sum(data, indices, ids):totable(), ","), "1,3")
+  assert_eq(table.concat(
+    context:sparse_segment_mean(data, indices, ids):totable(), ","), "1,3")
+  assert_eq(table.concat(
+    context:sparse_segment_sqrt_n(data, indices, ids):totable(), ","), "1,3")
+  context:close()
+end)
+
 test("executes eager unsorted segment reductions", function()
   local context = tf.eager.Context.new()
   local data = context:constant({ 1, 2, 3, 4 })

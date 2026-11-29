@@ -1769,6 +1769,25 @@ function Context:segment_prod(data, segment_ids)
   return segment_reduction(self, "SegmentProd", data, segment_ids)
 end
 
+local function sparse_segment(context, op_type, data, indices, segment_ids)
+  return context:execute(op_type, { data, indices, segment_ids },
+    { attrs = { T = data:dtype(), Tidx = indices:dtype(),
+      Tsegmentids = segment_ids:dtype() } })[1]
+end
+
+function Context:sparse_segment_sum(data, indices, segment_ids)
+  return sparse_segment(self, "SparseSegmentSum", data, indices, segment_ids)
+end
+
+function Context:sparse_segment_mean(data, indices, segment_ids)
+  return sparse_segment(self, "SparseSegmentMean", data, indices, segment_ids)
+end
+
+function Context:sparse_segment_sqrt_n(data, indices, segment_ids)
+  return sparse_segment(self, "SparseSegmentSqrtN", data, indices,
+    segment_ids)
+end
+
 local function unsorted_segment_reduction(context, op_type, data, segment_ids,
     num_segments)
   if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
