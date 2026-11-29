@@ -1024,6 +1024,10 @@ function Ops.xdivy(graph, a, b, name, dtype)
   return binary_special(graph, "Xdivy", a, b, name, dtype)
 end
 
+function Ops.xlog1py(graph, a, b, name, dtype)
+  return binary_special(graph, "Xlog1py", a, b, name, dtype)
+end
+
 function Ops.betainc(graph, a, b, x, name, dtype)
   name = name or "betainc"
   local value_dtype = input_dtype(a, dtype)
