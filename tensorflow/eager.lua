@@ -4,6 +4,7 @@
 local ffi = require("ffi")
 local capi = require("tensorflow.capi")
 local Tensor = require("tensorflow.tensor")
+local Signal = require("tensorflow.signal")
 
 local Eager = {}
 local Context = {}
@@ -959,6 +960,11 @@ function Context:eye(size, dtype)
     error("eager eye expects a positive integer size", 2)
   end
   return self:matrix_diag(self:ones({ size }, dtype))
+end
+
+function Context:hann_window(length, periodic)
+  return self:constant(Signal.window_values("hann", length, periodic, nil),
+    "float32")
 end
 
 local function resize_size(size, label)

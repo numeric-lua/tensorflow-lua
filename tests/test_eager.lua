@@ -479,6 +479,17 @@ test("executes eager non-max suppression", function()
   context:close()
 end)
 
+test("executes eager Hann windows", function()
+  local context = tf.eager.Context.new()
+  local window = context:hann_window(4, false)
+  assert_eq(window:dtype(), "float32")
+  assert_eq(table.concat(window:totable(), ","), "0,0.75,0.75,0")
+  local periodic = context:hann_window(4, true)
+  assert_true(math.abs(periodic:totable()[4]) > 1e-6)
+  assert_error(function() context:hann_window(0) end, "positive")
+  context:close()
+end)
+
 test("executes eager eigen, SVD, and random tensors", function()
   local context = tf.eager.Context.new()
   local eig = context:self_adjoint_eig(
