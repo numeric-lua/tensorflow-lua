@@ -316,6 +316,16 @@ test("executes eager image resizing", function()
   local nearest = context:resize_nearest_neighbor(images, { 4, 4 })
   local bicubic = context:resize_bicubic(images, { 4, 4 })
   local area = context:resize_area(images, { 4, 4 })
+  local crops = context:crop_and_resize(images,
+    context:constant({ { 0, 0, 1, 1 } }, "float32"),
+    context:constant({ 0 }, "int32"), { 2, 2 })
+  assert_eq(table.concat(crops:shape(), ","), "1,2,2,1")
+  assert_true(math.abs(crops:totable()[1][1][1][1] - 1) < 1e-5)
+  assert_true(math.abs(crops:totable()[1][2][2][1] - 4) < 1e-5)
+  assert_error(function()
+    context:crop_and_resize(images, context:constant({ { 0, 0, 1, 1 } }),
+      context:constant({ 0 }, "int32"), { 2, 2 }, { method = "cubic" })
+  end, "method")
   assert_eq(table.concat(bilinear:shape(), ","), "1,4,4,1")
   assert_eq(table.concat(nearest:shape(), ","), "1,4,4,1")
   assert_eq(table.concat(bicubic:shape(), ","), "1,4,4,1")

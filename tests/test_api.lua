@@ -109,7 +109,7 @@ test("exposes the public API surface", function()
     "reduce_variance", "reduce_stddev", "norm", "l2_normalize", "matrix_diag",
     "matrix_diag_part", "eye", "resize_bilinear",
     "resize_nearest_neighbor", "resize_bicubic", "resize_area",
-    "matrix_band_part", "matrix_set_diag",
+    "crop_and_resize", "matrix_band_part", "matrix_set_diag",
     "matrix_inverse", "matrix_determinant", "matrix_solve", "matrix_solve_ls",
     "cholesky", "matrix_triangular_solve", "qr", "self_adjoint_eig", "svd",
     "random_uniform", "random_normal", "random_shuffle", "random_poisson",

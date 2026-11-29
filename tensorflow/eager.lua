@@ -953,6 +953,23 @@ function Context:resize_area(a, size, options)
     { attrs = { T = a:dtype(), align_corners = options.align_corners == true } })[1]
 end
 
+function Context:crop_and_resize(image, boxes, box_ind, crop_size, options)
+  options = options or {}
+  local method = options.method or "bilinear"
+  if method ~= "bilinear" and method ~= "nearest" then
+    error("eager crop_and_resize method must be bilinear or nearest", 2)
+  end
+  local extrapolation = options.extrapolation_value or 0
+  if type(extrapolation) ~= "number" then
+    error("eager crop_and_resize extrapolation_value must be a number", 2)
+  end
+  local size = self:constant(resize_size(crop_size, "crop_and_resize"),
+    "int32")
+  return self:execute("CropAndResize", { image, boxes, box_ind, size },
+    { attrs = { T = image:dtype(), method = { string = method },
+      extrapolation_value = { float = extrapolation } } })[1]
+end
+
 function Context:matrix_band_part(a, num_lower, num_upper)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("eager matrix_band_part num_lower must be an integer >= -1", 2)
