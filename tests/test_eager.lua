@@ -479,7 +479,7 @@ test("executes eager non-max suppression", function()
   context:close()
 end)
 
-test("executes eager Hann and Hamming windows", function()
+test("executes eager Hann, Hamming, and Kaiser windows", function()
   local context = tf.eager.Context.new()
   local window = context:hann_window(4, false)
   assert_eq(window:dtype(), "float32")
@@ -489,7 +489,12 @@ test("executes eager Hann and Hamming windows", function()
   local hamming = context:hamming_window(4, false):totable()
   assert_true(math.abs(hamming[1] - 0.08) < 1e-6)
   assert_true(math.abs(hamming[2] - 0.77) < 1e-6)
+  assert_eq(table.concat(context:kaiser_window(4, 0, false):totable(), ","),
+    "1,1,1,1")
+  assert_true(context:kaiser_window(4, 3, false):totable()[1] <
+    context:kaiser_window(4, 3, false):totable()[2])
   assert_error(function() context:hann_window(0) end, "positive")
+  assert_error(function() context:kaiser_window(4, -1) end, "non-negative")
   context:close()
 end)
 
