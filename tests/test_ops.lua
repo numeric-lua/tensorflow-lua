@@ -1035,6 +1035,16 @@ test("computes logarithmic matrix determinants", function()
   session:close()
 end)
 
+test("computes matrix traces", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "trace_x",
+    "float32")
+  local trace = tf.trace(graph, matrix, "trace")
+  local session = tf.Session.new(graph)
+  assert_true(math.abs(session:run({}, { trace })[1]:totable() - 5) < 1e-5)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

@@ -116,6 +116,13 @@ function Ops.matrix_diag_part(graph, input, name, dtype)
   return typed_unary(graph, "MatrixDiagPart", input, name, dtype)
 end
 
+function Ops.trace(graph, input, name, dtype)
+  name = name or "trace"
+  local diagonal = Ops.matrix_diag_part(graph, input, name .. "/diagonal",
+    dtype)
+  return Ops.reduce_sum(graph, diagonal, { -1 }, name, dtype)
+end
+
 function Ops.eye(graph, size, name, dtype)
   if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
     error("eye expects a positive integer size", 3)

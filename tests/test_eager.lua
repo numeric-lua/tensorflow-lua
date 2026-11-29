@@ -261,6 +261,7 @@ test("executes eager linear algebra and zero/one constructors", function()
   assert_true(math.abs(logdet_pair[1]:totable() - 1) < 1e-5)
   assert_true(math.abs(
     context:logdet(matrix):totable() - math.log(10)) < 1e-5)
+  assert_true(math.abs(context:trace(matrix):totable() - 10) < 1e-5)
   local solution = context:matrix_solve(
     context:constant({ { 2, 0 }, { 0, 4 } }),
     context:constant({ { 2 }, { 8 } }))

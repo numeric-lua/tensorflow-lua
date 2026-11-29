@@ -950,6 +950,10 @@ function Context:matrix_diag_part(a)
   return unary(self, "MatrixDiagPart", a)
 end
 
+function Context:trace(a)
+  return self:reduce_sum(self:matrix_diag_part(a), { -1 })
+end
+
 function Context:eye(size, dtype)
   if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
     error("eager eye expects a positive integer size", 2)
