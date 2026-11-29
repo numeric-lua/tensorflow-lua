@@ -770,6 +770,66 @@ function Context:ifft(a)
   return complex_transform(self, "IFFT", a)
 end
 
+function Context:fft2d(a)
+  return complex_transform(self, "FFT2D", a)
+end
+
+function Context:ifft2d(a)
+  return complex_transform(self, "IFFT2D", a)
+end
+
+function Context:fft3d(a)
+  return complex_transform(self, "FFT3D", a)
+end
+
+function Context:ifft3d(a)
+  return complex_transform(self, "IFFT3D", a)
+end
+
+local function fft_length_table(length, label)
+  if type(length) ~= "table" or #length == 0 then
+    error("eager " .. label .. " expects a non-empty fft_length table", 2)
+  end
+  for i, dimension in ipairs(length) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 1 then
+      error("eager " .. label ..
+        " fft_length must contain positive integers (index " ..
+        tostring(i) .. ")", 2)
+    end
+  end
+  return length
+end
+
+function Context:rfft(a, fft_length, dtype)
+  local real_dtype = a:dtype()
+  if real_dtype ~= "float32" and real_dtype ~= "float64" then
+    error("eager rfft expects float32 or float64 input", 2)
+  end
+  if dtype ~= nil and dtype ~= "complex64" and dtype ~= "complex128" then
+    error("eager rfft dtype must be complex64 or complex128", 2)
+  end
+  local complex_dtype = dtype or
+    (real_dtype == "float64" and "complex128" or "complex64")
+  local length = self:constant(fft_length_table(fft_length, "rfft"), "int32")
+  return self:execute("RFFT", { a, length },
+    { attrs = { Treal = real_dtype, Tcomplex = complex_dtype } })[1]
+end
+
+function Context:irfft(a, fft_length, dtype)
+  local complex_dtype = a:dtype()
+  if complex_dtype ~= "complex64" and complex_dtype ~= "complex128" then
+    error("eager irfft expects complex64 or complex128 input", 2)
+  end
+  if dtype ~= nil and dtype ~= "float32" and dtype ~= "float64" then
+    error("eager irfft dtype must be float32 or float64", 2)
+  end
+  local real_dtype = dtype or
+    (complex_dtype == "complex128" and "float64" or "float32")
+  local length = self:constant(fft_length_table(fft_length, "irfft"), "int32")
+  return self:execute("IRFFT", { a, length },
+    { attrs = { Treal = real_dtype, Tcomplex = complex_dtype } })[1]
+end
+
 function Context:diag(a)
   return unary(self, "Diag", a)
 end

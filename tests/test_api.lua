@@ -115,7 +115,8 @@ test("exposes the public API surface", function()
     "string_to_hash_bucket_strong", "string_format", "string_split", "cross",
     "cumsum",
     "cumprod",
-    "real", "imag", "fft", "ifft", "zeros", "ones", "broadcast_to",
+    "real", "imag", "fft", "ifft", "fft2d", "ifft2d", "fft3d", "ifft3d",
+    "rfft", "irfft", "zeros", "ones", "broadcast_to",
     "roll", "maximum", "minimum",
   }
   for _, name in ipairs(eager_methods) do

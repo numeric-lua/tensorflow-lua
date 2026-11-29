@@ -373,6 +373,31 @@ test("executes eager cumulative and complex transforms", function()
   local restored = context:ifft(transformed):totable()
   assert_true(math.abs(restored[1].real - 1) < 1e-5)
   assert_true(math.abs(restored[2].real) < 1e-5)
+  local c2 = context:constant({
+    { tf.complex(1, 0), tf.complex(0, 0) },
+    { tf.complex(0, 0), tf.complex(0, 0) },
+  })
+  local fft2 = context:ifft2d(context:fft2d(c2))
+  assert_eq(table.concat(fft2:shape(), ","), "2,2")
+  assert_true(math.abs(fft2:totable()[1][1].real - 1) < 1e-5)
+  local c3 = context:constant({
+    { { tf.complex(1, 0), tf.complex(0, 0) },
+      { tf.complex(0, 0), tf.complex(0, 0) } },
+    { { tf.complex(0, 0), tf.complex(0, 0) },
+      { tf.complex(0, 0), tf.complex(0, 0) } },
+  })
+  local fft3 = context:ifft3d(context:fft3d(c3))
+  assert_eq(table.concat(fft3:shape(), ","), "2,2,2")
+  assert_true(math.abs(fft3:totable()[1][1][1].real - 1) < 1e-5)
+  local rfft = context:rfft(context:constant({ 1, 2, 3, 4 }), { 4 })
+  assert_eq(table.concat(rfft:shape(), ","), "3")
+  local irfft = context:irfft(rfft, { 4 })
+  local restored_real = irfft:totable()
+  for i, value in ipairs({ 1, 2, 3, 4 }) do
+    assert_true(math.abs(restored_real[i] - value) < 1e-5,
+      tostring(restored_real[i]))
+  end
+  assert_error(function() context:rfft(values, { 4 }) end, "float32")
   assert_error(function() context:cumsum(values, 0.5) end, "integer axis")
   context:close()
 end)
