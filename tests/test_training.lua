@@ -555,7 +555,7 @@ test("trains linear regression with Yogi", function()
 end)
 
 test("applies weight decay in adaptive optimizers", function()
-  for _, kind in ipairs({ "lion", "yogi", "nadam", "radam" }) do
+  for _, kind in ipairs({ "lion", "yogi", "nadam", "radam", "amsgrad" }) do
     local graph = tf.Graph.new()
     local variable = tf.variable(graph, 10, "wd_v_" .. kind)
     local zero = tf.constant(graph, 0, "wd_zero_" .. kind, "float32")
@@ -576,7 +576,7 @@ test("applies weight decay in adaptive optimizers", function()
     assert_true(math.abs(value - 9.5) < 1e-6, tostring(value))
     session:close()
   end
-  for _, kind in ipairs({ "lion", "yogi", "nadam", "radam" }) do
+  for _, kind in ipairs({ "lion", "yogi", "nadam", "radam", "amsgrad" }) do
     assert_error(function()
       local graph = tf.Graph.new()
       local variable = tf.variable(graph, 1, "wd_bad_" .. kind)
