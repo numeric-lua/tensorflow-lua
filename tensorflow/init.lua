@@ -180,6 +180,8 @@ tf.nn = {
 tf.image = {
   resize_bilinear = Ops.resize_bilinear,
   resize_nearest_neighbor = Ops.resize_nearest_neighbor,
+  resize_bicubic = Ops.resize_bicubic,
+  resize_area = Ops.resize_area,
 }
 
 tf.eager = Eager

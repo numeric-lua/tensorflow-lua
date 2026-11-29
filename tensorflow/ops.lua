@@ -149,7 +149,7 @@ local function resize_images(graph, op_type, images, size, name, dtype, options)
   desc:add_input(size_op)
   desc:set_type("T", value_dtype)
   desc:set_bool("align_corners", options.align_corners == true)
-  if op_type == "ResizeBilinear" then
+  if op_type == "ResizeBilinear" or op_type == "ResizeBicubic" then
     desc:set_bool("half_pixel_centers", options.half_pixel_centers == true)
   end
   local output = desc:finish()
@@ -165,6 +165,15 @@ end
 function Ops.resize_nearest_neighbor(graph, images, size, name, dtype, options)
   return resize_images(graph, "ResizeNearestNeighbor", images, size, name,
     dtype, options)
+end
+
+function Ops.resize_bicubic(graph, images, size, name, dtype, options)
+  return resize_images(graph, "ResizeBicubic", images, size, name, dtype,
+    options)
+end
+
+function Ops.resize_area(graph, images, size, name, dtype, options)
+  return resize_images(graph, "ResizeArea", images, size, name, dtype, options)
 end
 
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
