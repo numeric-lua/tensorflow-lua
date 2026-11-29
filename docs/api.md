@@ -449,7 +449,8 @@ Reusable native V2 checkpoint saver. `variables` is a list of
 `{ name = ..., variable = ... }` entries. Names must be non-empty and unique.
 Methods: `save(session, prefix)`, `restore(session, prefix)`, `names()`,
 `size()`, `has(name)`, `metadata()`, `entry(name)`, and `variable(name)`;
-`metadata`/`entry` return `{ name, dtype, shape }` records.
+`metadata`/`entry` return `{ name, dtype, shape }` records. The static
+`Saver.exists(prefix)` checks whether `<prefix>.index` exists.
 
 ### `tf.train.centered_rmsprop(graph, loss, variables[, opts])`
 
@@ -1054,7 +1055,7 @@ or typed tables such as `{ int = 0 }`, `{ ints = { 0, 2 } }`,
 `{ num_outputs = N }`; `Context:split` uses it automatically. Convenience
 methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `clip_by_value`, `transpose`, `expand_dims`, `squeeze`, `stack`, `unstack`,
-`concat`, `gather`, `boolean_mask`, `top_k`, `in_top_k`, `depth_to_space`,
+`concat`, `gather`, `boolean_mask`, `eye`, `top_k`, `in_top_k`, `depth_to_space`,
 `space_to_depth`, `space_to_batch_nd`, `batch_to_space_nd`, `gather_nd`,
 `scatter_nd`, `tensor_scatter_nd_update`,
 `tensor_scatter_nd_add`, `tensor_scatter_nd_sub`, `tensor_scatter_nd_min`,
@@ -1127,7 +1128,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.transpose(graph, x, perm[, name[, dtype]])` | Transpose |
 | `tf.expand_dims(graph, x, axis[, name[, dtype]])` | ExpandDims |
 | `tf.squeeze(graph, x[, axis[, name[, dtype]]])` | Squeeze |
-| `tf.gather(graph, params, indices[, axis[, name[, dtype[, indices_dtype]]]])` | GatherV2 |
+| `tf.gather(graph, params, indices[, axis[, name[, dtype[, indices_dtype[, opts]]]]])` | GatherV2 |
 | `tf.boolean_mask(graph, x, mask[, name[, dtype]])` | Where + Reshape + GatherV2 |
 | `tf.depth_to_space(graph, x, block_size[, name[, dtype[, data_format]]])` | DepthToSpace |
 | `tf.space_to_depth(graph, x, block_size[, name[, dtype[, data_format]]])` | SpaceToDepth |
@@ -1145,6 +1146,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.diag_part(graph, x[, name[, dtype]])` | DiagPart |
 | `tf.matrix_diag(graph, x[, name[, dtype]])` | MatrixDiag |
 | `tf.matrix_diag_part(graph, x[, name[, dtype]])` | MatrixDiagPart |
+| `tf.eye(graph, size[, name[, dtype]])` | identity matrix via Fill + MatrixDiag |
 | `tf.matrix_band_part(graph, x, num_lower, num_upper[, name[, dtype]])` | MatrixBandPart |
 | `tf.matrix_set_diag(graph, x, diagonal[, name[, dtype]])` | MatrixSetDiag |
 | `tf.matrix_inverse(graph, x[, name[, dtype[, adjoint]]])` | MatrixInverse |

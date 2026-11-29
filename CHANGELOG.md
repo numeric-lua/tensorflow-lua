@@ -21,8 +21,9 @@
   `tf.string_lower`, `tf.string_upper`, `tf.regex_replace`, `tf.string_join`,
   `tf.as_string`, `tf.string_strip`, `tf.string_to_hash_bucket_fast`,
   `tf.string_to_hash_bucket_strong`, `tf.string_format`, `tf.string_split`,
-  `tf.cross`, `tf.einsum`, `tf.lgamma`, `tf.digamma`, `tf.random_poisson`, and
-  `tf.random_gamma`, plus eager equivalents;
+  `tf.cross`, `tf.einsum`, `tf.lgamma`, `tf.digamma`, `tf.random_poisson`,
+  `tf.random_gamma`, and `tf.eye`, plus eager equivalents;
+- add `batch_dims` options to `tf.gather` and `Context:gather`;
 - add `tf.registered_ops` for exporting TensorFlow's serialized OpList;
 - add `rmsprop` `centered` option routing to centered RMSProp;
 - add `tf.train.amsgrad` with momentum, variance, and max-variance state;
@@ -37,7 +38,8 @@
 - add `tf.train.apply_gradients` for applying precomputed gradients through a
   named optimizer;
 - add `Saver:metadata`, `Saver:has`, `Saver:entry`, and `Saver:variable` for
-  reusable checkpoint metadata and lookup;
+  reusable checkpoint metadata and lookup, plus `Saver.exists` for checkpoint
+  prefix checks;
 - add `tf.train.sgd` and `tf.train.optimizer` for option-table and named
   optimizer construction, with `tf.train.sgd` routing momentum/nesterov options
   through the momentum optimizer;
@@ -72,7 +74,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 301 dependency-free tests.
+- 303 dependency-free tests.
 
 ## 2.8.0
 
