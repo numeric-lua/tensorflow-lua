@@ -1190,6 +1190,15 @@ function Context:matrix_determinant(a)
   return unary(self, "MatrixDeterminant", a)
 end
 
+function Context:log_matrix_determinant(a)
+  return self:execute("LogMatrixDeterminant", { a },
+    { attrs = { T = a:dtype() }, num_outputs = 2 })
+end
+
+function Context:logdet(a)
+  return self:log_matrix_determinant(a)[2]
+end
+
 function Context:matrix_solve(matrix, rhs, adjoint)
   return self:execute("MatrixSolve", { matrix, rhs },
     { attrs = { T = matrix:dtype(), adjoint = adjoint == true } })[1]
