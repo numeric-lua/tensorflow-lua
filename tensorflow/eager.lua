@@ -884,6 +884,36 @@ function Context:digamma(a)
   return unary(self, "Digamma", a)
 end
 
+function Context:erfinv(a)
+  return unary(self, "Erfinv", a)
+end
+
+local function binary_special(context, op_type, a, b)
+  return context:execute(op_type, { a, b },
+    { attrs = { T = a:dtype() } })[1]
+end
+
+function Context:zeta(a, b)
+  return binary_special(self, "Zeta", a, b)
+end
+
+function Context:igamma(a, b)
+  return binary_special(self, "Igamma", a, b)
+end
+
+function Context:igammac(a, b)
+  return binary_special(self, "Igammac", a, b)
+end
+
+function Context:polygamma(a, b)
+  return binary_special(self, "Polygamma", a, b)
+end
+
+function Context:betainc(a, b, x)
+  return self:execute("Betainc", { a, b, x },
+    { attrs = { T = a:dtype() } })[1]
+end
+
 local function predicate(context, op_type, a)
   return context:execute(op_type, { a }, { attrs = { T = a:dtype() } })[1]
 end

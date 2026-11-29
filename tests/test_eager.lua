@@ -474,6 +474,21 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
     math.log(24)) < 1e-5)
   assert_true(math.abs(context:digamma(gamma_values):totable()[2] +
     0.5772156649) < 1e-5)
+  local zero = context:constant(0)
+  local one = context:constant(1)
+  local two = context:constant(2)
+  local half = context:constant(0.5)
+  assert_true(math.abs(context:erfinv(zero):totable()) < 1e-6)
+  assert_true(math.abs(context:zeta(two, one):totable() - math.pi ^ 2 / 6) <
+    1e-4)
+  assert_true(math.abs(context:betainc(one, one, half):totable() - 0.5) <
+    1e-6)
+  assert_true(math.abs(context:igamma(one, one):totable() -
+    (1 - math.exp(-1))) < 1e-5)
+  assert_true(math.abs(context:igammac(one, one):totable() -
+    math.exp(-1)) < 1e-5)
+  assert_true(math.abs(context:polygamma(zero, one):totable() +
+    0.5772156649) < 1e-5)
   local function bits(list)
     local text = {}
     for i, value in ipairs(list) do text[i] = tostring(value) end
