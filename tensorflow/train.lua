@@ -1563,7 +1563,6 @@ function Train.yogi(graph, loss, variables, options)
   local lr = Train.constant(graph, learning_rate, name .. "/learning_rate",
     dtype)
   local b1 = Train.constant(graph, beta1, name .. "/beta1", dtype)
-  local b2 = Train.constant(graph, beta2, name .. "/beta2", dtype)
   local one_minus_b1 = Train.constant(graph, 1 - beta1,
     name .. "/one_minus_beta1", dtype)
   local one_minus_b2 = Train.constant(graph, 1 - beta2,
