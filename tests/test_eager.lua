@@ -446,6 +446,11 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
   local erfc = context:erfc(values):totable()
   assert_eq(erfc[1], 1)
   assert_true(math.abs(erfc[2] - 0.1572992) < 1e-5)
+  local gamma_values = context:constant({ 5, 1 })
+  assert_true(math.abs(context:lgamma(gamma_values):totable()[1] -
+    math.log(24)) < 1e-5)
+  assert_true(math.abs(context:digamma(gamma_values):totable()[2] +
+    0.5772156649) < 1e-5)
   local function bits(list)
     local text = {}
     for i, value in ipairs(list) do text[i] = tostring(value) end

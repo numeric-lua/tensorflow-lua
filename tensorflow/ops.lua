@@ -359,6 +359,14 @@ function Ops.erfc(graph, input, name, dtype)
   return typed_unary(graph, "Erfc", input, name, dtype)
 end
 
+function Ops.lgamma(graph, input, name, dtype)
+  return typed_unary(graph, "Lgamma", input, name, dtype)
+end
+
+function Ops.digamma(graph, input, name, dtype)
+  return typed_unary(graph, "Digamma", input, name, dtype)
+end
+
 local function bool_unary(graph, op_type, input, name)
   local output = unary(graph, op_type, input, name, input_dtype(input, nil))
   output.dtype = "bool"

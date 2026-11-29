@@ -825,6 +825,14 @@ function Context:erfc(a)
   return unary(self, "Erfc", a)
 end
 
+function Context:lgamma(a)
+  return unary(self, "Lgamma", a)
+end
+
+function Context:digamma(a)
+  return unary(self, "Digamma", a)
+end
+
 local function predicate(context, op_type, a)
   return context:execute(op_type, { a }, { attrs = { T = a:dtype() } })[1]
 end
