@@ -967,6 +967,11 @@ function Context:hann_window(length, periodic)
     "float32")
 end
 
+function Context:hamming_window(length, periodic)
+  return self:constant(Signal.window_values("hamming", length, periodic, nil),
+    "float32")
+end
+
 local function resize_size(size, label)
   if type(size) ~= "table" or #size ~= 2 then
     error("eager " .. label .. " size must contain height and width", 2)
