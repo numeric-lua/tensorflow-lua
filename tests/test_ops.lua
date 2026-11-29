@@ -1248,6 +1248,30 @@ test("computes matrix square roots", function()
   session:close()
 end)
 
+test("computes matrix logarithms", function()
+  local graph = tf.Graph.new()
+  local identity = tf.constant(graph, {
+    { tf.complex(1, 0), tf.complex(0, 0) },
+    { tf.complex(0, 0), tf.complex(1, 0) },
+  }, "mlog_x", "complex64")
+  local logarithm = tf.matrix_logarithm(graph, identity, "mlog", "complex64")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { logarithm })[1]
+  assert_eq(result:dtype(), "complex64")
+  local values = result:totable()
+  for i = 1, 2 do
+    for j = 1, 2 do
+      assert_true(math.abs(values[i][j].real) < 1e-5)
+      assert_true(math.abs(values[i][j].imag) < 1e-5)
+    end
+  end
+  assert_error(function()
+    tf.matrix_logarithm(graph, tf.constant(graph, { { 1 } }, "mlog_bad"),
+      "mlog_bad")
+  end, "complex")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
