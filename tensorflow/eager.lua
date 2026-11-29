@@ -1016,6 +1016,11 @@ function Context:bohman_window(length, periodic)
     "float32")
 end
 
+function Context:nuttall_window(length, periodic)
+  return self:constant(Signal.window_values("nuttall", length, periodic, nil),
+    "float32")
+end
+
 local function resize_size(size, label)
   if type(size) ~= "table" or #size ~= 2 then
     error("eager " .. label .. " size must contain height and width", 2)
