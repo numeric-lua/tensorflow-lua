@@ -974,12 +974,28 @@ function Context:concat(inputs, axis)
       N = { int = #inputs } } })[1]
 end
 
-function Context:gather(params, indices, axis)
+local function batch_dims_option(value, label)
+  local batch_dims = 0
+  if type(value) == "number" then
+    batch_dims = value
+  elseif type(value) == "table" then
+    batch_dims = value.batch_dims or 0
+  elseif value ~= nil then
+    error(label .. " options must be a number or table", 2)
+  end
+  if type(batch_dims) ~= "number" or batch_dims % 1 ~= 0 or batch_dims < 0 then
+    error(label .. " batch_dims must be a non-negative integer", 2)
+  end
+  return batch_dims
+end
+
+function Context:gather(params, indices, axis, options)
   axis = integer_axis(axis or 0, "gather")
   local axis_tensor = self:constant(axis, "int32")
   return self:execute("GatherV2", { params, indices, axis_tensor },
     { attrs = { Tparams = params:dtype(), Tindices = indices:dtype(),
-      Taxis = "int32", batch_dims = { int = 0 } } })[1]
+      Taxis = "int32", batch_dims = { int = batch_dims_option(options,
+        "gather") } } })[1]
 end
 
 function Context:boolean_mask(a, mask)

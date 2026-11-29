@@ -743,6 +743,11 @@ test("concatenates, gathers, slices, and reverses eager tensors", function()
   assert_eq(gathered:totable()[2], 20)
 
   local matrix = context:constant({ { 1, 2, 3 }, { 4, 5, 6 } })
+  local batched = context:gather(matrix,
+    context:constant({ { 0, 2 }, { 1, 0 } }, "int32"), 1,
+    { batch_dims = 1 })
+  assert_eq(table.concat(batched:totable()[1], ","), "1,3")
+  assert_eq(table.concat(batched:totable()[2], ","), "5,4")
   local sliced = context:slice(matrix, { 0, 1 }, { 2, 2 })
   assert_eq(table.concat(sliced:shape(), ","), "2,2")
   assert_eq(sliced:totable()[1][1], 2)
@@ -756,6 +761,9 @@ test("concatenates, gathers, slices, and reverses eager tensors", function()
 
   assert_error(function() context:concat({ a }, 0) end, "two inputs")
   assert_error(function() context:gather(values, indices, 0.5) end, "axis")
+  assert_error(function()
+    context:gather(matrix, indices, 1, { batch_dims = -1 })
+  end, "non-negative")
   assert_error(function() context:slice(matrix, { 0 }, { 1, 1 }) end,
     "matching")
   assert_error(function() context:slice(matrix, { 0, 0 }, { -2, 1 }) end,
