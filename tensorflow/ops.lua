@@ -1255,6 +1255,12 @@ function Ops.cumprod(graph, input, axis, name, dtype, exclusive, reverse)
     reverse)
 end
 
+function Ops.cumulative_logsumexp(graph, input, axis, name, dtype, exclusive,
+    reverse)
+  return cumulative(graph, "CumulativeLogsumexp", input, axis, name, dtype,
+    exclusive, reverse)
+end
+
 function Ops.random_shuffle(graph, input, name, seed)
   if seed ~= nil and (type(seed) ~= "number" or seed % 1 ~= 0) then
     error("random_shuffle seed must be an integer", 3)

@@ -498,6 +498,10 @@ function Context:cumprod(a, axis, exclusive, reverse)
   return cumulative(self, "Cumprod", a, axis, exclusive, reverse)
 end
 
+function Context:cumulative_logsumexp(a, axis, exclusive, reverse)
+  return cumulative(self, "CumulativeLogsumexp", a, axis, exclusive, reverse)
+end
+
 function Context:random_shuffle(a, seed)
   if seed ~= nil and (type(seed) ~= "number" or seed % 1 ~= 0) then
     error("eager random_shuffle seed must be an integer", 2)

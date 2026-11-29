@@ -337,6 +337,7 @@ tf.stateless_uniform = Ops.stateless_uniform
 tf.stateless_normal = Ops.stateless_normal
 tf.cumsum = Ops.cumsum
 tf.cumprod = Ops.cumprod
+tf.cumulative_logsumexp = Ops.cumulative_logsumexp
 tf.range = Ops.range
 tf.linspace = Ops.linspace
 tf.reduce_mean = Ops.reduce_mean
