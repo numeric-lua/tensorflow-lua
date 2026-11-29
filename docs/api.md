@@ -1081,7 +1081,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
 `irfft`, `fftshift`, `ifftshift`, `hann_window`, `hamming_window`,
-`kaiser_window`, `sort`, `argsort`, `resize_bilinear`,
+`kaiser_window`, `bartlett_window`, `blackman_window`, `gaussian_window`,
+`sort`, `argsort`, `resize_bilinear`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`, `crop_and_resize`,
 `central_crop`, `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
@@ -1234,6 +1235,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.signal.hann_window(graph, length[, periodic[, name]])` | Hann window constant |
 | `tf.signal.hamming_window(graph, length[, periodic[, name]])` | Hamming window constant |
 | `tf.signal.kaiser_window(graph, length, beta[, periodic[, name]])` | Kaiser window constant |
+| `tf.signal.bartlett_window(graph, length[, periodic[, name]])` | Bartlett window constant |
+| `tf.signal.blackman_window(graph, length[, periodic[, name]])` | Blackman window constant |
+| `tf.signal.gaussian_window(graph, length[, stddev[, name]])` | Gaussian window constant |
 | `tf.norm(graph, x, axes[, ord[, name[, dtype[, keep_dims]]]])` | composed L1/L2 norm |
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
 | `tf.broadcast_to(graph, x, shape[, name[, dtype]])` | BroadcastTo |

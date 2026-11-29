@@ -42,8 +42,9 @@
   `tf.sparse_segment_sqrt_n`, `tf.log_matrix_determinant`, `tf.logdet`,
   `tf.trace`, `tf.eig`, `tf.encode_base64`, `tf.decode_base64`,
   `tf.tridiagonal_solve`, `tf.signal.hann_window`,
-  `tf.signal.hamming_window`, and `tf.signal.kaiser_window`, plus eager
-  equivalents;
+  `tf.signal.hamming_window`, `tf.signal.kaiser_window`,
+  `tf.signal.bartlett_window`, `tf.signal.blackman_window`, and
+  `tf.signal.gaussian_window`, plus eager equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
   `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
