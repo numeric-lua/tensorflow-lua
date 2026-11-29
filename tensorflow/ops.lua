@@ -2587,6 +2587,48 @@ function Ops.sparse_segment_sqrt_n(graph, data, indices, segment_ids, name,
     segment_ids, name, dtype)
 end
 
+local function sparse_segment_num(graph, op_type, data, indices, segment_ids,
+    num_segments, name, dtype)
+  if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or
+      num_segments < 1 then
+    error(op_type:lower() .. " num_segments must be a positive integer", 3)
+  end
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(data, dtype)
+  local num_op = constant(graph, num_segments, name .. "/num_segments",
+    "int32")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(data)
+  desc:add_input(indices)
+  desc:add_input(segment_ids)
+  desc:add_input(num_op)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tidx", segment_indices_dtype(indices, nil))
+  desc:set_type("Tsegmentids", segment_indices_dtype(segment_ids, nil))
+  desc:set_type("Tnumsegments", "int32")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.sparse_segment_sum_with_num_segments(graph, data, indices,
+    segment_ids, num_segments, name, dtype)
+  return sparse_segment_num(graph, "SparseSegmentSumWithNumSegments", data,
+    indices, segment_ids, num_segments, name, dtype)
+end
+
+function Ops.sparse_segment_mean_with_num_segments(graph, data, indices,
+    segment_ids, num_segments, name, dtype)
+  return sparse_segment_num(graph, "SparseSegmentMeanWithNumSegments", data,
+    indices, segment_ids, num_segments, name, dtype)
+end
+
+function Ops.sparse_segment_sqrt_n_with_num_segments(graph, data, indices,
+    segment_ids, num_segments, name, dtype)
+  return sparse_segment_num(graph, "SparseSegmentSqrtNWithNumSegments", data,
+    indices, segment_ids, num_segments, name, dtype)
+end
+
 local function unsorted_segment_reduction(graph, op_type, data, segment_ids,
     num_segments, name, dtype, indices_dtype)
   if type(num_segments) ~= "number" or num_segments % 1 ~= 0 or

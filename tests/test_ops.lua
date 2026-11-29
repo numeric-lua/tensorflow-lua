@@ -1007,6 +1007,29 @@ test("reduces sparse segment values", function()
   session:close()
 end)
 
+test("reduces sparse segments with explicit size", function()
+  local graph = tf.Graph.new()
+  local data = tf.constant(graph, { 1, 2, 3 }, "ssn_data", "float32")
+  local indices = tf.constant(graph, { 0, 2 }, "ssn_indices", "int32")
+  local ids = tf.constant(graph, { 0, 1 }, "ssn_ids", "int32")
+  local sum = tf.sparse_segment_sum_with_num_segments(graph, data, indices,
+    ids, 4, "ssn_sum")
+  local mean = tf.sparse_segment_mean_with_num_segments(graph, data, indices,
+    ids, 4, "ssn_mean")
+  local sqrt_n = tf.sparse_segment_sqrt_n_with_num_segments(graph, data,
+    indices, ids, 4, "ssn_sqrt")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sum, mean, sqrt_n })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,3,0,0")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,3,0,0")
+  assert_eq(table.concat(result[3]:totable(), ","), "1,3,0,0")
+  assert_error(function()
+    tf.sparse_segment_sum_with_num_segments(graph, data, indices, ids, 0,
+      "ssn_bad")
+  end, "positive")
+  session:close()
+end)
+
 test("reduces unsorted segment values", function()
   local graph = tf.Graph.new()
   local data = tf.placeholder(graph, "float32", { 4 }, "useg_data")

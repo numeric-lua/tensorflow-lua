@@ -368,6 +368,12 @@ tf.segment_prod = Ops.segment_prod
 tf.sparse_segment_sum = Ops.sparse_segment_sum
 tf.sparse_segment_mean = Ops.sparse_segment_mean
 tf.sparse_segment_sqrt_n = Ops.sparse_segment_sqrt_n
+tf.sparse_segment_sum_with_num_segments =
+  Ops.sparse_segment_sum_with_num_segments
+tf.sparse_segment_mean_with_num_segments =
+  Ops.sparse_segment_mean_with_num_segments
+tf.sparse_segment_sqrt_n_with_num_segments =
+  Ops.sparse_segment_sqrt_n_with_num_segments
 tf.unsorted_segment_sum = Ops.unsorted_segment_sum
 tf.unsorted_segment_min = Ops.unsorted_segment_min
 tf.unsorted_segment_max = Ops.unsorted_segment_max
