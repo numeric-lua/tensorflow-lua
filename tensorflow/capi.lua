@@ -159,6 +159,7 @@ void TF_ImportGraphDefOptionsSetUniquifyPrefix(TF_ImportGraphDefOptions*,
 void TF_ImportGraphDefOptionsAddInputMapping(TF_ImportGraphDefOptions*,
   const char*, int, TF_Output);
 
+TF_Buffer* TF_GetAllOpList(void);
 TF_Buffer* TF_NewBuffer(void);
 TF_Buffer* TF_NewBufferFromString(const void*, size_t);
 void TF_DeleteBuffer(TF_Buffer*);

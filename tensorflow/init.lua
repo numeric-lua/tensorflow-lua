@@ -259,6 +259,7 @@ tf.ifft = Ops.ifft
 tf.stop_gradient = Ops.stop_gradient
 tf.batch_matmul = Ops.batch_matmul
 tf.einsum = Ops.einsum
+tf.registered_ops = Ops.registered_ops
 tf.fill = Ops.fill
 tf.zeros = Ops.zeros
 tf.ones = Ops.ones

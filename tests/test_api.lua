@@ -13,6 +13,7 @@ test("exposes the public API surface", function()
     "tensor_scatter_nd_update", "tensor_scatter_nd_add",
     "tensor_scatter_nd_sub", "tensor_scatter_nd_min",
     "tensor_scatter_nd_max", "unique", "unique_with_counts", "sequence_mask",
+    "registered_ops",
     "cast", "concat", "clip_by_value", "add_n", "zeros_like", "ones_like",
     "identity", "stop_gradient", "real", "imag", "fft", "ifft", "diag",
     "diag_part", "matrix_diag",

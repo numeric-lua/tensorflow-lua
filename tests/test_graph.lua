@@ -687,3 +687,10 @@ test("reports operation input and output list lengths", function()
   assert_error(function() graph:input_list_length("list_missing", "values") end,
     "no operation")
 end)
+
+test("exports the registered operation catalog", function()
+  local data = tf.registered_ops()
+  assert_true(#data > 1000, tostring(#data))
+  assert_true(data:find("AddV2", 1, true) ~= nil)
+  assert_eq(#tf.registered_ops(), #data)
+end)

@@ -1,9 +1,25 @@
 --
 -- Typed convenience ops built on the generic graph builder.
 --
+local ffi = require("ffi")
+local capi = require("tensorflow.capi")
 local Tensor = require("tensorflow.tensor")
 
 local Ops = {}
+
+function Ops.registered_ops()
+  local lib = capi.load()
+  local buffer = ffi.gc(capi.require(lib.TF_GetAllOpList(), "TF_GetAllOpList"),
+    function(pointer) lib.TF_DeleteBuffer(pointer) end)
+  local struct = lib.TF_GetBuffer(buffer)
+  if struct.length > 0 and struct.data == nil then
+    error("TF_GetAllOpList returned no data", 2)
+  end
+  local data = struct.length > 0 and ffi.string(struct.data, struct.length) or ""
+  ffi.gc(buffer, nil)
+  lib.TF_DeleteBuffer(buffer)
+  return data
+end
 
 local function dtype_name(value)
   if type(value) == "table" and value.dtype then return value.dtype end
