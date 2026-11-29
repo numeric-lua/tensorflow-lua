@@ -586,6 +586,14 @@ function Context:adjust_gamma(a, gamma)
   return self:pow(a, gamma)
 end
 
+function Context:rgb_to_hsv(a)
+  return unary(self, "RGBToHSV", a)
+end
+
+function Context:hsv_to_rgb(a)
+  return unary(self, "HSVToRGB", a)
+end
+
 function Context:cast(a, dst_dtype)
   local dtype = Tensor.dtype_info(dst_dtype)
   return self:execute("Cast", { a },
