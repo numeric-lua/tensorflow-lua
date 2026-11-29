@@ -1590,6 +1590,19 @@ test("extracts image glimpses", function()
   session:close()
 end)
 
+test("draws bounding boxes", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { { 1, 1, 1 } } } }, "boxes_img",
+    "float32")
+  local boxes = tf.constant(graph, { { { 0, 0, 1, 1 } } }, "boxes_rects",
+    "float32")
+  local drawn = tf.image.draw_bounding_boxes(graph, image, boxes, "boxes")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { drawn })[1]
+  assert_eq(table.concat(result:shape(), ","), "1,1,1,3")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

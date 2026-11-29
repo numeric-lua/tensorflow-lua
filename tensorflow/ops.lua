@@ -431,6 +431,18 @@ function Ops.extract_glimpse(graph, image, size, offsets, name, dtype, options)
   return output
 end
 
+function Ops.draw_bounding_boxes(graph, images, boxes, name, dtype)
+  name = name or "draw_bounding_boxes"
+  local value_dtype = input_dtype(images, dtype)
+  local desc = graph:new_operation("DrawBoundingBoxes", name)
+  desc:add_input(images)
+  desc:add_input(boxes)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.rgb_to_grayscale(graph, images, name, dtype)
   name = name or "rgb_to_grayscale"
   local value_dtype = input_dtype(images, dtype)
