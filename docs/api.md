@@ -1089,8 +1089,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `irfft`, `fftshift`, `ifftshift`, `hann_window`, `hamming_window`,
 `kaiser_window`, `bartlett_window`, `blackman_window`, `gaussian_window`,
 `bartlett_hann_window`, `bohman_window`, `nuttall_window`, `flat_top_window`,
-`adjust_gamma`, `pow`, `per_image_standardization`, `sort`, `argsort`,
-`resize_bilinear`,
+`adjust_gamma`, `rgb_to_hsv`, `hsv_to_rgb`, `extract_image_patches`,
+`rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `per_image_standardization`,
+`sort`, `argsort`, `resize_bilinear`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`, `crop_and_resize`,
 `central_crop`, `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
@@ -1289,6 +1290,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.adjust_hue(graph, images, delta[, name[, dtype]])` | AdjustHue |
 | `tf.image.adjust_contrast(graph, images, factor[, name[, dtype]])` | AdjustContrastv2 |
 | `tf.image.adjust_gamma(graph, images, gamma[, name[, dtype]])` | Pow |
+| `tf.image.rgb_to_hsv`, `tf.image.hsv_to_rgb` | RGB/HSV conversion |
+| `tf.image.extract_image_patches(graph, images, ksizes, strides, rates[, name[, dtype[, padding]]])` | ExtractImagePatches |
+| `tf.image.rgb_to_grayscale`, `tf.image.grayscale_to_rgb` | grayscale conversion |
 | `tf.image.per_image_standardization(graph, images[, name[, dtype[, epsilon]]])` | composed standardization |
 | `tf.image.non_max_suppression(graph, boxes, scores, max_output_size, iou_threshold, score_threshold[, name[, dtype[, pad]]])` | NonMaxSuppressionV4 |
 | `tf.image.non_max_suppression_with_scores(graph, boxes, scores, max_output_size, iou_threshold, score_threshold, soft_nms_sigma[, name[, dtype[, pad]]])` | NonMaxSuppressionV5 |
