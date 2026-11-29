@@ -594,6 +594,33 @@ function Context:hsv_to_rgb(a)
   return unary(self, "HSVToRGB", a)
 end
 
+local function patch_list(values, label)
+  if type(values) ~= "table" or #values ~= 4 then
+    error("eager extract_image_patches " .. label ..
+      " must contain four integers", 2)
+  end
+  for i, value in ipairs(values) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("eager extract_image_patches " .. label ..
+        " values must be positive integers (index " .. tostring(i) .. ")", 2)
+    end
+  end
+  return values
+end
+
+function Context:extract_image_patches(images, ksizes, strides, rates, padding)
+  padding = padding or "VALID"
+  if padding ~= "VALID" and padding ~= "SAME" then
+    error("eager extract_image_patches padding must be VALID or SAME", 2)
+  end
+  return self:execute("ExtractImagePatches", { images },
+    { attrs = { T = images:dtype(),
+      ksizes = { ints = patch_list(ksizes, "ksizes") },
+      strides = { ints = patch_list(strides, "strides") },
+      rates = { ints = patch_list(rates, "rates") },
+      padding = { string = padding } } })[1]
+end
+
 function Context:cast(a, dst_dtype)
   local dtype = Tensor.dtype_info(dst_dtype)
   return self:execute("Cast", { a },

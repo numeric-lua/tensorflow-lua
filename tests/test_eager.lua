@@ -525,6 +525,9 @@ test("executes eager image resizing", function()
   local rgb = context:hsv_to_rgb(hsv):totable()[1][1][1]
   assert_true(math.abs(rgb[1] - 0.5) < 1e-5)
   assert_true(math.abs(rgb[2] - 0.2) < 1e-5)
+  local patches = context:extract_image_patches(images, { 1, 1, 1, 1 },
+    { 1, 1, 1, 1 }, { 1, 1, 1, 1 })
+  assert_eq(table.concat(patches:shape(), ","), "1,2,2,1")
   assert_error(function() context:adjust_saturation(pixel, "high") end,
     "number")
   assert_error(function() context:resize_bilinear(images, { 0, 4 }) end,
