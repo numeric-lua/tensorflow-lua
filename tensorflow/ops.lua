@@ -1029,6 +1029,43 @@ function Ops.roll(graph, input, shift, axis, name, dtype)
   return output
 end
 
+local function fft_shift(graph, input, axes, name, dtype, ifft)
+  local shape = graph:shape(input)
+  if shape == nil then
+    error("fft shift requires an input with static rank", 3)
+  end
+  if type(axes) == "number" then axes = { axes } end
+  if axes == nil then
+    axes = {}
+    for i = 1, #shape do axes[i] = i - 1 end
+  end
+  if type(axes) ~= "table" or #axes == 0 then
+    error("fft shift expects an axis or non-empty axes table", 3)
+  end
+  local shifts = {}
+  for i, axis in ipairs(axes) do
+    if type(axis) ~= "number" or axis % 1 ~= 0 then
+      error("fft shift axes must be integers", 3)
+    end
+    local dimension = shape[axis + 1]
+    if dimension == nil or dimension <= 0 then
+      error("fft shift requires a static dimension for axis " ..
+        tostring(axis), 3)
+    end
+    shifts[i] = ifft and math.floor((dimension + 1) / 2) or
+      math.floor(dimension / 2)
+  end
+  return Ops.roll(graph, input, shifts, axes, name, dtype)
+end
+
+function Ops.fftshift(graph, input, axes, name, dtype)
+  return fft_shift(graph, input, axes, name or "fftshift", dtype, false)
+end
+
+function Ops.ifftshift(graph, input, axes, name, dtype)
+  return fft_shift(graph, input, axes, name or "ifftshift", dtype, true)
+end
+
 function Ops.where(graph, condition, x, y, name, dtype)
   name = name or "where"
   local value_dtype = input_dtype(x, dtype)
