@@ -185,6 +185,8 @@ tf.image = {
   crop_and_resize = Ops.crop_and_resize,
   central_crop = Ops.central_crop,
   pad_to_bounding_box = Ops.pad_to_bounding_box,
+  flip_left_right = Ops.flip_left_right,
+  flip_up_down = Ops.flip_up_down,
 }
 
 tf.eager = Eager

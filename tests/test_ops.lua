@@ -821,6 +821,25 @@ test("crops and pads images to bounding boxes", function()
   session:close()
 end)
 
+test("flips image tensors", function()
+  local graph = tf.Graph.new()
+  local images = tf.placeholder(graph, "float32", { 1, 2, 3, 1 }, "flip_x")
+  local horizontal = tf.image.flip_left_right(graph, images, "flip_lr")
+  local vertical = tf.image.flip_up_down(graph, images, "flip_ud")
+  local session = tf.Session.new(graph)
+  local result = session:run({
+    [images] = { { { { 1 }, { 2 }, { 3 } }, { { 4 }, { 5 }, { 6 } } } },
+  }, { horizontal, vertical })
+  local left_right = result[1]:totable()[1]
+  assert_eq(left_right[1][1][1], 3)
+  assert_eq(left_right[1][3][1], 1)
+  assert_eq(left_right[2][1][1], 6)
+  local up_down = result[2]:totable()[1]
+  assert_eq(up_down[1][1][1], 4)
+  assert_eq(up_down[2][1][1], 1)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

@@ -257,6 +257,14 @@ function Ops.pad_to_bounding_box(graph, images, top, left, target_height,
   return Ops.pad(graph, images, paddings, "CONSTANT", name, dtype)
 end
 
+function Ops.flip_left_right(graph, images, name, dtype)
+  return Ops.reverse(graph, images, { 2 }, name or "flip_left_right", dtype)
+end
+
+function Ops.flip_up_down(graph, images, name, dtype)
+  return Ops.reverse(graph, images, { 1 }, name or "flip_up_down", dtype)
+end
+
 function Ops.matrix_band_part(graph, input, num_lower, num_upper, name, dtype)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("matrix_band_part num_lower must be an integer >= -1", 3)
