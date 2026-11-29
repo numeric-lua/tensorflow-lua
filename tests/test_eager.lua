@@ -532,6 +532,9 @@ test("executes eager image resizing", function()
   local patches = context:extract_image_patches(images, { 1, 1, 1, 1 },
     { 1, 1, 1, 1 }, { 1, 1, 1, 1 })
   assert_eq(table.concat(patches:shape(), ","), "1,2,2,1")
+  local glimpse = context:extract_glimpse(images, { 2, 2 },
+    context:constant({ { 0, 0 } }))
+  assert_eq(table.concat(glimpse:shape(), ","), "1,2,2,1")
   assert_error(function() context:adjust_saturation(pixel, "high") end,
     "number")
   assert_error(function() context:resize_bilinear(images, { 0, 4 }) end,

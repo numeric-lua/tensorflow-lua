@@ -621,6 +621,34 @@ function Context:extract_image_patches(images, ksizes, strides, rates, padding)
       padding = { string = padding } } })[1]
 end
 
+local function glimpse_size(size)
+  if type(size) ~= "table" or #size ~= 2 then
+    error("eager extract_glimpse size must contain height and width", 2)
+  end
+  for i, value in ipairs(size) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("eager extract_glimpse size values must be positive integers " ..
+        "(index " .. tostring(i) .. ")", 2)
+    end
+  end
+  return size
+end
+
+function Context:extract_glimpse(image, size, offsets, options)
+  options = options or {}
+  local noise = options.noise or "uniform"
+  if noise ~= "uniform" and noise ~= "gaussian" and noise ~= "zero" then
+    error("eager extract_glimpse noise must be uniform, gaussian, or zero", 2)
+  end
+  return self:execute("ExtractGlimpse", {
+    image, self:constant(glimpse_size(size), "int32"), offsets,
+  }, { attrs = { T = image:dtype(),
+    centered = options.centered ~= false,
+    normalized = options.normalized ~= false,
+    uniform_noise = options.uniform_noise ~= false,
+    noise = { string = noise } } })[1]
+end
+
 function Context:rgb_to_grayscale(a)
   local weights = self:constant({ 0.2989, 0.587, 0.114 }, a:dtype())
   return self:reduce_sum(self:mul(a, weights), { -1 }, true)
