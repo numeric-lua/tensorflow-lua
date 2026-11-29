@@ -208,6 +208,7 @@ tf.signal = {
   bartlett_hann_window = Ops.bartlett_hann_window,
   bohman_window = Ops.bohman_window,
   nuttall_window = Ops.nuttall_window,
+  flat_top_window = Ops.flat_top_window,
 }
 
 tf.eager = Eager

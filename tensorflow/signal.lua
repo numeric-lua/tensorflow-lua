@@ -64,6 +64,11 @@ function Signal.window_values(kind, length, periodic, beta, param)
       value = 0.355768 - 0.487396 * math.cos(scale * i) +
         0.144232 * math.cos(2 * scale * i) -
         0.012604 * math.cos(3 * scale * i)
+    elseif kind == "flat_top" then
+      value = 0.21557895 - 0.41663158 * math.cos(scale * i) +
+        0.277263158 * math.cos(2 * scale * i) -
+        0.083578947 * math.cos(3 * scale * i) +
+        0.006947368 * math.cos(4 * scale * i)
     elseif kind == "kaiser" then
       local ratio = 2 * i / (length - 1) - 1
       value = bessel_i0(beta * math.sqrt(math.max(0, 1 - ratio * ratio))) /

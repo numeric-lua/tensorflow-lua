@@ -2965,4 +2965,10 @@ function Ops.nuttall_window(graph, length, periodic, name)
     name or "nuttall_window", "float32")
 end
 
+function Ops.flat_top_window(graph, length, periodic, name)
+  return constant(graph,
+    Signal.window_values("flat_top", length, periodic, nil),
+    name or "flat_top_window", "float32")
+end
+
 return Ops

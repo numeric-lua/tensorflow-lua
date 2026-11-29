@@ -110,7 +110,7 @@ test("exposes the public API surface", function()
     "matrix_diag_part", "trace", "eye", "hann_window", "hamming_window",
     "kaiser_window", "bartlett_window", "blackman_window", "gaussian_window",
     "bartlett_hann_window", "bohman_window", "nuttall_window",
-    "resize_bilinear", "per_image_standardization",
+    "flat_top_window", "resize_bilinear", "per_image_standardization",
     "adjust_gamma", "pow",
     "resize_nearest_neighbor", "resize_bicubic", "resize_area",
     "crop_and_resize", "central_crop", "pad_to_bounding_box",
