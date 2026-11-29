@@ -1069,12 +1069,14 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `tensor_scatter_nd_add`, `tensor_scatter_nd_sub`, `tensor_scatter_nd_min`,
 `tensor_scatter_nd_max`, `unique`, `unique_with_counts`, `sequence_mask`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
-`matrix_set_diag`, `matrix_inverse`, `matrix_determinant`, `matrix_solve`,
-`matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `qr`,
-`self_adjoint_eig`, `svd`, `bincount`, `segment_sum`, `segment_mean`,
-`segment_min`, `segment_max`, `segment_prod`, `unsorted_segment_sum`,
-`unsorted_segment_min`, `unsorted_segment_max`, `unsorted_segment_prod`,
-`unsorted_segment_join`, `norm`, `l2_normalize`,
+`matrix_set_diag`, `matrix_inverse`, `matrix_determinant`,
+`log_matrix_determinant`, `logdet`, `trace`, `matrix_solve`, `matrix_solve_ls`,
+`cholesky`, `matrix_triangular_solve`, `qr`, `self_adjoint_eig`, `svd`,
+`bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
+`segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
+`sparse_segment_sqrt_n`, `unsorted_segment_sum`, `unsorted_segment_min`,
+`unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
+`norm`, `l2_normalize`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
 `irfft`, `fftshift`, `ifftshift`, `sort`, `argsort`, `resize_bilinear`,
@@ -1172,6 +1174,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_set_diag(graph, x, diagonal[, name[, dtype]])` | MatrixSetDiag |
 | `tf.matrix_inverse(graph, x[, name[, dtype[, adjoint]]])` | MatrixInverse |
 | `tf.matrix_determinant(graph, x[, name[, dtype]])` | MatrixDeterminant |
+| `tf.log_matrix_determinant(graph, x[, name[, dtype]])` | LogMatrixDeterminant (sign, log_abs_det) |
+| `tf.logdet(graph, x[, name[, dtype]])` | log absolute determinant |
+| `tf.trace(graph, x[, name[, dtype]])` | sum of diagonal via MatrixDiagPart + Sum |
 | `tf.matrix_solve(graph, matrix, rhs[, name[, dtype[, adjoint]]])` | MatrixSolve |
 | `tf.matrix_solve_ls(graph, matrix, rhs[, l2_regularizer[, name[, dtype[, fast]]]])` | MatrixSolveLs |
 | `tf.cholesky(graph, x[, name[, dtype]])` | Cholesky |
@@ -1181,6 +1186,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.svd(graph, x[, compute_uv[, full_matrices[, name[, dtype]]]])` | Svd (s, u, v) |
 | `tf.bincount(graph, values, size[, weights[, name[, dtype]]])` | Bincount |
 | `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`, `tf.segment_max`, `tf.segment_prod` | sorted segment reductions |
+| `tf.sparse_segment_sum`, `tf.sparse_segment_mean`, `tf.sparse_segment_sqrt_n` | sparse segment reductions |
 | `tf.unsorted_segment_sum`, `tf.unsorted_segment_min`, `tf.unsorted_segment_max`, `tf.unsorted_segment_prod` | unsorted segment reductions |
 | `tf.unsorted_segment_join(graph, inputs, segment_ids, num_segments, separator[, name[, indices_dtype]])` | UnsortedSegmentJoin |
 | `tf.string_length(graph, x[, name[, unit]])` | StringLength |

@@ -37,8 +37,10 @@
   `tf.stateless_normal`, `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`,
   `tf.segment_max`, `tf.segment_prod`, `tf.unsorted_segment_sum`,
   `tf.unsorted_segment_min`, `tf.unsorted_segment_max`,
-  `tf.unsorted_segment_prod`, and `tf.unsorted_segment_join`, plus eager
-  equivalents;
+  `tf.unsorted_segment_prod`, `tf.unsorted_segment_join`,
+  `tf.sparse_segment_sum`, `tf.sparse_segment_mean`,
+  `tf.sparse_segment_sqrt_n`, `tf.log_matrix_determinant`, `tf.logdet`, and
+  `tf.trace`, plus eager equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
   `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
@@ -94,7 +96,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 324 dependency-free tests.
+- 328 dependency-free tests.
 
 ## 2.8.0
 
