@@ -1071,7 +1071,10 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
 `matrix_set_diag`, `matrix_inverse`, `matrix_determinant`, `matrix_solve`,
 `matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `qr`,
-`self_adjoint_eig`, `svd`, `bincount`, `norm`, `l2_normalize`,
+`self_adjoint_eig`, `svd`, `bincount`, `segment_sum`, `segment_mean`,
+`segment_min`, `segment_max`, `segment_prod`, `unsorted_segment_sum`,
+`unsorted_segment_min`, `unsorted_segment_max`, `unsorted_segment_prod`,
+`unsorted_segment_join`, `norm`, `l2_normalize`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
 `irfft`, `fftshift`, `ifftshift`, `sort`, `argsort`, `resize_bilinear`,
@@ -1177,6 +1180,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.self_adjoint_eig(graph, x[, compute_v[, name[, dtype]]])` | SelfAdjointEigV2 (values, vectors) |
 | `tf.svd(graph, x[, compute_uv[, full_matrices[, name[, dtype]]]])` | Svd (s, u, v) |
 | `tf.bincount(graph, values, size[, weights[, name[, dtype]]])` | Bincount |
+| `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`, `tf.segment_max`, `tf.segment_prod` | sorted segment reductions |
+| `tf.unsorted_segment_sum`, `tf.unsorted_segment_min`, `tf.unsorted_segment_max`, `tf.unsorted_segment_prod` | unsorted segment reductions |
+| `tf.unsorted_segment_join(graph, inputs, segment_ids, num_segments, separator[, name[, indices_dtype]])` | UnsortedSegmentJoin |
 | `tf.string_length(graph, x[, name[, unit]])` | StringLength |
 | `tf.substr(graph, x, pos, len[, name[, unit]])` | Substr |
 | `tf.string_to_number(graph, x[, name[, out_dtype]])` | StringToNumber |

@@ -33,8 +33,12 @@
   `tf.image.adjust_saturation`, `tf.image.adjust_hue`,
   `tf.image.adjust_contrast`, `tf.image.non_max_suppression`,
   `tf.image.non_max_suppression_with_scores`,
-  `tf.image.non_max_suppression_overlaps`, `tf.stateless_uniform`, and
-  `tf.stateless_normal`, plus eager equivalents;
+  `tf.image.non_max_suppression_overlaps`, `tf.stateless_uniform`,
+  `tf.stateless_normal`, `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`,
+  `tf.segment_max`, `tf.segment_prod`, `tf.unsorted_segment_sum`,
+  `tf.unsorted_segment_min`, `tf.unsorted_segment_max`,
+  `tf.unsorted_segment_prod`, and `tf.unsorted_segment_join`, plus eager
+  equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
   `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
@@ -90,7 +94,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 320 dependency-free tests.
+- 324 dependency-free tests.
 
 ## 2.8.0
 
