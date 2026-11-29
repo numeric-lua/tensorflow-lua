@@ -21,9 +21,13 @@
   `tf.string_lower`, `tf.string_upper`, `tf.regex_replace`, `tf.string_join`,
   `tf.as_string`, `tf.string_strip`, `tf.string_to_hash_bucket_fast`,
   `tf.string_to_hash_bucket_strong`, `tf.string_format`, `tf.string_split`,
-  `tf.cross`, `tf.einsum`, `tf.lgamma`, `tf.digamma`, `tf.random_poisson`,
-  `tf.random_gamma`, and `tf.eye`, plus eager equivalents;
+  `tf.regex_full_match`, `tf.cross`, `tf.einsum`, `tf.lgamma`, `tf.digamma`,
+  `tf.erfinv`, `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma`,
+  `tf.betainc`, `tf.random_poisson`, `tf.random_gamma`, and `tf.eye`, plus
+  eager equivalents;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
+- add `Graph:function_count` and `Graph:function_names` for registered graph
+  functions;
 - add `tf.registered_ops` for exporting TensorFlow's serialized OpList;
 - add `rmsprop` `centered` option routing to centered RMSProp;
 - add `tf.train.amsgrad` with momentum, variance, and max-variance state;
@@ -74,7 +78,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 303 dependency-free tests.
+- 305 dependency-free tests.
 
 ## 2.8.0
 

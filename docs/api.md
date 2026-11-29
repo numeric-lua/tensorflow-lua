@@ -86,6 +86,11 @@ Creates a TF_Graph.
 
 Returns the graph's operation names in TensorFlow's iteration order.
 
+### `graph:function_count()` / `graph:function_names()`
+
+Return the number and names of `TF_Function` definitions registered in the graph.
+The returned function handles are released after the names are copied.
+
 ### `graph:node_def(output)`
 
 Returns the operation's serialized `NodeDef` protobuf bytes. The argument may be
@@ -1066,10 +1071,11 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `self_adjoint_eig`, `svd`, `bincount`, `norm`, `l2_normalize`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `real`, `imag`, `fft`, `ifft`, `string_length`, `substr`, `string_to_number`,
-`string_lower`, `string_upper`, `regex_replace`, `string_join`, `as_string`,
-`string_strip`, `string_to_hash_bucket_fast`,
+`string_lower`, `string_upper`, `regex_replace`, `regex_full_match`,
+`string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
-`einsum`, `lgamma`, `digamma`, `random_poisson`, `random_gamma`,
+`einsum`, `lgamma`, `digamma`, `erfinv`, `zeta`, `igamma`, `igammac`,
+`polygamma`, `betainc`, `random_poisson`, `random_gamma`,
 `broadcast_to`, `roll`, `zeros`, `ones`, `slice`, `pad`, `tile`,
 `where`, `reverse`, `reverse_sequence`,
 `invert_permutation`, `split`,
@@ -1118,7 +1124,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.log_softmax(graph, x, name[, dtype])` | LogSoftmax |
 | `tf.exp`, `tf.log`, `tf.sqrt`, `tf.floor`, `tf.ceil`, `tf.round`, `tf.sign`, `tf.rsqrt`, `tf.reciprocal` | elementwise unary ops |
 | `tf.erf`, `tf.erfc` | elementwise error functions |
-| `tf.lgamma`, `tf.digamma` | elementwise log-gamma and digamma |
+| `tf.lgamma`, `tf.digamma`, `tf.erfinv` | elementwise log-gamma, digamma, inverse error |
+| `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma` | binary special functions |
+| `tf.betainc(graph, a, b, x[, name[, dtype]])` | regularized incomplete beta |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
 | `tf.zeros_like(graph, x[, name[, dtype]])` | ZerosLike |
 | `tf.ones_like(graph, x[, name[, dtype]])` | OnesLike |
@@ -1165,6 +1173,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_lower(graph, x[, name])` | StringLower |
 | `tf.string_upper(graph, x[, name])` | StringUpper |
 | `tf.regex_replace(graph, x, pattern, rewrite[, replace_global[, name]])` | RegexReplace |
+| `tf.regex_full_match(graph, x, pattern[, name])` | RegexFullMatch |
 | `tf.string_join(graph, inputs[, separator[, name]])` | StringJoin |
 | `tf.as_string(graph, x[, name[, opts]])` | AsString |
 | `tf.string_strip(graph, x[, name])` | StringStrip |
