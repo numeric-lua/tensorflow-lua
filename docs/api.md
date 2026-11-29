@@ -1078,6 +1078,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`, `crop_and_resize`,
 `central_crop`, `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
+`non_max_suppression`, `non_max_suppression_with_scores`,
+`non_max_suppression_overlaps`, `stateless_uniform`, `stateless_normal`,
 `string_length`, `substr`, `string_to_number`,
 `string_lower`, `string_upper`, `regex_replace`, `regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
@@ -1197,6 +1199,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.random_shuffle(graph, x[, name[, seed]])` | RandomShuffle |
 | `tf.random_poisson(graph, shape, rate[, name[, dtype[, seed]]])` | RandomPoissonV2 |
 | `tf.random_gamma(graph, shape, alpha[, name[, dtype[, seed]]])` | RandomGamma |
+| `tf.stateless_uniform(graph, shape, seed[, name[, dtype]])` | StatelessRandomUniform |
+| `tf.stateless_normal(graph, shape, seed[, name[, dtype[, mean[, stddev]]]])` | StatelessRandomNormal |
 | `tf.cumsum(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumsum |
 | `tf.cumprod(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumprod |
 | `tf.real(graph, x[, name[, out_dtype]])` | Real |
@@ -1225,6 +1229,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.adjust_saturation(graph, images, factor[, name[, dtype]])` | AdjustSaturation |
 | `tf.image.adjust_hue(graph, images, delta[, name[, dtype]])` | AdjustHue |
 | `tf.image.adjust_contrast(graph, images, factor[, name[, dtype]])` | AdjustContrastv2 |
+| `tf.image.non_max_suppression(graph, boxes, scores, max_output_size, iou_threshold, score_threshold[, name[, dtype[, pad]]])` | NonMaxSuppressionV4 |
+| `tf.image.non_max_suppression_with_scores(graph, boxes, scores, max_output_size, iou_threshold, score_threshold, soft_nms_sigma[, name[, dtype[, pad]]])` | NonMaxSuppressionV5 |
+| `tf.image.non_max_suppression_overlaps(graph, overlaps, scores, max_output_size, overlap_threshold, score_threshold[, name])` | NonMaxSuppressionWithOverlaps |
 | `tf.reduce_mean(graph, x, axes[, name[, dtype[, keep_dims]]])` | Mean |
 | `tf.reduce_sum`, `tf.reduce_max`, `tf.reduce_min` | Sum/Max/Min reductions |
 | `tf.reduce_prod(graph, x, axes[, name[, dtype[, keep_dims]]])` | Prod |

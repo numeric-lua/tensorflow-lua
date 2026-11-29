@@ -30,8 +30,11 @@
   `tf.image.resize_area`, `tf.image.crop_and_resize`, `tf.image.central_crop`,
   `tf.image.pad_to_bounding_box`, `tf.image.flip_left_right`,
   `tf.image.flip_up_down`, `tf.image.transpose_image`,
-  `tf.image.adjust_saturation`, `tf.image.adjust_hue`, and
-  `tf.image.adjust_contrast`, plus eager equivalents;
+  `tf.image.adjust_saturation`, `tf.image.adjust_hue`,
+  `tf.image.adjust_contrast`, `tf.image.non_max_suppression`,
+  `tf.image.non_max_suppression_with_scores`,
+  `tf.image.non_max_suppression_overlaps`, `tf.stateless_uniform`, and
+  `tf.stateless_normal`, plus eager equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
   `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
@@ -87,7 +90,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 316 dependency-free tests.
+- 320 dependency-free tests.
 
 ## 2.8.0
 
