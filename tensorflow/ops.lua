@@ -957,6 +957,14 @@ function Ops.bessel_i1e(graph, input, name, dtype)
   return typed_unary(graph, "BesselI1e", input, name, dtype)
 end
 
+function Ops.bessel_k0e(graph, input, name, dtype)
+  return typed_unary(graph, "BesselK0e", input, name, dtype)
+end
+
+function Ops.bessel_k1e(graph, input, name, dtype)
+  return typed_unary(graph, "BesselK1e", input, name, dtype)
+end
+
 local function binary_special(graph, op_type, a, b, name, dtype)
   name = name or op_type:lower()
   local value_dtype = input_dtype(a, dtype)
