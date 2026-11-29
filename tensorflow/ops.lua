@@ -534,6 +534,24 @@ function Ops.matrix_inverse(graph, input, name, dtype, adjoint)
   return output
 end
 
+function Ops.matrix_square_root(graph, input, name, dtype)
+  return typed_unary(graph, "MatrixSquareRoot", input, name, dtype)
+end
+
+function Ops.matrix_logarithm(graph, input, name, dtype)
+  name = name or "matrix_logarithm"
+  local value_dtype = input_dtype(input, dtype)
+  if value_dtype ~= "complex64" and value_dtype ~= "complex128" then
+    error("matrix_logarithm expects complex64 or complex128 input", 3)
+  end
+  local desc = graph:new_operation("MatrixLogarithm", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.matrix_determinant(graph, input, name, dtype)
   return typed_unary(graph, "MatrixDeterminant", input, name, dtype)
 end
