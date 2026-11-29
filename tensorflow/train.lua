@@ -1162,6 +1162,7 @@ function Train.nadam(graph, loss, variables, options)
   local beta2 = options.beta2 or 0.999
   local epsilon = options.epsilon or 1e-8
   local name = options.name or "NAdam"
+  local weight_decay = options.weight_decay or options.wd or 0
   if beta1 < 0 or beta1 > 1 then
     error("nadam beta1 must be between 0 and 1", 3)
   end
@@ -1170,6 +1171,9 @@ function Train.nadam(graph, loss, variables, options)
   end
   if epsilon <= 0 then
     error("nadam epsilon must be positive", 3)
+  end
+  if type(weight_decay) ~= "number" or weight_decay < 0 then
+    error("nadam weight_decay must be non-negative", 3)
   end
   if type(variables) ~= "table" or #variables == 0 then
     error("nadam expects a non-empty variable list", 3)
@@ -1192,6 +1196,13 @@ function Train.nadam(graph, loss, variables, options)
   local one_minus_b2 = Train.constant(graph, 1 - beta2,
     name .. "/one_minus_beta2", dtype)
   local eps = Train.constant(graph, epsilon, name .. "/epsilon", dtype)
+  local decay_factor
+  if weight_decay > 0 then
+    local weight_decay_op = Train.constant(graph, weight_decay,
+      name .. "/weight_decay", dtype)
+    decay_factor = subtract(graph, one, multiply(graph, lr, weight_decay_op,
+      name .. "/weight_decay_scale", dtype), name .. "/decay_factor", dtype)
+  end
   local beta1_power = Train.variable(graph, beta1, name .. "/beta1_power",
     { dtype = dtype })
   local beta2_power = Train.variable(graph, beta2, name .. "/beta2_power",
@@ -1246,7 +1257,12 @@ function Train.nadam(graph, loss, variables, options)
     step.dtype = var_dtype
     local scaled = multiply(graph, lr, step, name .. "/scaled_" .. i,
       var_dtype)
-    local next_value = subtract(graph, variable.read or ref, scaled,
+    local base = variable.read or ref
+    if decay_factor ~= nil then
+      base = multiply(graph, base, decay_factor, name .. "/decayed_" .. i,
+        var_dtype)
+    end
+    local next_value = subtract(graph, base, scaled,
       name .. "/next_" .. i, var_dtype)
     local m_assign = assign(graph, m, m_next, name .. "/m_assign_" .. i)
     local v_assign = assign(graph, v, v_next, name .. "/v_assign_" .. i)
@@ -1296,6 +1312,7 @@ function Train.radam(graph, loss, variables, options)
   local beta2 = options.beta2 or 0.999
   local epsilon = options.epsilon or 1e-8
   local name = options.name or "RAdam"
+  local weight_decay = options.weight_decay or options.wd or 0
   if beta1 < 0 or beta1 > 1 then
     error("radam beta1 must be between 0 and 1", 3)
   end
@@ -1304,6 +1321,9 @@ function Train.radam(graph, loss, variables, options)
   end
   if epsilon <= 0 then
     error("radam epsilon must be positive", 3)
+  end
+  if type(weight_decay) ~= "number" or weight_decay < 0 then
+    error("radam weight_decay must be non-negative", 3)
   end
   if type(variables) ~= "table" or #variables == 0 then
     error("radam expects a non-empty variable list", 3)
@@ -1329,6 +1349,13 @@ function Train.radam(graph, loss, variables, options)
   local one_minus_b2 = Train.constant(graph, 1 - beta2,
     name .. "/one_minus_beta2", dtype)
   local eps = Train.constant(graph, epsilon, name .. "/epsilon", dtype)
+  local decay_factor
+  if weight_decay > 0 then
+    local weight_decay_op = Train.constant(graph, weight_decay,
+      name .. "/weight_decay", dtype)
+    decay_factor = subtract(graph, one, multiply(graph, lr, weight_decay_op,
+      name .. "/weight_decay_scale", dtype), name .. "/decay_factor", dtype)
+  end
   local rho_inf_value = 2 / (1 - beta2) - 1
   local rho_inf = Train.constant(graph, rho_inf_value, name .. "/rho_inf",
     dtype)
@@ -1422,7 +1449,12 @@ function Train.radam(graph, loss, variables, options)
     step.dtype = var_dtype
     local scaled = multiply(graph, lr, step, name .. "/scaled_" .. i,
       var_dtype)
-    local next_value = subtract(graph, variable.read or ref, scaled,
+    local base = variable.read or ref
+    if decay_factor ~= nil then
+      base = multiply(graph, base, decay_factor, name .. "/decayed_" .. i,
+        var_dtype)
+    end
+    local next_value = subtract(graph, base, scaled,
       name .. "/next_" .. i, var_dtype)
     local m_assign = assign(graph, m, m_next, name .. "/m_assign_" .. i)
     local v_assign = assign(graph, v, v_next, name .. "/v_assign_" .. i)

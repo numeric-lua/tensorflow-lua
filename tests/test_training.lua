@@ -554,8 +554,8 @@ test("trains linear regression with Yogi", function()
   session:close()
 end)
 
-test("applies weight decay in Lion and Yogi", function()
-  for _, kind in ipairs({ "lion", "yogi" }) do
+test("applies weight decay in adaptive optimizers", function()
+  for _, kind in ipairs({ "lion", "yogi", "nadam", "radam" }) do
     local graph = tf.Graph.new()
     local variable = tf.variable(graph, 10, "wd_v_" .. kind)
     local zero = tf.constant(graph, 0, "wd_zero_" .. kind, "float32")
@@ -576,14 +576,16 @@ test("applies weight decay in Lion and Yogi", function()
     assert_true(math.abs(value - 9.5) < 1e-6, tostring(value))
     session:close()
   end
-  assert_error(function()
-    local graph = tf.Graph.new()
-    local variable = tf.variable(graph, 1, "wd_bad")
-    tf.train.lion(graph, nil, { variable }, {
-      gradients = { tf.constant(graph, 0, "wd_bad_zero") },
-      weight_decay = -1,
-    })
-  end, "non-negative")
+  for _, kind in ipairs({ "lion", "yogi", "nadam", "radam" }) do
+    assert_error(function()
+      local graph = tf.Graph.new()
+      local variable = tf.variable(graph, 1, "wd_bad_" .. kind)
+      tf.train[kind](graph, nil, { variable }, {
+        gradients = { tf.constant(graph, 0, "wd_bad_zero_" .. kind) },
+        weight_decay = -1,
+      })
+    end, "non-negative")
+  end
 end)
 
 test("trains with named optimizer entrypoints", function()
