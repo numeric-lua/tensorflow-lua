@@ -53,6 +53,9 @@ function Signal.window_values(kind, length, periodic, beta, param)
     elseif kind == "blackman" then
       value = 0.42 - 0.5 * math.cos(scale * i) +
         0.08 * math.cos(2 * scale * i)
+    elseif kind == "bartlett_hann" then
+      value = 0.62 - 0.48 * math.abs(i / (length - 1) - 0.5) -
+        0.38 * math.cos(scale * i)
     elseif kind == "kaiser" then
       local ratio = 2 * i / (length - 1) - 1
       value = bessel_i0(beta * math.sqrt(math.max(0, 1 - ratio * ratio))) /

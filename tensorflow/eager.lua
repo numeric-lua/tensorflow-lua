@@ -1006,6 +1006,11 @@ function Context:gaussian_window(length, stddev)
     stddev or 0.5), "float32")
 end
 
+function Context:bartlett_hann_window(length, periodic)
+  return self:constant(Signal.window_values("bartlett_hann", length, periodic,
+    nil), "float32")
+end
+
 local function resize_size(size, label)
   if type(size) ~= "table" or #size ~= 2 then
     error("eager " .. label .. " size must contain height and width", 2)

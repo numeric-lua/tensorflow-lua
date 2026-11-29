@@ -2947,4 +2947,10 @@ function Ops.gaussian_window(graph, length, stddev, name)
     name or "gaussian_window", "float32")
 end
 
+function Ops.bartlett_hann_window(graph, length, periodic, name)
+  return constant(graph,
+    Signal.window_values("bartlett_hann", length, periodic, nil),
+    name or "bartlett_hann_window", "float32")
+end
+
 return Ops
