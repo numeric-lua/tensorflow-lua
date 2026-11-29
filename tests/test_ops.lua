@@ -1500,6 +1500,18 @@ test("multiplies matrices by vectors", function()
   session:close()
 end)
 
+test("multiplies vectors by matrices", function()
+  local graph = tf.Graph.new()
+  local vector = tf.constant(graph, { 1, 2 }, "vecmat_v", "float32")
+  local matrix = tf.constant(graph, { { 3, 4 }, { 5, 6 } }, "vecmat_m",
+    "float32")
+  local result = tf.vecmat(graph, vector, matrix, "vecmat")
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { result })[1]:totable()
+  assert_eq(table.concat(values, ","), "13,16")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

@@ -637,6 +637,16 @@ function Ops.matvec(graph, matrix, vector, name, dtype)
   return Ops.squeeze(graph, product, 1, name, value_dtype)
 end
 
+function Ops.vecmat(graph, vector, matrix, name, dtype)
+  name = name or "vecmat"
+  local value_dtype = input_dtype(matrix, dtype)
+  local tf = require("tensorflow")
+  local row = Ops.expand_dims(graph, vector, 0, name .. "/row", value_dtype)
+  local product = tf.matmul(graph, row, matrix, name .. "/matmul",
+    value_dtype)
+  return Ops.squeeze(graph, product, 0, name, value_dtype)
+end
+
 function Ops.matrix_rank(graph, input, name, dtype, tol)
   tol = tol or 1e-6
   if type(tol) ~= "number" or tol < 0 then
