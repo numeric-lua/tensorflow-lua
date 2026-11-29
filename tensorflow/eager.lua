@@ -320,6 +320,10 @@ function Context:vecmat(vector, matrix)
   return self:squeeze(self:matmul(row, matrix), 0)
 end
 
+function Context:outer(a, b)
+  return self:matmul(self:expand_dims(a, 1), self:expand_dims(b, 0))
+end
+
 function Context:batch_matmul(a, b, options)
   options = options or {}
   local adj_x = options.adj_x

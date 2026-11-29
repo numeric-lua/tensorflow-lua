@@ -277,6 +277,9 @@ test("executes eager linear algebra and zero/one constructors", function()
     context:constant({ 1, 2 }),
     context:constant({ { 3, 4 }, { 5, 6 } })):totable()
   assert_eq(table.concat(vecmat, ","), "13,16")
+  local outer = context:outer(context:constant({ 1, 2 }),
+    context:constant({ 3, 4, 5 })):totable()
+  assert_eq(table.concat(outer[1], ","), "3,4,5")
   local powered = context:matrix_power(
     context:constant({ { 1, 2 }, { 0, 1 } }), 2):totable()
   assert_eq(table.concat(powered[1], ","), "1,4")

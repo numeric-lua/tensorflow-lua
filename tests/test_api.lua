@@ -126,7 +126,7 @@ test("exposes the public API surface", function()
     "non_max_suppression_padded", "combined_non_max_suppression",
     "matrix_band_part", "matrix_set_diag",
     "matrix_inverse", "matrix_square_root", "matrix_logarithm", "matrix_power",
-    "matvec", "vecmat", "matrix_rank", "matrix_determinant",
+    "matvec", "vecmat", "outer", "matrix_rank", "matrix_determinant",
     "log_matrix_determinant",
     "logdet", "slogdet", "matrix_solve", "matrix_solve_ls", "cholesky",
     "matrix_triangular_solve", "tridiagonal_solve", "qr", "self_adjoint_eig",

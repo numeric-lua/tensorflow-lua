@@ -299,6 +299,7 @@ tf.matrix_logarithm = Ops.matrix_logarithm
 tf.matrix_power = Ops.matrix_power
 tf.matvec = Ops.matvec
 tf.vecmat = Ops.vecmat
+tf.outer = Ops.outer
 tf.matrix_rank = Ops.matrix_rank
 tf.matrix_determinant = Ops.matrix_determinant
 tf.log_matrix_determinant = Ops.log_matrix_determinant
