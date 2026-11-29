@@ -1080,7 +1080,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
-`real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
+`cumulative_logsumexp`, `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`,
+`fft3d`, `ifft3d`, `rfft`,
 `irfft`, `fftshift`, `ifftshift`, `hann_window`, `hamming_window`,
 `kaiser_window`, `bartlett_window`, `blackman_window`, `gaussian_window`,
 `bartlett_hann_window`, `bohman_window`, `nuttall_window`, `flat_top_window`,
@@ -1099,7 +1100,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `einsum`, `lgamma`, `digamma`, `erfinv`, `bessel_i0`, `bessel_i1`, `bessel_j0`,
 `bessel_y0`, `bessel_k0`, `bessel_j1`, `bessel_y1`, `bessel_k1`, `bessel_i0e`,
 `bessel_i1e`, `bessel_k0e`, `bessel_k1e`, `zeta`, `igamma`, `igammac`,
-`polygamma`, `betainc`, `random_poisson`, `random_gamma`,
+`polygamma`, `betainc`, `xlogy`, `xdivy`, `xlog1py`, `random_poisson`,
+`random_gamma`,
 `broadcast_to`, `roll`, `zeros`, `ones`, `slice`, `pad`, `tile`,
 `where`, `reverse`, `reverse_sequence`,
 `invert_permutation`, `split`,
@@ -1154,6 +1156,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.bessel_i0e`, `tf.bessel_i1e`, `tf.bessel_k0e`, `tf.bessel_k1e` | exponentially scaled Bessel functions |
 | `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma` | binary special functions |
 | `tf.betainc(graph, a, b, x[, name[, dtype]])` | regularized incomplete beta |
+| `tf.xlogy`, `tf.xdivy`, `tf.xlog1py` | zero-safe binary math |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
 | `tf.debugging.check_numerics(graph, x, message[, name[, dtype]])` | CheckNumerics |
 | `tf.zeros_like(graph, x[, name[, dtype]])` | ZerosLike |
@@ -1238,6 +1241,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.stateless_normal(graph, shape, seed[, name[, dtype[, mean[, stddev]]]])` | StatelessRandomNormal |
 | `tf.cumsum(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumsum |
 | `tf.cumprod(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumprod |
+| `tf.cumulative_logsumexp(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | CumulativeLogsumexp |
 | `tf.real(graph, x[, name[, out_dtype]])` | Real |
 | `tf.imag(graph, x[, name[, out_dtype]])` | Imag |
 | `tf.fft(graph, x[, name[, dtype]])` | FFT |
