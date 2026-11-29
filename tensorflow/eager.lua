@@ -310,6 +310,11 @@ function Context:matmul(a, b)
     { attrs = { T = a:dtype(), transpose_a = false, transpose_b = false } })[1]
 end
 
+function Context:matvec(matrix, vector)
+  local column = self:expand_dims(vector, 1)
+  return self:squeeze(self:matmul(matrix, column), 1)
+end
+
 function Context:batch_matmul(a, b, options)
   options = options or {}
   local adj_x = options.adj_x

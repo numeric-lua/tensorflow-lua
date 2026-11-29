@@ -269,6 +269,10 @@ test("executes eager linear algebra and zero/one constructors", function()
   assert_true(math.abs(logm[2][2].imag) < 1e-5)
   assert_eq(context:matrix_rank(
     context:constant({ { 1, 0 }, { 0, 0 } })):totable(), 1)
+  local matvec = context:matvec(
+    context:constant({ { 1, 2 }, { 3, 4 } }),
+    context:constant({ 5, 6 })):totable()
+  assert_eq(table.concat(matvec, ","), "17,39")
   local powered = context:matrix_power(
     context:constant({ { 1, 2 }, { 0, 1 } }), 2):totable()
   assert_eq(table.concat(powered[1], ","), "1,4")
