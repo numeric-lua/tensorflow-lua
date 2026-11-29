@@ -1052,6 +1052,66 @@ function Context:adjust_contrast(a, factor)
   }, { attrs = { T = a:dtype() } })[1]
 end
 
+local function nms_max(context, max_output_size, name)
+  if type(max_output_size) ~= "number" or max_output_size % 1 ~= 0 or
+      max_output_size < 1 then
+    error("eager " .. name .. " max_output_size must be a positive integer", 2)
+  end
+  return context:constant(max_output_size, "int32")
+end
+
+function Context:non_max_suppression(boxes, scores, max_output_size,
+    iou_threshold, score_threshold, pad_to_max_output_size)
+  if type(iou_threshold) ~= "number" or type(score_threshold) ~= "number" then
+    error("eager non_max_suppression thresholds must be numbers", 2)
+  end
+  local max_op = nms_max(self, max_output_size, "non_max_suppression")
+  return self:execute("NonMaxSuppressionV4", {
+    boxes, scores, max_op,
+    self:constant(iou_threshold, boxes:dtype()),
+    self:constant(score_threshold, boxes:dtype()),
+  }, { attrs = { T = boxes:dtype(), T_threshold = boxes:dtype(),
+    pad_to_max_output_size = pad_to_max_output_size == true },
+    num_outputs = 2 })
+end
+
+function Context:non_max_suppression_with_scores(boxes, scores,
+    max_output_size, iou_threshold, score_threshold, soft_nms_sigma,
+    pad_to_max_output_size)
+  for label, value in pairs({ iou_threshold = iou_threshold,
+      score_threshold = score_threshold, soft_nms_sigma = soft_nms_sigma }) do
+    if type(value) ~= "number" then
+      error("eager non_max_suppression_with_scores " .. label ..
+        " must be a number", 2)
+    end
+  end
+  local max_op = nms_max(self, max_output_size,
+    "non_max_suppression_with_scores")
+  return self:execute("NonMaxSuppressionV5", {
+    boxes, scores, max_op,
+    self:constant(iou_threshold, boxes:dtype()),
+    self:constant(score_threshold, boxes:dtype()),
+    self:constant(soft_nms_sigma, boxes:dtype()),
+  }, { attrs = { T = boxes:dtype(),
+    pad_to_max_output_size = pad_to_max_output_size == true },
+    num_outputs = 3 })
+end
+
+function Context:non_max_suppression_overlaps(overlaps, scores,
+    max_output_size, overlap_threshold, score_threshold)
+  if type(overlap_threshold) ~= "number" or
+      type(score_threshold) ~= "number" then
+    error("eager non_max_suppression_overlaps thresholds must be numbers", 2)
+  end
+  local max_op = nms_max(self, max_output_size,
+    "non_max_suppression_overlaps")
+  return self:execute("NonMaxSuppressionWithOverlaps", {
+    overlaps, scores, max_op,
+    self:constant(overlap_threshold, "float32"),
+    self:constant(score_threshold, "float32"),
+  })[1]
+end
+
 function Context:matrix_band_part(a, num_lower, num_upper)
   if type(num_lower) ~= "number" or num_lower % 1 ~= 0 or num_lower < -1 then
     error("eager matrix_band_part num_lower must be an integer >= -1", 2)

@@ -372,6 +372,33 @@ test("executes eager image resizing", function()
   context:close()
 end)
 
+test("executes eager non-max suppression", function()
+  local context = tf.eager.Context.new()
+  local boxes = context:constant({
+    { 0, 0, 1, 1 },
+    { 0, 0, 1, 0.9 },
+    { 0, 2, 1, 3 },
+  })
+  local scores = context:constant({ 0.9, 0.8, 0.7 })
+  local selected = context:non_max_suppression(boxes, scores, 2, 0.5, 0)
+  assert_eq(table.concat(selected[1]:totable(), ","), "0,2")
+  assert_eq(selected[2]:totable(), 2)
+  local scored = context:non_max_suppression_with_scores(boxes, scores, 2,
+    0.5, 0, 0)
+  assert_eq(table.concat(scored[1]:totable(), ","), "0,2")
+  local scored_values = scored[2]:totable()
+  assert_true(math.abs(scored_values[1] - 0.9) < 1e-5)
+  local overlaps = context:constant({
+    { 1, 0.9, 0 },
+    { 0.9, 1, 0 },
+    { 0, 0, 1 },
+  })
+  local overlap_selected = context:non_max_suppression_overlaps(overlaps,
+    scores, 2, 0.5, 0)
+  assert_eq(table.concat(overlap_selected:totable(), ","), "0,2")
+  context:close()
+end)
+
 test("executes eager eigen, SVD, and random tensors", function()
   local context = tf.eager.Context.new()
   local eig = context:self_adjoint_eig(
