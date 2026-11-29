@@ -1071,7 +1071,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
 `matrix_set_diag`, `matrix_inverse`, `matrix_determinant`,
 `log_matrix_determinant`, `logdet`, `trace`, `matrix_solve`, `matrix_solve_ls`,
-`cholesky`, `matrix_triangular_solve`, `qr`, `self_adjoint_eig`, `svd`,
+`cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`, `qr`,
+`self_adjoint_eig`, `eig`, `svd`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
 `segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
 `sparse_segment_sqrt_n`, `unsorted_segment_sum`, `unsorted_segment_min`,
@@ -1085,8 +1086,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
 `non_max_suppression`, `non_max_suppression_with_scores`,
 `non_max_suppression_overlaps`, `stateless_uniform`, `stateless_normal`,
-`string_length`, `substr`, `string_to_number`,
-`string_lower`, `string_upper`, `regex_replace`, `regex_full_match`,
+`string_length`, `substr`, `string_to_number`, `encode_base64`,
+`decode_base64`, `string_lower`, `string_upper`, `regex_replace`,
+`regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
 `einsum`, `lgamma`, `digamma`, `erfinv`, `zeta`, `igamma`, `igammac`,
@@ -1181,8 +1183,10 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_solve_ls(graph, matrix, rhs[, l2_regularizer[, name[, dtype[, fast]]]])` | MatrixSolveLs |
 | `tf.cholesky(graph, x[, name[, dtype]])` | Cholesky |
 | `tf.matrix_triangular_solve(graph, matrix, rhs[, lower[, adjoint[, name[, dtype]]]])` | MatrixTriangularSolve |
+| `tf.tridiagonal_solve(graph, diagonals, rhs[, name[, dtype[, opts]]])` | TridiagonalSolve |
 | `tf.qr(graph, x[, full_matrices[, name[, dtype]]])` | Qr (q, r) |
 | `tf.self_adjoint_eig(graph, x[, compute_v[, name[, dtype]]])` | SelfAdjointEigV2 (values, vectors) |
+| `tf.eig(graph, x[, name[, dtype[, out_dtype]]])` | Eig (values, vectors) |
 | `tf.svd(graph, x[, compute_uv[, full_matrices[, name[, dtype]]]])` | Svd (s, u, v) |
 | `tf.bincount(graph, values, size[, weights[, name[, dtype]]])` | Bincount |
 | `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`, `tf.segment_max`, `tf.segment_prod` | sorted segment reductions |
@@ -1192,6 +1196,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_length(graph, x[, name[, unit]])` | StringLength |
 | `tf.substr(graph, x, pos, len[, name[, unit]])` | Substr |
 | `tf.string_to_number(graph, x[, name[, out_dtype]])` | StringToNumber |
+| `tf.encode_base64(graph, x[, name[, pad]])` | EncodeBase64 |
+| `tf.decode_base64(graph, x[, name])` | DecodeBase64 |
 | `tf.string_lower(graph, x[, name])` | StringLower |
 | `tf.string_upper(graph, x[, name])` | StringUpper |
 | `tf.regex_replace(graph, x, pattern, rewrite[, replace_global[, name]])` | RegexReplace |
