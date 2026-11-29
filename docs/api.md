@@ -415,17 +415,17 @@ rectification. Options: `learning_rate`/`lr` (default `0.001`), `beta1` (0.9),
 
 Adds Lion sign-based momentum updates with one momentum state variable per
 variable. Options: `learning_rate`/`lr` (default `0.0001`), `beta1` (0.9),
-`beta2` (0.99), and `name`. Returns `targets, gradients, state`; initialize each
-variable and every `state.initializers` entry before training. Weight decay is
-not applied.
+`beta2` (0.99), `weight_decay`/`wd`, and `name`. Returns
+`targets, gradients, state`; initialize each variable and every
+`state.initializers` entry before training.
 
 ### `tf.train.yogi(graph, loss, variables[, opts])`
 
 Adds Yogi adaptive updates with momentum and variance state. Options:
 `learning_rate`/`lr` (default `0.01`), `beta1` (0.9), `beta2` (0.999),
-`epsilon` (1e-3), and `name`. Returns `targets, gradients, state`; initialize
-each variable and every `state.initializers` entry before training. Weight decay
-is not applied.
+`epsilon` (1e-3), `weight_decay`/`wd`, and `name`. Returns
+`targets, gradients, state`; initialize each variable and every
+`state.initializers` entry before training.
 
 ### `tf.train.adamw(graph, loss, variables[, opts])`
 
@@ -1070,7 +1070,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `qr`,
 `self_adjoint_eig`, `svd`, `bincount`, `norm`, `l2_normalize`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
-`real`, `imag`, `fft`, `ifft`, `string_length`, `substr`, `string_to_number`,
+`real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`, `ifft3d`, `rfft`,
+`irfft`, `sort`, `argsort`, `string_length`, `substr`, `string_to_number`,
 `string_lower`, `string_upper`, `regex_replace`, `regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
@@ -1195,6 +1196,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.imag(graph, x[, name[, out_dtype]])` | Imag |
 | `tf.fft(graph, x[, name[, dtype]])` | FFT |
 | `tf.ifft(graph, x[, name[, dtype]])` | IFFT |
+| `tf.fft2d`, `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d` | multidimensional complex FFTs |
+| `tf.rfft(graph, x, fft_length[, name[, dtype]])` | RFFT |
+| `tf.irfft(graph, x, fft_length[, name[, dtype]])` | IRFFT |
 | `tf.norm(graph, x, axes[, ord[, name[, dtype[, keep_dims]]]])` | composed L1/L2 norm |
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
 | `tf.broadcast_to(graph, x, shape[, name[, dtype]])` | BroadcastTo |
@@ -1219,6 +1223,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.argmax(graph, x, axis[, name[, dtype[, output_dtype]]])` | ArgMax |
 | `tf.argmin(graph, x, axis[, name[, dtype[, output_dtype]]])` | ArgMin |
 | `tf.top_k(graph, x, k[, name[, dtype[, sorted]]])` | TopKV2 (values, indices) |
+| `tf.sort(graph, x, length[, name[, dtype[, descending]]])` | sorted values via TopKV2 |
+| `tf.argsort(graph, x, length[, name[, dtype[, descending]]])` | sorted indices via TopKV2 |
 | `tf.in_top_k(graph, predictions, targets, k[, name[, targets_dtype]])` | InTopK |
 | `tf.space_to_batch_nd(graph, x, block_shape, paddings[, name[, dtype]])` | SpaceToBatchND |
 | `tf.batch_to_space_nd(graph, x, block_shape, crops[, name[, dtype]])` | BatchToSpaceND |

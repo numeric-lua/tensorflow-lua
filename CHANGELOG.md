@@ -23,8 +23,10 @@
   `tf.string_to_hash_bucket_strong`, `tf.string_format`, `tf.string_split`,
   `tf.regex_full_match`, `tf.cross`, `tf.einsum`, `tf.lgamma`, `tf.digamma`,
   `tf.erfinv`, `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma`,
-  `tf.betainc`, `tf.random_poisson`, `tf.random_gamma`, and `tf.eye`, plus
-  eager equivalents;
+  `tf.betainc`, `tf.random_poisson`, `tf.random_gamma`, `tf.eye`, `tf.fft2d`,
+  `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d`, `tf.rfft`, `tf.irfft`, `tf.sort`, and
+  `tf.argsort`, plus eager equivalents;
+- add `weight_decay` options to `tf.train.lion` and `tf.train.yogi`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
 - add `Graph:function_count` and `Graph:function_names` for registered graph
   functions;
@@ -78,7 +80,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 305 dependency-free tests.
+- 308 dependency-free tests.
 
 ## 2.8.0
 
