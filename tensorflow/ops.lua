@@ -407,6 +407,30 @@ function Ops.extract_image_patches(graph, images, ksizes, strides, rates, name,
   return output
 end
 
+function Ops.extract_glimpse(graph, image, size, offsets, name, dtype, options)
+  options = options or {}
+  name = name or "extract_glimpse"
+  local value_dtype = input_dtype(image, dtype)
+  local size_op = constant(graph, resize_size(size, "extract_glimpse"),
+    name .. "/size", "int32")
+  local noise = options.noise or "uniform"
+  if noise ~= "uniform" and noise ~= "gaussian" and noise ~= "zero" then
+    error("extract_glimpse noise must be uniform, gaussian, or zero", 3)
+  end
+  local desc = graph:new_operation("ExtractGlimpse", name)
+  desc:add_input(image)
+  desc:add_input(size_op)
+  desc:add_input(offsets)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("centered", options.centered ~= false)
+  desc:set_bool("normalized", options.normalized ~= false)
+  desc:set_bool("uniform_noise", options.uniform_noise ~= false)
+  desc:set_string("noise", noise)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.rgb_to_grayscale(graph, images, name, dtype)
   name = name or "rgb_to_grayscale"
   local value_dtype = input_dtype(images, dtype)

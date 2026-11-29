@@ -1572,6 +1572,24 @@ test("converts between RGB and grayscale", function()
   session:close()
 end)
 
+test("extracts image glimpses", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph,
+    { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } }, "glimpse_x", "float32")
+  local offsets = tf.constant(graph, { { 0, 0 } }, "glimpse_offsets",
+    "float32")
+  local glimpse = tf.image.extract_glimpse(graph, image, { 2, 2 }, offsets,
+    "glimpse")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { glimpse })[1]
+  assert_eq(table.concat(result:shape(), ","), "1,2,2,1")
+  assert_error(function()
+    tf.image.extract_glimpse(graph, image, { 2, 2 }, offsets, "glimpse_bad",
+      nil, { noise = "bad" })
+  end, "noise")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

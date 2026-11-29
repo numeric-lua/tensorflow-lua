@@ -201,6 +201,7 @@ tf.image = {
   rgb_to_hsv = Ops.rgb_to_hsv,
   hsv_to_rgb = Ops.hsv_to_rgb,
   extract_image_patches = Ops.extract_image_patches,
+  extract_glimpse = Ops.extract_glimpse,
   rgb_to_grayscale = Ops.rgb_to_grayscale,
   grayscale_to_rgb = Ops.grayscale_to_rgb,
 }
