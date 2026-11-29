@@ -1208,7 +1208,23 @@ function Ops.squeeze(graph, input, axis, name, dtype)
   return desc:finish()
 end
 
-function Ops.gather(graph, params, indices, axis, name, dtype, indices_dtype)
+local function batch_dims_option(value, label)
+  local batch_dims = 0
+  if type(value) == "number" then
+    batch_dims = value
+  elseif type(value) == "table" then
+    batch_dims = value.batch_dims or 0
+  elseif value ~= nil then
+    error(label .. " options must be a number or table", 3)
+  end
+  if type(batch_dims) ~= "number" or batch_dims % 1 ~= 0 or batch_dims < 0 then
+    error(label .. " batch_dims must be a non-negative integer", 3)
+  end
+  return batch_dims
+end
+
+function Ops.gather(graph, params, indices, axis, name, dtype, indices_dtype,
+    options)
   axis = axis or 0
   if type(axis) ~= "number" or axis % 1 ~= 0 then
     error("gather expects an integer axis", 3)
@@ -1224,7 +1240,7 @@ function Ops.gather(graph, params, indices, axis, name, dtype, indices_dtype)
   desc:set_type("Tparams", dtype_name(dtype))
   desc:set_type("Tindices", index_dtype)
   desc:set_type("Taxis", "int32")
-  desc:set_int("batch_dims", 0)
+  desc:set_int("batch_dims", batch_dims_option(options, "gather"))
   return desc:finish()
 end
 

@@ -1124,6 +1124,29 @@ test("pads, tiles, and selects graph tensors", function()
   session:close()
 end)
 
+test("gathers with batch dimensions", function()
+  local graph = tf.Graph.new()
+  local params = tf.placeholder(graph, "float32", { 2, 3 }, "bd_params")
+  local indices = tf.placeholder(graph, "int32", { 2, 2 }, "bd_indices")
+  local gathered = tf.gather(graph, params, indices, 1, "bd_gather", nil, nil,
+    { batch_dims = 1 })
+  local session = tf.Session.new(graph)
+  local result = session:run({
+    [params] = { { 10, 11, 12 }, { 20, 21, 22 } },
+    [indices] = { { 0, 2 }, { 1, 0 } },
+  }, { gathered })
+  assert_eq(table.concat(result[1]:totable()[1], ","), "10,12")
+  assert_eq(table.concat(result[1]:totable()[2], ","), "21,20")
+  assert_error(function()
+    tf.gather(graph, params, indices, 1, "bd_bad", nil, nil, -1)
+  end, "non-negative")
+  assert_error(function()
+    tf.gather(graph, params, indices, 1, "bd_bad_type", nil, nil,
+      { batch_dims = 0.5 })
+  end, "integer")
+  session:close()
+end)
+
 test("broadcasts tensors and rolls elements", function()
   local graph = tf.Graph.new()
   local vector = tf.placeholder(graph, "float32", { 2 }, "br_x")
