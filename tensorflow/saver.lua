@@ -76,6 +76,16 @@ function Saver:variable(name)
   return nil
 end
 
+function Saver.exists(prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("Saver.exists expects a non-empty checkpoint prefix", 2)
+  end
+  local file = io.open(prefix .. ".index", "rb")
+  if file == nil then return false end
+  file:close()
+  return true
+end
+
 function Saver:save(session, prefix, name)
   local tf = require("tensorflow")
   local target = tf.save_v2(self.graph, prefix, self.entries, name)
