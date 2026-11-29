@@ -2878,4 +2878,10 @@ function Ops.kaiser_window(graph, length, beta, periodic, name)
     name or "kaiser_window", "float32")
 end
 
+function Ops.bartlett_window(graph, length, periodic, name)
+  return constant(graph,
+    Signal.window_values("bartlett", length, periodic, nil),
+    name or "bartlett_window", "float32")
+end
+
 return Ops
