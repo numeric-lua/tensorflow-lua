@@ -333,7 +333,6 @@ tf.segment_min = Ops.segment_min
 tf.segment_max = Ops.segment_max
 tf.segment_prod = Ops.segment_prod
 tf.unsorted_segment_sum = Ops.unsorted_segment_sum
-tf.unsorted_segment_mean = Ops.unsorted_segment_mean
 tf.unsorted_segment_min = Ops.unsorted_segment_min
 tf.unsorted_segment_max = Ops.unsorted_segment_max
 tf.unsorted_segment_prod = Ops.unsorted_segment_prod

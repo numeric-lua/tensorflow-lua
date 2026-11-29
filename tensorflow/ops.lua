@@ -2295,12 +2295,6 @@ function Ops.unsorted_segment_sum(graph, data, segment_ids, num_segments, name,
     segment_ids, num_segments, name, dtype, indices_dtype)
 end
 
-function Ops.unsorted_segment_mean(graph, data, segment_ids, num_segments,
-    name, dtype, indices_dtype)
-  return unsorted_segment_reduction(graph, "UnsortedSegmentMean", data,
-    segment_ids, num_segments, name, dtype, indices_dtype)
-end
-
 function Ops.unsorted_segment_min(graph, data, segment_ids, num_segments, name,
     dtype, indices_dtype)
   return unsorted_segment_reduction(graph, "UnsortedSegmentMin", data,
