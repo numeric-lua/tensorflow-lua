@@ -552,6 +552,29 @@ function Ops.matrix_logarithm(graph, input, name, dtype)
   return output
 end
 
+function Ops.matrix_power(graph, input, power, name, dtype)
+  if type(power) ~= "number" or power % 1 ~= 0 or power < 0 then
+    error("matrix_power power must be a non-negative integer", 3)
+  end
+  name = name or "matrix_power"
+  local value_dtype = input_dtype(input, dtype)
+  if power == 0 then
+    local shape = graph:shape(input)
+    if shape == nil or #shape ~= 2 or shape[1] ~= shape[2] then
+      error("matrix_power 0 requires a square matrix with static shape", 3)
+    end
+    return Ops.eye(graph, shape[1], name, value_dtype)
+  end
+  local tf = require("tensorflow")
+  local result = input
+  for i = 2, power do
+    result = tf.matmul(graph, result, input, name .. "/mul_" .. i,
+      value_dtype)
+  end
+  result.dtype = value_dtype
+  return result
+end
+
 function Ops.matrix_rank(graph, input, name, dtype, tol)
   tol = tol or 1e-6
   if type(tol) ~= "number" or tol < 0 then
