@@ -371,6 +371,28 @@ test("executes eager unsorted segment reductions", function()
   context:close()
 end)
 
+test("executes eager per-image standardization", function()
+  local context = tf.eager.Context.new()
+  local images = context:constant({ { { { 1 }, { 2 } }, { { 3 }, { 4 } } } })
+  local result = context:per_image_standardization(images):totable()[1]
+  local values = { result[1][1][1], result[1][2][1], result[2][1][1],
+    result[2][2][1] }
+  local mean = 0
+  local variance = 0
+  for _, value in ipairs(values) do mean = mean + value end
+  mean = mean / #values
+  for _, value in ipairs(values) do
+    variance = variance + (value - mean) ^ 2
+  end
+  variance = variance / #values
+  assert_true(math.abs(mean) < 1e-5)
+  assert_true(math.abs(variance - 1) < 1e-5)
+  assert_error(function()
+    context:per_image_standardization(images, 0)
+  end, "positive")
+  context:close()
+end)
+
 test("executes eager image resizing", function()
   local context = tf.eager.Context.new()
   local images = context:constant({ { { { 1 }, { 2 } }, { { 3 }, { 4 } } } })

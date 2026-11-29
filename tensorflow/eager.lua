@@ -1138,6 +1138,23 @@ function Context:adjust_contrast(a, factor)
   }, { attrs = { T = a:dtype() } })[1]
 end
 
+function Context:per_image_standardization(a, epsilon)
+  epsilon = epsilon or 1e-8
+  if type(epsilon) ~= "number" or epsilon <= 0 then
+    error("eager per_image_standardization epsilon must be positive", 2)
+  end
+  if #a:shape() ~= 4 then
+    error("eager per_image_standardization expects a 4-D image tensor", 2)
+  end
+  local mean = self:reduce_mean(a, { 1, 2, 3 }, true)
+  local centered = self:sub(a, mean)
+  local variance = self:reduce_mean(self:square(centered), { 1, 2, 3 }, true)
+  local stddev = self:sqrt(variance)
+  local denominator = self:maximum(stddev,
+    self:constant(epsilon, a:dtype()))
+  return self:div(centered, denominator)
+end
+
 local function nms_max(context, max_output_size, name)
   if type(max_output_size) ~= "number" or max_output_size % 1 ~= 0 or
       max_output_size < 1 then
