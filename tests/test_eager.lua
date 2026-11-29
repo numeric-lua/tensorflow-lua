@@ -272,9 +272,9 @@ test("executes eager linear algebra and zero/one constructors", function()
   local powered = context:matrix_power(
     context:constant({ { 1, 2 }, { 0, 1 } }), 2):totable()
   assert_eq(table.concat(powered[1], ","), "1,4")
-  local identity = context:matrix_power(
+  local power_identity = context:matrix_power(
     context:constant({ { 1, 2 }, { 0, 1 } }), 0):totable()
-  assert_eq(table.concat(identity[1], ","), "1,0")
+  assert_eq(table.concat(power_identity[1], ","), "1,0")
   local global_norm = context:global_norm({
     context:constant({ 3, 4 }), context:constant({ 12 }),
   }):totable()
