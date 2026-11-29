@@ -326,6 +326,31 @@ function Ops.adjust_contrast(graph, images, factor, name, dtype)
   return output
 end
 
+function Ops.pow(graph, input, exponent, name, dtype)
+  name = name or "pow"
+  local value_dtype = input_dtype(input, dtype)
+  local exponent_op
+  if type(exponent) == "number" then
+    exponent_op = constant(graph, exponent, name .. "/exponent", value_dtype)
+  else
+    exponent_op = exponent
+  end
+  local desc = graph:new_operation("Pow", name)
+  desc:add_input(input)
+  desc:add_input(exponent_op)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.adjust_gamma(graph, images, gamma, name, dtype)
+  if type(gamma) ~= "number" or gamma <= 0 then
+    error("adjust_gamma gamma must be positive", 3)
+  end
+  return Ops.pow(graph, images, gamma, name or "adjust_gamma", dtype)
+end
+
 function Ops.per_image_standardization(graph, images, name, dtype, epsilon)
   epsilon = epsilon or 1e-8
   if type(epsilon) ~= "number" or epsilon <= 0 then

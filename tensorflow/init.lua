@@ -195,6 +195,7 @@ tf.image = {
   non_max_suppression_with_scores = Ops.non_max_suppression_with_scores,
   non_max_suppression_overlaps = Ops.non_max_suppression_overlaps,
   per_image_standardization = Ops.per_image_standardization,
+  adjust_gamma = Ops.adjust_gamma,
 }
 
 tf.signal = {
@@ -268,6 +269,7 @@ tf.logical_xor = Ops.logical_xor
 tf.logical_not = Ops.logical_not
 tf.shape = Ops.shape
 tf.div = Ops.div
+tf.pow = Ops.pow
 tf.concat = Ops.concat
 tf.abs = Ops.abs
 tf.add_n = Ops.add_n
