@@ -1077,6 +1077,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `irfft`, `fftshift`, `ifftshift`, `sort`, `argsort`, `resize_bilinear`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`, `crop_and_resize`,
 `central_crop`, `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
+`transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
 `string_length`, `substr`, `string_to_number`,
 `string_lower`, `string_upper`, `regex_replace`, `regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
@@ -1220,6 +1221,10 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.pad_to_bounding_box(graph, images, top, left, target_height, target_width[, name[, dtype]])` | Pad |
 | `tf.image.flip_left_right(graph, images[, name[, dtype]])` | ReverseV2 axis 2 |
 | `tf.image.flip_up_down(graph, images[, name[, dtype]])` | ReverseV2 axis 1 |
+| `tf.image.transpose_image(graph, images[, name[, dtype]])` | Transpose NHWC→NWHC |
+| `tf.image.adjust_saturation(graph, images, factor[, name[, dtype]])` | AdjustSaturation |
+| `tf.image.adjust_hue(graph, images, delta[, name[, dtype]])` | AdjustHue |
+| `tf.image.adjust_contrast(graph, images, factor[, name[, dtype]])` | AdjustContrastv2 |
 | `tf.reduce_mean(graph, x, axes[, name[, dtype[, keep_dims]]])` | Mean |
 | `tf.reduce_sum`, `tf.reduce_max`, `tf.reduce_min` | Sum/Max/Min reductions |
 | `tf.reduce_prod(graph, x, axes[, name[, dtype[, keep_dims]]])` | Prod |
