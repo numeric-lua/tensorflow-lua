@@ -372,6 +372,19 @@ test("executes eager image resizing", function()
   context:close()
 end)
 
+test("executes eager stateless uniform sampling", function()
+  local context = tf.eager.Context.new()
+  local first = context:stateless_uniform({ 2, 2 }, { 1, 2 })
+  local second = context:stateless_uniform({ 2, 2 }, { 1, 2 })
+  assert_eq(table.concat(first:shape(), ","), "2,2")
+  assert_eq(table.concat(first:totable()[1], ","),
+    table.concat(second:totable()[1], ","))
+  assert_true(first:totable()[1][1] >= 0 and first:totable()[1][1] < 1)
+  assert_error(function() context:stateless_uniform({ 2 }, { 1 }) end,
+    "two integers")
+  context:close()
+end)
+
 test("executes eager non-max suppression", function()
   local context = tf.eager.Context.new()
   local boxes = context:constant({

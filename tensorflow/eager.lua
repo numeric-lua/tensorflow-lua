@@ -383,6 +383,41 @@ function Context:random_normal(shape, dtype, seed)
   return random_tensor(self, "RandomStandardNormal", shape, dtype, seed)
 end
 
+local function stateless_random(context, op_type, shape, seed, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("eager " .. op_type:lower() .. " expects a non-empty shape table", 2)
+  end
+  for i, dimension in ipairs(shape) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 0 then
+      error("eager " .. op_type:lower() ..
+        " dimensions must be non-negative integers (index " .. tostring(i) ..
+        ")", 2)
+    end
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("eager " .. op_type:lower() .. " seed must contain two integers", 2)
+  end
+  for i, value in ipairs(seed) do
+    if type(value) ~= "number" or value % 1 ~= 0 then
+      error("eager " .. op_type:lower() ..
+        " seed values must be integers (index " .. tostring(i) .. ")", 2)
+    end
+  end
+  local value_dtype = dtype or "float32"
+  if value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("eager " .. op_type:lower() .. " dtype must be float32 or float64",
+      2)
+  end
+  return context:execute(op_type, {
+    context:constant(shape, "int32"),
+    context:constant(seed, "int32"),
+  }, { attrs = { dtype = value_dtype } })[1]
+end
+
+function Context:stateless_uniform(shape, seed, dtype)
+  return stateless_random(self, "StatelessRandomUniform", shape, seed, dtype)
+end
+
 local function random_distribution(context, op_type, shape, parameter, dtype,
     seed)
   if type(shape) ~= "table" or #shape == 0 then

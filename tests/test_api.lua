@@ -117,7 +117,7 @@ test("exposes the public API surface", function()
     "matrix_inverse", "matrix_determinant", "matrix_solve", "matrix_solve_ls",
     "cholesky", "matrix_triangular_solve", "qr", "self_adjoint_eig", "svd",
     "random_uniform", "random_normal", "random_shuffle", "random_poisson",
-    "random_gamma", "bincount",
+    "random_gamma", "stateless_uniform", "bincount",
     "string_length", "substr", "string_to_number", "string_lower",
     "string_upper", "regex_replace", "regex_full_match", "string_join",
     "as_string",
