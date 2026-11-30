@@ -1113,7 +1113,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `decode_base64`, `string_lower`, `string_upper`, `regex_replace`,
 `regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
-`string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
+`string_to_hash_bucket_strong`, `string_format`, `string_split`,
+`unicode_decode`, `unicode_encode`, `unicode_transcode`, `cross`,
 `einsum`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `log1p`, `expm1`,
 `lgamma`, `digamma`, `erfinv`, `ndtri`, `rint`, `angle`, `bessel_i0`,
 `bessel_i1`, `bessel_j0`,
@@ -1255,6 +1256,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_to_hash_bucket_strong(graph, x, num_buckets, key[, name])` | StringToHashBucketStrong |
 | `tf.string_format(graph, template, inputs[, name[, opts]])` | StringFormat |
 | `tf.string_split(graph, x, separator[, skip_empty[, name]])` | StringSplit (indices, values, shape) |
+| `tf.unicode_decode(graph, x[, name[, dtype[, opts]]])` | UnicodeDecode (row_splits, values) |
+| `tf.unicode_encode(graph, values, splits[, name[, opts]])` | UnicodeEncode |
+| `tf.unicode_transcode(graph, x[, name[, opts]])` | UnicodeTranscode |
 | `tf.cross(graph, a, b[, name[, dtype]])` | Cross |
 | `tf.einsum(graph, equation, inputs[, name[, dtype]])` | Einsum |
 | `tf.registered_ops()` | serialized TensorFlow OpList |
