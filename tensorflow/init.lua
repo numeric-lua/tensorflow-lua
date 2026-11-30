@@ -437,6 +437,7 @@ tf.polygamma = Ops.polygamma
 tf.xlogy = Ops.xlogy
 tf.xdivy = Ops.xdivy
 tf.xlog1py = Ops.xlog1py
+tf.next_after = Ops.next_after
 tf.betainc = Ops.betainc
 tf.is_nan = Ops.is_nan
 tf.is_inf = Ops.is_inf

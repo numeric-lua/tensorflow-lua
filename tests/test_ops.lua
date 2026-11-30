@@ -1626,6 +1626,17 @@ test("crops images to bounding boxes", function()
   session:close()
 end)
 
+test("finds the next representable float", function()
+  local graph = tf.Graph.new()
+  local a = tf.constant(graph, { 1 }, "nextafter_a", "float32")
+  local b = tf.constant(graph, { 2 }, "nextafter_b", "float32")
+  local result = tf.next_after(graph, a, b, "nextafter")
+  local session = tf.Session.new(graph)
+  local value = session:run({}, { result })[1]:totable()[1]
+  assert_true(value > 1 and value < 1.1, tostring(value))
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
