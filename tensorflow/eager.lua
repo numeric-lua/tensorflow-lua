@@ -1735,6 +1735,14 @@ function Context:tanh(a)
   return unary(self, "Tanh", a)
 end
 
+function Context:sinh(a)
+  return unary(self, "Sinh", a)
+end
+
+function Context:cosh(a)
+  return unary(self, "Cosh", a)
+end
+
 function Context:softplus(a)
   return unary(self, "Softplus", a)
 end
