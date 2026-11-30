@@ -1678,6 +1678,10 @@ function Context:floor_mod(a, b)
   return binary_special(self, "FloorMod", a, b)
 end
 
+function Context:divide_no_nan(a, b)
+  return binary_special(self, "DivNoNan", a, b)
+end
+
 function Context:betainc(a, b, x)
   return self:execute("Betainc", { a, b, x },
     { attrs = { T = a:dtype() } })[1]

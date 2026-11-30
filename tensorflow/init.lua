@@ -439,6 +439,7 @@ tf.xdivy = Ops.xdivy
 tf.xlog1py = Ops.xlog1py
 tf.next_after = Ops.next_after
 tf.floor_mod = Ops.floor_mod
+tf.divide_no_nan = Ops.divide_no_nan
 tf.betainc = Ops.betainc
 tf.is_nan = Ops.is_nan
 tf.is_inf = Ops.is_inf

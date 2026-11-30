@@ -931,6 +931,10 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
   local floored = context:floor_mod(context:constant({ -1, 5 }),
     context:constant({ 3, 3 })):totable()
   assert_eq(table.concat(floored, ","), "2,2")
+  local divided = context:divide_no_nan(context:constant({ 1, 4 }),
+    context:constant({ 0, 2 })):totable()
+  assert_true(math.abs(divided[1]) < 1e-6)
+  assert_true(math.abs(divided[2] - 2) < 1e-6)
   local function bits(list)
     local text = {}
     for i, value in ipairs(list) do text[i] = tostring(value) end

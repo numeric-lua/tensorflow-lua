@@ -1235,6 +1235,10 @@ function Ops.floor_mod(graph, a, b, name, dtype)
   return binary_special(graph, "FloorMod", a, b, name, dtype)
 end
 
+function Ops.divide_no_nan(graph, a, b, name, dtype)
+  return binary_special(graph, "DivNoNan", a, b, name, dtype)
+end
+
 function Ops.betainc(graph, a, b, x, name, dtype)
   name = name or "betainc"
   local value_dtype = input_dtype(a, dtype)
