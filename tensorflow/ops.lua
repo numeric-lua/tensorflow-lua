@@ -1132,6 +1132,14 @@ function Ops.atanh(graph, input, name, dtype)
   return unary(graph, "Atanh", input, name, dtype)
 end
 
+function Ops.log1p(graph, input, name, dtype)
+  return unary(graph, "Log1p", input, name, dtype)
+end
+
+function Ops.expm1(graph, input, name, dtype)
+  return unary(graph, "Expm1", input, name, dtype)
+end
+
 function Ops.exp(graph, input, name, dtype)
   return unary(graph, "Exp", input, name, dtype)
 end

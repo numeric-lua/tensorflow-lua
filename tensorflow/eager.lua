@@ -1755,6 +1755,14 @@ function Context:atanh(a)
   return unary(self, "Atanh", a)
 end
 
+function Context:log1p(a)
+  return unary(self, "Log1p", a)
+end
+
+function Context:expm1(a)
+  return unary(self, "Expm1", a)
+end
+
 function Context:softplus(a)
   return unary(self, "Softplus", a)
 end

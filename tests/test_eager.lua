@@ -1200,6 +1200,10 @@ test("evaluates eager math and activation ops", function()
     1.3169579) < 1e-5)
   assert_true(math.abs(context:atanh(context:constant({ 0.5 })):totable()[1] -
     0.5493061) < 1e-5)
+  assert_true(math.abs(context:log1p(context:constant({ 1 })):totable()[1] -
+    math.log(2)) < 1e-5)
+  assert_true(math.abs(context:expm1(context:constant({ 1 })):totable()[1] -
+    (math.exp(1) - 1)) < 1e-5)
   local softplus = context:softplus(context:constant({ 0 }))
   assert_true(math.abs(softplus:totable()[1] - math.log(2)) < 1e-6)
   local elu = context:elu(context:constant({ -1 }))
