@@ -414,6 +414,7 @@ tf.string_join = Ops.string_join
 tf.string_format = Ops.string_format
 tf.string_split = Ops.string_split
 tf.unicode_decode = Ops.unicode_decode
+tf.unicode_encode = Ops.unicode_encode
 tf.as_string = Ops.as_string
 tf.string_strip = Ops.string_strip
 tf.string_to_hash_bucket_fast = Ops.string_to_hash_bucket_fast

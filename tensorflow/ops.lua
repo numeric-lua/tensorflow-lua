@@ -3328,6 +3328,42 @@ function Ops.unicode_decode(graph, input, name, dtype, options)
   }
 end
 
+function Ops.unicode_encode(graph, input_values, input_splits, name, options)
+  options = options or {}
+  name = name or "unicode_encode"
+  local value_dtype = input_dtype(input_values, nil)
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("unicode_encode expects int32 or int64 code points", 3)
+  end
+  local splits_dtype = input_dtype(input_splits, nil)
+  if splits_dtype ~= "int32" and splits_dtype ~= "int64" then
+    error("unicode_encode splits must be int32 or int64", 3)
+  end
+  local errors = options.errors or "replace"
+  if errors ~= "strict" and errors ~= "replace" and errors ~= "ignore" then
+    error("unicode_encode errors must be strict, replace, or ignore", 3)
+  end
+  local encoding = options.output_encoding or "UTF-8"
+  if encoding ~= "UTF-8" and encoding ~= "UTF-16-BE" and
+      encoding ~= "UTF-32-BE" then
+    error("unicode_encode output_encoding is unsupported", 3)
+  end
+  local replacement = options.replacement_char or 65533
+  if type(replacement) ~= "number" or replacement % 1 ~= 0 then
+    error("unicode_encode replacement_char must be an integer", 3)
+  end
+  local desc = graph:new_operation("UnicodeEncode", name)
+  desc:add_input(input_values)
+  desc:add_input(input_splits)
+  desc:set_string("errors", errors)
+  desc:set_string("output_encoding", encoding)
+  desc:set_int("replacement_char", replacement)
+  desc:set_type("Tsplits", splits_dtype)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 function Ops.as_string(graph, input, name, options)
   options = options or {}
   local precision = options.precision or -1

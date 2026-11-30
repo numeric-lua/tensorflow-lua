@@ -1826,6 +1826,19 @@ test("decodes Unicode strings", function()
   session:close()
 end)
 
+test("encodes Unicode strings", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 97, 98, 99 }, "unicode_values",
+    "int32")
+  local splits = tf.constant(graph, { 0, 3 }, "unicode_splits", "int32")
+  local encoded = tf.unicode_encode(graph, values, splits, "unicode_encode")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { encoded })[1]
+  assert_eq(result:dtype(), "string")
+  assert_eq(result:totable()[1], "abc")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
