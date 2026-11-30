@@ -63,7 +63,8 @@
   `tf.bessel_y1`, `tf.bessel_k1`, `tf.bessel_i0e`, `tf.bessel_i1e`,
   `tf.bessel_k0e`, `tf.bessel_k1e`, `tf.matrix_power`, `tf.global_norm`,
   `tf.xlogy`, `tf.xdivy`, `tf.xlog1py`, `tf.cumulative_logsumexp`,
-  `tf.matvec`, `tf.vecmat`, and `tf.outer`, plus eager equivalents;
+  `tf.matvec`, `tf.vecmat`, `tf.outer`, `tf.next_after`, `tf.floor_mod`, and
+  `tf.divide_no_nan`, plus eager equivalents;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
   `tf.train.nadam`, `tf.train.radam`, and `tf.train.amsgrad`;
 - add `batch_dims` options to `tf.gather` and `Context:gather`;
@@ -119,7 +120,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 367 dependency-free tests.
+- 370 dependency-free tests.
 
 ## 2.8.0
 
