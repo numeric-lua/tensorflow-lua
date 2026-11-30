@@ -1761,6 +1761,22 @@ test("computes log1p and expm1", function()
   session:close()
 end)
 
+test("scales and translates images", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } },
+    "scale_translate_x", "float32")
+  local result = tf.image.scale_and_translate(graph, image, { 4, 4 },
+    { 1, 1 }, { 0, 0 }, "scale_translate")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(table.concat(output:shape(), ","), "1,4,4,1")
+  assert_error(function()
+    tf.image.scale_and_translate(graph, image, { 4, 4 }, { 1, 1, 1 },
+      { 0, 0 }, "scale_translate_bad")
+  end, "two numbers")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

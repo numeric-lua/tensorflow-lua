@@ -185,6 +185,7 @@ tf.image = {
   resize_nearest_neighbor = Ops.resize_nearest_neighbor,
   resize_bicubic = Ops.resize_bicubic,
   resize_area = Ops.resize_area,
+  scale_and_translate = Ops.scale_and_translate,
   crop_and_resize = Ops.crop_and_resize,
   central_crop = Ops.central_crop,
   pad_to_bounding_box = Ops.pad_to_bounding_box,

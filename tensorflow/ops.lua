@@ -184,6 +184,46 @@ function Ops.resize_area(graph, images, size, name, dtype, options)
   return resize_images(graph, "ResizeArea", images, size, name, dtype, options)
 end
 
+function Ops.scale_and_translate(graph, images, size, scale, translation, name,
+    dtype, options)
+  options = options or {}
+  name = name or "scale_and_translate"
+  local value_dtype = input_dtype(images, dtype)
+  for label, values in pairs({ scale = scale, translation = translation }) do
+    if type(values) ~= "table" or #values ~= 2 then
+      error("scale_and_translate " .. label .. " must contain two numbers", 3)
+    end
+    for i, value in ipairs(values) do
+      if type(value) ~= "number" then
+        error("scale_and_translate " .. label ..
+          " values must be numbers (index " .. tostring(i) .. ")", 3)
+      end
+    end
+  end
+  local kernel = options.kernel_type or "lanczos3"
+  if kernel ~= "lanczos1" and kernel ~= "lanczos3" and kernel ~= "lanczos5" and
+      kernel ~= "gaussian" and kernel ~= "box" and kernel ~= "triangle" and
+      kernel ~= "keyscubic" and kernel ~= "mitchellcubic" then
+    error("scale_and_translate kernel_type is unsupported", 3)
+  end
+  local size_op = constant(graph, resize_size(size, "scale_and_translate"),
+    name .. "/size", "int32")
+  local scale_op = constant(graph, scale, name .. "/scale", value_dtype)
+  local translation_op = constant(graph, translation, name .. "/translation",
+    value_dtype)
+  local desc = graph:new_operation("ScaleAndTranslate", name)
+  desc:add_input(images)
+  desc:add_input(size_op)
+  desc:add_input(scale_op)
+  desc:add_input(translation_op)
+  desc:set_type("T", value_dtype)
+  desc:set_string("kernel_type", kernel)
+  desc:set_bool("antialias", options.antialias ~= false)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.crop_and_resize(graph, image, boxes, box_ind, crop_size, name,
     dtype, options)
   options = options or {}
