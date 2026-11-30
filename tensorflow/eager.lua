@@ -2565,6 +2565,34 @@ function Context:unicode_decode(a, dtype, options)
       Tsplits = "int32" }, num_outputs = 2 })
 end
 
+function Context:unicode_encode(values, splits, options)
+  options = options or {}
+  if values:dtype() ~= "int32" and values:dtype() ~= "int64" then
+    error("eager unicode_encode expects int32 or int64 code points", 2)
+  end
+  if splits:dtype() ~= "int32" and splits:dtype() ~= "int64" then
+    error("eager unicode_encode splits must be int32 or int64", 2)
+  end
+  local errors = options.errors or "replace"
+  if errors ~= "strict" and errors ~= "replace" and errors ~= "ignore" then
+    error("eager unicode_encode errors must be strict, replace, or ignore", 2)
+  end
+  local encoding = options.output_encoding or "UTF-8"
+  if encoding ~= "UTF-8" and encoding ~= "UTF-16-BE" and
+      encoding ~= "UTF-32-BE" then
+    error("eager unicode_encode output_encoding is unsupported", 2)
+  end
+  local replacement = options.replacement_char or 65533
+  if type(replacement) ~= "number" or replacement % 1 ~= 0 then
+    error("eager unicode_encode replacement_char must be an integer", 2)
+  end
+  return self:execute("UnicodeEncode", { values, splits },
+    { attrs = { errors = { string = errors },
+      output_encoding = { string = encoding },
+      replacement_char = { int = replacement },
+      Tsplits = splits:dtype() } })[1]
+end
+
 function Context:string_split(a, separator, skip_empty)
   if a:dtype() ~= "string" then
     error("eager string_split expects a string input", 2)
