@@ -105,7 +105,7 @@ test("exposes the public API surface", function()
     "sequence_mask", "top_k", "sort", "argsort", "in_top_k",
     "space_to_batch_nd",
     "batch_to_space_nd", "unique", "unique_with_counts", "erf",
-    "erfc", "erfinv", "ndtri", "bessel_i0", "bessel_i1", "bessel_j0",
+    "erfc", "erfinv", "ndtri", "rint", "bessel_i0", "bessel_i1", "bessel_j0",
     "bessel_y0",
     "bessel_k0", "bessel_j1", "bessel_y1", "bessel_k1", "bessel_i0e",
     "bessel_i1e", "bessel_k0e", "bessel_k1e", "lgamma", "digamma", "zeta",

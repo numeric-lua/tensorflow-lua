@@ -1593,6 +1593,10 @@ function Context:ndtri(a)
   return unary(self, "Ndtri", a)
 end
 
+function Context:rint(a)
+  return unary(self, "Rint", a)
+end
+
 function Context:bessel_i0(a)
   return unary(self, "BesselI0", a)
 end

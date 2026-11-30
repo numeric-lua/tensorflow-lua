@@ -873,6 +873,8 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
   local half = context:constant(0.5)
   assert_true(math.abs(context:erfinv(zero):totable()) < 1e-6)
   assert_true(math.abs(context:ndtri(half):totable()) < 1e-6)
+  assert_eq(table.concat(context:rint(context:constant({ 1.2, 1.8 })):totable(),
+    ","), "1,2")
   local bessel_input = context:constant({ 0, 1 })
   assert_true(math.abs(
     context:bessel_i0(bessel_input):totable()[2] - 1.2660658) < 1e-5)
