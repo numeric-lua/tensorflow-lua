@@ -1112,6 +1112,14 @@ function Ops.tanh(graph, input, name, dtype)
   return unary(graph, "Tanh", input, name, dtype)
 end
 
+function Ops.sinh(graph, input, name, dtype)
+  return unary(graph, "Sinh", input, name, dtype)
+end
+
+function Ops.cosh(graph, input, name, dtype)
+  return unary(graph, "Cosh", input, name, dtype)
+end
+
 function Ops.exp(graph, input, name, dtype)
   return unary(graph, "Exp", input, name, dtype)
 end
