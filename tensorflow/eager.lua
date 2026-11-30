@@ -1743,6 +1743,18 @@ function Context:cosh(a)
   return unary(self, "Cosh", a)
 end
 
+function Context:asinh(a)
+  return unary(self, "Asinh", a)
+end
+
+function Context:acosh(a)
+  return unary(self, "Acosh", a)
+end
+
+function Context:atanh(a)
+  return unary(self, "Atanh", a)
+end
+
 function Context:softplus(a)
   return unary(self, "Softplus", a)
 end
