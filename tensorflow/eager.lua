@@ -586,6 +586,13 @@ function Context:adjust_gamma(a, gamma)
   return self:pow(a, gamma)
 end
 
+function Context:adjust_brightness(a, delta)
+  if type(delta) ~= "number" then
+    error("eager adjust_brightness delta must be a number", 2)
+  end
+  return self:add(a, self:constant(delta, a:dtype()))
+end
+
 function Context:rgb_to_hsv(a)
   return unary(self, "RGBToHSV", a)
 end
