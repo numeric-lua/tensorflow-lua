@@ -928,6 +928,9 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
   local next_value = context:next_after(context:constant({ 1 }),
     context:constant({ 2 })):totable()[1]
   assert_true(next_value > 1 and next_value < 1.1, tostring(next_value))
+  local floored = context:floor_mod(context:constant({ -1, 5 }),
+    context:constant({ 3, 3 })):totable()
+  assert_eq(table.concat(floored, ","), "2,2")
   local function bits(list)
     local text = {}
     for i, value in ipairs(list) do text[i] = tostring(value) end

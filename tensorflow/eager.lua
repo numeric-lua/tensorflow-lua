@@ -1674,6 +1674,10 @@ function Context:next_after(a, b)
   return binary_special(self, "NextAfter", a, b)
 end
 
+function Context:floor_mod(a, b)
+  return binary_special(self, "FloorMod", a, b)
+end
+
 function Context:betainc(a, b, x)
   return self:execute("Betainc", { a, b, x },
     { attrs = { T = a:dtype() } })[1]
