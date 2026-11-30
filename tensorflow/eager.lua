@@ -1201,6 +1201,33 @@ function Context:resize_area(a, size, options)
     { attrs = { T = a:dtype(), align_corners = options.align_corners == true } })[1]
 end
 
+function Context:scale_and_translate(a, size, scale, translation, options)
+  options = options or {}
+  for label, values in pairs({ scale = scale, translation = translation }) do
+    if type(values) ~= "table" or #values ~= 2 then
+      error("eager scale_and_translate " .. label ..
+        " must contain two numbers", 2)
+    end
+    for i, value in ipairs(values) do
+      if type(value) ~= "number" then
+        error("eager scale_and_translate " .. label ..
+          " values must be numbers (index " .. tostring(i) .. ")", 2)
+      end
+    end
+  end
+  local kernel = options.kernel_type or "lanczos3"
+  if kernel ~= "lanczos1" and kernel ~= "lanczos3" and kernel ~= "lanczos5" and
+      kernel ~= "gaussian" and kernel ~= "box" and kernel ~= "triangle" and
+      kernel ~= "keyscubic" and kernel ~= "mitchellcubic" then
+    error("eager scale_and_translate kernel_type is unsupported", 2)
+  end
+  return self:execute("ScaleAndTranslate", {
+    a, self:constant(resize_size(size, "scale_and_translate"), "int32"),
+    self:constant(scale, a:dtype()), self:constant(translation, a:dtype()),
+  }, { attrs = { T = a:dtype(), kernel_type = { string = kernel },
+    antialias = options.antialias ~= false } })[1]
+end
+
 function Context:crop_and_resize(image, boxes, box_ind, crop_size, options)
   options = options or {}
   local method = options.method or "bilinear"
