@@ -3561,4 +3561,23 @@ function Ops.vorbis_window(graph, length, name)
     name or "vorbis_window", "float32")
 end
 
+function Ops.audio_spectrogram(graph, input, window_size, stride, name,
+    magnitude_squared)
+  for label, value in pairs({ window_size = window_size, stride = stride }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("audio_spectrogram " .. label ..
+        " must be a positive integer", 3)
+    end
+  end
+  name = name or "audio_spectrogram"
+  local desc = graph:new_operation("AudioSpectrogram", name)
+  desc:add_input(input)
+  desc:set_int("window_size", window_size)
+  desc:set_int("stride", stride)
+  desc:set_bool("magnitude_squared", magnitude_squared == true)
+  local output = desc:finish()
+  output.dtype = "float32"
+  return output
+end
+
 return Ops

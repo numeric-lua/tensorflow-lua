@@ -229,6 +229,7 @@ tf.signal = {
   nuttall_window = Ops.nuttall_window,
   flat_top_window = Ops.flat_top_window,
   vorbis_window = Ops.vorbis_window,
+  audio_spectrogram = Ops.audio_spectrogram,
 }
 
 tf.eager = Eager

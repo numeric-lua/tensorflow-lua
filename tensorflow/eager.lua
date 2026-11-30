@@ -1190,6 +1190,19 @@ function Context:vorbis_window(length)
     "float32")
 end
 
+function Context:audio_spectrogram(a, window_size, stride, magnitude_squared)
+  for label, value in pairs({ window_size = window_size, stride = stride }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("eager audio_spectrogram " .. label ..
+        " must be a positive integer", 2)
+    end
+  end
+  return self:execute("AudioSpectrogram", { a },
+    { attrs = { window_size = { int = window_size },
+      stride = { int = stride },
+      magnitude_squared = magnitude_squared == true } })[1]
+end
+
 local function resize_size(size, label)
   if type(size) ~= "table" or #size ~= 2 then
     error("eager " .. label .. " size must contain height and width", 2)

@@ -1795,6 +1795,22 @@ test("computes 2-D real FFTs", function()
   session:close()
 end)
 
+test("computes audio spectrograms", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph,
+    { { 1 }, { 2 }, { 3 }, { 4 } }, "spectrogram_x", "float32")
+  local result = tf.signal.audio_spectrogram(graph, input, 2, 1,
+    "spectrogram")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(output:dtype(), "float32")
+  assert_eq(table.concat(output:shape(), ","), "1,3,2")
+  assert_error(function()
+    tf.signal.audio_spectrogram(graph, input, 0, 1, "spectrogram_bad")
+  end, "positive")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
