@@ -56,8 +56,9 @@
   `tf.signal.bartlett_window`, `tf.signal.blackman_window`,
   `tf.signal.gaussian_window`, `tf.signal.bartlett_hann_window`,
   `tf.signal.bohman_window`, `tf.signal.nuttall_window`,
-  `tf.signal.flat_top_window`, `tf.image.per_image_standardization`,
-  `tf.image.adjust_gamma`, `tf.pow`, `tf.debugging.check_numerics`,
+  `tf.signal.flat_top_window`, `tf.signal.vorbis_window`,
+  `tf.image.per_image_standardization`, `tf.image.adjust_gamma`,
+  `tf.image.adjust_brightness`, `tf.pow`, `tf.debugging.check_numerics`,
   `tf.eigvals`, `tf.slogdet`, `tf.matrix_square_root`,
   `tf.matrix_logarithm`, `tf.matrix_rank`, `tf.bessel_i0`, `tf.bessel_i1`,
   `tf.bessel_j0`, `tf.bessel_y0`, `tf.bessel_k0`, `tf.bessel_j1`,
@@ -78,6 +79,7 @@
 - add `tf.train.radam` with rectified Adam updates;
 - add `tf.train.lion` with sign-based momentum updates;
 - add `tf.train.yogi` with adaptive variance updates;
+- add `tf.train.lamb` with layerwise trust-ratio updates;
 - add `tf.train.exponential_moving_average` with synced shadow variables and
   update targets;
 - add `tf.train.gradient_accumulation` for accumulator, reset, and averaged
@@ -121,7 +123,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 373 dependency-free tests.
+- 375 dependency-free tests.
 
 ## 2.8.0
 

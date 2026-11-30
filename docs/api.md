@@ -430,6 +430,14 @@ Adds Yogi adaptive updates with momentum and variance state. Options:
 `targets, gradients, state`; initialize each variable and every
 `state.initializers` entry before training.
 
+### `tf.train.lamb(graph, loss, variables[, opts])`
+
+Adds LAMB updates with bias-corrected momentum/variance and per-variable trust
+ratios. Options: `learning_rate`/`lr` (default `0.001`), `beta1` (0.9),
+`beta2` (0.999), `epsilon` (1e-6), `weight_decay`/`wd`, and `name`. Returns
+`targets, gradients, state`; initialize each variable and every
+`state.initializers` entry before training.
+
 ### `tf.train.adamw(graph, loss, variables[, opts])`
 
 Adam with decoupled weight decay; defaults `weight_decay = 0.01`. Accepts the
@@ -1089,7 +1097,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `irfft`, `fftshift`, `ifftshift`, `hann_window`, `hamming_window`,
 `kaiser_window`, `bartlett_window`, `blackman_window`, `gaussian_window`,
 `bartlett_hann_window`, `bohman_window`, `nuttall_window`, `flat_top_window`,
-`adjust_gamma`, `rgb_to_hsv`, `hsv_to_rgb`, `extract_image_patches`,
+`vorbis_window`, `adjust_gamma`, `adjust_brightness`, `rgb_to_hsv`,
+`hsv_to_rgb`, `extract_image_patches`,
 `extract_glimpse`, `draw_bounding_boxes`, `crop_to_bounding_box`,
 `rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`,
@@ -1275,6 +1284,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.signal.bohman_window(graph, length[, periodic[, name]])` | Bohman window constant |
 | `tf.signal.nuttall_window(graph, length[, periodic[, name]])` | Nuttall window constant |
 | `tf.signal.flat_top_window(graph, length[, periodic[, name]])` | flat-top window constant |
+| `tf.signal.vorbis_window(graph, length[, name])` | Vorbis window constant |
 | `tf.norm(graph, x, axes[, ord[, name[, dtype[, keep_dims]]]])` | composed L1/L2 norm |
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
 | `tf.global_norm(graph, {a, b, ...}[, name[, dtype]])` | composed global L2 norm |
@@ -1294,6 +1304,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.adjust_hue(graph, images, delta[, name[, dtype]])` | AdjustHue |
 | `tf.image.adjust_contrast(graph, images, factor[, name[, dtype]])` | AdjustContrastv2 |
 | `tf.image.adjust_gamma(graph, images, gamma[, name[, dtype]])` | Pow |
+| `tf.image.adjust_brightness(graph, images, delta[, name[, dtype]])` | composed brightness offset |
 | `tf.image.rgb_to_hsv`, `tf.image.hsv_to_rgb` | RGB/HSV conversion |
 | `tf.image.extract_image_patches(graph, images, ksizes, strides, rates[, name[, dtype[, padding]]])` | ExtractImagePatches |
 | `tf.image.extract_glimpse(graph, image, size, offsets[, name[, dtype[, opts]]])` | ExtractGlimpse |
