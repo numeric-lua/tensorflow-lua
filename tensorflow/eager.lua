@@ -954,6 +954,10 @@ function Context:imag(a, out_dtype)
   return complex_part(self, "Imag", a, out_dtype)
 end
 
+function Context:angle(a, out_dtype)
+  return complex_part(self, "Angle", a, out_dtype)
+end
+
 local function complex_transform(context, op_type, a)
   return context:execute(op_type, { a },
     { attrs = { Tcomplex = a:dtype() } })[1]

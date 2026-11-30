@@ -16,7 +16,8 @@ test("exposes the public API surface", function()
     "tensor_scatter_nd_max", "unique", "unique_with_counts", "sequence_mask",
     "registered_ops",
     "cast", "concat", "clip_by_value", "add_n", "zeros_like", "ones_like",
-    "identity", "stop_gradient", "real", "imag", "fft", "ifft", "fft2d",
+    "identity", "stop_gradient", "real", "imag", "angle", "fft", "ifft",
+    "fft2d",
     "ifft2d", "fft3d", "ifft3d", "rfft", "irfft", "eye", "diag",
     "diag_part", "matrix_diag",
     "matrix_diag_part", "matrix_band_part", "matrix_set_diag",
@@ -151,8 +152,8 @@ test("exposes the public API surface", function()
     "string_to_hash_bucket_strong", "string_format", "string_split", "cross",
     "cumsum",
     "cumprod", "cumulative_logsumexp",
-    "real", "imag", "fft", "ifft", "fft2d", "ifft2d", "fft3d", "ifft3d",
-    "rfft", "irfft", "fftshift", "ifftshift", "zeros", "ones",
+    "real", "imag", "angle", "fft", "ifft", "fft2d", "ifft2d", "fft3d",
+    "ifft3d", "rfft", "irfft", "fftshift", "ifftshift", "zeros", "ones",
     "broadcast_to", "roll", "maximum", "minimum",
   }
   for _, name in ipairs(eager_methods) do

@@ -420,6 +420,7 @@ tf.digamma = Ops.digamma
 tf.erfinv = Ops.erfinv
 tf.ndtri = Ops.ndtri
 tf.rint = Ops.rint
+tf.angle = Ops.angle
 tf.bessel_i0 = Ops.bessel_i0
 tf.bessel_i1 = Ops.bessel_i1
 tf.bessel_j0 = Ops.bessel_j0

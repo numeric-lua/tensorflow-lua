@@ -1681,6 +1681,21 @@ test("rounds to nearest integers", function()
   session:close()
 end)
 
+test("computes complex angles", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { tf.complex(0, 1) }, "angle_x",
+    "complex64")
+  local result = tf.angle(graph, input, "angle")
+  local session = tf.Session.new(graph)
+  local value = session:run({}, { result })[1]:totable()[1]
+  assert_true(math.abs(value - math.pi / 2) < 1e-5)
+  assert_error(function()
+    tf.angle(graph, tf.constant(graph, { 1 }, "angle_bad_in", "float32"),
+      "angle_bad")
+  end, "complex")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

@@ -724,6 +724,9 @@ test("executes eager cumulative and complex transforms", function()
   assert_eq(complex:dtype(), "complex64")
   assert_eq(table.concat(context:real(complex):totable(), ","), "1,0")
   assert_eq(table.concat(context:imag(complex):totable(), ","), "0,0")
+  assert_true(math.abs(context:angle(
+    context:constant({ tf.complex(0, 1) })):totable()[1] - math.pi / 2) <
+    1e-5)
   local transformed = context:fft(complex)
   assert_eq(transformed:dtype(), "complex64")
   local restored = context:ifft(transformed):totable()

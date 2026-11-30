@@ -1147,6 +1147,25 @@ function Ops.rint(graph, input, name, dtype)
   return typed_unary(graph, "Rint", input, name, dtype)
 end
 
+function Ops.angle(graph, input, name, out_dtype)
+  name = name or "angle"
+  out_dtype = dtype_name(out_dtype or "float32")
+  local value_dtype = input_dtype(input, nil)
+  if value_dtype ~= "complex64" and value_dtype ~= "complex128" then
+    error("angle expects complex64 or complex128 input", 3)
+  end
+  if out_dtype ~= "float32" and out_dtype ~= "float64" then
+    error("angle out_dtype must be float32 or float64", 3)
+  end
+  local desc = graph:new_operation("Angle", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tout", out_dtype)
+  local output = desc:finish()
+  output.dtype = out_dtype
+  return output
+end
+
 function Ops.bessel_i0(graph, input, name, dtype)
   return typed_unary(graph, "BesselI0", input, name, dtype)
 end
