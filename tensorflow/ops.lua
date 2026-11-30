@@ -3294,6 +3294,40 @@ function Ops.string_split(graph, input, separator, skip_empty, name)
   }
 end
 
+function Ops.unicode_decode(graph, input, name, dtype, options)
+  if string_dtype(input) ~= "string" then
+    error("unicode_decode expects a string input", 3)
+  end
+  options = options or {}
+  name = name or "unicode_decode"
+  local value_dtype = dtype_name(dtype or "int32")
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("unicode_decode dtype must be int32 or int64", 3)
+  end
+  local errors = options.errors or "replace"
+  if errors ~= "strict" and errors ~= "replace" and errors ~= "ignore" then
+    error("unicode_decode errors must be strict, replace, or ignore", 3)
+  end
+  local replacement = options.replacement_char or 65533
+  if type(replacement) ~= "number" or replacement % 1 ~= 0 then
+    error("unicode_decode replacement_char must be an integer", 3)
+  end
+  local desc = graph:new_operation("UnicodeDecode", name)
+  desc:add_input(input)
+  desc:set_string("input_encoding", "UTF-8")
+  desc:set_string("errors", errors)
+  desc:set_int("replacement_char", replacement)
+  desc:set_bool("replace_control_characters",
+    options.replace_control_characters == true)
+  desc:set_type("Tsplits", "int32")
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int32" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+  }
+end
+
 function Ops.as_string(graph, input, name, options)
   options = options or {}
   local precision = options.precision or -1
