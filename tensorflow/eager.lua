@@ -1589,6 +1589,10 @@ function Context:erfinv(a)
   return unary(self, "Erfinv", a)
 end
 
+function Context:ndtri(a)
+  return unary(self, "Ndtri", a)
+end
+
 function Context:bessel_i0(a)
   return unary(self, "BesselI0", a)
 end
