@@ -925,6 +925,9 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
   local xlog1py = context:xlog1py(context:constant({ 1, 0 }),
     context:constant({ 1, 0 })):totable()
   assert_true(math.abs(xlog1py[1] - math.log(2)) < 1e-5)
+  local next_value = context:next_after(context:constant({ 1 }),
+    context:constant({ 2 })):totable()[1]
+  assert_true(next_value > 1 and next_value < 1.1, tostring(next_value))
   local function bits(list)
     local text = {}
     for i, value in ipairs(list) do text[i] = tostring(value) end
