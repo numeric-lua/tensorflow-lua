@@ -1139,6 +1139,10 @@ function Ops.erfinv(graph, input, name, dtype)
   return typed_unary(graph, "Erfinv", input, name, dtype)
 end
 
+function Ops.ndtri(graph, input, name, dtype)
+  return typed_unary(graph, "Ndtri", input, name, dtype)
+end
+
 function Ops.bessel_i0(graph, input, name, dtype)
   return typed_unary(graph, "BesselI0", input, name, dtype)
 end
