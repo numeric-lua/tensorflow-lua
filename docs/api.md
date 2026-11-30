@@ -1113,7 +1113,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `regex_full_match`,
 `string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`, `cross`,
-`einsum`, `lgamma`, `digamma`, `erfinv`, `ndtri`, `rint`, `angle`, `bessel_i0`,
+`einsum`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `log1p`, `expm1`,
+`lgamma`, `digamma`, `erfinv`, `ndtri`, `rint`, `angle`, `bessel_i0`,
 `bessel_i1`, `bessel_j0`,
 `bessel_y0`, `bessel_k0`, `bessel_j1`, `bessel_y1`, `bessel_k1`, `bessel_i0e`,
 `bessel_i1e`, `bessel_k0e`, `bessel_k1e`, `zeta`, `igamma`, `igammac`,
@@ -1170,6 +1171,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.erf`, `tf.erfc` | elementwise error functions |
 | `tf.lgamma`, `tf.digamma`, `tf.erfinv`, `tf.ndtri` | elementwise log-gamma, digamma, inverse error/normal |
 | `tf.rint`, `tf.angle` | nearest integer and complex phase |
+| `tf.sinh`, `tf.cosh`, `tf.asinh`, `tf.acosh`, `tf.atanh`, `tf.log1p`, `tf.expm1` | hyperbolic and stable elementary functions |
 | `tf.bessel_i0`, `tf.bessel_i1`, `tf.bessel_j0`, `tf.bessel_y0`, `tf.bessel_k0`, `tf.bessel_j1`, `tf.bessel_y1`, `tf.bessel_k1` | elementwise Bessel functions |
 | `tf.bessel_i0e`, `tf.bessel_i1e`, `tf.bessel_k0e`, `tf.bessel_k1e` | exponentially scaled Bessel functions |
 | `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma` | binary special functions |

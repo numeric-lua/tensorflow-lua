@@ -21,7 +21,9 @@
   `tf.string_lower`, `tf.string_upper`, `tf.regex_replace`, `tf.string_join`,
   `tf.as_string`, `tf.string_strip`, `tf.string_to_hash_bucket_fast`,
   `tf.string_to_hash_bucket_strong`, `tf.string_format`, `tf.string_split`,
-  `tf.regex_full_match`, `tf.cross`, `tf.einsum`, `tf.lgamma`, `tf.digamma`,
+  `tf.regex_full_match`, `tf.cross`, `tf.einsum`, `tf.sinh`, `tf.cosh`,
+  `tf.asinh`, `tf.acosh`, `tf.atanh`, `tf.log1p`, `tf.expm1`, `tf.lgamma`,
+  `tf.digamma`,
   `tf.erfinv`, `tf.ndtri`, `tf.rint`, `tf.angle`, `tf.zeta`, `tf.igamma`,
   `tf.igammac`, `tf.polygamma`,
   `tf.betainc`, `tf.random_poisson`, `tf.random_gamma`, `tf.eye`, `tf.fft2d`,
@@ -123,7 +125,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 375 dependency-free tests.
+- 378 dependency-free tests.
 
 ## 2.8.0
 
