@@ -1120,6 +1120,18 @@ function Ops.cosh(graph, input, name, dtype)
   return unary(graph, "Cosh", input, name, dtype)
 end
 
+function Ops.asinh(graph, input, name, dtype)
+  return unary(graph, "Asinh", input, name, dtype)
+end
+
+function Ops.acosh(graph, input, name, dtype)
+  return unary(graph, "Acosh", input, name, dtype)
+end
+
+function Ops.atanh(graph, input, name, dtype)
+  return unary(graph, "Atanh", input, name, dtype)
+end
+
 function Ops.exp(graph, input, name, dtype)
   return unary(graph, "Exp", input, name, dtype)
 end
