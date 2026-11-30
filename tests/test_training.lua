@@ -554,6 +554,43 @@ test("trains linear regression with Yogi", function()
   session:close()
 end)
 
+test("trains linear regression with LAMB", function()
+  local graph = tf.Graph.new()
+  local x = tf.placeholder(graph, "float32", nil, "lamb_x")
+  local target = tf.placeholder(graph, "float32", nil, "lamb_target")
+  local w = tf.variable(graph, 0.5, "lamb_w")
+  local b = tf.variable(graph, 0.5, "lamb_b")
+  local prediction = tf.add(graph,
+    tf.mul(graph, x, w.read, "lamb_wx"), b.read, "lamb_prediction")
+  local loss = tf.reduce_mean(graph,
+    tf.square(graph, tf.sub(graph, prediction, target, "lamb_error"),
+      "lamb_squared"), { 0 }, "lamb_loss")
+  local updates, _, state = tf.train.lamb(graph, loss, { w, b },
+    { learning_rate = 0.05, name = "LAMB" })
+  assert_eq(graph:operation_info("LAMB/update_1").op_type, "Assign")
+  local session = tf.Session.new(graph)
+  local init = { w.initializer, b.initializer }
+  for _, initializer in ipairs(state.initializers) do
+    init[#init + 1] = initializer
+  end
+  session:run({}, {}, init)
+  for _ = 1, 1000 do
+    session:run({ [x] = { 0, 1, 2, 3 }, [target] = { 1, 3, 5, 7 } }, {}, updates)
+  end
+  local result = session:run({}, { w.read, b.read })
+  assert_true(math.abs(result[1]:totable() - 2) < 0.3,
+    tostring(result[1]:totable()))
+  assert_true(math.abs(result[2]:totable() - 1) < 0.3,
+    tostring(result[2]:totable()))
+  assert_error(function()
+    tf.train.lamb(graph, loss, { w, b }, { beta1 = 1.5 })
+  end, "beta1")
+  assert_error(function()
+    tf.train.lamb(graph, loss, { w, b }, { epsilon = 0 })
+  end, "epsilon")
+  session:close()
+end)
+
 test("applies weight decay in adaptive optimizers", function()
   for _, kind in ipairs({ "lion", "yogi", "nadam", "radam", "amsgrad" }) do
     local graph = tf.Graph.new()

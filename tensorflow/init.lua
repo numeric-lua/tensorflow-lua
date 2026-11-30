@@ -107,6 +107,9 @@ tf.train = {
   yogi = function(graph, loss, variables, options)
     return Train.yogi(graph, loss, variables, options)
   end,
+  lamb = function(graph, loss, variables, options)
+    return Train.lamb(graph, loss, variables, options)
+  end,
   adamax = function(graph, loss, variables, options)
     return Train.adamax(graph, loss, variables, options)
   end,

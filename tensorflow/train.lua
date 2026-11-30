@@ -1172,6 +1172,147 @@ function Train.amsgrad(graph, loss, variables, options)
     variables = state_variables }
 end
 
+local function tensor_norm(graph, tensor, shape, name, dtype)
+  local axes = {}
+  for i = 1, #shape do axes[i] = i - 1 end
+  if #axes == 0 then return Ops.abs(graph, tensor, name, dtype) end
+  return Ops.norm(graph, tensor, axes, "l2", name, dtype)
+end
+
+function Train.lamb(graph, loss, variables, options)
+  options = options or {}
+  local learning_rate = options.learning_rate or options.lr or 0.001
+  local beta1 = options.beta1 or 0.9
+  local beta2 = options.beta2 or 0.999
+  local epsilon = options.epsilon or 1e-6
+  local name = options.name or "LAMB"
+  local weight_decay = options.weight_decay or options.wd or 0
+  if type(beta1) ~= "number" or beta1 < 0 or beta1 > 1 then
+    error("lamb beta1 must be between 0 and 1", 3)
+  end
+  if type(beta2) ~= "number" or beta2 < 0 or beta2 > 1 then
+    error("lamb beta2 must be between 0 and 1", 3)
+  end
+  if type(epsilon) ~= "number" or epsilon <= 0 then
+    error("lamb epsilon must be positive", 3)
+  end
+  if type(weight_decay) ~= "number" or weight_decay < 0 then
+    error("lamb weight_decay must be non-negative", 3)
+  end
+  if type(variables) ~= "table" or #variables == 0 then
+    error("lamb expects a non-empty variable list", 3)
+  end
+  local refs = {}
+  for i, variable in ipairs(variables) do refs[i] = variable.ref or variable end
+  local gradients = options.gradients or
+    train_gradients(graph, loss, refs, options, name)
+  if #gradients ~= #variables then
+    error("lamb gradients must match variables", 3)
+  end
+  local dtype = variables[1].dtype or "float32"
+  local lr = Train.constant(graph, learning_rate, name .. "/learning_rate",
+    dtype)
+  local b1 = Train.constant(graph, beta1, name .. "/beta1", dtype)
+  local b2 = Train.constant(graph, beta2, name .. "/beta2", dtype)
+  local one_minus_b1 = Train.constant(graph, 1 - beta1,
+    name .. "/one_minus_beta1", dtype)
+  local one_minus_b2 = Train.constant(graph, 1 - beta2,
+    name .. "/one_minus_beta2", dtype)
+  local eps = Train.constant(graph, epsilon, name .. "/epsilon", dtype)
+  local decay_factor
+  if weight_decay > 0 then
+    local weight_decay_op = Train.constant(graph, weight_decay,
+      name .. "/weight_decay", dtype)
+    local one = Train.constant(graph, 1, name .. "/one", dtype)
+    decay_factor = subtract(graph, one, multiply(graph, lr, weight_decay_op,
+      name .. "/weight_decay_scale", dtype), name .. "/decay_factor", dtype)
+  end
+  local beta1_power = Train.variable(graph, beta1, name .. "/beta1_power",
+    { dtype = dtype })
+  local beta2_power = Train.variable(graph, beta2, name .. "/beta2_power",
+    { dtype = dtype })
+  local initializers = { beta1_power.initializer, beta2_power.initializer }
+  local state_variables = { beta1_power, beta2_power }
+  local next_b1 = multiply(graph, beta1_power.read, b1,
+    name .. "/next_beta1", dtype)
+  local next_b2 = multiply(graph, beta2_power.read, b2,
+    name .. "/next_beta2", dtype)
+  local beta1_assign = assign(graph, beta1_power, next_b1,
+    name .. "/beta1_assign")
+  local beta2_assign = assign(graph, beta2_power, next_b2,
+    name .. "/beta2_assign")
+  local targets = {}
+  for i, variable in ipairs(variables) do
+    local ref = variable.ref or variable
+    local var_dtype = variable.dtype or dtype
+    local shape = variable.shape or { }
+    local m = Train.variable(graph, zeros(shape), name .. "/m_" .. i,
+      { dtype = var_dtype })
+    local v = Train.variable(graph, zeros(shape), name .. "/v_" .. i,
+      { dtype = var_dtype })
+    initializers[#initializers + 1] = m.initializer
+    initializers[#initializers + 1] = v.initializer
+    state_variables[#state_variables + 1] = m
+    state_variables[#state_variables + 1] = v
+    local gradient = gradients[i]
+    local m_next = add(graph, multiply(graph, m.read, b1,
+      name .. "/m_scaled_" .. i, var_dtype), multiply(graph, gradient,
+      one_minus_b1, name .. "/m_input_" .. i, var_dtype),
+      name .. "/m_next_" .. i, var_dtype)
+    local v_next = add(graph, multiply(graph, v.read, b2,
+      name .. "/v_scaled_" .. i, var_dtype), multiply(graph,
+      square(graph, gradient, name .. "/gradient_squared_" .. i, var_dtype),
+      one_minus_b2, name .. "/v_input_" .. i, var_dtype),
+      name .. "/v_next_" .. i, var_dtype)
+    local correction1 = subtract(graph,
+      Train.constant(graph, 1, name .. "/one_correction1_" .. i, var_dtype),
+      beta1_power.read, name .. "/correction1_" .. i, var_dtype)
+    local correction2 = subtract(graph,
+      Train.constant(graph, 1, name .. "/one_correction2_" .. i, var_dtype),
+      beta2_power.read, name .. "/correction2_" .. i, var_dtype)
+    local mhat = Ops.div(graph, m_next, correction1,
+      name .. "/mhat_" .. i, var_dtype)
+    local vhat = Ops.div(graph, v_next, correction2,
+      name .. "/vhat_" .. i, var_dtype)
+    local denominator = add(graph, Ops.sqrt(graph, vhat,
+      name .. "/sqrt_vhat_" .. i, var_dtype), eps,
+      name .. "/denominator_" .. i, var_dtype)
+    local update = Ops.div(graph, mhat, denominator,
+      name .. "/step_" .. i, var_dtype)
+    local base = variable.read or ref
+    if decay_factor ~= nil then
+      base = multiply(graph, base, decay_factor, name .. "/decayed_" .. i,
+        var_dtype)
+    end
+    local weight_norm = tensor_norm(graph, base, shape,
+      name .. "/weight_norm_" .. i, var_dtype)
+    local update_norm = tensor_norm(graph, update, shape,
+      name .. "/update_norm_" .. i, var_dtype)
+    local trust = Ops.divide_no_nan(graph, weight_norm, update_norm,
+      name .. "/trust_" .. i, var_dtype)
+    local scaled = multiply(graph, lr, multiply(graph, trust, update,
+      name .. "/trusted_" .. i, var_dtype), name .. "/scaled_" .. i,
+      var_dtype)
+    local next_value = subtract(graph, base, scaled,
+      name .. "/next_" .. i, var_dtype)
+    next_value.dtype = var_dtype
+    local m_assign = assign(graph, m, m_next, name .. "/m_assign_" .. i)
+    local v_assign = assign(graph, v, v_next, name .. "/v_assign_" .. i)
+    local desc = graph:new_operation("Assign", name .. "/update_" .. i)
+    desc:add_input(ref)
+    desc:add_input(next_value)
+    desc:set_type("T", var_dtype)
+    desc:set_bool("use_locking", false)
+    desc:add_control_input(m_assign)
+    desc:add_control_input(v_assign)
+    desc:add_control_input(beta1_assign)
+    desc:add_control_input(beta2_assign)
+    targets[#targets + 1] = desc:finish()
+  end
+  return targets, gradients, { initializers = initializers,
+    variables = state_variables }
+end
+
 function Train.nadam(graph, loss, variables, options)
   options = options or {}
   local learning_rate = options.learning_rate or options.lr or 0.001
