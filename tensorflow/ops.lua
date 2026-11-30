@@ -3436,4 +3436,9 @@ function Ops.flat_top_window(graph, length, periodic, name)
     name or "flat_top_window", "float32")
 end
 
+function Ops.vorbis_window(graph, length, name)
+  return constant(graph, Signal.window_values("vorbis", length, false, nil),
+    name or "vorbis_window", "float32")
+end
+
 return Ops

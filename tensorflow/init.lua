@@ -224,6 +224,7 @@ tf.signal = {
   bohman_window = Ops.bohman_window,
   nuttall_window = Ops.nuttall_window,
   flat_top_window = Ops.flat_top_window,
+  vorbis_window = Ops.vorbis_window,
 }
 
 tf.eager = Eager

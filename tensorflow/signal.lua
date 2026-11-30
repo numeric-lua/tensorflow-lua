@@ -76,6 +76,9 @@ function Signal.window_values(kind, length, periodic, beta, param)
     elseif kind == "gaussian" then
       local offset = (i - gaussian_center) / gaussian_sigma
       value = math.exp(-0.5 * offset * offset)
+    elseif kind == "vorbis" then
+      value = math.sin(math.pi / 2 *
+        math.sin(math.pi * (i + 0.5) / length) ^ 2)
     else
       error("unknown window kind: " .. tostring(kind), 3)
     end
