@@ -764,6 +764,12 @@ test("executes eager cumulative and complex transforms", function()
     assert_true(math.abs(restored_real[i] - value) < 1e-5,
       tostring(restored_real[i]))
   end
+  local rfft2d = context:rfft2d(
+    context:constant({ { 1, 2 }, { 3, 4 } }), { 2, 2 })
+  assert_eq(rfft2d:dtype(), "complex64")
+  local restored2d = context:irfft2d(rfft2d, { 2, 2 }):totable()
+  assert_true(math.abs(restored2d[1][1] - 1) < 1e-5)
+  assert_true(math.abs(restored2d[2][2] - 4) < 1e-5)
   local bins = context:constant({ 1, 2, 3, 4, 5 })
   assert_eq(table.concat(context:fftshift(bins):totable(), ","),
     "4,5,1,2,3")

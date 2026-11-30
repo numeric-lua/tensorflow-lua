@@ -18,7 +18,8 @@ test("exposes the public API surface", function()
     "cast", "concat", "clip_by_value", "add_n", "zeros_like", "ones_like",
     "identity", "stop_gradient", "real", "imag", "angle", "fft", "ifft",
     "fft2d",
-    "ifft2d", "fft3d", "ifft3d", "rfft", "irfft", "eye", "diag",
+    "ifft2d", "fft3d", "ifft3d", "rfft", "irfft", "rfft2d", "irfft2d", "eye",
+    "diag",
     "diag_part", "matrix_diag",
     "matrix_diag_part", "matrix_band_part", "matrix_set_diag",
     "matrix_inverse", "matrix_determinant", "matrix_solve", "matrix_solve_ls",
@@ -159,7 +160,8 @@ test("exposes the public API surface", function()
     "cumsum",
     "cumprod", "cumulative_logsumexp",
     "real", "imag", "angle", "fft", "ifft", "fft2d", "ifft2d", "fft3d",
-    "ifft3d", "rfft", "irfft", "fftshift", "ifftshift", "zeros", "ones",
+    "ifft3d", "rfft", "irfft", "rfft2d", "irfft2d", "fftshift", "ifftshift",
+    "zeros", "ones",
     "broadcast_to", "roll", "maximum", "minimum",
   }
   for _, name in ipairs(eager_methods) do

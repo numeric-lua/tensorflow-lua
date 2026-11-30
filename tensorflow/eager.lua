@@ -1072,6 +1072,42 @@ function Context:irfft(a, fft_length, dtype)
     { attrs = { Treal = real_dtype, Tcomplex = complex_dtype } })[1]
 end
 
+function Context:rfft2d(a, fft_length, dtype)
+  local real_dtype = a:dtype()
+  if real_dtype ~= "float32" and real_dtype ~= "float64" then
+    error("eager rfft2d expects float32 or float64 input", 2)
+  end
+  if dtype ~= nil and dtype ~= "complex64" and dtype ~= "complex128" then
+    error("eager rfft2d dtype must be complex64 or complex128", 2)
+  end
+  if type(fft_length) ~= "table" or #fft_length ~= 2 then
+    error("eager rfft2d expects a two-element fft_length", 2)
+  end
+  local complex_dtype = dtype or
+    (real_dtype == "float64" and "complex128" or "complex64")
+  local length = self:constant(fft_length_table(fft_length, "rfft2d"), "int32")
+  return self:execute("RFFT2D", { a, length },
+    { attrs = { Treal = real_dtype, Tcomplex = complex_dtype } })[1]
+end
+
+function Context:irfft2d(a, fft_length, dtype)
+  local complex_dtype = a:dtype()
+  if complex_dtype ~= "complex64" and complex_dtype ~= "complex128" then
+    error("eager irfft2d expects complex64 or complex128 input", 2)
+  end
+  if dtype ~= nil and dtype ~= "float32" and dtype ~= "float64" then
+    error("eager irfft2d dtype must be float32 or float64", 2)
+  end
+  if type(fft_length) ~= "table" or #fft_length ~= 2 then
+    error("eager irfft2d expects a two-element fft_length", 2)
+  end
+  local real_dtype = dtype or
+    (complex_dtype == "complex128" and "float64" or "float32")
+  local length = self:constant(fft_length_table(fft_length, "irfft2d"), "int32")
+  return self:execute("IRFFT2D", { a, length },
+    { attrs = { Treal = real_dtype, Tcomplex = complex_dtype } })[1]
+end
+
 function Context:diag(a)
   return unary(self, "Diag", a)
 end
