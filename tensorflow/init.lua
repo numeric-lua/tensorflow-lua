@@ -198,6 +198,7 @@ tf.image = {
   combined_non_max_suppression = Ops.combined_non_max_suppression,
   per_image_standardization = Ops.per_image_standardization,
   adjust_gamma = Ops.adjust_gamma,
+  adjust_brightness = Ops.adjust_brightness,
   rgb_to_hsv = Ops.rgb_to_hsv,
   hsv_to_rgb = Ops.hsv_to_rgb,
   extract_image_patches = Ops.extract_image_patches,

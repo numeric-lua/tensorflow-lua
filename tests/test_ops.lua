@@ -1696,6 +1696,20 @@ test("computes complex angles", function()
   session:close()
 end)
 
+test("adjusts image brightness", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { { 0.2, 0.2, 0.2 } } } },
+    "brightness_x", "float32")
+  local result = tf.image.adjust_brightness(graph, image, 0.1, "brightness")
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { result })[1]:totable()[1][1][1]
+  assert_true(math.abs(values[1] - 0.3) < 1e-5)
+  assert_error(function()
+    tf.image.adjust_brightness(graph, image, "high", "brightness_bad")
+  end, "number")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

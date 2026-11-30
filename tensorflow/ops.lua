@@ -351,6 +351,19 @@ function Ops.adjust_gamma(graph, images, gamma, name, dtype)
   return Ops.pow(graph, images, gamma, name or "adjust_gamma", dtype)
 end
 
+function Ops.adjust_brightness(graph, images, delta, name, dtype)
+  if type(delta) ~= "number" then
+    error("adjust_brightness delta must be a number", 3)
+  end
+  name = name or "adjust_brightness"
+  local value_dtype = input_dtype(images, dtype)
+  local delta_op = constant(graph, delta, name .. "/delta", value_dtype)
+  local output = require("tensorflow").add(graph, images, delta_op, name,
+    value_dtype)
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.check_numerics(graph, input, name, message, dtype)
   name = name or "check_numerics"
   if type(message) ~= "string" then
