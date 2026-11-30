@@ -27,9 +27,11 @@
   `tf.erfinv`, `tf.ndtri`, `tf.rint`, `tf.angle`, `tf.zeta`, `tf.igamma`,
   `tf.igammac`, `tf.polygamma`,
   `tf.betainc`, `tf.random_poisson`, `tf.random_gamma`, `tf.eye`, `tf.fft2d`,
-  `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d`, `tf.rfft`, `tf.irfft`, `tf.sort`,
-  `tf.argsort`, `tf.fftshift`, `tf.ifftshift`, `tf.image.resize_bilinear`,
+  `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d`, `tf.rfft`, `tf.irfft`, `tf.rfft2d`,
+  `tf.irfft2d`, `tf.signal.audio_spectrogram`, `tf.sort`, `tf.argsort`,
+  `tf.fftshift`, `tf.ifftshift`, `tf.image.resize_bilinear`,
   `tf.image.resize_nearest_neighbor`, `tf.image.resize_bicubic`,
+  `tf.image.scale_and_translate`,
   `tf.image.resize_area`, `tf.image.crop_and_resize`, `tf.image.central_crop`,
   `tf.image.pad_to_bounding_box`, `tf.image.flip_left_right`,
   `tf.image.flip_up_down`, `tf.image.transpose_image`,
@@ -125,7 +127,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 378 dependency-free tests.
+- 381 dependency-free tests.
 
 ## 2.8.0
 

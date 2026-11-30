@@ -1093,8 +1093,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `cumulative_logsumexp`, `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`,
-`fft3d`, `ifft3d`, `rfft`,
-`irfft`, `fftshift`, `ifftshift`, `hann_window`, `hamming_window`,
+`fft3d`, `ifft3d`, `rfft`, `irfft`, `rfft2d`, `irfft2d`, `fftshift`,
+`ifftshift`, `audio_spectrogram`, `hann_window`, `hamming_window`,
 `kaiser_window`, `bartlett_window`, `blackman_window`, `gaussian_window`,
 `bartlett_hann_window`, `bohman_window`, `nuttall_window`, `flat_top_window`,
 `vorbis_window`, `adjust_gamma`, `adjust_brightness`, `rgb_to_hsv`,
@@ -1102,7 +1102,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `extract_glimpse`, `draw_bounding_boxes`, `crop_to_bounding_box`,
 `rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`,
-`resize_nearest_neighbor`, `resize_bicubic`, `resize_area`, `crop_and_resize`,
+`resize_nearest_neighbor`, `resize_bicubic`, `resize_area`,
+`scale_and_translate`, `crop_and_resize`,
 `central_crop`, `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
 `non_max_suppression`, `non_max_suppression_with_scores`,
@@ -1274,6 +1275,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.fft2d`, `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d` | multidimensional complex FFTs |
 | `tf.rfft(graph, x, fft_length[, name[, dtype]])` | RFFT |
 | `tf.irfft(graph, x, fft_length[, name[, dtype]])` | IRFFT |
+| `tf.rfft2d`, `tf.irfft2d` | 2-D real FFT pairs |
 | `tf.fftshift(graph, x[, axes[, name[, dtype]]])` | frequency-bin shift |
 | `tf.ifftshift(graph, x[, axes[, name[, dtype]]])` | inverse frequency-bin shift |
 | `tf.signal.hann_window(graph, length[, periodic[, name]])` | Hann window constant |
@@ -1287,6 +1289,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.signal.nuttall_window(graph, length[, periodic[, name]])` | Nuttall window constant |
 | `tf.signal.flat_top_window(graph, length[, periodic[, name]])` | flat-top window constant |
 | `tf.signal.vorbis_window(graph, length[, name])` | Vorbis window constant |
+| `tf.signal.audio_spectrogram(graph, x, window_size, stride[, name[, squared]])` | AudioSpectrogram |
 | `tf.norm(graph, x, axes[, ord[, name[, dtype[, keep_dims]]]])` | composed L1/L2 norm |
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
 | `tf.global_norm(graph, {a, b, ...}[, name[, dtype]])` | composed global L2 norm |
@@ -1296,6 +1299,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.resize_nearest_neighbor(graph, images, size[, name[, dtype[, opts]]])` | ResizeNearestNeighbor |
 | `tf.image.resize_bicubic(graph, images, size[, name[, dtype[, opts]]])` | ResizeBicubic |
 | `tf.image.resize_area(graph, images, size[, name[, dtype[, opts]]])` | ResizeArea |
+| `tf.image.scale_and_translate(graph, images, size, scale, translation[, name[, dtype[, opts]]])` | ScaleAndTranslate |
 | `tf.image.crop_and_resize(graph, images, boxes, box_ind, crop_size[, name[, dtype[, opts]]])` | CropAndResize |
 | `tf.image.central_crop(graph, images, fraction[, name[, dtype]])` | central Slice |
 | `tf.image.pad_to_bounding_box(graph, images, top, left, target_height, target_width[, name[, dtype]])` | Pad |
