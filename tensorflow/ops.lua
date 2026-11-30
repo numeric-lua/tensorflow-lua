@@ -3364,6 +3364,42 @@ function Ops.unicode_encode(graph, input_values, input_splits, name, options)
   return output
 end
 
+function Ops.unicode_transcode(graph, input, name, options)
+  if string_dtype(input) ~= "string" then
+    error("unicode_transcode expects a string input", 3)
+  end
+  options = options or {}
+  name = name or "unicode_transcode"
+  local input_encoding = options.input_encoding or "UTF-8"
+  local output_encoding = options.output_encoding or "UTF-8"
+  for label, encoding in pairs({ input_encoding = input_encoding,
+      output_encoding = output_encoding }) do
+    if encoding ~= "UTF-8" and encoding ~= "UTF-16-BE" and
+        encoding ~= "UTF-32-BE" then
+      error("unicode_transcode " .. label .. " is unsupported", 3)
+    end
+  end
+  local errors = options.errors or "replace"
+  if errors ~= "strict" and errors ~= "replace" and errors ~= "ignore" then
+    error("unicode_transcode errors must be strict, replace, or ignore", 3)
+  end
+  local replacement = options.replacement_char or 65533
+  if type(replacement) ~= "number" or replacement % 1 ~= 0 then
+    error("unicode_transcode replacement_char must be an integer", 3)
+  end
+  local desc = graph:new_operation("UnicodeTranscode", name)
+  desc:add_input(input)
+  desc:set_string("input_encoding", input_encoding)
+  desc:set_string("output_encoding", output_encoding)
+  desc:set_string("errors", errors)
+  desc:set_int("replacement_char", replacement)
+  desc:set_bool("replace_control_characters",
+    options.replace_control_characters == true)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 function Ops.as_string(graph, input, name, options)
   options = options or {}
   local precision = options.precision or -1

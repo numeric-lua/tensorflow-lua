@@ -792,6 +792,10 @@ test("executes eager string operations", function()
   assert_eq(table.concat(decoded[2]:totable(), ","), "97,98,99,100,101")
   local encoded_text = context:unicode_encode(decoded[2], decoded[1])
   assert_eq(table.concat(encoded_text:totable(), ","), "abc,de")
+  local transcoded = context:unicode_transcode(context:constant({ "A" }),
+    { output_encoding = "UTF-16-BE" }):totable()[1]
+  assert_eq(#transcoded, 2)
+  assert_eq(string.byte(transcoded, 2), 65)
   local slice = context:substr(text, 1, 2)
   assert_eq(slice:totable()[1], "bc")
   assert_eq(slice:totable()[2], "e")

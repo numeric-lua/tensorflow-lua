@@ -1839,6 +1839,19 @@ test("encodes Unicode strings", function()
   session:close()
 end)
 
+test("transcodes Unicode encodings", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { "A" }, "transcode_x", "string")
+  local result = tf.unicode_transcode(graph, input, "transcode", {
+    output_encoding = "UTF-16-BE",
+  })
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]:totable()[1]
+  assert_eq(#output, 2)
+  assert_eq(string.byte(output, 2), 65)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

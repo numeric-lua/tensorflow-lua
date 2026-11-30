@@ -2593,6 +2593,37 @@ function Context:unicode_encode(values, splits, options)
       Tsplits = splits:dtype() } })[1]
 end
 
+function Context:unicode_transcode(a, options)
+  if a:dtype() ~= "string" then
+    error("eager unicode_transcode expects a string input", 2)
+  end
+  options = options or {}
+  local input_encoding = options.input_encoding or "UTF-8"
+  local output_encoding = options.output_encoding or "UTF-8"
+  for label, encoding in pairs({ input_encoding = input_encoding,
+      output_encoding = output_encoding }) do
+    if encoding ~= "UTF-8" and encoding ~= "UTF-16-BE" and
+        encoding ~= "UTF-32-BE" then
+      error("eager unicode_transcode " .. label .. " is unsupported", 2)
+    end
+  end
+  local errors = options.errors or "replace"
+  if errors ~= "strict" and errors ~= "replace" and errors ~= "ignore" then
+    error("eager unicode_transcode errors must be strict, replace, or ignore",
+      2)
+  end
+  local replacement = options.replacement_char or 65533
+  if type(replacement) ~= "number" or replacement % 1 ~= 0 then
+    error("eager unicode_transcode replacement_char must be an integer", 2)
+  end
+  return self:execute("UnicodeTranscode", { a },
+    { attrs = { input_encoding = { string = input_encoding },
+      output_encoding = { string = output_encoding },
+      errors = { string = errors }, replacement_char = { int = replacement },
+      replace_control_characters =
+        options.replace_control_characters == true } })[1]
+end
+
 function Context:string_split(a, separator, skip_empty)
   if a:dtype() ~= "string" then
     error("eager string_split expects a string input", 2)
