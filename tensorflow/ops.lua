@@ -1143,6 +1143,10 @@ function Ops.ndtri(graph, input, name, dtype)
   return typed_unary(graph, "Ndtri", input, name, dtype)
 end
 
+function Ops.rint(graph, input, name, dtype)
+  return typed_unary(graph, "Rint", input, name, dtype)
+end
+
 function Ops.bessel_i0(graph, input, name, dtype)
   return typed_unary(graph, "BesselI0", input, name, dtype)
 end
