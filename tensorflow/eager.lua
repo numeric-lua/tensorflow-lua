@@ -2541,6 +2541,30 @@ function Context:string_format(template, inputs, options)
   })[1]
 end
 
+function Context:unicode_decode(a, dtype, options)
+  if a:dtype() ~= "string" then
+    error("eager unicode_decode expects a string input", 2)
+  end
+  options = options or {}
+  local value_dtype = dtype or "int32"
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("eager unicode_decode dtype must be int32 or int64", 2)
+  end
+  local errors = options.errors or "replace"
+  if errors ~= "strict" and errors ~= "replace" and errors ~= "ignore" then
+    error("eager unicode_decode errors must be strict, replace, or ignore", 2)
+  end
+  local replacement = options.replacement_char or 65533
+  if type(replacement) ~= "number" or replacement % 1 ~= 0 then
+    error("eager unicode_decode replacement_char must be an integer", 2)
+  end
+  return self:execute("UnicodeDecode", { a },
+    { attrs = { input_encoding = { string = "UTF-8" },
+      errors = { string = errors }, replacement_char = { int = replacement },
+      replace_control_characters = options.replace_control_characters == true,
+      Tsplits = "int32" }, num_outputs = 2 })
+end
+
 function Context:string_split(a, separator, skip_empty)
   if a:dtype() ~= "string" then
     error("eager string_split expects a string input", 2)
