@@ -817,6 +817,8 @@ test("executes eager string operations", function()
   local joined = context:string_join({ text, text }, "-")
   assert_eq(joined:totable()[1], "abc-abc")
   assert_eq(joined:totable()[2], "de-de")
+  assert_eq(context:reduce_join(context:constant({ "a", "b" }), 0, "-")
+    :totable(), "a-b")
   local formatted = context:string_format("%d + %d", {
     context:constant(3, "int32"), context:constant(4, "int32"),
   })

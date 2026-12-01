@@ -2523,6 +2523,22 @@ function Context:string_join(inputs, separator)
   })[1]
 end
 
+function Context:reduce_join(a, axis, separator, keep_dims)
+  if a:dtype() ~= "string" then
+    error("eager reduce_join expects a string input", 2)
+  end
+  if type(axis) ~= "number" or axis % 1 ~= 0 then
+    error("eager reduce_join axis must be an integer", 2)
+  end
+  if separator ~= nil and type(separator) ~= "string" then
+    error("eager reduce_join separator must be a string", 2)
+  end
+  return self:execute("ReduceJoin", {
+    a, self:constant(axis, "int32"),
+  }, { attrs = { keep_dims = keep_dims == true,
+    separator = { string = separator or "" } } })[1]
+end
+
 function Context:string_format(template, inputs, options)
   options = options or {}
   if type(template) ~= "string" then
