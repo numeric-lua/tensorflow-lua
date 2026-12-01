@@ -1374,6 +1374,25 @@ function Context:decode_jpeg(contents, options)
       dct_method = { string = options.dct_method or "" } } })[1]
 end
 
+function Context:decode_image(contents, options)
+  if contents:dtype() ~= "string" then
+    error("eager decode_image expects string contents", 2)
+  end
+  options = options or {}
+  local value_dtype = options.dtype or "uint8"
+  if value_dtype ~= "uint8" and value_dtype ~= "uint16" and
+      value_dtype ~= "float32" then
+    error("eager decode_image dtype must be uint8, uint16, or float32", 2)
+  end
+  local channels = options.channels or 0
+  if type(channels) ~= "number" or channels % 1 ~= 0 then
+    error("eager decode_image channels must be an integer", 2)
+  end
+  return self:execute("DecodeImage", { contents },
+    { attrs = { channels = { int = channels }, dtype = value_dtype,
+      expand_animations = options.expand_animations ~= false } })[1]
+end
+
 function Context:central_crop(a, fraction)
   if type(fraction) ~= "number" or fraction <= 0 or fraction > 1 then
     error("eager central_crop fraction must be greater than 0 and at most 1",

@@ -191,6 +191,7 @@ tf.image = {
   decode_png = Ops.decode_png,
   encode_jpeg = Ops.encode_jpeg,
   decode_jpeg = Ops.decode_jpeg,
+  decode_image = Ops.decode_image,
   central_crop = Ops.central_crop,
   pad_to_bounding_box = Ops.pad_to_bounding_box,
   flip_left_right = Ops.flip_left_right,

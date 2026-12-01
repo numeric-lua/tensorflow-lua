@@ -1923,6 +1923,18 @@ test("encodes and decodes JPEG images", function()
   session:close()
 end)
 
+test("decodes generic image bytes", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { 1, 2, 3 } } }, "image_x", "uint8")
+  local encoded = tf.image.encode_png(graph, image, "image_encode")
+  local decoded = tf.image.decode_image(graph, encoded, "image_decode")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { decoded })[1]
+  assert_eq(result:dtype(), "uint8")
+  assert_eq(table.concat(result:shape(), ","), "1,1,3")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

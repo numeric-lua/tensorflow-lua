@@ -552,6 +552,7 @@ test("executes eager image resizing", function()
   local png = context:encode_png(context:constant({ { { 1, 2, 3 } } },
     "uint8"))
   assert_eq(context:decode_png(png):shape()[3], 3)
+  assert_eq(table.concat(context:decode_image(png):shape(), ","), "1,1,3")
   local jpeg = context:encode_jpeg(context:constant({ { { 10, 20, 30 } } },
     "uint8"), { quality = 90 })
   assert_eq(table.concat(context:decode_jpeg(jpeg):shape(), ","), "1,1,3")

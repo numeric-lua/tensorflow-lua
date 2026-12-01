@@ -359,6 +359,31 @@ function Ops.decode_jpeg(graph, contents, name, options)
   return output
 end
 
+function Ops.decode_image(graph, contents, name, options)
+  if input_dtype(contents, nil) ~= "string" then
+    error("decode_image expects string contents", 3)
+  end
+  options = options or {}
+  name = name or "decode_image"
+  local value_dtype = dtype_name(options.dtype or "uint8")
+  if value_dtype ~= "uint8" and value_dtype ~= "uint16" and
+      value_dtype ~= "float32" then
+    error("decode_image dtype must be uint8, uint16, or float32", 3)
+  end
+  local channels = options.channels or 0
+  if type(channels) ~= "number" or channels % 1 ~= 0 then
+    error("decode_image channels must be an integer", 3)
+  end
+  local desc = graph:new_operation("DecodeImage", name)
+  desc:add_input(contents)
+  desc:set_int("channels", channels)
+  desc:set_type("dtype", value_dtype)
+  desc:set_bool("expand_animations", options.expand_animations ~= false)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.central_crop(graph, images, fraction, name, dtype)
   if type(fraction) ~= "number" or fraction <= 0 or fraction > 1 then
     error("central_crop fraction must be greater than 0 and at most 1", 3)
