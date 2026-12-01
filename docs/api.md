@@ -1103,8 +1103,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`,
-`scale_and_translate`, `crop_and_resize`,
-`central_crop`, `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
+`scale_and_translate`, `encode_png`, `decode_png`, `encode_jpeg`,
+`decode_jpeg`, `decode_image`, `crop_and_resize`, `central_crop`,
+`pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
 `non_max_suppression`, `non_max_suppression_with_scores`,
 `non_max_suppression_overlaps`, `non_max_suppression_padded`,
@@ -1308,6 +1309,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.resize_bicubic(graph, images, size[, name[, dtype[, opts]]])` | ResizeBicubic |
 | `tf.image.resize_area(graph, images, size[, name[, dtype[, opts]]])` | ResizeArea |
 | `tf.image.scale_and_translate(graph, images, size, scale, translation[, name[, dtype[, opts]]])` | ScaleAndTranslate |
+| `tf.image.encode_png`, `tf.image.decode_png` | PNG encoding pair |
+| `tf.image.encode_jpeg`, `tf.image.decode_jpeg` | JPEG encoding pair |
+| `tf.image.decode_image(graph, contents[, name[, opts]])` | DecodeImage |
 | `tf.image.crop_and_resize(graph, images, boxes, box_ind, crop_size[, name[, dtype[, opts]]])` | CropAndResize |
 | `tf.image.central_crop(graph, images, fraction[, name[, dtype]])` | central Slice |
 | `tf.image.pad_to_bounding_box(graph, images, top, left, target_height, target_width[, name[, dtype]])` | Pad |

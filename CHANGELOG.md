@@ -33,7 +33,8 @@
   `tf.irfft2d`, `tf.signal.audio_spectrogram`, `tf.sort`, `tf.argsort`,
   `tf.fftshift`, `tf.ifftshift`, `tf.image.resize_bilinear`,
   `tf.image.resize_nearest_neighbor`, `tf.image.resize_bicubic`,
-  `tf.image.scale_and_translate`,
+  `tf.image.scale_and_translate`, `tf.image.encode_png`, `tf.image.decode_png`,
+  `tf.image.encode_jpeg`, `tf.image.decode_jpeg`, `tf.image.decode_image`,
   `tf.image.resize_area`, `tf.image.crop_and_resize`, `tf.image.central_crop`,
   `tf.image.pad_to_bounding_box`, `tf.image.flip_left_right`,
   `tf.image.flip_up_down`, `tf.image.transpose_image`,
@@ -129,7 +130,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 387 dependency-free tests.
+- 390 dependency-free tests.
 
 ## 2.8.0
 
