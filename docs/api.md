@@ -304,7 +304,9 @@ array; `-1` denotes an unknown dimension.
 
 ### `tf.add(graph, a, b, name[, dtype])`
 
-### `tf.matmul(graph, a, b, name[, dtype])`
+### `tf.matmul(graph, a, b, name[, dtype[, opts]])`
+
+Accepts optional `transpose_a`/`transpose_b` booleans.
 
 ### `tf.sub`, `tf.mul`, `tf.square`
 
@@ -1078,7 +1080,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `tensor_scatter_nd_max`, `unique`, `unique_with_counts`, `sequence_mask`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
 `matrix_set_diag`, `matrix_inverse`, `matrix_square_root`, `matrix_logarithm`,
-`matrix_power`, `matvec`, `vecmat`, `outer`, `matrix_rank`,
+`matrix_power`, `matvec`, `vecmat`, `outer`, `tensordot`,
+`matrix_transpose`, `matrix_rank`,
 `matrix_determinant`, `log_matrix_determinant`,
 `logdet`, `slogdet`, `trace`, `matrix_solve`,
 `matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`,
@@ -1220,6 +1223,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matvec(graph, matrix, vector[, name[, dtype]])` | matrix-vector product |
 | `tf.vecmat(graph, vector, matrix[, name[, dtype]])` | vector-matrix product |
 | `tf.outer(graph, a, b[, name[, dtype]])` | outer product |
+| `tf.tensordot(graph, a, b, axes[, name[, dtype]])` | composed tensor contraction |
+| `tf.matrix_transpose(graph, x[, name[, dtype]])` | swap last two axes |
 | `tf.matrix_rank(graph, x[, name[, dtype[, tol]]])` | SVD-based rank |
 | `tf.matrix_determinant(graph, x[, name[, dtype]])` | MatrixDeterminant |
 | `tf.log_matrix_determinant(graph, x[, name[, dtype]])` | LogMatrixDeterminant (sign, log_abs_det) |
