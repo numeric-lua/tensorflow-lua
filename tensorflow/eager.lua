@@ -1712,6 +1712,28 @@ function Context:non_max_suppression_padded(boxes, scores, max_output_size,
     score_threshold, true)
 end
 
+function Context:sample_distorted_bounding_box(image_size, bounding_boxes,
+    min_object_covered, options)
+  if type(image_size) ~= "table" or #image_size ~= 3 then
+    error("eager sample_distorted_bounding_box image_size needs three integers",
+      2)
+  end
+  if type(min_object_covered) ~= "number" or min_object_covered < 0 or
+      min_object_covered > 1 then
+    error("eager sample_distorted_bounding_box min_object_covered must be " ..
+      "in [0,1]", 2)
+  end
+  options = options or {}
+  return self:execute("SampleDistortedBoundingBoxV2", {
+    self:constant(image_size, "int32"), bounding_boxes,
+    self:constant(min_object_covered, "float32"),
+  }, { attrs = { T = "int32", seed = { int = options.seed or 0 },
+    seed2 = { int = options.seed2 or 0 },
+    max_attempts = { int = options.max_attempts or 100 },
+    use_image_if_no_bounding_boxes =
+      options.use_image_if_no_bounding_boxes == true }, num_outputs = 3 })
+end
+
 function Context:non_max_suppression_with_scores(boxes, scores,
     max_output_size, iou_threshold, score_threshold, soft_nms_sigma,
     pad_to_max_output_size)

@@ -629,6 +629,10 @@ test("executes eager non-max suppression", function()
   local padded = context:non_max_suppression_padded(boxes, scores, 3, 0.5, 0)
   assert_eq(table.concat(padded[1]:shape(), ","), "3")
   assert_eq(padded[2]:totable(), 2)
+  local sampled = context:sample_distorted_bounding_box({ 10, 10, 3 },
+    context:constant({ { { 0, 0, 1, 1 } } }), 0.1, { seed = 1 })
+  assert_eq(table.concat(sampled[1]:shape(), ","), "3")
+  assert_eq(table.concat(sampled[3]:shape(), ","), "1,1,4")
   context:close()
 end)
 

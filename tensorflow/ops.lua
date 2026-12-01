@@ -811,6 +811,39 @@ function Ops.non_max_suppression_padded(graph, boxes, scores, max_output_size,
     true)
 end
 
+function Ops.sample_distorted_bounding_box(graph, image_size, bounding_boxes,
+    min_object_covered, name, options)
+  if type(image_size) ~= "table" or #image_size ~= 3 then
+    error("sample_distorted_bounding_box image_size needs three integers", 3)
+  end
+  if type(min_object_covered) ~= "number" or min_object_covered < 0 or
+      min_object_covered > 1 then
+    error("sample_distorted_bounding_box min_object_covered must be in [0,1]",
+      3)
+  end
+  options = options or {}
+  name = name or "sample_distorted_bounding_box"
+  local size_op = constant(graph, image_size, name .. "/image_size", "int32")
+  local covered_op = constant(graph, min_object_covered,
+    name .. "/min_object_covered", "float32")
+  local desc = graph:new_operation("SampleDistortedBoundingBoxV2", name)
+  desc:add_input(size_op)
+  desc:add_input(bounding_boxes)
+  desc:add_input(covered_op)
+  desc:set_type("T", "int32")
+  desc:set_int("seed", options.seed or 0)
+  desc:set_int("seed2", options.seed2 or 0)
+  desc:set_int("max_attempts", options.max_attempts or 100)
+  desc:set_bool("use_image_if_no_bounding_boxes",
+    options.use_image_if_no_bounding_boxes == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int32" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "int32" },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "float32" },
+  }
+end
+
 function Ops.non_max_suppression_with_scores(graph, boxes, scores,
     max_output_size, iou_threshold, score_threshold, soft_nms_sigma, name,
     dtype, pad_to_max_output_size)

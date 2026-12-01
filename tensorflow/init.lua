@@ -218,6 +218,7 @@ tf.image = {
   non_max_suppression_with_scores = Ops.non_max_suppression_with_scores,
   non_max_suppression_overlaps = Ops.non_max_suppression_overlaps,
   non_max_suppression_padded = Ops.non_max_suppression_padded,
+  sample_distorted_bounding_box = Ops.sample_distorted_bounding_box,
   combined_non_max_suppression = Ops.combined_non_max_suppression,
   per_image_standardization = Ops.per_image_standardization,
   adjust_gamma = Ops.adjust_gamma,

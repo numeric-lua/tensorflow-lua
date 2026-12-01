@@ -2045,6 +2045,21 @@ test("encodes and decodes WAV audio", function()
   session:close()
 end)
 
+test("samples distorted bounding boxes", function()
+  local graph = tf.Graph.new()
+  local boxes = tf.constant(graph, { { { 0, 0, 1, 1 } } }, "sdb_boxes",
+    "float32")
+  local outputs = tf.image.sample_distorted_bounding_box(graph,
+    { 10, 10, 3 }, boxes, 0.1, "sdb", { seed = 1 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { outputs[1], outputs[2], outputs[3] })
+  assert_eq(table.concat(result[1]:shape(), ","), "3")
+  assert_eq(table.concat(result[2]:shape(), ","), "3")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,1,4")
+  assert_true(result[2]:totable()[1] > 0)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
