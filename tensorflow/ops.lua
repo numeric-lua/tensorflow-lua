@@ -3287,6 +3287,48 @@ function Ops.reduce_join(graph, input, axis, name, separator, keep_dims)
   return output
 end
 
+function Ops.ngrams(graph, data, data_splits, ngram_widths, name, options)
+  if string_dtype(data) ~= "string" then
+    error("ngrams expects string data", 3)
+  end
+  local splits_dtype = input_dtype(data_splits, nil)
+  if splits_dtype ~= "int32" and splits_dtype ~= "int64" then
+    error("ngrams data_splits must be int32 or int64", 3)
+  end
+  if type(ngram_widths) ~= "table" or #ngram_widths == 0 then
+    error("ngrams expects a non-empty width list", 3)
+  end
+  for i, width in ipairs(ngram_widths) do
+    if type(width) ~= "number" or width % 1 ~= 0 or width < 1 then
+      error("ngrams widths must be positive integers (index " ..
+        tostring(i) .. ")", 3)
+    end
+  end
+  options = options or {}
+  name = name or "ngrams"
+  local pad_width = options.pad_width or 0
+  if type(pad_width) ~= "number" or pad_width % 1 ~= 0 or pad_width < 0 then
+    error("ngrams pad_width must be a non-negative integer", 3)
+  end
+  local desc = graph:new_operation("StringNGrams", name)
+  desc:add_input(data)
+  desc:add_input(data_splits)
+  desc:set_string("separator", options.separator or " ")
+  desc:set_int_list("ngram_widths", ngram_widths)
+  desc:set_string("left_pad", options.left_pad or "")
+  desc:set_string("right_pad", options.right_pad or "")
+  desc:set_int("pad_width", pad_width)
+  desc:set_bool("preserve_short_sequences",
+    options.preserve_short_sequences == true)
+  desc:set_type("Tsplits", splits_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "string" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = splits_dtype },
+  }
+end
+
 function Ops.string_format(graph, template, inputs, name, options)
   options = options or {}
   if type(template) ~= "string" then

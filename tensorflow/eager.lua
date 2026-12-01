@@ -2539,6 +2539,37 @@ function Context:reduce_join(a, axis, separator, keep_dims)
     separator = { string = separator or "" } } })[1]
 end
 
+function Context:ngrams(data, data_splits, ngram_widths, options)
+  if data:dtype() ~= "string" then
+    error("eager ngrams expects string data", 2)
+  end
+  if data_splits:dtype() ~= "int32" and data_splits:dtype() ~= "int64" then
+    error("eager ngrams data_splits must be int32 or int64", 2)
+  end
+  if type(ngram_widths) ~= "table" or #ngram_widths == 0 then
+    error("eager ngrams expects a non-empty width list", 2)
+  end
+  for i, width in ipairs(ngram_widths) do
+    if type(width) ~= "number" or width % 1 ~= 0 or width < 1 then
+      error("eager ngrams widths must be positive integers (index " ..
+        tostring(i) .. ")", 2)
+    end
+  end
+  options = options or {}
+  local pad_width = options.pad_width or 0
+  if type(pad_width) ~= "number" or pad_width % 1 ~= 0 or pad_width < 0 then
+    error("eager ngrams pad_width must be a non-negative integer", 2)
+  end
+  return self:execute("StringNGrams", { data, data_splits },
+    { attrs = { separator = { string = options.separator or " " },
+      ngram_widths = { ints = ngram_widths },
+      left_pad = { string = options.left_pad or "" },
+      right_pad = { string = options.right_pad or "" },
+      pad_width = { int = pad_width },
+      preserve_short_sequences = options.preserve_short_sequences == true,
+      Tsplits = data_splits:dtype() }, num_outputs = 2 })
+end
+
 function Context:string_format(template, inputs, options)
   options = options or {}
   if type(template) ~= "string" then

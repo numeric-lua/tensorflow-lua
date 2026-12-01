@@ -819,6 +819,10 @@ test("executes eager string operations", function()
   assert_eq(joined:totable()[2], "de-de")
   assert_eq(context:reduce_join(context:constant({ "a", "b" }), 0, "-")
     :totable(), "a-b")
+  local grams = context:ngrams(context:constant({ "a", "b", "c" }),
+    context:constant({ 0, 3 }, "int32"), { 2 }, { separator = "-" })
+  assert_eq(table.concat(grams[1]:totable(), ","), "a-b,b-c")
+  assert_eq(table.concat(grams[2]:totable(), ","), "0,2")
   local formatted = context:string_format("%d + %d", {
     context:constant(3, "int32"), context:constant(4, "int32"),
   })

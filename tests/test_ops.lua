@@ -1878,6 +1878,20 @@ test("reduces joined strings", function()
   session:close()
 end)
 
+test("builds string n-grams", function()
+  local graph = tf.Graph.new()
+  local data = tf.constant(graph, { "a", "b", "c" }, "ngrams_x", "string")
+  local splits = tf.constant(graph, { 0, 3 }, "ngrams_splits", "int32")
+  local outputs = tf.ngrams(graph, data, splits, { 2 }, "ngrams", {
+    separator = "-",
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { outputs[1], outputs[2] })
+  assert_eq(table.concat(result[1]:totable(), ","), "a-b,b-c")
+  assert_eq(table.concat(result[2]:totable(), ","), "0,2")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
