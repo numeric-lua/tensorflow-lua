@@ -560,6 +560,8 @@ test("executes eager image resizing", function()
   assert_eq(table.concat(boxed:shape(), ","), "1,1,1,3")
   local cropped = context:crop_to_bounding_box(images, 0, 0, 1, 1)
   assert_eq(table.concat(cropped:shape(), ","), "1,1,1,1")
+  local resized_crop = context:resize_with_crop_or_pad(images, 4, 4)
+  assert_eq(table.concat(resized_crop:shape(), ","), "1,4,4,1")
   local scaled = context:scale_and_translate(images, { 4, 4 }, { 1, 1 },
     { 0, 0 })
   assert_eq(table.concat(scaled:shape(), ","), "1,4,4,1")

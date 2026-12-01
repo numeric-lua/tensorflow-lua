@@ -1542,6 +1542,32 @@ function Context:flip_left_right(a)
   return self:reverse(a, { 2 })
 end
 
+function Context:resize_with_crop_or_pad(a, target_height, target_width)
+  for label, value in pairs({ target_height = target_height,
+      target_width = target_width }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("eager resize_with_crop_or_pad " .. label ..
+        " must be a positive integer", 2)
+    end
+  end
+  local shape = image_shape4(a, "resize_with_crop_or_pad")
+  local height, width = shape[2], shape[3]
+  if target_height >= height and target_width >= width then
+    return self:pad_to_bounding_box(a, 0, 0, target_height, target_width)
+  end
+  if target_height <= height and target_width <= width then
+    return self:crop_to_bounding_box(a,
+      math.floor((height - target_height) / 2),
+      math.floor((width - target_width) / 2), target_height, target_width)
+  end
+  local padded = self:pad_to_bounding_box(a, 0, 0,
+    math.max(height, target_height), math.max(width, target_width))
+  return self:crop_to_bounding_box(padded,
+    math.floor((math.max(height, target_height) - target_height) / 2),
+    math.floor((math.max(width, target_width) - target_width) / 2),
+    target_height, target_width)
+end
+
 function Context:flip_up_down(a)
   return self:reverse(a, { 1 })
 end
