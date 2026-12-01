@@ -953,6 +953,26 @@ function Ops.qr(graph, input, full_matrices, name, dtype)
   }
 end
 
+function Ops.lu(graph, input, name, dtype, output_idx_dtype)
+  name = name or "lu"
+  local value_dtype = input_dtype(input, dtype)
+  local index_dtype = dtype_name(output_idx_dtype or "int32")
+  if index_dtype ~= "int32" and index_dtype ~= "int64" then
+    error("lu output_idx_dtype must be int32 or int64", 3)
+  end
+  local desc = graph:new_operation("Lu", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_type("output_idx_type", index_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0",
+      dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = index_dtype },
+  }
+end
+
 function Ops.self_adjoint_eig(graph, input, compute_v, name, dtype)
   name = name or "self_adjoint_eig"
   local value_dtype = input_dtype(input, dtype)

@@ -326,6 +326,7 @@ tf.cholesky = Ops.cholesky
 tf.matrix_triangular_solve = Ops.matrix_triangular_solve
 tf.tridiagonal_solve = Ops.tridiagonal_solve
 tf.qr = Ops.qr
+tf.lu = Ops.lu
 tf.self_adjoint_eig = Ops.self_adjoint_eig
 tf.eig = Ops.eig
 tf.eigvals = Ops.eigvals
