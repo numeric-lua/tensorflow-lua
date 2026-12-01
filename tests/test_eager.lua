@@ -16,6 +16,11 @@ test("executes eager constants and arithmetic", function()
     context:constant({ { 1, 0, 1, 2 }, { 0, 1, 1, 2 } }),
     { transpose_a = true })
   assert_eq(table.concat(transposed:shape(), ","), "3,4")
+  local contracted = context:tensordot(
+    context:constant({ { 1, 2, 3 }, { 4, 5, 6 } }),
+    context:constant({ { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 } }), 1)
+  assert_eq(table.concat(contracted:shape(), ","), "2,4")
+  assert_eq(contracted:totable()[1][1], 1)
   local relu = context:relu(context:sub(a, b))
   assert_eq(relu:totable()[1][1], 0)
   context:close()

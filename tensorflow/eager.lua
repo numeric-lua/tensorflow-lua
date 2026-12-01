@@ -326,6 +326,83 @@ function Context:outer(a, b)
   return self:matmul(self:expand_dims(a, 1), self:expand_dims(b, 0))
 end
 
+local function tensordot_axes(axes, a_shape, b_shape)
+  local a_axes, b_axes
+  if type(axes) == "number" then
+    if axes % 1 ~= 0 or axes < 0 then
+      error("eager tensordot axes count must be a non-negative integer", 2)
+    end
+    a_axes, b_axes = {}, {}
+    for i = 1, axes do
+      a_axes[i] = #a_shape - axes + i - 1
+      b_axes[i] = i - 1
+    end
+  elseif type(axes) == "table" and #axes == 2 then
+    a_axes, b_axes = axes[1], axes[2]
+  else
+    error("eager tensordot axes must be a number or {a_axes, b_axes}", 2)
+  end
+  if type(a_axes) ~= "table" or type(b_axes) ~= "table" or
+      #a_axes ~= #b_axes then
+    error("eager tensordot axis lists must have matching lengths", 2)
+  end
+  for i, axis in ipairs(a_axes) do
+    if type(axis) ~= "number" or axis % 1 ~= 0 or axis < 0 or
+        axis >= #a_shape then
+      error("eager tensordot a axis is out of range", 2)
+    end
+    if type(b_axes[i]) ~= "number" or b_axes[i] % 1 ~= 0 or b_axes[i] < 0 or
+        b_axes[i] >= #b_shape then
+      error("eager tensordot b axis is out of range", 2)
+    end
+    if a_shape[axis + 1] ~= b_shape[b_axes[i] + 1] then
+      error("eager tensordot contracted dimensions do not match", 2)
+    end
+  end
+  return a_axes, b_axes
+end
+
+function Context:tensordot(a, b, axes)
+  local a_shape, b_shape = a:shape(), b:shape()
+  local a_axes, b_axes = tensordot_axes(axes or 1, a_shape, b_shape)
+  local a_marks, b_marks = {}, {}
+  for _, axis in ipairs(a_axes) do a_marks[axis] = true end
+  for _, axis in ipairs(b_axes) do b_marks[axis] = true end
+  local a_free, b_free, a_contract, b_contract = {}, {}, {}, {}
+  for axis = 0, #a_shape - 1 do
+    if a_marks[axis] then a_contract[#a_contract + 1] = axis
+    else a_free[#a_free + 1] = axis end
+  end
+  for axis = 0, #b_shape - 1 do
+    if b_marks[axis] then b_contract[#b_contract + 1] = axis
+    else b_free[#b_free + 1] = axis end
+  end
+  if #a_free == 0 or #b_free == 0 then
+    error("eager tensordot requires at least one free axis in each input", 2)
+  end
+  local a_perm, b_perm = {}, {}
+  for _, axis in ipairs(a_free) do a_perm[#a_perm + 1] = axis end
+  for _, axis in ipairs(a_contract) do a_perm[#a_perm + 1] = axis end
+  for _, axis in ipairs(b_contract) do b_perm[#b_perm + 1] = axis end
+  for _, axis in ipairs(b_free) do b_perm[#b_perm + 1] = axis end
+  local rows, contract, cols = 1, 1, 1
+  local output_shape = {}
+  for _, axis in ipairs(a_free) do
+    rows = rows * a_shape[axis + 1]
+    output_shape[#output_shape + 1] = a_shape[axis + 1]
+  end
+  for _, axis in ipairs(a_contract) do
+    contract = contract * a_shape[axis + 1]
+  end
+  for _, axis in ipairs(b_free) do
+    cols = cols * b_shape[axis + 1]
+    output_shape[#output_shape + 1] = b_shape[axis + 1]
+  end
+  local a_matrix = self:reshape(self:transpose(a, a_perm), { rows, contract })
+  local b_matrix = self:reshape(self:transpose(b, b_perm), { contract, cols })
+  return self:reshape(self:matmul(a_matrix, b_matrix), output_shape)
+end
+
 function Context:batch_matmul(a, b, options)
   options = options or {}
   local adj_x = options.adj_x
