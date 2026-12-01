@@ -1576,6 +1576,25 @@ function Context:transpose_image(a)
   return self:transpose(a, { 0, 2, 1, 3 })
 end
 
+function Context:resize_with_pad(a, target_height, target_width, options)
+  for label, value in pairs({ target_height = target_height,
+      target_width = target_width }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("eager resize_with_pad " .. label ..
+        " must be a positive integer", 2)
+    end
+  end
+  local shape = image_shape4(a, "resize_with_pad")
+  local height, width = shape[2], shape[3]
+  local scale = math.min(target_height / height, target_width / width)
+  local new_height = math.max(1, math.floor(height * scale))
+  local new_width = math.max(1, math.floor(width * scale))
+  local resized = self:resize_bilinear(a, { new_height, new_width }, options)
+  return self:pad_to_bounding_box(resized,
+    math.floor((target_height - new_height) / 2),
+    math.floor((target_width - new_width) / 2), target_height, target_width)
+end
+
 function Context:rot90(a, k)
   if type(k) ~= "number" or k % 1 ~= 0 then
     error("eager rot90 k must be an integer", 2)

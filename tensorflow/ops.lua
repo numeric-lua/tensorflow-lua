@@ -699,6 +699,31 @@ function Ops.rot90(graph, images, k, name, dtype)
   return Ops.reverse(graph, transposed, axis, name, value_dtype)
 end
 
+function Ops.resize_with_pad(graph, images, target_height, target_width, name,
+    dtype, options)
+  for label, value in pairs({ target_height = target_height,
+      target_width = target_width }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("resize_with_pad " .. label .. " must be a positive integer", 3)
+    end
+  end
+  name = name or "resize_with_pad"
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("resize_with_pad expects a 4-D image tensor", 3)
+  end
+  local height, width = shape[2], shape[3]
+  local scale = math.min(target_height / height, target_width / width)
+  local new_height = math.max(1, math.floor(height * scale))
+  local new_width = math.max(1, math.floor(width * scale))
+  local resized = Ops.resize_bilinear(graph, images,
+    { new_height, new_width }, name .. "/resize", dtype, options)
+  return Ops.pad_to_bounding_box(graph, resized,
+    math.floor((target_height - new_height) / 2),
+    math.floor((target_width - new_width) / 2), target_height, target_width,
+    name, dtype)
+end
+
 function Ops.rgb_to_grayscale(graph, images, name, dtype)
   name = name or "rgb_to_grayscale"
   local value_dtype = input_dtype(images, dtype)

@@ -2008,6 +2008,19 @@ test("rotates images by 90 degrees", function()
   session:close()
 end)
 
+test("resizes images with padding", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, {
+    { { { 1 }, { 2 }, { 3 }, { 4 } }, { { 5 }, { 6 }, { 7 }, { 8 } } },
+  }, "pad_resize_x", "float32")
+  local result = tf.image.resize_with_pad(graph, image, 4, 4,
+    "pad_resize")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(table.concat(output:shape(), ","), "1,4,4,1")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

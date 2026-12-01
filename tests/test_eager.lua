@@ -562,6 +562,8 @@ test("executes eager image resizing", function()
   assert_eq(table.concat(cropped:shape(), ","), "1,1,1,1")
   local resized_crop = context:resize_with_crop_or_pad(images, 4, 4)
   assert_eq(table.concat(resized_crop:shape(), ","), "1,4,4,1")
+  local padded_resize = context:resize_with_pad(images, 4, 4)
+  assert_eq(table.concat(padded_resize:shape(), ","), "1,4,4,1")
   local rotated = context:rot90(images, 1):totable()[1]
   assert_eq(rotated[1][1][1], 2)
   assert_eq(rotated[2][1][1], 1)
