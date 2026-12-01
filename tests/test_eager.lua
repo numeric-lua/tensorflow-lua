@@ -11,6 +11,11 @@ test("executes eager constants and arithmetic", function()
   assert_eq(values[2][2], 44)
   local product = context:matmul(a, b)
   assert_eq(product:totable()[1][1], 70)
+  local transposed = context:matmul(
+    context:constant({ { 1, 2, 3 }, { 4, 5, 6 } }),
+    context:constant({ { 1, 0, 1, 2 }, { 0, 1, 1, 2 } }),
+    { transpose_a = true })
+  assert_eq(table.concat(transposed:shape(), ","), "3,4")
   local relu = context:relu(context:sub(a, b))
   assert_eq(relu:totable()[1][1], 0)
   context:close()

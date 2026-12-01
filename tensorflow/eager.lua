@@ -305,9 +305,11 @@ function Context:minimum(a, b)
     { attrs = { T = a:dtype() } })[1]
 end
 
-function Context:matmul(a, b)
+function Context:matmul(a, b, options)
+  options = options or {}
   return self:execute("MatMul", { a, b },
-    { attrs = { T = a:dtype(), transpose_a = false, transpose_b = false } })[1]
+    { attrs = { T = a:dtype(), transpose_a = options.transpose_a == true,
+      transpose_b = options.transpose_b == true } })[1]
 end
 
 function Context:matvec(matrix, vector)
