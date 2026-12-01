@@ -1004,6 +1004,10 @@ test("executes eager zero/one, identity, error, and predicate ops", function()
     context:constant({ 0, 2 })):totable()
   assert_true(math.abs(divided[1]) < 1e-6)
   assert_true(math.abs(divided[2] - 2) < 1e-6)
+  local reciprocal = context:reciprocal_no_nan(
+    context:constant({ 0, 2 })):totable()
+  assert_true(math.abs(reciprocal[1]) < 1e-6)
+  assert_true(math.abs(reciprocal[2] - 0.5) < 1e-6)
   local function bits(list)
     local text = {}
     for i, value in ipairs(list) do text[i] = tostring(value) end

@@ -2030,6 +2030,10 @@ function Context:divide_no_nan(a, b)
   return binary_special(self, "DivNoNan", a, b)
 end
 
+function Context:reciprocal_no_nan(a)
+  return self:divide_no_nan(self:ones_like(a), a)
+end
+
 function Context:betainc(a, b, x)
   return self:execute("Betainc", { a, b, x },
     { attrs = { T = a:dtype() } })[1]

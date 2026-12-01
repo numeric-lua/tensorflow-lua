@@ -1728,6 +1728,13 @@ function Ops.divide_no_nan(graph, a, b, name, dtype)
   return binary_special(graph, "DivNoNan", a, b, name, dtype)
 end
 
+function Ops.reciprocal_no_nan(graph, input, name, dtype)
+  name = name or "reciprocal_no_nan"
+  local value_dtype = input_dtype(input, dtype)
+  local ones = Ops.ones_like(graph, input, name .. "/ones", value_dtype)
+  return Ops.divide_no_nan(graph, ones, input, name, value_dtype)
+end
+
 function Ops.betainc(graph, a, b, x, name, dtype)
   name = name or "betainc"
   local value_dtype = input_dtype(a, dtype)
