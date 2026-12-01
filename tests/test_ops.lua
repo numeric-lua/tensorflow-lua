@@ -1867,6 +1867,17 @@ test("computes LU factorization", function()
   session:close()
 end)
 
+test("reduces joined strings", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { "a", "b" }, "reduce_join_x", "string")
+  local joined = tf.reduce_join(graph, input, 0, "reduce_join", "-")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { joined })[1]
+  assert_eq(result:dtype(), "string")
+  assert_eq(result:totable(), "a-b")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

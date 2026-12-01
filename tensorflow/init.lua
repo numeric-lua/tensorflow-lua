@@ -412,6 +412,7 @@ tf.string_upper = Ops.string_upper
 tf.regex_replace = Ops.regex_replace
 tf.regex_full_match = Ops.regex_full_match
 tf.string_join = Ops.string_join
+tf.reduce_join = Ops.reduce_join
 tf.string_format = Ops.string_format
 tf.string_split = Ops.string_split
 tf.unicode_decode = Ops.unicode_decode

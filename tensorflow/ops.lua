@@ -3265,6 +3265,28 @@ function Ops.string_join(graph, inputs, separator, name)
   return output
 end
 
+function Ops.reduce_join(graph, input, axis, name, separator, keep_dims)
+  if string_dtype(input) ~= "string" then
+    error("reduce_join expects a string input", 3)
+  end
+  if type(axis) ~= "number" or axis % 1 ~= 0 then
+    error("reduce_join axis must be an integer", 3)
+  end
+  if separator ~= nil and type(separator) ~= "string" then
+    error("reduce_join separator must be a string", 3)
+  end
+  name = name or "reduce_join"
+  local axis_op = constant(graph, axis, name .. "/axis", "int32")
+  local desc = graph:new_operation("ReduceJoin", name)
+  desc:add_input(input)
+  desc:add_input(axis_op)
+  desc:set_bool("keep_dims", keep_dims == true)
+  desc:set_string("separator", separator or "")
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 function Ops.string_format(graph, template, inputs, name, options)
   options = options or {}
   if type(template) ~= "string" then
