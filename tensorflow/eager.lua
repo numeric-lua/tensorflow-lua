@@ -1629,6 +1629,16 @@ function Context:qr(a, full_matrices)
       num_outputs = 2 })
 end
 
+function Context:lu(a, output_idx_dtype)
+  local index_dtype = output_idx_dtype or "int32"
+  if index_dtype ~= "int32" and index_dtype ~= "int64" then
+    error("eager lu output_idx_dtype must be int32 or int64", 2)
+  end
+  return self:execute("Lu", { a },
+    { attrs = { T = a:dtype(), output_idx_type = index_dtype },
+      num_outputs = 2 })
+end
+
 function Context:self_adjoint_eig(a, compute_v)
   return self:execute("SelfAdjointEigV2", { a },
     { attrs = { T = a:dtype(), compute_v = compute_v ~= false },
