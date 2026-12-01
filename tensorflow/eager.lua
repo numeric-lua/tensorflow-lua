@@ -1576,6 +1576,18 @@ function Context:transpose_image(a)
   return self:transpose(a, { 0, 2, 1, 3 })
 end
 
+function Context:rot90(a, k)
+  if type(k) ~= "number" or k % 1 ~= 0 then
+    error("eager rot90 k must be an integer", 2)
+  end
+  local shape = image_shape4(a, "rot90")
+  k = k % 4
+  if k == 0 then return a end
+  if k == 2 then return self:reverse(a, { 1, 2 }) end
+  local transposed = self:transpose(a, { 0, 2, 1, 3 })
+  return self:reverse(transposed, k == 1 and 1 or 2)
+end
+
 function Context:adjust_saturation(a, factor)
   if type(factor) ~= "number" then
     error("eager adjust_saturation factor must be a number", 2)

@@ -1995,6 +1995,19 @@ test("resizes images with crop or pad", function()
   session:close()
 end)
 
+test("rotates images by 90 degrees", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } },
+    "rot90_x", "float32")
+  local result = tf.image.rot90(graph, image, 1, "rot90")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]:totable()[1]
+  assert_eq(output[1][1][1], 2)
+  assert_eq(output[1][2][1], 4)
+  assert_eq(output[2][1][1], 1)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

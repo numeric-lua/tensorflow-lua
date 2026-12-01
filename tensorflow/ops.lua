@@ -675,6 +675,30 @@ function Ops.resize_with_crop_or_pad(graph, images, target_height, target_width,
     target_height, target_width, name, dtype)
 end
 
+function Ops.rot90(graph, images, k, name, dtype)
+  if type(k) ~= "number" or k % 1 ~= 0 then
+    error("rot90 k must be an integer", 3)
+  end
+  name = name or "rot90"
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("rot90 expects a 4-D image tensor", 3)
+  end
+  local value_dtype = input_dtype(images, dtype)
+  k = k % 4
+  if k == 0 then
+    local output = Ops.identity(graph, images, name, value_dtype)
+    return output
+  end
+  if k == 2 then
+    return Ops.reverse(graph, images, { 1, 2 }, name, value_dtype)
+  end
+  local transposed = Ops.transpose(graph, images, { 0, 2, 1, 3 },
+    name .. "/transpose", value_dtype)
+  local axis = k == 1 and 1 or 2
+  return Ops.reverse(graph, transposed, axis, name, value_dtype)
+end
+
 function Ops.rgb_to_grayscale(graph, images, name, dtype)
   name = name or "rgb_to_grayscale"
   local value_dtype = input_dtype(images, dtype)
