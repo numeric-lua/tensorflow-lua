@@ -1935,6 +1935,23 @@ test("decodes generic image bytes", function()
   session:close()
 end)
 
+test("multiplies matrices with transposition", function()
+  local graph = tf.Graph.new()
+  local a = tf.constant(graph, { { 1, 2, 3 }, { 4, 5, 6 } }, "mmt_a",
+    "float32")
+  local b = tf.constant(graph, { { 1, 0, 1, 2 }, { 0, 1, 1, 2 } },
+    "mmt_b", "float32")
+  local result = tf.matmul(graph, a, b, "mmt", "float32", {
+    transpose_a = true,
+  })
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(table.concat(output:shape(), ","), "3,4")
+  assert_eq(output:totable()[1][1], 1)
+  assert_eq(output:totable()[3][4], 18)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

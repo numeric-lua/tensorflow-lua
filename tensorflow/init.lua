@@ -150,8 +150,22 @@ function tf.add(graph, a, b, name, dtype)
   return GraphBuilder.add(graph, a, b, name, dtype)
 end
 
-function tf.matmul(graph, a, b, name, dtype)
-  return GraphBuilder.matmul(graph, a, b, name, dtype)
+function tf.matmul(graph, a, b, name, dtype, options)
+  if options == nil or
+      (options.transpose_a ~= true and options.transpose_b ~= true) then
+    return GraphBuilder.matmul(graph, a, b, name, dtype)
+  end
+  name = name or "MatMul"
+  local value_dtype = dtype or (type(a) == "table" and a.dtype) or "float32"
+  local desc = GraphBuilder.new_operation(graph, "MatMul", name)
+  desc:add_input(a)
+  desc:add_input(b)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("transpose_a", options.transpose_a == true)
+  desc:set_bool("transpose_b", options.transpose_b == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
 end
 
 function tf.sub(graph, a, b, name, dtype)
