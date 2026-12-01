@@ -2981,6 +2981,10 @@ function Context:string_split(a, separator, skip_empty)
     { attrs = { skip_empty = skip_empty ~= false }, num_outputs = 3 })
 end
 
+function Context:bytes_split(a)
+  return self:string_split(a, "", false)[2]
+end
+
 function Context:as_string(a, options)
   options = options or {}
   local precision = options.precision or -1

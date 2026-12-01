@@ -3727,6 +3727,12 @@ function Ops.string_split(graph, input, separator, skip_empty, name)
   }
 end
 
+function Ops.bytes_split(graph, input, name)
+  name = name or "bytes_split"
+  local split = Ops.string_split(graph, input, "", false, name .. "/split")
+  return split[2]
+end
+
 function Ops.unicode_decode(graph, input, name, dtype, options)
   if string_dtype(input) ~= "string" then
     error("unicode_decode expects a string input", 3)

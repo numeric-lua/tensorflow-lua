@@ -443,6 +443,7 @@ tf.reduce_join = Ops.reduce_join
 tf.ngrams = Ops.ngrams
 tf.string_format = Ops.string_format
 tf.string_split = Ops.string_split
+tf.bytes_split = Ops.bytes_split
 tf.unicode_decode = Ops.unicode_decode
 tf.unicode_encode = Ops.unicode_encode
 tf.unicode_transcode = Ops.unicode_transcode
