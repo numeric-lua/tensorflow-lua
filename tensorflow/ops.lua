@@ -4086,4 +4086,42 @@ function Ops.audio_spectrogram(graph, input, window_size, stride, name,
   return output
 end
 
+function Ops.encode_wav(graph, audio, sample_rate, name)
+  local value_dtype = input_dtype(audio, nil)
+  if value_dtype ~= "float32" then
+    error("encode_wav expects float32 audio", 3)
+  end
+  if type(sample_rate) ~= "number" or sample_rate % 1 ~= 0 or
+      sample_rate < 1 then
+    error("encode_wav sample_rate must be a positive integer", 3)
+  end
+  name = name or "encode_wav"
+  local rate_op = constant(graph, sample_rate, name .. "/sample_rate",
+    "int32")
+  local desc = graph:new_operation("EncodeWav", name)
+  desc:add_input(audio)
+  desc:add_input(rate_op)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.decode_wav(graph, contents, name, options)
+  if input_dtype(contents, nil) ~= "string" then
+    error("decode_wav expects string contents", 3)
+  end
+  options = options or {}
+  name = name or "decode_wav"
+  local desc = graph:new_operation("DecodeWav", name)
+  desc:add_input(contents)
+  desc:set_int("desired_channels", options.desired_channels or -1)
+  desc:set_int("desired_samples", options.desired_samples or -1)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0",
+      dtype = "float32" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "int32" },
+  }
+end
+
 return Ops
