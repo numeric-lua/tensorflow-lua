@@ -641,6 +641,40 @@ function Ops.crop_to_bounding_box(graph, images, offset_height, offset_width,
     { -1, target_height, target_width, -1 }, name, dtype)
 end
 
+function Ops.resize_with_crop_or_pad(graph, images, target_height, target_width,
+    name, dtype)
+  for label, value in pairs({ target_height = target_height,
+      target_width = target_width }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("resize_with_crop_or_pad " .. label ..
+        " must be a positive integer", 3)
+    end
+  end
+  name = name or "resize_with_crop_or_pad"
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("resize_with_crop_or_pad expects a 4-D image tensor", 3)
+  end
+  local height, width = shape[2], shape[3]
+  if target_height >= height and target_width >= width then
+    return Ops.pad_to_bounding_box(graph, images, 0, 0, target_height,
+      target_width, name, dtype)
+  end
+  if target_height <= height and target_width <= width then
+    return Ops.crop_to_bounding_box(graph, images,
+      math.floor((height - target_height) / 2),
+      math.floor((width - target_width) / 2), target_height, target_width,
+      name, dtype)
+  end
+  local padded = Ops.pad_to_bounding_box(graph, images, 0, 0,
+    math.max(height, target_height), math.max(width, target_width),
+    name .. "/pad", dtype)
+  return Ops.crop_to_bounding_box(graph, padded,
+    math.floor((math.max(height, target_height) - target_height) / 2),
+    math.floor((math.max(width, target_width) - target_width) / 2),
+    target_height, target_width, name, dtype)
+end
+
 function Ops.rgb_to_grayscale(graph, images, name, dtype)
   name = name or "rgb_to_grayscale"
   local value_dtype = input_dtype(images, dtype)

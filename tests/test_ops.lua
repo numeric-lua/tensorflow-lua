@@ -1980,6 +1980,21 @@ test("transposes matrix dimensions", function()
   session:close()
 end)
 
+test("resizes images with crop or pad", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } },
+    "crop_pad_x", "float32")
+  local enlarged = tf.image.resize_with_crop_or_pad(graph, image, 4, 4,
+    "crop_pad_big")
+  local reduced = tf.image.resize_with_crop_or_pad(graph, image, 1, 1,
+    "crop_pad_small")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { enlarged, reduced })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,1,1,1")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
