@@ -4125,6 +4125,47 @@ function Ops.audio_spectrogram(graph, input, window_size, stride, name,
   return output
 end
 
+function Ops.mfccs_from_log_mel_spectrograms(graph, log_mel, num_mfccs, name)
+  if type(num_mfccs) ~= "number" or num_mfccs % 1 ~= 0 or num_mfccs < 1 then
+    error("mfccs num_mfccs must be a positive integer", 3)
+  end
+  name = name or "mfccs_from_log_mel_spectrograms"
+  local shape = graph:shape(log_mel)
+  if shape == nil or #shape == 0 then
+    error("mfccs requires log-mel input with static shape", 3)
+  end
+  local bins = shape[#shape]
+  if num_mfccs > bins then
+    error("mfccs num_mfccs cannot exceed the mel bin count", 3)
+  end
+  local value_dtype = input_dtype(log_mel, nil)
+  if value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("mfccs expects float32 or float64 input", 3)
+  end
+  local matrix = {}
+  for n = 0, bins - 1 do
+    matrix[n + 1] = {}
+    for k = 0, num_mfccs - 1 do
+      local alpha = k == 0 and math.sqrt(1 / bins) or math.sqrt(2 / bins)
+      matrix[n + 1][k + 1] = alpha *
+        math.cos(math.pi * k * (2 * n + 1) / (2 * bins))
+    end
+  end
+  local dct = constant(graph, matrix, name .. "/dct", value_dtype)
+  local rows = 1
+  local output_shape = {}
+  for i = 1, #shape - 1 do
+    rows = rows * shape[i]
+    output_shape[#output_shape + 1] = shape[i]
+  end
+  output_shape[#output_shape + 1] = num_mfccs
+  local flat = Ops.reshape(graph, log_mel, { rows, bins },
+    name .. "/flat", value_dtype)
+  local product = require("tensorflow").matmul(graph, flat, dct,
+    name .. "/matmul", value_dtype)
+  return Ops.reshape(graph, product, output_shape, name, value_dtype)
+end
+
 function Ops.encode_wav(graph, audio, sample_rate, name)
   local value_dtype = input_dtype(audio, nil)
   if value_dtype ~= "float32" then

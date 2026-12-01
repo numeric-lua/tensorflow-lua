@@ -673,6 +673,9 @@ test("executes eager Hann, Hamming, and Kaiser windows", function()
   local decoded_wav = context:decode_wav(wav)
   assert_eq(table.concat(decoded_wav[1]:shape(), ","), "2,1")
   assert_eq(decoded_wav[2]:totable(), 16000)
+  local mfcc = context:mfccs_from_log_mel_spectrograms(
+    context:constant({ { { 0, 0, 0, 0 } } }), 2)
+  assert_eq(table.concat(mfcc:shape(), ","), "1,1,2")
   assert_eq(table.concat(context:kaiser_window(4, 0, false):totable(), ","),
     "1,1,1,1")
   assert_true(context:kaiser_window(4, 3, false):totable()[1] <

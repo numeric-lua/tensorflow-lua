@@ -1294,6 +1294,39 @@ function Context:audio_spectrogram(a, window_size, stride, magnitude_squared)
       magnitude_squared = magnitude_squared == true } })[1]
 end
 
+function Context:mfccs_from_log_mel_spectrograms(log_mel, num_mfccs)
+  if type(num_mfccs) ~= "number" or num_mfccs % 1 ~= 0 or num_mfccs < 1 then
+    error("eager mfccs num_mfccs must be a positive integer", 2)
+  end
+  local shape = log_mel:shape()
+  local bins = shape[#shape]
+  if num_mfccs > bins then
+    error("eager mfccs num_mfccs cannot exceed the mel bin count", 2)
+  end
+  if log_mel:dtype() ~= "float32" and log_mel:dtype() ~= "float64" then
+    error("eager mfccs expects float32 or float64 input", 2)
+  end
+  local matrix = {}
+  for n = 0, bins - 1 do
+    matrix[n + 1] = {}
+    for k = 0, num_mfccs - 1 do
+      local alpha = k == 0 and math.sqrt(1 / bins) or math.sqrt(2 / bins)
+      matrix[n + 1][k + 1] = alpha *
+        math.cos(math.pi * k * (2 * n + 1) / (2 * bins))
+    end
+  end
+  local rows = 1
+  local output_shape = {}
+  for i = 1, #shape - 1 do
+    rows = rows * shape[i]
+    output_shape[#output_shape + 1] = shape[i]
+  end
+  output_shape[#output_shape + 1] = num_mfccs
+  local flat = self:reshape(log_mel, { rows, bins })
+  local product = self:matmul(flat, self:constant(matrix, log_mel:dtype()))
+  return self:reshape(product, output_shape)
+end
+
 function Context:encode_wav(audio, sample_rate)
   if audio:dtype() ~= "float32" then
     error("eager encode_wav expects float32 audio", 2)

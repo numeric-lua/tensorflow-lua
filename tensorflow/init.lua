@@ -253,6 +253,7 @@ tf.signal = {
   flat_top_window = Ops.flat_top_window,
   vorbis_window = Ops.vorbis_window,
   audio_spectrogram = Ops.audio_spectrogram,
+  mfccs_from_log_mel_spectrograms = Ops.mfccs_from_log_mel_spectrograms,
   encode_wav = Ops.encode_wav,
   decode_wav = Ops.decode_wav,
 }

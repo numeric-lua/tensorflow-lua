@@ -2070,6 +2070,19 @@ test("splits strings into bytes", function()
   session:close()
 end)
 
+test("computes MFCCs from log-mel spectrograms", function()
+  local graph = tf.Graph.new()
+  local log_mel = tf.constant(graph, { { { 0, 0, 0, 0 } } }, "mfcc_x",
+    "float32")
+  local result = tf.signal.mfccs_from_log_mel_spectrograms(graph, log_mel, 2,
+    "mfcc")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(table.concat(output:shape(), ","), "1,1,2")
+  assert_true(math.abs(output:totable()[1][1][1]) < 1e-6)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
