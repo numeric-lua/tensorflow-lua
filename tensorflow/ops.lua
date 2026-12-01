@@ -263,6 +263,47 @@ local function image_shape4(graph, images, label)
   return shape
 end
 
+function Ops.encode_png(graph, image, name, compression)
+  local value_dtype = input_dtype(image, nil)
+  if value_dtype ~= "uint8" and value_dtype ~= "uint16" then
+    error("encode_png expects uint8 or uint16 input", 3)
+  end
+  if compression == nil then compression = -1 end
+  if type(compression) ~= "number" or compression % 1 ~= 0 then
+    error("encode_png compression must be an integer", 3)
+  end
+  name = name or "encode_png"
+  local desc = graph:new_operation("EncodePng", name)
+  desc:add_input(image)
+  desc:set_int("compression", compression)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.decode_png(graph, contents, name, channels, dtype)
+  if input_dtype(contents, nil) ~= "string" then
+    error("decode_png expects string contents", 3)
+  end
+  if channels == nil then channels = 0 end
+  if type(channels) ~= "number" or channels % 1 ~= 0 then
+    error("decode_png channels must be an integer", 3)
+  end
+  local value_dtype = dtype_name(dtype or "uint8")
+  if value_dtype ~= "uint8" and value_dtype ~= "uint16" then
+    error("decode_png dtype must be uint8 or uint16", 3)
+  end
+  name = name or "decode_png"
+  local desc = graph:new_operation("DecodePng", name)
+  desc:add_input(contents)
+  desc:set_int("channels", channels)
+  desc:set_type("dtype", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.central_crop(graph, images, fraction, name, dtype)
   if type(fraction) ~= "number" or fraction <= 0 or fraction > 1 then
     error("central_crop fraction must be greater than 0 and at most 1", 3)
