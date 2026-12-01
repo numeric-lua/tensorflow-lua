@@ -1303,6 +1303,34 @@ local function image_shape4(a, label)
   return shape
 end
 
+function Context:encode_png(image, compression)
+  if image:dtype() ~= "uint8" and image:dtype() ~= "uint16" then
+    error("eager encode_png expects uint8 or uint16 input", 2)
+  end
+  if compression == nil then compression = -1 end
+  if type(compression) ~= "number" or compression % 1 ~= 0 then
+    error("eager encode_png compression must be an integer", 2)
+  end
+  return self:execute("EncodePng", { image },
+    { attrs = { compression = { int = compression }, T = image:dtype() } })[1]
+end
+
+function Context:decode_png(contents, channels, dtype)
+  if contents:dtype() ~= "string" then
+    error("eager decode_png expects string contents", 2)
+  end
+  if channels == nil then channels = 0 end
+  if type(channels) ~= "number" or channels % 1 ~= 0 then
+    error("eager decode_png channels must be an integer", 2)
+  end
+  local value_dtype = dtype or "uint8"
+  if value_dtype ~= "uint8" and value_dtype ~= "uint16" then
+    error("eager decode_png dtype must be uint8 or uint16", 2)
+  end
+  return self:execute("DecodePng", { contents },
+    { attrs = { channels = { int = channels }, dtype = value_dtype } })[1]
+end
+
 function Context:central_crop(a, fraction)
   if type(fraction) ~= "number" or fraction <= 0 or fraction > 1 then
     error("eager central_crop fraction must be greater than 0 and at most 1",

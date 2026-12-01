@@ -549,6 +549,9 @@ test("executes eager image resizing", function()
   local scaled = context:scale_and_translate(images, { 4, 4 }, { 1, 1 },
     { 0, 0 })
   assert_eq(table.concat(scaled:shape(), ","), "1,4,4,1")
+  local png = context:encode_png(context:constant({ { { 1, 2, 3 } } },
+    "uint8"))
+  assert_eq(context:decode_png(png):shape()[3], 3)
   assert_error(function() context:adjust_saturation(pixel, "high") end,
     "number")
   assert_error(function() context:resize_bilinear(images, { 0, 4 }) end,
