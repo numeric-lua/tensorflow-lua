@@ -35,7 +35,9 @@
   `tf.image.resize_nearest_neighbor`, `tf.image.resize_bicubic`,
   `tf.image.scale_and_translate`, `tf.image.encode_png`, `tf.image.decode_png`,
   `tf.image.encode_jpeg`, `tf.image.decode_jpeg`, `tf.image.decode_image`,
-  `tf.image.resize_area`, `tf.image.crop_and_resize`, `tf.image.central_crop`,
+  `tf.image.resize_area`, `tf.image.resize_with_crop_or_pad`,
+  `tf.image.resize_with_pad`, `tf.image.rot90`,
+  `tf.image.crop_and_resize`, `tf.image.central_crop`,
   `tf.image.pad_to_bounding_box`, `tf.image.flip_left_right`,
   `tf.image.flip_up_down`, `tf.image.transpose_image`,
   `tf.image.adjust_saturation`, `tf.image.adjust_hue`,
@@ -74,7 +76,7 @@
   `tf.xlogy`, `tf.xdivy`, `tf.xlog1py`, `tf.cumulative_logsumexp`,
   `tf.matvec`, `tf.vecmat`, `tf.outer`, `tf.tensordot`,
   `tf.matrix_transpose`, `tf.next_after`, `tf.floor_mod`, and
-  `tf.divide_no_nan`, plus eager equivalents;
+  `tf.divide_no_nan`, `tf.reciprocal_no_nan`, plus eager equivalents;
 - add `transpose_a`/`transpose_b` options to `tf.matmul` and
   `Context:matmul`;
 - add `weight_decay` options to `tf.train.lion`, `tf.train.yogi`,
@@ -133,7 +135,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 393 dependency-free tests.
+- 397 dependency-free tests.
 
 ## 2.8.0
 

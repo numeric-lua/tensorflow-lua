@@ -1106,7 +1106,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`,
-`scale_and_translate`, `encode_png`, `decode_png`, `encode_jpeg`,
+`resize_with_crop_or_pad`, `resize_with_pad`, `rot90`, `scale_and_translate`,
+`encode_png`, `decode_png`, `encode_jpeg`,
 `decode_jpeg`, `decode_image`, `crop_and_resize`, `central_crop`,
 `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
@@ -1126,7 +1127,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `bessel_y0`, `bessel_k0`, `bessel_j1`, `bessel_y1`, `bessel_k1`, `bessel_i0e`,
 `bessel_i1e`, `bessel_k0e`, `bessel_k1e`, `zeta`, `igamma`, `igammac`,
 `polygamma`, `betainc`, `xlogy`, `xdivy`, `xlog1py`, `next_after`,
-`floor_mod`, `divide_no_nan`, `random_poisson`, `random_gamma`,
+`floor_mod`, `divide_no_nan`, `reciprocal_no_nan`, `random_poisson`,
+`random_gamma`,
 `broadcast_to`, `roll`, `zeros`, `ones`, `slice`, `pad`, `tile`,
 `where`, `reverse`, `reverse_sequence`,
 `invert_permutation`, `split`,
@@ -1183,7 +1185,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.bessel_i0e`, `tf.bessel_i1e`, `tf.bessel_k0e`, `tf.bessel_k1e` | exponentially scaled Bessel functions |
 | `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma` | binary special functions |
 | `tf.betainc(graph, a, b, x[, name[, dtype]])` | regularized incomplete beta |
-| `tf.xlogy`, `tf.xdivy`, `tf.xlog1py`, `tf.divide_no_nan` | zero-safe binary math |
+| `tf.xlogy`, `tf.xdivy`, `tf.xlog1py`, `tf.divide_no_nan`, `tf.reciprocal_no_nan` | zero-safe binary math |
 | `tf.next_after`, `tf.floor_mod` | next representable float and floor modulo |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
 | `tf.debugging.check_numerics(graph, x, message[, name[, dtype]])` | CheckNumerics |
@@ -1313,6 +1315,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.resize_nearest_neighbor(graph, images, size[, name[, dtype[, opts]]])` | ResizeNearestNeighbor |
 | `tf.image.resize_bicubic(graph, images, size[, name[, dtype[, opts]]])` | ResizeBicubic |
 | `tf.image.resize_area(graph, images, size[, name[, dtype[, opts]]])` | ResizeArea |
+| `tf.image.resize_with_crop_or_pad(graph, images, h, w[, name[, dtype]])` | centered crop or pad |
+| `tf.image.resize_with_pad(graph, images, h, w[, name[, dtype[, opts]]])` | aspect-preserving resize plus pad |
+| `tf.image.rot90(graph, images, k[, name[, dtype]])` | 90-degree rotations |
 | `tf.image.scale_and_translate(graph, images, size, scale, translation[, name[, dtype[, opts]]])` | ScaleAndTranslate |
 | `tf.image.encode_png`, `tf.image.decode_png` | PNG encoding pair |
 | `tf.image.encode_jpeg`, `tf.image.decode_jpeg` | JPEG encoding pair |
