@@ -1082,7 +1082,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `matrix_determinant`, `log_matrix_determinant`,
 `logdet`, `slogdet`, `trace`, `matrix_solve`,
 `matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`,
-`qr`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
+`qr`, `lu`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
 `segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
 `sparse_segment_sqrt_n`, `sparse_segment_sum_with_num_segments`,
@@ -1112,7 +1112,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `string_lower`, `string_upper`, `regex_replace`,
 `regex_full_match`,
-`string_join`, `as_string`, `string_strip`, `string_to_hash_bucket_fast`,
+`string_join`, `reduce_join`, `ngrams`, `as_string`, `string_strip`,
+`string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`,
 `unicode_decode`, `unicode_encode`, `unicode_transcode`, `cross`,
 `einsum`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `log1p`, `expm1`,
@@ -1230,6 +1231,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_triangular_solve(graph, matrix, rhs[, lower[, adjoint[, name[, dtype]]]])` | MatrixTriangularSolve |
 | `tf.tridiagonal_solve(graph, diagonals, rhs[, name[, dtype[, opts]]])` | TridiagonalSolve |
 | `tf.qr(graph, x[, full_matrices[, name[, dtype]]])` | Qr (q, r) |
+| `tf.lu(graph, x[, name[, dtype[, index_dtype]]])` | Lu (lu, p) |
 | `tf.self_adjoint_eig(graph, x[, compute_v[, name[, dtype]]])` | SelfAdjointEigV2 (values, vectors) |
 | `tf.eig(graph, x[, name[, dtype[, out_dtype]]])` | Eig (values, vectors) |
 | `tf.eigvals(graph, x[, name[, dtype[, out_dtype]]])` | eigenvalues only |
@@ -1250,6 +1252,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.regex_replace(graph, x, pattern, rewrite[, replace_global[, name]])` | RegexReplace |
 | `tf.regex_full_match(graph, x, pattern[, name])` | RegexFullMatch |
 | `tf.string_join(graph, inputs[, separator[, name]])` | StringJoin |
+| `tf.reduce_join(graph, x, axis[, name[, separator[, keep_dims]]])` | ReduceJoin |
+| `tf.ngrams(graph, data, splits, widths[, name[, opts]])` | StringNGrams |
 | `tf.as_string(graph, x[, name[, opts]])` | AsString |
 | `tf.string_strip(graph, x[, name])` | StringStrip |
 | `tf.string_to_hash_bucket_fast(graph, x, num_buckets[, name])` | StringToHashBucketFast |
