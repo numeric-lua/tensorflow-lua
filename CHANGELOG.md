@@ -22,7 +22,8 @@
   `tf.as_string`, `tf.string_strip`, `tf.string_to_hash_bucket_fast`,
   `tf.string_to_hash_bucket_strong`, `tf.string_format`, `tf.string_split`,
   `tf.unicode_decode`, `tf.unicode_encode`, `tf.unicode_transcode`,
-  `tf.reduce_join`, `tf.ngrams`, `tf.lu`, `tf.regex_full_match`, `tf.cross`,
+  `tf.reduce_join`, `tf.ngrams`, `tf.bytes_split`, `tf.lu`,
+  `tf.regex_full_match`, `tf.cross`,
   `tf.einsum`, `tf.sinh`, `tf.cosh`,
   `tf.asinh`, `tf.acosh`, `tf.atanh`, `tf.log1p`, `tf.expm1`, `tf.lgamma`,
   `tf.digamma`,
@@ -30,7 +31,9 @@
   `tf.igammac`, `tf.polygamma`,
   `tf.betainc`, `tf.random_poisson`, `tf.random_gamma`, `tf.eye`, `tf.fft2d`,
   `tf.ifft2d`, `tf.fft3d`, `tf.ifft3d`, `tf.rfft`, `tf.irfft`, `tf.rfft2d`,
-  `tf.irfft2d`, `tf.signal.audio_spectrogram`, `tf.sort`, `tf.argsort`,
+  `tf.irfft2d`, `tf.signal.audio_spectrogram`, `tf.signal.encode_wav`,
+  `tf.signal.decode_wav`, `tf.signal.mfccs_from_log_mel_spectrograms`,
+  `tf.sort`, `tf.argsort`,
   `tf.fftshift`, `tf.ifftshift`, `tf.image.resize_bilinear`,
   `tf.image.resize_nearest_neighbor`, `tf.image.resize_bicubic`,
   `tf.image.scale_and_translate`, `tf.image.encode_png`, `tf.image.decode_png`,
@@ -49,6 +52,7 @@
   `tf.image.non_max_suppression_with_scores`,
   `tf.image.non_max_suppression_overlaps`,
   `tf.image.non_max_suppression_padded`,
+  `tf.image.sample_distorted_bounding_box`,
   `tf.image.combined_non_max_suppression`, `tf.stateless_uniform`,
   `tf.stateless_normal`, `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`,
   `tf.segment_max`, `tf.segment_prod`, `tf.unsorted_segment_sum`,
@@ -135,7 +139,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 397 dependency-free tests.
+- 401 dependency-free tests.
 
 ## 2.8.0
 

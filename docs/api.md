@@ -1097,7 +1097,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `cumulative_logsumexp`, `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`,
 `fft3d`, `ifft3d`, `rfft`, `irfft`, `rfft2d`, `irfft2d`, `fftshift`,
-`ifftshift`, `audio_spectrogram`, `hann_window`, `hamming_window`,
+`ifftshift`, `audio_spectrogram`, `mfccs_from_log_mel_spectrograms`,
+`encode_wav`, `decode_wav`, `hann_window`, `hamming_window`,
 `kaiser_window`, `bartlett_window`, `blackman_window`, `gaussian_window`,
 `bartlett_hann_window`, `bohman_window`, `nuttall_window`, `flat_top_window`,
 `vorbis_window`, `adjust_gamma`, `adjust_brightness`, `rgb_to_hsv`,
@@ -1120,6 +1121,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `string_join`, `reduce_join`, `ngrams`, `as_string`, `string_strip`,
 `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`,
+`bytes_split`,
 `unicode_decode`, `unicode_encode`, `unicode_transcode`, `cross`,
 `einsum`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `log1p`, `expm1`,
 `lgamma`, `digamma`, `erfinv`, `ndtri`, `rint`, `angle`, `bessel_i0`,
@@ -1268,6 +1270,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_to_hash_bucket_strong(graph, x, num_buckets, key[, name])` | StringToHashBucketStrong |
 | `tf.string_format(graph, template, inputs[, name[, opts]])` | StringFormat |
 | `tf.string_split(graph, x, separator[, skip_empty[, name]])` | StringSplit (indices, values, shape) |
+| `tf.bytes_split(graph, x[, name])` | split strings into bytes |
 | `tf.unicode_decode(graph, x[, name[, dtype[, opts]]])` | UnicodeDecode (row_splits, values) |
 | `tf.unicode_encode(graph, values, splits[, name[, opts]])` | UnicodeEncode |
 | `tf.unicode_transcode(graph, x[, name[, opts]])` | UnicodeTranscode |
@@ -1306,6 +1309,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.signal.flat_top_window(graph, length[, periodic[, name]])` | flat-top window constant |
 | `tf.signal.vorbis_window(graph, length[, name])` | Vorbis window constant |
 | `tf.signal.audio_spectrogram(graph, x, window_size, stride[, name[, squared]])` | AudioSpectrogram |
+| `tf.signal.encode_wav(graph, audio, sample_rate[, name])` | EncodeWav |
+| `tf.signal.decode_wav(graph, contents[, name[, opts]])` | DecodeWav (audio, sample_rate) |
+| `tf.signal.mfccs_from_log_mel_spectrograms(graph, x, num_mfccs[, name])` | orthonormal DCT-II |
 | `tf.norm(graph, x, axes[, ord[, name[, dtype[, keep_dims]]]])` | composed L1/L2 norm |
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
 | `tf.global_norm(graph, {a, b, ...}[, name[, dtype]])` | composed global L2 norm |
@@ -1344,6 +1350,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.non_max_suppression_with_scores(graph, boxes, scores, max_output_size, iou_threshold, score_threshold, soft_nms_sigma[, name[, dtype[, pad]]])` | NonMaxSuppressionV5 |
 | `tf.image.non_max_suppression_overlaps(graph, overlaps, scores, max_output_size, overlap_threshold, score_threshold[, name])` | NonMaxSuppressionWithOverlaps |
 | `tf.image.non_max_suppression_padded(graph, boxes, scores, max_output_size, iou_threshold, score_threshold[, name[, dtype]])` | padded NonMaxSuppressionV4 |
+| `tf.image.sample_distorted_bounding_box(graph, image_size, boxes, min_covered[, name[, opts]])` | SampleDistortedBoundingBoxV2 |
 | `tf.image.combined_non_max_suppression(graph, boxes, scores, max_per_class, max_total, iou_threshold, score_threshold[, name[, dtype[, opts]]])` | CombinedNonMaxSuppression |
 | `tf.reduce_mean(graph, x, axes[, name[, dtype[, keep_dims]]])` | Mean |
 | `tf.reduce_sum`, `tf.reduce_max`, `tf.reduce_min` | Sum/Max/Min reductions |
