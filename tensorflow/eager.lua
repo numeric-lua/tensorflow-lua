@@ -1294,6 +1294,30 @@ function Context:audio_spectrogram(a, window_size, stride, magnitude_squared)
       magnitude_squared = magnitude_squared == true } })[1]
 end
 
+function Context:encode_wav(audio, sample_rate)
+  if audio:dtype() ~= "float32" then
+    error("eager encode_wav expects float32 audio", 2)
+  end
+  if type(sample_rate) ~= "number" or sample_rate % 1 ~= 0 or
+      sample_rate < 1 then
+    error("eager encode_wav sample_rate must be a positive integer", 2)
+  end
+  return self:execute("EncodeWav", {
+    audio, self:constant(sample_rate, "int32"),
+  })[1]
+end
+
+function Context:decode_wav(contents, options)
+  if contents:dtype() ~= "string" then
+    error("eager decode_wav expects string contents", 2)
+  end
+  options = options or {}
+  return self:execute("DecodeWav", { contents },
+    { attrs = { desired_channels = { int = options.desired_channels or -1 },
+      desired_samples = { int = options.desired_samples or -1 } },
+      num_outputs = 2 })
+end
+
 local function resize_size(size, label)
   if type(size) ~= "table" or #size ~= 2 then
     error("eager " .. label .. " size must contain height and width", 2)

@@ -665,6 +665,10 @@ test("executes eager Hann, Hamming, and Kaiser windows", function()
   local spectrogram = context:audio_spectrogram(
     context:constant({ { 1 }, { 2 }, { 3 }, { 4 } }), 2, 1)
   assert_eq(table.concat(spectrogram:shape(), ","), "1,3,2")
+  local wav = context:encode_wav(context:constant({ { 1 }, { 0 } }), 16000)
+  local decoded_wav = context:decode_wav(wav)
+  assert_eq(table.concat(decoded_wav[1]:shape(), ","), "2,1")
+  assert_eq(decoded_wav[2]:totable(), 16000)
   assert_eq(table.concat(context:kaiser_window(4, 0, false):totable(), ","),
     "1,1,1,1")
   assert_true(context:kaiser_window(4, 3, false):totable()[1] <
