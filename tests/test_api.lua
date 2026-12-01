@@ -131,7 +131,7 @@ test("exposes the public API surface", function()
     "rgb_to_grayscale", "grayscale_to_rgb", "pow", "check_numerics",
     "resize_nearest_neighbor", "resize_bicubic", "resize_area",
     "scale_and_translate", "crop_and_resize", "encode_png", "decode_png",
-    "central_crop", "pad_to_bounding_box",
+    "encode_jpeg", "decode_jpeg", "central_crop", "pad_to_bounding_box",
     "flip_left_right", "flip_up_down", "transpose_image", "adjust_saturation",
     "adjust_hue", "adjust_contrast", "non_max_suppression",
     "non_max_suppression_with_scores", "non_max_suppression_overlaps",

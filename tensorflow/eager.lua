@@ -1331,6 +1331,49 @@ function Context:decode_png(contents, channels, dtype)
     { attrs = { channels = { int = channels }, dtype = value_dtype } })[1]
 end
 
+function Context:encode_jpeg(image, options)
+  if image:dtype() ~= "uint8" then
+    error("eager encode_jpeg expects uint8 input", 2)
+  end
+  options = options or {}
+  local format = options.format or ""
+  if format ~= "" and format ~= "grayscale" and format ~= "rgb" then
+    error("eager encode_jpeg format must be empty, grayscale, or rgb", 2)
+  end
+  local quality = options.quality or 95
+  if type(quality) ~= "number" or quality % 1 ~= 0 or quality < 0 or
+      quality > 100 then
+    error("eager encode_jpeg quality must be an integer between 0 and 100", 2)
+  end
+  local density_unit = options.density_unit or "in"
+  if density_unit ~= "in" and density_unit ~= "cm" then
+    error("eager encode_jpeg density_unit must be in or cm", 2)
+  end
+  return self:execute("EncodeJpeg", { image },
+    { attrs = { format = { string = format }, quality = { int = quality },
+      progressive = options.progressive == true,
+      optimize_size = options.optimize_size == true,
+      chroma_downsampling = options.chroma_downsampling ~= false,
+      density_unit = { string = density_unit },
+      x_density = { int = options.x_density or 300 },
+      y_density = { int = options.y_density or 300 },
+      xmp_metadata = { string = options.xmp_metadata or "" } } })[1]
+end
+
+function Context:decode_jpeg(contents, options)
+  if contents:dtype() ~= "string" then
+    error("eager decode_jpeg expects string contents", 2)
+  end
+  options = options or {}
+  return self:execute("DecodeJpeg", { contents },
+    { attrs = { channels = { int = options.channels or 0 },
+      ratio = { int = options.ratio or 1 },
+      fancy_upscaling = options.fancy_upscaling ~= false,
+      try_recover_truncated = options.try_recover_truncated == true,
+      acceptable_fraction = options.acceptable_fraction or 1,
+      dct_method = { string = options.dct_method or "" } } })[1]
+end
+
 function Context:central_crop(a, fraction)
   if type(fraction) ~= "number" or fraction <= 0 or fraction > 1 then
     error("eager central_crop fraction must be greater than 0 and at most 1",
