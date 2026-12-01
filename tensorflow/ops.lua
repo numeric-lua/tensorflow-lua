@@ -1040,6 +1040,19 @@ function Ops.tensordot(graph, a, b, axes, name, dtype)
   return Ops.reshape(graph, product, output_shape, name, value_dtype)
 end
 
+function Ops.matrix_transpose(graph, input, name, dtype)
+  name = name or "matrix_transpose"
+  local shape = graph:shape(input)
+  if shape == nil or #shape < 2 then
+    error("matrix_transpose expects a tensor of rank at least 2", 3)
+  end
+  local perm = {}
+  for axis = 0, #shape - 1 do perm[#perm + 1] = axis end
+  local last = #perm
+  perm[last], perm[last - 1] = perm[last - 1], perm[last]
+  return Ops.transpose(graph, input, perm, name, dtype)
+end
+
 function Ops.matrix_rank(graph, input, name, dtype, tol)
   tol = tol or 1e-6
   if type(tol) ~= "number" or tol < 0 then

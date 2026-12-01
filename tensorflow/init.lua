@@ -335,6 +335,7 @@ tf.matvec = Ops.matvec
 tf.vecmat = Ops.vecmat
 tf.outer = Ops.outer
 tf.tensordot = Ops.tensordot
+tf.matrix_transpose = Ops.matrix_transpose
 tf.matrix_rank = Ops.matrix_rank
 tf.matrix_determinant = Ops.matrix_determinant
 tf.log_matrix_determinant = Ops.log_matrix_determinant

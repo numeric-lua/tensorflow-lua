@@ -1968,6 +1968,18 @@ test("contracts tensors with tensordot", function()
   session:close()
 end)
 
+test("transposes matrix dimensions", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { { 1, 2, 3 }, { 4, 5, 6 } }, "mt_x",
+    "float32")
+  local result = tf.matrix_transpose(graph, input, "mt")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(table.concat(output:shape(), ","), "3,2")
+  assert_eq(output:totable()[1][2], 4)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

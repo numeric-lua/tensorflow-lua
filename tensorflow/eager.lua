@@ -764,6 +764,18 @@ function Context:transpose(a, perm)
     { attrs = { T = a:dtype(), Tperm = "int32" } })[1]
 end
 
+function Context:matrix_transpose(a)
+  local shape = a:shape()
+  if #shape < 2 then
+    error("eager matrix_transpose expects rank at least 2", 2)
+  end
+  local perm = {}
+  for axis = 0, #shape - 1 do perm[#perm + 1] = axis end
+  local last = #perm
+  perm[last], perm[last - 1] = perm[last - 1], perm[last]
+  return self:transpose(a, perm)
+end
+
 function Context:expand_dims(a, axis)
   if type(axis) ~= "number" or axis % 1 ~= 0 then
     error("eager expand_dims expects an integer axis", 2)
