@@ -1599,7 +1599,7 @@ function Context:rot90(a, k)
   if type(k) ~= "number" or k % 1 ~= 0 then
     error("eager rot90 k must be an integer", 2)
   end
-  local shape = image_shape4(a, "rot90")
+  image_shape4(a, "rot90")
   k = k % 4
   if k == 0 then return a end
   if k == 2 then return self:reverse(a, { 1, 2 }) end
