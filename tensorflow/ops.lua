@@ -304,6 +304,61 @@ function Ops.decode_png(graph, contents, name, channels, dtype)
   return output
 end
 
+function Ops.encode_jpeg(graph, image, name, options)
+  if input_dtype(image, nil) ~= "uint8" then
+    error("encode_jpeg expects uint8 input", 3)
+  end
+  options = options or {}
+  name = name or "encode_jpeg"
+  local format = options.format or ""
+  if format ~= "" and format ~= "grayscale" and format ~= "rgb" then
+    error("encode_jpeg format must be empty, grayscale, or rgb", 3)
+  end
+  local quality = options.quality or 95
+  if type(quality) ~= "number" or quality % 1 ~= 0 or quality < 0 or
+      quality > 100 then
+    error("encode_jpeg quality must be an integer between 0 and 100", 3)
+  end
+  local density_unit = options.density_unit or "in"
+  if density_unit ~= "in" and density_unit ~= "cm" then
+    error("encode_jpeg density_unit must be in or cm", 3)
+  end
+  local desc = graph:new_operation("EncodeJpeg", name)
+  desc:add_input(image)
+  desc:set_string("format", format)
+  desc:set_int("quality", quality)
+  desc:set_bool("progressive", options.progressive == true)
+  desc:set_bool("optimize_size", options.optimize_size == true)
+  desc:set_bool("chroma_downsampling", options.chroma_downsampling ~= false)
+  desc:set_string("density_unit", density_unit)
+  desc:set_int("x_density", options.x_density or 300)
+  desc:set_int("y_density", options.y_density or 300)
+  desc:set_string("xmp_metadata", options.xmp_metadata or "")
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.decode_jpeg(graph, contents, name, options)
+  if input_dtype(contents, nil) ~= "string" then
+    error("decode_jpeg expects string contents", 3)
+  end
+  options = options or {}
+  name = name or "decode_jpeg"
+  local desc = graph:new_operation("DecodeJpeg", name)
+  desc:add_input(contents)
+  desc:set_int("channels", options.channels or 0)
+  desc:set_int("ratio", options.ratio or 1)
+  desc:set_bool("fancy_upscaling", options.fancy_upscaling ~= false)
+  desc:set_bool("try_recover_truncated",
+    options.try_recover_truncated == true)
+  desc:set_float("acceptable_fraction", options.acceptable_fraction or 1)
+  desc:set_string("dct_method", options.dct_method or "")
+  local output = desc:finish()
+  output.dtype = "uint8"
+  return output
+end
+
 function Ops.central_crop(graph, images, fraction, name, dtype)
   if type(fraction) ~= "number" or fraction <= 0 or fraction > 1 then
     error("central_crop fraction must be greater than 0 and at most 1", 3)
