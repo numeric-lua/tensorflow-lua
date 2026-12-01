@@ -1952,6 +1952,22 @@ test("multiplies matrices with transposition", function()
   session:close()
 end)
 
+test("contracts tensors with tensordot", function()
+  local graph = tf.Graph.new()
+  local a = tf.constant(graph, { { 1, 2, 3 }, { 4, 5, 6 } }, "tdot_a",
+    "float32")
+  local b = tf.constant(graph, {
+    { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 },
+  }, "tdot_b", "float32")
+  local result = tf.tensordot(graph, a, b, 1, "tdot")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(table.concat(output:shape(), ","), "2,4")
+  assert_eq(output:totable()[1][1], 1)
+  assert_eq(output:totable()[2][2], 5)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

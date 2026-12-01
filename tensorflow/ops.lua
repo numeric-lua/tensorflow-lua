@@ -948,6 +948,98 @@ function Ops.outer(graph, a, b, name, dtype)
   return tf.matmul(graph, column, row, name, value_dtype)
 end
 
+local function tensordot_axes(axes, a_shape, b_shape, name)
+  local a_axes, b_axes
+  if type(axes) == "number" then
+    if axes % 1 ~= 0 or axes < 0 then
+      error(name .. " axes count must be a non-negative integer", 3)
+    end
+    a_axes, b_axes = {}, {}
+    for i = 1, axes do
+      a_axes[i] = #a_shape - axes + i - 1
+      b_axes[i] = i - 1
+    end
+  elseif type(axes) == "table" and #axes == 2 then
+    a_axes, b_axes = axes[1], axes[2]
+  else
+    error(name .. " axes must be a number or {a_axes, b_axes}", 3)
+  end
+  if type(a_axes) ~= "table" or type(b_axes) ~= "table" or
+      #a_axes ~= #b_axes then
+    error(name .. " axis lists must have matching lengths", 3)
+  end
+  for i, axis in ipairs(a_axes) do
+    if type(axis) ~= "number" or axis % 1 ~= 0 or axis < 0 or
+        axis >= #a_shape then
+      error(name .. " a axis is out of range", 3)
+    end
+    if type(b_axes[i]) ~= "number" or b_axes[i] % 1 ~= 0 or b_axes[i] < 0 or
+        b_axes[i] >= #b_shape then
+      error(name .. " b axis is out of range", 3)
+    end
+    if a_shape[axis + 1] ~= b_shape[b_axes[i] + 1] then
+      error(name .. " contracted dimensions do not match", 3)
+    end
+  end
+  return a_axes, b_axes
+end
+
+function Ops.tensordot(graph, a, b, axes, name, dtype)
+  name = name or "tensordot"
+  local a_shape, b_shape = graph:shape(a), graph:shape(b)
+  if a_shape == nil or b_shape == nil then
+    error("tensordot requires tensors with static shapes", 3)
+  end
+  local a_axes, b_axes = tensordot_axes(axes or 1, a_shape, b_shape, name)
+  local a_contract, b_contract = {}, {}
+  local a_free, b_free = {}, {}
+  local a_marks, b_marks = {}, {}
+  for _, axis in ipairs(a_axes) do a_marks[axis] = true end
+  for _, axis in ipairs(b_axes) do b_marks[axis] = true end
+  for axis = 0, #a_shape - 1 do
+    if a_marks[axis] then a_contract[#a_contract + 1] = axis
+    else a_free[#a_free + 1] = axis end
+  end
+  for axis = 0, #b_shape - 1 do
+    if b_marks[axis] then b_contract[#b_contract + 1] = axis
+    else b_free[#b_free + 1] = axis end
+  end
+  if #a_free == 0 or #b_free == 0 then
+    error("tensordot requires at least one free axis in each input", 3)
+  end
+  local value_dtype = input_dtype(a, dtype)
+  local tf = require("tensorflow")
+  local a_perm, b_perm = {}, {}
+  for _, axis in ipairs(a_free) do a_perm[#a_perm + 1] = axis end
+  for _, axis in ipairs(a_contract) do a_perm[#a_perm + 1] = axis end
+  for _, axis in ipairs(b_contract) do b_perm[#b_perm + 1] = axis end
+  for _, axis in ipairs(b_free) do b_perm[#b_perm + 1] = axis end
+  local a_permuted = Ops.transpose(graph, a, a_perm, name .. "/a_perm",
+    value_dtype)
+  local b_permuted = Ops.transpose(graph, b, b_perm, name .. "/b_perm",
+    value_dtype)
+  local rows, contract, cols = 1, 1, 1
+  local output_shape = {}
+  for _, axis in ipairs(a_free) do
+    rows = rows * a_shape[axis + 1]
+    output_shape[#output_shape + 1] = a_shape[axis + 1]
+  end
+  for _, axis in ipairs(a_contract) do
+    contract = contract * a_shape[axis + 1]
+  end
+  for _, axis in ipairs(b_free) do
+    cols = cols * b_shape[axis + 1]
+    output_shape[#output_shape + 1] = b_shape[axis + 1]
+  end
+  local a_matrix = Ops.reshape(graph, a_permuted, { rows, contract },
+    name .. "/a_matrix", value_dtype)
+  local b_matrix = Ops.reshape(graph, b_permuted, { contract, cols },
+    name .. "/b_matrix", value_dtype)
+  local product = tf.matmul(graph, a_matrix, b_matrix, name .. "/matmul",
+    value_dtype)
+  return Ops.reshape(graph, product, output_shape, name, value_dtype)
+end
+
 function Ops.matrix_rank(graph, input, name, dtype, tol)
   tol = tol or 1e-6
   if type(tol) ~= "number" or tol < 0 then
