@@ -36,7 +36,9 @@
   `tf.sort`, `tf.argsort`,
   `tf.fftshift`, `tf.ifftshift`, `tf.image.resize_bilinear`,
   `tf.image.resize_nearest_neighbor`, `tf.image.resize_bicubic`,
-  `tf.image.scale_and_translate`, `tf.image.encode_png`, `tf.image.decode_png`,
+  `tf.image.scale_and_translate`, `tf.image.image_transform`,
+  `tf.image.image_translate`, `tf.image.image_scale`, `tf.image.image_rotate`,
+  `tf.image.encode_png`, `tf.image.decode_png`,
   `tf.image.encode_jpeg`, `tf.image.decode_jpeg`, `tf.image.decode_image`,
   `tf.image.resize_area`, `tf.image.resize_with_crop_or_pad`,
   `tf.image.resize_with_pad`, `tf.image.rot90`,
@@ -141,7 +143,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 404 dependency-free tests.
+- 408 dependency-free tests.
 
 ## 2.8.0
 

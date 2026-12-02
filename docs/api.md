@@ -1109,7 +1109,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`,
-`resize_with_crop_or_pad`, `resize_with_pad`, `rot90`, `scale_and_translate`,
+`resize_with_crop_or_pad`, `resize_with_pad`, `rot90`, `image_transform`,
+`image_translate`, `image_scale`, `image_rotate`, `scale_and_translate`,
 `encode_png`, `decode_png`, `encode_jpeg`,
 `decode_jpeg`, `decode_image`, `crop_and_resize`, `central_crop`,
 `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
@@ -1329,6 +1330,10 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.resize_with_crop_or_pad(graph, images, h, w[, name[, dtype]])` | centered crop or pad |
 | `tf.image.resize_with_pad(graph, images, h, w[, name[, dtype[, opts]]])` | aspect-preserving resize plus pad |
 | `tf.image.rot90(graph, images, k[, name[, dtype]])` | 90-degree rotations |
+| `tf.image.image_transform(graph, images, transforms, shape[, name[, dtype[, opts]]])` | ImageProjectiveTransformV3 |
+| `tf.image.image_translate(graph, images, dx, dy, shape[, name[, dtype[, opts]]])` | projective translation |
+| `tf.image.image_scale(graph, images, sx, sy, shape[, name[, dtype[, opts]]])` | projective scale |
+| `tf.image.image_rotate(graph, images, angle, shape[, name[, dtype[, opts]]])` | projective rotation |
 | `tf.image.scale_and_translate(graph, images, size, scale, translation[, name[, dtype[, opts]]])` | ScaleAndTranslate |
 | `tf.image.encode_png`, `tf.image.decode_png` | PNG encoding pair |
 | `tf.image.encode_jpeg`, `tf.image.decode_jpeg` | JPEG encoding pair |
