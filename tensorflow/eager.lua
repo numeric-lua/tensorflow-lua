@@ -545,6 +545,25 @@ function Context:stateless_random_uniform_full_int(shape, seed, dtype)
   }, { attrs = { dtype = value_dtype, T = "int32", Tseed = "int32" } })[1]
 end
 
+function Context:stateless_random_gamma(shape, seed, alpha, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("eager stateless_random_gamma expects a shape table", 2)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("eager stateless_random_gamma seed needs two integers", 2)
+  end
+  if alpha:dtype() ~= "float32" and alpha:dtype() ~= "float64" then
+    error("eager stateless_random_gamma alpha must be float32 or float64", 2)
+  end
+  local value_dtype = dtype or alpha:dtype()
+  if value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("eager stateless_random_gamma dtype must be float32 or float64", 2)
+  end
+  return self:execute("StatelessRandomGammaV2", {
+    self:constant(shape, "int32"), self:constant(seed, "int32"), alpha,
+  }, { attrs = { dtype = value_dtype, Tseed = "int32" } })[1]
+end
+
 local function random_distribution(context, op_type, shape, parameter, dtype,
     seed)
   if type(shape) ~= "table" or #shape == 0 then

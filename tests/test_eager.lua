@@ -619,6 +619,10 @@ test("executes eager stateless random sampling", function()
     { 5, 6 })
   assert_eq(full_int:dtype(), "uint32")
   assert_eq(table.concat(full_int:shape(), ","), "2,2")
+  local gamma = context:stateless_random_gamma({ 2, 2 }, { 1, 2 },
+    context:constant(2))
+  assert_eq(gamma:dtype(), "float32")
+  assert_eq(table.concat(gamma:shape(), ","), "2,2")
   assert_error(function() context:stateless_uniform({ 2 }, { 1 }) end,
     "two integers")
   context:close()

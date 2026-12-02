@@ -157,7 +157,7 @@ test("exposes the public API surface", function()
     "self_adjoint_eig", "eig", "eigvals", "svd",
     "random_uniform", "random_normal", "random_shuffle", "random_poisson",
     "random_gamma", "stateless_uniform", "stateless_normal",
-    "stateless_random_uniform_full_int", "bincount",
+    "stateless_random_uniform_full_int", "stateless_random_gamma", "bincount",
     "segment_sum", "segment_mean", "segment_min", "segment_max",
     "segment_prod", "sparse_segment_sum", "sparse_segment_mean",
     "sparse_segment_sqrt_n", "sparse_segment_sum_with_num_segments",
