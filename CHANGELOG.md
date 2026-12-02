@@ -56,7 +56,9 @@
   `tf.image.non_max_suppression_padded`,
   `tf.image.sample_distorted_bounding_box`,
   `tf.image.combined_non_max_suppression`, `tf.stateless_uniform`,
-  `tf.stateless_normal`, `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`,
+  `tf.stateless_normal`, `tf.stateless_random_uniform_full_int`,
+  `tf.stateless_random_gamma`, `tf.stateless_random_poisson`,
+  `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`,
   `tf.segment_max`, `tf.segment_prod`, `tf.unsorted_segment_sum`,
   `tf.unsorted_segment_min`, `tf.unsorted_segment_max`,
   `tf.unsorted_segment_prod`, `tf.unsorted_segment_join`,
@@ -143,7 +145,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 408 dependency-free tests.
+- 411 dependency-free tests.
 
 ## 2.8.0
 
