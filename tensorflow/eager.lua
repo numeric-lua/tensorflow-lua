@@ -528,6 +528,23 @@ function Context:stateless_normal(shape, seed, dtype, mean, stddev)
   return output
 end
 
+function Context:stateless_random_uniform_full_int(shape, seed, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("eager stateless_random_uniform_full_int expects a shape table", 2)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("eager stateless_random_uniform_full_int seed needs two integers", 2)
+  end
+  local value_dtype = dtype or "uint32"
+  if value_dtype ~= "uint32" and value_dtype ~= "uint64" and
+      value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("eager stateless_random_uniform_full_int dtype is unsupported", 2)
+  end
+  return self:execute("StatelessRandomUniformFullInt", {
+    self:constant(shape, "int32"), self:constant(seed, "int32"),
+  }, { attrs = { dtype = value_dtype, T = "int32", Tseed = "int32" } })[1]
+end
+
 local function random_distribution(context, op_type, shape, parameter, dtype,
     seed)
   if type(shape) ~= "table" or #shape == 0 then

@@ -615,6 +615,10 @@ test("executes eager stateless random sampling", function()
   assert_eq(table.concat(normal:shape(), ","), "2,2")
   assert_eq(normal:dtype(), "float32")
   assert_true(type(normal:totable()[1][1]) == "number")
+  local full_int = context:stateless_random_uniform_full_int({ 2, 2 },
+    { 5, 6 })
+  assert_eq(full_int:dtype(), "uint32")
+  assert_eq(table.concat(full_int:shape(), ","), "2,2")
   assert_error(function() context:stateless_uniform({ 2 }, { 1 }) end,
     "two integers")
   context:close()
