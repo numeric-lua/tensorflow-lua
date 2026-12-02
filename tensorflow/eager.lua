@@ -1929,6 +1929,35 @@ function Context:matrix_power(a, power)
   return result
 end
 
+function Context:matrix_exponential(a, options)
+  options = options or {}
+  local terms = options.terms or 10
+  local squarings = options.squarings or 4
+  for label, value in pairs({ terms = terms, squarings = squarings }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("eager matrix_exponential " .. label ..
+        " must be a positive integer", 2)
+    end
+  end
+  local shape = a:shape()
+  if #shape ~= 2 or shape[1] ~= shape[2] then
+    error("eager matrix_exponential expects a square matrix", 2)
+  end
+  if a:dtype() ~= "float32" and a:dtype() ~= "float64" then
+    error("eager matrix_exponential expects float32 or float64 input", 2)
+  end
+  local scaled = self:div(a, self:constant(2 ^ squarings, a:dtype()))
+  local result = self:eye(shape[1], a:dtype())
+  local term = self:eye(shape[1], a:dtype())
+  for k = 1, terms do
+    term = self:div(self:matmul(term, scaled),
+      self:constant(k, a:dtype()))
+    result = self:add(result, term)
+  end
+  for _ = 1, squarings do result = self:matmul(result, result) end
+  return result
+end
+
 function Context:matrix_rank(a, tol)
   tol = tol or 1e-6
   if type(tol) ~= "number" or tol < 0 then
