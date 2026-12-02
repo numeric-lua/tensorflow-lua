@@ -184,6 +184,44 @@ function Ops.resize_area(graph, images, size, name, dtype, options)
   return resize_images(graph, "ResizeArea", images, size, name, dtype, options)
 end
 
+function Ops.image_transform(graph, images, transforms, output_shape, name,
+    dtype, options)
+  options = options or {}
+  name = name or "image_transform"
+  local value_dtype = input_dtype(images, dtype)
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("image_transform expects a 4-D image tensor", 3)
+  end
+  if type(output_shape) ~= "table" or #output_shape ~= 2 then
+    error("image_transform output_shape must contain height and width", 3)
+  end
+  local interpolation = options.interpolation or "BILINEAR"
+  if interpolation ~= "BILINEAR" and interpolation ~= "NEAREST" then
+    error("image_transform interpolation must be BILINEAR or NEAREST", 3)
+  end
+  local fill_mode = options.fill_mode or "CONSTANT"
+  if fill_mode ~= "CONSTANT" and fill_mode ~= "REFLECT" and
+      fill_mode ~= "WRAP" then
+    error("image_transform fill_mode is unsupported", 3)
+  end
+  local shape_op = constant(graph, output_shape, name .. "/output_shape",
+    "int32")
+  local fill_op = constant(graph, options.fill_value or 0,
+    name .. "/fill_value", value_dtype)
+  local desc = graph:new_operation("ImageProjectiveTransformV3", name)
+  desc:add_input(images)
+  desc:add_input(transforms)
+  desc:add_input(shape_op)
+  desc:add_input(fill_op)
+  desc:set_type("T", value_dtype)
+  desc:set_string("interpolation", interpolation)
+  desc:set_string("fill_mode", fill_mode)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.scale_and_translate(graph, images, size, scale, translation, name,
     dtype, options)
   options = options or {}

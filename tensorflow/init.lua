@@ -199,6 +199,7 @@ tf.image = {
   resize_nearest_neighbor = Ops.resize_nearest_neighbor,
   resize_bicubic = Ops.resize_bicubic,
   resize_area = Ops.resize_area,
+  image_transform = Ops.image_transform,
   scale_and_translate = Ops.scale_and_translate,
   crop_and_resize = Ops.crop_and_resize,
   encode_png = Ops.encode_png,

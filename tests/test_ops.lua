@@ -2133,6 +2133,21 @@ test("computes matrix exponentials", function()
   session:close()
 end)
 
+test("applies projective image transforms", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { { 7 } } } }, "transform_x",
+    "float32")
+  local transforms = tf.constant(graph, { { 1, 0, 0, 0, 1, 0, 0, 0 } },
+    "transform_m", "float32")
+  local result = tf.image.image_transform(graph, image, transforms, { 1, 1 },
+    "transform")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(table.concat(output:shape(), ","), "1,1,1,1")
+  assert_eq(output:totable()[1][1][1][1], 7)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
