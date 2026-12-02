@@ -440,6 +440,12 @@ ratios. Options: `learning_rate`/`lr` (default `0.001`), `beta1` (0.9),
 `targets, gradients, state`; initialize each variable and every
 `state.initializers` entry before training.
 
+### `tf.train.lookahead(graph, fast, slow, alpha[, name])`
+
+Interpolates matching fast and slow variable lists: both receive
+`slow + alpha * (fast - slow)`. `alpha` must be in `[0, 1]`. Returns
+`targets, state`.
+
 ### `tf.train.adamw(graph, loss, variables[, opts])`
 
 Adam with decoupled weight decay; defaults `weight_decay = 0.01`. Accepts the
@@ -1084,9 +1090,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `matrix_transpose`, `matrix_rank`,
 `matrix_determinant`, `log_matrix_determinant`,
 `logdet`, `slogdet`, `trace`, `matrix_solve`,
-`matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`,
+`matrix_solve_ls`, `cholesky`, `cholesky_solve`, `matrix_triangular_solve`,
 `tridiagonal_matmul`, `tridiagonal_solve`,
-`qr`, `lu`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
+`qr`, `lu`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`, `pinv`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
 `segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
 `sparse_segment_sqrt_n`, `sparse_segment_sum_with_num_segments`,
@@ -1127,7 +1133,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`,
 `bytes_split`,
-`unicode_decode`, `unicode_encode`, `unicode_transcode`, `cross`,
+`unicode_decode`, `unicode_split`, `unicode_encode`, `unicode_transcode`,
+`cross`,
 `einsum`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `log1p`, `expm1`,
 `lgamma`, `digamma`, `erfinv`, `ndtri`, `rint`, `angle`, `bessel_i0`,
 `bessel_i1`, `bessel_j0`,
@@ -1244,6 +1251,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_solve(graph, matrix, rhs[, name[, dtype[, adjoint]]])` | MatrixSolve |
 | `tf.matrix_solve_ls(graph, matrix, rhs[, l2_regularizer[, name[, dtype[, fast]]]])` | MatrixSolveLs |
 | `tf.cholesky(graph, x[, name[, dtype]])` | Cholesky |
+| `tf.cholesky_solve(graph, cholesky, rhs[, name[, dtype]])` | two triangular solves |
 | `tf.matrix_triangular_solve(graph, matrix, rhs[, lower[, adjoint[, name[, dtype]]]])` | MatrixTriangularSolve |
 | `tf.tridiagonal_matmul(graph, superdiag, diag, subdiag, rhs[, name[, dtype]])` | TridiagonalMatMul |
 | `tf.tridiagonal_solve(graph, diagonals, rhs[, name[, dtype[, opts]]])` | TridiagonalSolve |
@@ -1253,6 +1261,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.eig(graph, x[, name[, dtype[, out_dtype]]])` | Eig (values, vectors) |
 | `tf.eigvals(graph, x[, name[, dtype[, out_dtype]]])` | eigenvalues only |
 | `tf.svd(graph, x[, compute_uv[, full_matrices[, name[, dtype]]]])` | Svd (s, u, v) |
+| `tf.pinv(graph, x[, name[, dtype[, tol]]])` | SVD-based pseudoinverse |
 | `tf.bincount(graph, values, size[, weights[, name[, dtype]]])` | Bincount |
 | `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`, `tf.segment_max`, `tf.segment_prod` | sorted segment reductions |
 | `tf.sparse_segment_sum`, `tf.sparse_segment_mean`, `tf.sparse_segment_sqrt_n` | sparse segment reductions |
@@ -1279,6 +1288,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_split(graph, x, separator[, skip_empty[, name]])` | StringSplit (indices, values, shape) |
 | `tf.bytes_split(graph, x[, name])` | split strings into bytes |
 | `tf.unicode_decode(graph, x[, name[, dtype[, opts]]])` | UnicodeDecode (row_splits, values) |
+| `tf.unicode_split(graph, x[, name[, opts]])` | per-character strings and row splits |
 | `tf.unicode_encode(graph, values, splits[, name[, opts]])` | UnicodeEncode |
 | `tf.unicode_transcode(graph, x[, name[, opts]])` | UnicodeTranscode |
 | `tf.cross(graph, a, b[, name[, dtype]])` | Cross |

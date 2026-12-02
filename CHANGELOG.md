@@ -13,15 +13,17 @@
 - add graph `tf.norm`, `tf.matrix_diag`, `tf.matrix_diag_part`,
   `tf.matrix_band_part`, `tf.matrix_set_diag`, `tf.matrix_inverse`,
   `tf.matrix_determinant`, `tf.matrix_solve`, `tf.matrix_solve_ls`,
-  `tf.cholesky`, `tf.matrix_triangular_solve`, `tf.qr`, `tf.self_adjoint_eig`,
-  `tf.svd`, `tf.bincount`, `tf.broadcast_to`, `tf.roll`, `tf.zeros`, `tf.ones`,
+  `tf.cholesky`, `tf.cholesky_solve`, `tf.matrix_triangular_solve`, `tf.qr`,
+  `tf.self_adjoint_eig`, `tf.svd`, `tf.pinv`, `tf.bincount`, `tf.broadcast_to`,
+  `tf.roll`, `tf.zeros`, `tf.ones`,
   `tf.random_uniform`, `tf.random_normal`, `tf.random_shuffle`, `tf.cumsum`,
   `tf.cumprod`, `tf.real`, `tf.imag`, `tf.fft`, `tf.ifft`,
   `tf.l2_normalize`, `tf.string_length`, `tf.substr`, `tf.string_to_number`,
   `tf.string_lower`, `tf.string_upper`, `tf.regex_replace`, `tf.string_join`,
   `tf.as_string`, `tf.string_strip`, `tf.string_to_hash_bucket_fast`,
   `tf.string_to_hash_bucket_strong`, `tf.string_format`, `tf.string_split`,
-  `tf.unicode_decode`, `tf.unicode_encode`, `tf.unicode_transcode`,
+  `tf.unicode_decode`, `tf.unicode_split`, `tf.unicode_encode`,
+  `tf.unicode_transcode`,
   `tf.reduce_join`, `tf.ngrams`, `tf.bytes_split`, `tf.lu`,
   `tf.regex_full_match`, `tf.cross`,
   `tf.einsum`, `tf.sinh`, `tf.cosh`,
@@ -102,6 +104,7 @@
 - add `tf.train.lion` with sign-based momentum updates;
 - add `tf.train.yogi` with adaptive variance updates;
 - add `tf.train.lamb` with layerwise trust-ratio updates;
+- add `tf.train.lookahead` for interpolating fast and slow variables;
 - add `tf.train.exponential_moving_average` with synced shadow variables and
   update targets;
 - add `tf.train.gradient_accumulation` for accumulator, reset, and averaged
@@ -145,7 +148,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 411 dependency-free tests.
+- 415 dependency-free tests.
 
 ## 2.8.0
 
