@@ -2192,6 +2192,23 @@ function Context:svd(a, compute_uv, full_matrices)
       full_matrices = full_matrices == true }, num_outputs = count })
 end
 
+function Context:pinv(a, tol)
+  tol = tol or 1e-6
+  if type(tol) ~= "number" or tol < 0 then
+    error("eager pinv tol must be a non-negative number", 2)
+  end
+  if #a:shape() ~= 2 then
+    error("eager pinv expects a 2-D matrix", 2)
+  end
+  local svd = self:svd(a, true, false)
+  local s, u, v = svd[1], svd[2], svd[3]
+  local reciprocal = self:divide_no_nan(self:ones_like(s), s)
+  local condition = self:greater(s, self:constant(tol, a:dtype()))
+  local s_inv = self:where(condition, reciprocal, self:zeros_like(s))
+  local diagonal = self:matrix_diag(s_inv)
+  return self:matmul(self:matmul(v, diagonal), self:matrix_transpose(u))
+end
+
 function Context:stop_gradient(a)
   return unary(self, "StopGradient", a)
 end
