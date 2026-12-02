@@ -358,6 +358,11 @@ test("executes eager cholesky, triangular solve, QR, and bincount", function()
   assert_true(math.abs(cholesky:totable()[1][1] - 2) < 1e-5)
   assert_true(math.abs(cholesky:totable()[2][1] - 1) < 1e-5)
   assert_true(math.abs(cholesky:totable()[2][2] - math.sqrt(2)) < 1e-5)
+  local chol_solve = context:cholesky_solve(
+    context:constant({ { 2, 0 }, { 0, 3 } }),
+    context:constant({ { 2 }, { 3 } })):totable()
+  assert_true(math.abs(chol_solve[1][1] - 0.5) < 1e-5)
+  assert_true(math.abs(chol_solve[2][1] - 1 / 3) < 1e-5)
   local triangular = context:matrix_triangular_solve(
     context:constant({ { 2, 0 }, { 1, 2 } }),
     context:constant({ { 2 }, { 3 } }), true, false)

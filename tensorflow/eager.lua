@@ -2129,6 +2129,11 @@ function Context:cholesky(a)
   return unary(self, "Cholesky", a)
 end
 
+function Context:cholesky_solve(cholesky, rhs)
+  local y = self:matrix_triangular_solve(cholesky, rhs, true, false)
+  return self:matrix_triangular_solve(cholesky, y, true, true)
+end
+
 function Context:matrix_triangular_solve(matrix, rhs, lower, adjoint)
   return self:execute("MatrixTriangularSolve", { matrix, rhs },
     { attrs = { T = matrix:dtype(), lower = lower ~= false,

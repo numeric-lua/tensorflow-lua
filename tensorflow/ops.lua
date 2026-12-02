@@ -1399,6 +1399,14 @@ function Ops.cholesky(graph, input, name, dtype)
   return typed_unary(graph, "Cholesky", input, name, dtype)
 end
 
+function Ops.cholesky_solve(graph, cholesky, rhs, name, dtype)
+  name = name or "cholesky_solve"
+  local y = Ops.matrix_triangular_solve(graph, cholesky, rhs, true, false,
+    name .. "/forward", dtype)
+  return Ops.matrix_triangular_solve(graph, cholesky, y, true, true, name,
+    dtype)
+end
+
 function Ops.tridiagonal_matmul(graph, superdiag, diag, subdiag, rhs, name,
     dtype)
   name = name or "tridiagonal_matmul"
