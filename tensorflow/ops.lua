@@ -2129,6 +2129,32 @@ function Ops.stateless_normal(graph, shape, seed, name, dtype, mean, stddev)
     dtype, mean, stddev)
 end
 
+function Ops.stateless_random_uniform_full_int(graph, shape, seed, name, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("stateless_random_uniform_full_int expects a non-empty shape", 3)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("stateless_random_uniform_full_int seed must contain two integers", 3)
+  end
+  local value_dtype = dtype_name(dtype or "uint32")
+  if value_dtype ~= "uint32" and value_dtype ~= "uint64" and
+      value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("stateless_random_uniform_full_int dtype is unsupported", 3)
+  end
+  name = name or "stateless_random_uniform_full_int"
+  local shape_op = constant(graph, shape, name .. "/shape", "int32")
+  local seed_op = constant(graph, seed, name .. "/seed", "int32")
+  local desc = graph:new_operation("StatelessRandomUniformFullInt", name)
+  desc:add_input(shape_op)
+  desc:add_input(seed_op)
+  desc:set_type("dtype", value_dtype)
+  desc:set_type("T", "int32")
+  desc:set_type("Tseed", "int32")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 local function cumulative(graph, op_type, input, axis, name, dtype, exclusive,
     reverse)
   axis = axis or 0

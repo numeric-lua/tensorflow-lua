@@ -393,6 +393,8 @@ tf.random_poisson = Ops.random_poisson
 tf.random_gamma = Ops.random_gamma
 tf.stateless_uniform = Ops.stateless_uniform
 tf.stateless_normal = Ops.stateless_normal
+tf.stateless_random_uniform_full_int =
+  Ops.stateless_random_uniform_full_int
 tf.cumsum = Ops.cumsum
 tf.cumprod = Ops.cumprod
 tf.cumulative_logsumexp = Ops.cumulative_logsumexp

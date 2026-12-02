@@ -2184,6 +2184,21 @@ test("rotates images through projective transforms", function()
   session:close()
 end)
 
+test("generates stateless full-range integers", function()
+  local graph = tf.Graph.new()
+  local first = tf.stateless_random_uniform_full_int(graph, { 2, 2 },
+    { 1, 2 }, "full_int_a")
+  local second = tf.stateless_random_uniform_full_int(graph, { 2, 2 },
+    { 1, 2 }, "full_int_b")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { first, second })
+  assert_eq(result[1]:dtype(), "uint32")
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2")
+  local a, b = result[1]:totable(), result[2]:totable()
+  assert_eq(a[1][1], b[1][1])
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
