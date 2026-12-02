@@ -607,6 +607,26 @@ Binary hinge loss for `-1`/`1` targets, with `opts.margin` (default `1`).
 Multi-class categorical hinge loss. Pass `per_example = true` to return the
 per-example vector instead of the mean.
 
+### `tf.losses.log_loss(graph, predictions, targets[, opts])`
+
+Binary log loss with `opts.epsilon` clipping (default `1e-7`).
+
+### `tf.losses.poisson(graph, predictions, targets[, opts])`
+
+Poisson loss `prediction - target * log(prediction)` with epsilon clipping.
+
+### `tf.losses.kullback_leibler_divergence(graph, predictions, targets[, opts])`
+
+KL divergence using zero-safe `xlogy` over clipped predictions.
+
+### `tf.losses.squared_hinge(graph, predictions, targets[, opts])`
+
+Squared hinge loss with configurable `opts.margin` (default `1`).
+
+### `tf.losses.cosine_distance(graph, predictions, targets[, opts])`
+
+Mean cosine distance `1 - dot(a,b) / (||a|| ||b||)` over the last axis.
+
 ### `tf.losses.softmax_cross_entropy` class weights
 
 `softmax_cross_entropy` accepts `opts.class_weights`, a zero-based table of
