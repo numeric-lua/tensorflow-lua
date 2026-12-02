@@ -202,6 +202,7 @@ tf.image = {
   image_transform = Ops.image_transform,
   image_translate = Ops.image_translate,
   image_scale = Ops.image_scale,
+  image_rotate = Ops.image_rotate,
   scale_and_translate = Ops.scale_and_translate,
   crop_and_resize = Ops.crop_and_resize,
   encode_png = Ops.encode_png,

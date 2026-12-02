@@ -2172,6 +2172,18 @@ test("scales images through projective transforms", function()
   session:close()
 end)
 
+test("rotates images through projective transforms", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { { 7 } } } }, "rotate_img",
+    "float32")
+  local result = tf.image.image_rotate(graph, image, 0, { 1, 1 },
+    "rotate_img_op")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(output:totable()[1][1][1][1], 7)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

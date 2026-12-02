@@ -138,7 +138,7 @@ test("exposes the public API surface", function()
     "resize_with_crop_or_pad", "resize_with_pad", "rot90",
     "rgb_to_grayscale", "grayscale_to_rgb", "pow", "check_numerics",
     "resize_nearest_neighbor", "resize_bicubic", "resize_area",
-    "image_transform", "image_translate", "image_scale",
+    "image_transform", "image_translate", "image_scale", "image_rotate",
     "scale_and_translate", "crop_and_resize", "encode_png", "decode_png",
     "encode_jpeg", "decode_jpeg", "decode_image", "central_crop",
     "pad_to_bounding_box",

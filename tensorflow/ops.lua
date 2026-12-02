@@ -264,6 +264,33 @@ function Ops.image_scale(graph, images, sx, sy, output_shape, name, dtype,
     value_dtype, options)
 end
 
+function Ops.image_rotate(graph, images, angle, output_shape, name, dtype,
+    options)
+  if type(angle) ~= "number" then
+    error("image_rotate angle must be a number", 3)
+  end
+  name = name or "image_rotate"
+  local value_dtype = input_dtype(images, dtype)
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("image_rotate expects a 4-D image tensor", 3)
+  end
+  local height, width = shape[2], shape[3]
+  local cx, cy = (width - 1) / 2, (height - 1) / 2
+  local cos, sin = math.cos(angle), math.sin(angle)
+  local transforms = constant(graph, { {
+    cos, sin, cx - cos * cx - sin * cy,
+    -sin, cos, cy + sin * cx - cos * cy,
+    0, 0,
+  } }, name .. "/matrix", "float32")
+  if shape[1] > 1 then
+    transforms = Ops.tile(graph, transforms, { shape[1], 1 },
+      name .. "/tiled", "float32")
+  end
+  return Ops.image_transform(graph, images, transforms, output_shape, name,
+    value_dtype, options)
+end
+
 function Ops.scale_and_translate(graph, images, size, scale, translation, name,
     dtype, options)
   options = options or {}

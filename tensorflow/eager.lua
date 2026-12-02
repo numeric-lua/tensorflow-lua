@@ -1482,6 +1482,26 @@ function Context:image_scale(a, sx, sy, output_shape, options)
   return self:image_transform(a, transforms, output_shape, options)
 end
 
+function Context:image_rotate(a, angle, output_shape, options)
+  if type(angle) ~= "number" then
+    error("eager image_rotate angle must be a number", 2)
+  end
+  local shape = a:shape()
+  if #shape ~= 4 then
+    error("eager image_rotate expects a 4-D image tensor", 2)
+  end
+  local height, width = shape[2], shape[3]
+  local cx, cy = (width - 1) / 2, (height - 1) / 2
+  local cos, sin = math.cos(angle), math.sin(angle)
+  local transforms = self:constant({ {
+    cos, sin, cx - cos * cx - sin * cy,
+    -sin, cos, cy + sin * cx - cos * cy,
+    0, 0,
+  } })
+  if shape[1] > 1 then transforms = self:tile(transforms, { shape[1], 1 }) end
+  return self:image_transform(a, transforms, output_shape, options)
+end
+
 function Context:image_translate(a, dx, dy, output_shape, options)
   if type(dx) ~= "number" or type(dy) ~= "number" then
     error("eager image_translate dx and dy must be numbers", 2)
