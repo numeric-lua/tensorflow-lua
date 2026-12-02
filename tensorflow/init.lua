@@ -110,6 +110,9 @@ tf.train = {
   lamb = function(graph, loss, variables, options)
     return Train.lamb(graph, loss, variables, options)
   end,
+  lookahead = function(graph, fast, slow, alpha, name)
+    return Train.lookahead(graph, fast, slow, alpha, name)
+  end,
   adamax = function(graph, loss, variables, options)
     return Train.adamax(graph, loss, variables, options)
   end,

@@ -1893,6 +1893,39 @@ local optimizer_functions = {
   end,
 }
 
+function Train.lookahead(graph, fast_variables, slow_variables, alpha, name)
+  if type(fast_variables) ~= "table" or type(slow_variables) ~= "table" or
+      #fast_variables == 0 or #fast_variables ~= #slow_variables then
+    error("lookahead needs matching non-empty fast and slow variables", 3)
+  end
+  if type(alpha) ~= "number" or alpha < 0 or alpha > 1 then
+    error("lookahead alpha must be between 0 and 1", 3)
+  end
+  name = name or "lookahead"
+  local dtype = fast_variables[1].dtype or "float32"
+  local alpha_op = Train.constant(graph, alpha, name .. "/alpha", dtype)
+  local one_minus = Train.constant(graph, 1 - alpha,
+    name .. "/one_minus_alpha", dtype)
+  local targets = {}
+  for i, fast in ipairs(fast_variables) do
+    local slow = slow_variables[i]
+    if slow == nil then error("lookahead slow variables are missing", 3) end
+    local fast_read = fast.read or fast
+    local slow_read = slow.read or slow
+    local blended = add(graph, multiply(graph, slow_read, one_minus,
+      name .. "/slow_scaled_" .. i, dtype), multiply(graph, fast_read,
+      alpha_op, name .. "/fast_scaled_" .. i, dtype),
+      name .. "/blended_" .. i, dtype)
+    local slow_assign = assign(graph, slow, blended,
+      name .. "/slow_assign_" .. i)
+    local fast_assign = assign(graph, fast, blended,
+      name .. "/fast_assign_" .. i)
+    targets[#targets + 1] = slow_assign
+    targets[#targets + 1] = fast_assign
+  end
+  return targets, { fast = fast_variables, slow = slow_variables }
+end
+
 function Train.optimizer(kind, graph, loss, variables, options)
   if type(kind) ~= "string" or kind == "" then
     error("optimizer kind must be a non-empty string", 3)
