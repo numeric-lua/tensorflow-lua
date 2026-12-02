@@ -1447,6 +1447,28 @@ function Context:resize_area(a, size, options)
     { attrs = { T = a:dtype(), align_corners = options.align_corners == true } })[1]
 end
 
+function Context:image_transform(a, transforms, output_shape, options)
+  options = options or {}
+  if type(output_shape) ~= "table" or #output_shape ~= 2 then
+    error("eager image_transform output_shape must contain height and width",
+      2)
+  end
+  local interpolation = options.interpolation or "BILINEAR"
+  if interpolation ~= "BILINEAR" and interpolation ~= "NEAREST" then
+    error("eager image_transform interpolation must be BILINEAR or NEAREST", 2)
+  end
+  local fill_mode = options.fill_mode or "CONSTANT"
+  if fill_mode ~= "CONSTANT" and fill_mode ~= "REFLECT" and
+      fill_mode ~= "WRAP" then
+    error("eager image_transform fill_mode is unsupported", 2)
+  end
+  return self:execute("ImageProjectiveTransformV3", {
+    a, transforms, self:constant(output_shape, "int32"),
+    self:constant(options.fill_value or 0, a:dtype()),
+  }, { attrs = { T = a:dtype(), interpolation = { string = interpolation },
+    fill_mode = { string = fill_mode } } })[1]
+end
+
 function Context:scale_and_translate(a, size, scale, translation, options)
   options = options or {}
   for label, values in pairs({ scale = scale, translation = translation }) do

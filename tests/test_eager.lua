@@ -579,6 +579,9 @@ test("executes eager image resizing", function()
   local scaled = context:scale_and_translate(images, { 4, 4 }, { 1, 1 },
     { 0, 0 })
   assert_eq(table.concat(scaled:shape(), ","), "1,4,4,1")
+  local transformed = context:image_transform(images,
+    context:constant({ { 1, 0, 0, 0, 1, 0, 0, 0 } }), { 2, 2 })
+  assert_eq(table.concat(transformed:shape(), ","), "1,2,2,1")
   local png = context:encode_png(context:constant({ { { 1, 2, 3 } } },
     "uint8"))
   assert_eq(context:decode_png(png):shape()[3], 3)
