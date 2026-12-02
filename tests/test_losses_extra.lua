@@ -165,14 +165,14 @@ test("computes pairwise, logcosh, focal, contrastive, and sparse hinge", functio
   local embeddings = tf.placeholder(graph3, "float32", { 2, 2 }, "emb")
   local pair_target = tf.placeholder(graph3, "float32", { 2, 2 },
     "pair_target")
-  local labels = tf.placeholder(graph3, "float32", { 2 }, "same")
+  local same_labels = tf.placeholder(graph3, "float32", { 2 }, "same")
   local contrastive = tf.losses.contrastive_loss(graph3, embeddings,
-    pair_target, labels, { margin = 1 })
+    pair_target, same_labels, { margin = 1 })
   local session3 = tf.Session.new(graph3)
   local contrastive_value = session3:run({
     [embeddings] = { { 1, 0 }, { 2, 0 } },
     [pair_target] = { { 0, 0 }, { 2, 0 } },
-    [labels] = { 1, 0 },
+    [same_labels] = { 1, 0 },
   }, { contrastive })[1]:totable()
   assert_true(math.abs(contrastive_value - 1) < 1e-5)
   session3:close()
