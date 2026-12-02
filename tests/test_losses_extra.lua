@@ -99,3 +99,37 @@ test("computes binary ROC AUC including ties", function()
   assert_true(math.abs(reversed) < 1e-6)
   session:close()
 end)
+
+test("computes probability, Poisson, KL, hinge, and cosine losses", function()
+  local graph = tf.Graph.new()
+  local probabilities = tf.placeholder(graph, "float32", { 2 },
+    "probabilities")
+  local labels = tf.placeholder(graph, "float32", { 2 }, "labels")
+  local log_loss = tf.losses.log_loss(graph, probabilities, labels)
+  local kld = tf.losses.kullback_leibler_divergence(graph, probabilities,
+    labels)
+  local poisson = tf.losses.poisson(graph, probabilities, labels)
+  local hinge = tf.losses.squared_hinge(graph, probabilities, labels)
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [probabilities] = { 0.5, 0.5 }, [labels] = { 1, 0 },
+  }, { log_loss, kld, poisson, hinge })
+  assert_true(math.abs(values[1]:totable() - math.log(2)) < 1e-5)
+  assert_true(math.abs(values[2]:totable() - math.log(2) / 2) < 1e-5)
+  assert_true(math.abs(values[3]:totable() -
+    ((0.5 - math.log(0.5)) + 0.5) / 2) < 1e-5)
+  assert_true(math.abs(values[4]:totable() - 0.625) < 1e-5)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local predictions = tf.placeholder(graph2, "float32", { 2, 2 }, "pred")
+  local targets = tf.placeholder(graph2, "float32", { 2, 2 }, "target")
+  local cosine = tf.losses.cosine_distance(graph2, predictions, targets)
+  local session2 = tf.Session.new(graph2)
+  local loss = session2:run({
+    [predictions] = { { 1, 0 }, { 0, 2 } },
+    [targets] = { { 1, 0 }, { 0, 1 } },
+  }, { cosine })[1]:totable()
+  assert_true(math.abs(loss) < 1e-6)
+  session2:close()
+end)
