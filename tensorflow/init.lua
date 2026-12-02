@@ -459,6 +459,7 @@ tf.string_format = Ops.string_format
 tf.string_split = Ops.string_split
 tf.bytes_split = Ops.bytes_split
 tf.unicode_decode = Ops.unicode_decode
+tf.unicode_split = Ops.unicode_split
 tf.unicode_encode = Ops.unicode_encode
 tf.unicode_transcode = Ops.unicode_transcode
 tf.as_string = Ops.as_string

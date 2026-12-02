@@ -2251,6 +2251,18 @@ test("solves with Cholesky factors", function()
   session:close()
 end)
 
+test("splits strings into Unicode characters", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { "ab", "c" }, "unicode_split_x",
+    "string")
+  local outputs = tf.unicode_split(graph, input, "unicode_split")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { outputs[1], outputs[2] })
+  assert_eq(table.concat(result[1]:totable(), ","), "a,b,c")
+  assert_eq(table.concat(result[2]:totable(), ","), "0,2,3")
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

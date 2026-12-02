@@ -4056,6 +4056,32 @@ function Ops.unicode_decode(graph, input, name, dtype, options)
   }
 end
 
+function Ops.unicode_split(graph, input, name, options)
+  name = name or "unicode_split"
+  local decoded = Ops.unicode_decode(graph, input, name .. "/decode", nil,
+    options)
+  local row_splits, values = decoded[1], decoded[2]
+  local one = constant(graph, 1, name .. "/one", "int32")
+  local shape_vec = Ops.shape(graph, row_splits, name .. "/shape", "int32")
+  local length = Ops.squeeze(graph, Ops.slice(graph, shape_vec, { 0 }, { 1 },
+    name .. "/length_slice", "int32"), 0, name .. "/length", "int32")
+  local index = require("tensorflow").sub(graph, length, one,
+    name .. "/index", "int32")
+  local tail = Ops.gather(graph, row_splits, index, 0, name .. "/tail",
+    "int32", "int32")
+  local limit = require("tensorflow").add(graph, tail, one,
+    name .. "/limit", "int32")
+  local desc = graph:new_operation("Range", name .. "/splits")
+  desc:add_input(constant(graph, 0, name .. "/start", "int32"))
+  desc:add_input(limit)
+  desc:add_input(one)
+  desc:set_type("Tidx", "int32")
+  local splits = desc:finish()
+  splits.dtype = "int32"
+  local characters = Ops.unicode_encode(graph, values, splits, name, options)
+  return { characters, row_splits }
+end
+
 function Ops.unicode_encode(graph, input_values, input_splits, name, options)
   options = options or {}
   name = name or "unicode_encode"

@@ -3173,6 +3173,15 @@ function Context:unicode_decode(a, dtype, options)
       Tsplits = "int32" }, num_outputs = 2 })
 end
 
+function Context:unicode_split(a, options)
+  local decoded = self:unicode_decode(a, nil, options)
+  local row_splits, values = decoded[1], decoded[2]
+  local count = values:shape()[1]
+  local splits = self:range(0, count + 1, 1, "int32")
+  local characters = self:unicode_encode(values, splits, options)
+  return { characters, row_splits }
+end
+
 function Context:unicode_encode(values, splits, options)
   options = options or {}
   if values:dtype() ~= "int32" and values:dtype() ~= "int64" then
