@@ -4207,9 +4207,6 @@ function Ops.linear_to_mel_weight_matrix(graph, num_mel_bins,
   local function hz_to_mel(hz)
     return 2595 * math.log(1 + hz / 700) / math.log(10)
   end
-  local function mel_to_hz(mel)
-    return 700 * (10 ^ (mel / 2595) - 1)
-  end
   local band_points = {}
   local lower_mel = hz_to_mel(lower_edge_hertz)
   local upper_mel = hz_to_mel(upper_edge_hertz)
