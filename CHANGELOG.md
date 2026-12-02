@@ -64,7 +64,7 @@
   `tf.sparse_segment_sqrt_n_with_num_segments`,
   `tf.log_matrix_determinant`, `tf.logdet`,
   `tf.trace`, `tf.eig`, `tf.encode_base64`, `tf.decode_base64`,
-  `tf.tridiagonal_solve`, `tf.signal.hann_window`,
+  `tf.tridiagonal_matmul`, `tf.tridiagonal_solve`, `tf.signal.hann_window`,
   `tf.signal.hamming_window`, `tf.signal.kaiser_window`,
   `tf.signal.bartlett_window`, `tf.signal.blackman_window`,
   `tf.signal.gaussian_window`, `tf.signal.bartlett_hann_window`,
@@ -76,7 +76,9 @@
   `tf.matrix_logarithm`, `tf.matrix_rank`, `tf.bessel_i0`, `tf.bessel_i1`,
   `tf.bessel_j0`, `tf.bessel_y0`, `tf.bessel_k0`, `tf.bessel_j1`,
   `tf.bessel_y1`, `tf.bessel_k1`, `tf.bessel_i0e`, `tf.bessel_i1e`,
-  `tf.bessel_k0e`, `tf.bessel_k1e`, `tf.matrix_power`, `tf.global_norm`,
+  `tf.bessel_k0e`, `tf.bessel_k1e`, `tf.matrix_power`,
+  `tf.matrix_exponential`, `tf.signal.linear_to_mel_weight_matrix`,
+  `tf.global_norm`,
   `tf.xlogy`, `tf.xdivy`, `tf.xlog1py`, `tf.cumulative_logsumexp`,
   `tf.matvec`, `tf.vecmat`, `tf.outer`, `tf.tensordot`,
   `tf.matrix_transpose`, `tf.next_after`, `tf.floor_mod`, and
@@ -139,7 +141,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 401 dependency-free tests.
+- 404 dependency-free tests.
 
 ## 2.8.0
 

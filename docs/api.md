@@ -1080,11 +1080,12 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `tensor_scatter_nd_max`, `unique`, `unique_with_counts`, `sequence_mask`,
 `diag`, `diag_part`, `matrix_diag`, `matrix_diag_part`, `matrix_band_part`,
 `matrix_set_diag`, `matrix_inverse`, `matrix_square_root`, `matrix_logarithm`,
-`matrix_power`, `matvec`, `vecmat`, `outer`, `tensordot`,
+`matrix_power`, `matrix_exponential`, `matvec`, `vecmat`, `outer`, `tensordot`,
 `matrix_transpose`, `matrix_rank`,
 `matrix_determinant`, `log_matrix_determinant`,
 `logdet`, `slogdet`, `trace`, `matrix_solve`,
-`matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`, `tridiagonal_solve`,
+`matrix_solve_ls`, `cholesky`, `matrix_triangular_solve`,
+`tridiagonal_matmul`, `tridiagonal_solve`,
 `qr`, `lu`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
 `segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
@@ -1098,6 +1099,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `cumulative_logsumexp`, `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`,
 `fft3d`, `ifft3d`, `rfft`, `irfft`, `rfft2d`, `irfft2d`, `fftshift`,
 `ifftshift`, `audio_spectrogram`, `mfccs_from_log_mel_spectrograms`,
+`linear_to_mel_weight_matrix`,
 `encode_wav`, `decode_wav`, `hann_window`, `hamming_window`,
 `kaiser_window`, `bartlett_window`, `blackman_window`, `gaussian_window`,
 `bartlett_hann_window`, `bohman_window`, `nuttall_window`, `flat_top_window`,
@@ -1224,6 +1226,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_square_root(graph, x[, name[, dtype]])` | MatrixSquareRoot |
 | `tf.matrix_logarithm(graph, x[, name[, dtype]])` | MatrixLogarithm (complex input) |
 | `tf.matrix_power(graph, x, power[, name[, dtype]])` | repeated MatMul |
+| `tf.matrix_exponential(graph, x[, name[, dtype[, opts]]])` | scaled Taylor series |
 | `tf.matvec(graph, matrix, vector[, name[, dtype]])` | matrix-vector product |
 | `tf.vecmat(graph, vector, matrix[, name[, dtype]])` | vector-matrix product |
 | `tf.outer(graph, a, b[, name[, dtype]])` | outer product |
@@ -1239,6 +1242,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_solve_ls(graph, matrix, rhs[, l2_regularizer[, name[, dtype[, fast]]]])` | MatrixSolveLs |
 | `tf.cholesky(graph, x[, name[, dtype]])` | Cholesky |
 | `tf.matrix_triangular_solve(graph, matrix, rhs[, lower[, adjoint[, name[, dtype]]]])` | MatrixTriangularSolve |
+| `tf.tridiagonal_matmul(graph, superdiag, diag, subdiag, rhs[, name[, dtype]])` | TridiagonalMatMul |
 | `tf.tridiagonal_solve(graph, diagonals, rhs[, name[, dtype[, opts]]])` | TridiagonalSolve |
 | `tf.qr(graph, x[, full_matrices[, name[, dtype]]])` | Qr (q, r) |
 | `tf.lu(graph, x[, name[, dtype[, index_dtype]]])` | Lu (lu, p) |
@@ -1312,6 +1316,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.signal.encode_wav(graph, audio, sample_rate[, name])` | EncodeWav |
 | `tf.signal.decode_wav(graph, contents[, name[, opts]])` | DecodeWav (audio, sample_rate) |
 | `tf.signal.mfccs_from_log_mel_spectrograms(graph, x, num_mfccs[, name])` | orthonormal DCT-II |
+| `tf.signal.linear_to_mel_weight_matrix(graph, mels, bins, rate, lo, hi[, name[, dtype]])` | triangular mel filterbank |
 | `tf.norm(graph, x, axes[, ord[, name[, dtype[, keep_dims]]]])` | composed L1/L2 norm |
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
 | `tf.global_norm(graph, {a, b, ...}[, name[, dtype]])` | composed global L2 norm |
