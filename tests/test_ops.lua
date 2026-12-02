@@ -2199,6 +2199,19 @@ test("generates stateless full-range integers", function()
   session:close()
 end)
 
+test("generates stateless gamma samples", function()
+  local graph = tf.Graph.new()
+  local alpha = tf.constant(graph, 2, "gamma_alpha", "float32")
+  local result = tf.stateless_random_gamma(graph, { 2, 2 }, { 1, 2 }, alpha,
+    "gamma_sample")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]
+  assert_eq(output:dtype(), "float32")
+  assert_eq(table.concat(output:shape(), ","), "2,2")
+  assert_true(output:totable()[1][1] >= 0)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)

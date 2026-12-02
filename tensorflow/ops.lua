@@ -2155,6 +2155,35 @@ function Ops.stateless_random_uniform_full_int(graph, shape, seed, name, dtype)
   return output
 end
 
+function Ops.stateless_random_gamma(graph, shape, seed, alpha, name, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("stateless_random_gamma expects a non-empty shape", 3)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("stateless_random_gamma seed must contain two integers", 3)
+  end
+  local alpha_dtype = input_dtype(alpha, nil)
+  if alpha_dtype ~= "float32" and alpha_dtype ~= "float64" then
+    error("stateless_random_gamma alpha must be float32 or float64", 3)
+  end
+  local value_dtype = dtype_name(dtype or alpha_dtype)
+  if value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("stateless_random_gamma dtype must be float32 or float64", 3)
+  end
+  name = name or "stateless_random_gamma"
+  local shape_op = constant(graph, shape, name .. "/shape", "int32")
+  local seed_op = constant(graph, seed, name .. "/seed", "int32")
+  local desc = graph:new_operation("StatelessRandomGammaV2", name)
+  desc:add_input(shape_op)
+  desc:add_input(seed_op)
+  desc:add_input(alpha)
+  desc:set_type("dtype", value_dtype)
+  desc:set_type("Tseed", "int32")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 local function cumulative(graph, op_type, input, axis, name, dtype, exclusive,
     reverse)
   axis = axis or 0
