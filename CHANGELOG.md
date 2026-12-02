@@ -13,6 +13,9 @@
 - add `tf.losses.log_loss`, `tf.losses.poisson`,
   `tf.losses.kullback_leibler_divergence`, `tf.losses.squared_hinge`, and
   `tf.losses.cosine_distance`;
+- add `tf.losses.mean_pairwise_squared_error`, `tf.losses.logcosh`,
+  `tf.losses.sigmoid_focal_cross_entropy`, `tf.losses.contrastive_loss`, and
+  `tf.losses.sparse_categorical_hinge`;
 - add graph `tf.norm`, `tf.matrix_diag`, `tf.matrix_diag_part`,
   `tf.matrix_band_part`, `tf.matrix_set_diag`, `tf.matrix_inverse`,
   `tf.matrix_determinant`, `tf.matrix_solve`, `tf.matrix_solve_ls`,
@@ -151,7 +154,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 416 dependency-free tests.
+- 417 dependency-free tests.
 
 ## 2.8.0
 

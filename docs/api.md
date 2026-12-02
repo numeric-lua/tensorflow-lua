@@ -627,6 +627,26 @@ Squared hinge loss with configurable `opts.margin` (default `1`).
 
 Mean cosine distance `1 - dot(a,b) / (||a|| ||b||)` over the last axis.
 
+### `tf.losses.mean_pairwise_squared_error(graph, predictions, targets[, opts])`
+
+Mean squared difference over all element pairs, excluding self-pairs.
+
+### `tf.losses.logcosh(graph, predictions, targets[, opts])`
+
+Stable `log(cosh(prediction - target))` computed with `abs` and `log1p`.
+
+### `tf.losses.sigmoid_focal_cross_entropy(graph, logits, labels[, opts])`
+
+Focal loss with `opts.alpha` (default `0.25`) and `opts.gamma` (default `2`).
+
+### `tf.losses.contrastive_loss(graph, predictions, targets, labels[, opts])`
+
+Contrastive loss with `opts.margin` (default `1`) for binary labels.
+
+### `tf.losses.sparse_categorical_hinge(graph, logits, labels[, opts])`
+
+Categorical hinge for integer labels, with configurable `opts.margin`.
+
 ### `tf.losses.softmax_cross_entropy` class weights
 
 `softmax_cross_entropy` accepts `opts.class_weights`, a zero-based table of
