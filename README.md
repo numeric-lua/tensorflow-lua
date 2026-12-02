@@ -7,7 +7,7 @@ in-process; it is not a Python wrapper and does not use a second tensor engine.
 
 ## Status
 
-`2.8.0`. Graph inference, construction, training, checkpoints, eager mode,
+`2.9.0`. Graph inference, construction, training, checkpoints, eager mode,
 trainable 2-D/3-D convolution/pooling/upsampling, attention/transformer layers,
 unrolled LSTM/GRU, tensor-backed datasets, portable deployment bundles, a
 checkpointable functional graph model, and a Sequential model. The
@@ -117,11 +117,11 @@ luarocks --lua-version=5.1 install tensorflow-lua
 
 # or install the release source rock directly
 luarocks --lua-version=5.1 install \
-  https://github.com/numeric-lua/tensorflow-lua/releases/download/v2.8.0/tensorflow-lua-2.8.0-1.src.rock
+  https://github.com/numeric-lua/tensorflow-lua/releases/download/v2.9.0/tensorflow-lua-2.9.0-1.src.rock
 
 # or build from a checkout
-luarocks --lua-version=5.1 make tensorflow-lua-2.8.0-1.rockspec
-./scripts/package.sh tensorflow-lua-2.8.0-1.rockspec
+luarocks --lua-version=5.1 make tensorflow-lua-2.9.0-1.rockspec
+./scripts/package.sh tensorflow-lua-2.9.0-1.rockspec
 ```
 
 Set `TENSORFLOW_ROOT` to the extracted libtensorflow directory or
@@ -296,7 +296,7 @@ See [docs/design.md](docs/design.md) for FFI ownership and architecture, and
 
 ## Releases
 
-[**v2.8.0**](https://github.com/numeric-lua/tensorflow-lua/releases/tag/v2.8.0)
+[**v2.9.0**](https://github.com/numeric-lua/tensorflow-lua/releases/tag/v2.9.0)
 ships the versioned rockspec and source rock. The `tensorflow-lua` package is
 also published on
 [LuaRocks](https://luarocks.org/modules/mateus-m-reis/tensorflow-lua). Release

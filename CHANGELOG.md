@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.9.0
+
 - decode scalar tensor attributes through `Graph:attribute` and include them in
   `Graph:attributes`;
 - add `Graph:node_def`/`Graph:op_def` for exporting operation NodeDef and OpDef
