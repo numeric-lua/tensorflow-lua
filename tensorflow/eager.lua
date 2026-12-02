@@ -564,6 +564,27 @@ function Context:stateless_random_gamma(shape, seed, alpha, dtype)
   }, { attrs = { dtype = value_dtype, Tseed = "int32" } })[1]
 end
 
+function Context:stateless_random_poisson(shape, seed, lam, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("eager stateless_random_poisson expects a shape table", 2)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("eager stateless_random_poisson seed needs two integers", 2)
+  end
+  if lam:dtype() ~= "float32" and lam:dtype() ~= "float64" then
+    error("eager stateless_random_poisson lam must be float32 or float64", 2)
+  end
+  local value_dtype = dtype or "int32"
+  if value_dtype ~= "int32" and value_dtype ~= "int64" and
+      value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("eager stateless_random_poisson dtype is unsupported", 2)
+  end
+  return self:execute("StatelessRandomPoisson", {
+    self:constant(shape, "int32"), self:constant(seed, "int32"), lam,
+  }, { attrs = { Rtype = lam:dtype(), dtype = value_dtype, T = "int32",
+    Tseed = "int32" } })[1]
+end
+
 local function random_distribution(context, op_type, shape, parameter, dtype,
     seed)
   if type(shape) ~= "table" or #shape == 0 then

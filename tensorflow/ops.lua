@@ -2184,6 +2184,38 @@ function Ops.stateless_random_gamma(graph, shape, seed, alpha, name, dtype)
   return output
 end
 
+function Ops.stateless_random_poisson(graph, shape, seed, lam, name, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("stateless_random_poisson expects a non-empty shape", 3)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("stateless_random_poisson seed must contain two integers", 3)
+  end
+  local lam_dtype = input_dtype(lam, nil)
+  if lam_dtype ~= "float32" and lam_dtype ~= "float64" then
+    error("stateless_random_poisson lam must be float32 or float64", 3)
+  end
+  local value_dtype = dtype_name(dtype or "int32")
+  if value_dtype ~= "int32" and value_dtype ~= "int64" and
+      value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("stateless_random_poisson dtype is unsupported", 3)
+  end
+  name = name or "stateless_random_poisson"
+  local shape_op = constant(graph, shape, name .. "/shape", "int32")
+  local seed_op = constant(graph, seed, name .. "/seed", "int32")
+  local desc = graph:new_operation("StatelessRandomPoisson", name)
+  desc:add_input(shape_op)
+  desc:add_input(seed_op)
+  desc:add_input(lam)
+  desc:set_type("Rtype", lam_dtype)
+  desc:set_type("dtype", value_dtype)
+  desc:set_type("T", "int32")
+  desc:set_type("Tseed", "int32")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 local function cumulative(graph, op_type, input, axis, name, dtype, exclusive,
     reverse)
   axis = axis or 0

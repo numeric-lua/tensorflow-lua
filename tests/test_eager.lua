@@ -623,6 +623,10 @@ test("executes eager stateless random sampling", function()
     context:constant(2))
   assert_eq(gamma:dtype(), "float32")
   assert_eq(table.concat(gamma:shape(), ","), "2,2")
+  local poisson = context:stateless_random_poisson({ 2, 2 }, { 1, 2 },
+    context:constant(2))
+  assert_eq(poisson:dtype(), "int32")
+  assert_eq(table.concat(poisson:shape(), ","), "2,2")
   assert_error(function() context:stateless_uniform({ 2 }, { 1 }) end,
     "two integers")
   context:close()
