@@ -209,6 +209,11 @@ test("exposes the public API surface", function()
   assert_true(tf.losses.kullback_leibler_divergence ~= nil)
   assert_true(tf.losses.squared_hinge ~= nil and
     tf.losses.cosine_distance ~= nil)
+  assert_true(tf.losses.mean_pairwise_squared_error ~= nil and
+    tf.losses.logcosh ~= nil)
+  assert_true(tf.losses.sigmoid_focal_cross_entropy ~= nil and
+    tf.losses.contrastive_loss ~= nil)
+  assert_true(tf.losses.sparse_categorical_hinge ~= nil)
   assert_true(tf.metrics.binary_accuracy ~= nil)
   assert_true(tf.metrics.precision ~= nil and tf.metrics.recall ~= nil)
   assert_true(tf.metrics.f1 ~= nil)

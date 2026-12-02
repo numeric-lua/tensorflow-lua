@@ -306,4 +306,158 @@ function Losses.cosine_distance(graph, predictions, targets, options)
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
+function Losses.mean_pairwise_squared_error(graph, predictions, targets,
+    options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_pairwise_squared_error"
+  local api = require("tensorflow")
+  local shape = graph:shape(predictions)
+  if shape == nil or #shape < 1 then
+    error("mean_pairwise_squared_error needs a ranked tensor", 3)
+  end
+  local rank = #shape
+  local error = api.sub(graph, predictions, targets, prefix .. "/error",
+    dtype)
+  local left = api.expand_dims(graph, error, rank - 1, prefix .. "/left",
+    dtype)
+  local right = api.expand_dims(graph, error, rank, prefix .. "/right",
+    dtype)
+  local difference = api.sub(graph, left, right, prefix .. "/difference",
+    dtype)
+  local squared = api.square(graph, difference, prefix .. "/squared", dtype)
+  local axes = {}
+  for axis = 0, rank do axes[#axes + 1] = axis end
+  local mean = api.reduce_mean(graph, squared, axes, prefix .. "/mean", dtype,
+    options.keep_dims)
+  local width = shape[rank]
+  if width > 1 then
+    mean = api.mul(graph, mean, api.constant(graph, width / (width - 1),
+      prefix .. "/pair_count", dtype), prefix .. "/corrected", dtype)
+  end
+  return mean
+end
+
+function Losses.logcosh(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "logcosh"
+  local api = require("tensorflow")
+  local error = api.sub(graph, predictions, targets, prefix .. "/error",
+    dtype)
+  local absolute = api.abs(graph, error, prefix .. "/abs", dtype)
+  local negative_twice = api.mul(graph, absolute,
+    api.constant(graph, -2, prefix .. "/minus_two", dtype),
+    prefix .. "/negative_twice", dtype)
+  local exponential = api.exp(graph, negative_twice, prefix .. "/exp", dtype)
+  local correction = api.log1p(graph, exponential, prefix .. "/log1p", dtype)
+  local log_two = api.constant(graph, math.log(2), prefix .. "/log_two", dtype)
+  local loss = api.sub(graph, api.add(graph, absolute, correction,
+    prefix .. "/sum", dtype), log_two, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Losses.sigmoid_focal_cross_entropy(graph, logits, labels, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "sigmoid_focal_cross_entropy"
+  local api = require("tensorflow")
+  local alpha = options.alpha or 0.25
+  local gamma = options.gamma or 2
+  local probabilities = api.nn.sigmoid(graph, logits, prefix .. "/sigmoid",
+    dtype)
+  local one = api.constant(graph, 1, prefix .. "/one", dtype)
+  local positive = api.mul(graph, labels, probabilities,
+    prefix .. "/positive", dtype)
+  local negative = api.mul(graph, api.sub(graph, one, labels,
+    prefix .. "/inverse_labels", dtype), api.sub(graph, one, probabilities,
+    prefix .. "/inverse_probabilities", dtype), prefix .. "/negative", dtype)
+  local probability = api.add(graph, positive, negative,
+    prefix .. "/probability", dtype)
+  local cross_entropy = api.sub(graph, api.nn.relu(graph, logits,
+    prefix .. "/relu", dtype), api.mul(graph, logits, labels,
+    prefix .. "/weighted_logits", dtype), prefix .. "/cross_entropy", dtype)
+  cross_entropy = api.add(graph, cross_entropy,
+    api.nn.softplus(graph, api.mul(graph, logits,
+      api.constant(graph, -1, prefix .. "/minus_one", dtype),
+      prefix .. "/negative_logits", dtype), prefix .. "/softplus", dtype),
+    prefix .. "/stable_cross_entropy", dtype)
+  local alpha_t = api.add(graph, api.mul(graph, labels,
+    api.constant(graph, alpha, prefix .. "/alpha", dtype),
+    prefix .. "/alpha_positive", dtype), api.mul(graph,
+    api.sub(graph, one, labels, prefix .. "/inverse_labels_2", dtype), api.constant(graph, 1 - alpha,
+      prefix .. "/one_minus_alpha", dtype), prefix .. "/alpha_negative",
+    dtype), prefix .. "/alpha_t", dtype)
+  local modulation = api.pow(graph, api.sub(graph, one, probability,
+    prefix .. "/one_minus_probability", dtype),
+    api.constant(graph, gamma, prefix .. "/gamma", dtype),
+    prefix .. "/modulation", dtype)
+  local loss = api.mul(graph, api.mul(graph, alpha_t, modulation,
+    prefix .. "/weight", dtype), cross_entropy, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Losses.contrastive_loss(graph, predictions, targets, labels, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "contrastive_loss"
+  local api = require("tensorflow")
+  local margin = options.margin or 1
+  local epsilon = options.epsilon or 1e-12
+  local difference = api.sub(graph, predictions, targets, prefix .. "/diff",
+    dtype)
+  local squared = api.square(graph, difference, prefix .. "/squared", dtype)
+  local distance_squared = api.reduce_sum(graph, squared, { -1 },
+    prefix .. "/distance_squared", dtype, false)
+  local distance = api.sqrt(graph, api.add(graph, distance_squared,
+    api.constant(graph, epsilon, prefix .. "/epsilon", dtype),
+    prefix .. "/safe_distance_squared", dtype), prefix .. "/distance", dtype)
+  local positive = api.square(graph, distance, prefix .. "/positive", dtype)
+  local margin_tensor = api.constant(graph, margin, prefix .. "/margin", dtype)
+  local negative_distance = api.nn.relu(graph, api.sub(graph, margin_tensor,
+    distance, prefix .. "/margin_distance", dtype), prefix .. "/hinge", dtype)
+  local negative = api.square(graph, negative_distance, prefix .. "/negative",
+    dtype)
+  local one = api.constant(graph, 1, prefix .. "/one", dtype)
+  local loss = api.add(graph, api.mul(graph, labels, positive,
+    prefix .. "/positive_weighted", dtype), api.mul(graph,
+    api.sub(graph, one, labels, prefix .. "/inverse_labels_2", dtype), negative, prefix .. "/negative_weighted",
+    dtype), prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Losses.sparse_categorical_hinge(graph, logits, labels, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "sparse_categorical_hinge"
+  local api = require("tensorflow")
+  local margin = options.margin or 1
+  if type(labels) ~= "table" or labels.dtype ~= "int32" then
+    error("sparse_categorical_hinge labels must be int32", 3)
+  end
+  local shape = graph:shape(logits)
+  if shape == nil or #shape ~= 2 then
+    error("sparse_categorical_hinge expects 2-D logits", 3)
+  end
+  local classes = shape[2]
+  local one_hot = api.one_hot(graph, labels, classes, { dtype = dtype })
+  local masked = api.add(graph, logits, api.mul(graph, one_hot,
+    api.constant(graph, -1e9, prefix .. "/mask", dtype),
+    prefix .. "/masked_logits", dtype), prefix .. "/masked", dtype)
+  local incorrect = api.reduce_max(graph, masked, { 1 },
+    prefix .. "/incorrect", dtype, false)
+  local correct = api.reduce_sum(graph, api.mul(graph, logits, one_hot,
+    prefix .. "/correct_scores", dtype), { 1 }, prefix .. "/correct", dtype,
+    false)
+  local violation = api.add(graph, api.sub(graph, incorrect, correct,
+    prefix .. "/gap", dtype), api.constant(graph, margin, prefix .. "/margin",
+    dtype), prefix .. "/violation", dtype)
+  local loss = api.nn.relu(graph, violation, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
 return Losses

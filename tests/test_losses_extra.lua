@@ -133,3 +133,58 @@ test("computes probability, Poisson, KL, hinge, and cosine losses", function()
   assert_true(math.abs(loss) < 1e-6)
   session2:close()
 end)
+
+test("computes pairwise, logcosh, focal, contrastive, and sparse hinge", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 2 }, "pred")
+  local targets = tf.placeholder(graph, "float32", { 2 }, "target")
+  local pairwise = tf.losses.mean_pairwise_squared_error(graph, predictions,
+    targets)
+  local logcosh = tf.losses.logcosh(graph, predictions, targets)
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [predictions] = { 1, 2 }, [targets] = { 0, 0 },
+  }, { pairwise, logcosh })
+  assert_true(math.abs(values[1]:totable() - 1) < 1e-5)
+  assert_true(math.abs(values[2]:totable() -
+    (math.log(math.cosh(1)) + math.log(math.cosh(2))) / 2) < 1e-5)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local logits = tf.placeholder(graph2, "float32", { 1 }, "logits")
+  local labels = tf.placeholder(graph2, "float32", { 1 }, "labels")
+  local focal = tf.losses.sigmoid_focal_cross_entropy(graph2, logits, labels)
+  local session2 = tf.Session.new(graph2)
+  local focal_value = session2:run({
+    [logits] = { 0 }, [labels] = { 1 },
+  }, { focal })[1]:totable()
+  assert_true(math.abs(focal_value - 0.25 * 0.25 * math.log(2)) < 1e-5)
+  session2:close()
+
+  local graph3 = tf.Graph.new()
+  local embeddings = tf.placeholder(graph3, "float32", { 2, 2 }, "emb")
+  local pair_target = tf.placeholder(graph3, "float32", { 2, 2 },
+    "pair_target")
+  local labels = tf.placeholder(graph3, "float32", { 2 }, "same")
+  local contrastive = tf.losses.contrastive_loss(graph3, embeddings,
+    pair_target, labels, { margin = 1 })
+  local session3 = tf.Session.new(graph3)
+  local contrastive_value = session3:run({
+    [embeddings] = { { 1, 0 }, { 2, 0 } },
+    [pair_target] = { { 0, 0 }, { 2, 0 } },
+    [labels] = { 1, 0 },
+  }, { contrastive })[1]:totable()
+  assert_true(math.abs(contrastive_value - 1) < 1e-5)
+  session3:close()
+
+  local graph4 = tf.Graph.new()
+  local scores = tf.placeholder(graph4, "float32", { 1, 2 }, "scores")
+  local classes = tf.placeholder(graph4, "int32", { 1 }, "classes")
+  local sparse = tf.losses.sparse_categorical_hinge(graph4, scores, classes)
+  local session4 = tf.Session.new(graph4)
+  local sparse_value = session4:run({
+    [scores] = { { 3, 0 } }, [classes] = { 0 },
+  }, { sparse })[1]:totable()
+  assert_true(math.abs(sparse_value) < 1e-6)
+  session4:close()
+end)
