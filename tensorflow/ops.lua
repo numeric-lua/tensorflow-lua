@@ -1546,6 +1546,35 @@ function Ops.svd(graph, input, compute_uv, full_matrices, name, dtype)
   return outputs
 end
 
+function Ops.pinv(graph, input, name, dtype, tol)
+  name = name or "pinv"
+  tol = tol or 1e-6
+  if type(tol) ~= "number" or tol < 0 then
+    error("pinv tol must be a non-negative number", 3)
+  end
+  local shape = graph:shape(input)
+  if shape == nil or #shape ~= 2 then
+    error("pinv expects a 2-D matrix with static shape", 3)
+  end
+  local value_dtype = input_dtype(input, dtype)
+  local tf = require("tensorflow")
+  local singular = Ops.svd(graph, input, true, false, name .. "/svd",
+    value_dtype)
+  local s, u, v = singular[1], singular[2], singular[3]
+  local reciprocal = Ops.divide_no_nan(graph, Ops.ones_like(graph, s,
+    name .. "/ones", value_dtype), s, name .. "/reciprocal", value_dtype)
+  local condition = Ops.greater(graph, s,
+    constant(graph, tol, name .. "/tol", value_dtype), name .. "/condition")
+  local s_inv = Ops.where(graph, condition, reciprocal,
+    Ops.zeros_like(graph, s, name .. "/zeros", value_dtype),
+    name .. "/s_inv", value_dtype)
+  local diagonal = Ops.matrix_diag(graph, s_inv, name .. "/diagonal",
+    value_dtype)
+  local u_t = Ops.matrix_transpose(graph, u, name .. "/u_t", value_dtype)
+  return tf.matmul(graph, tf.matmul(graph, v, diagonal,
+    name .. "/v_diag", value_dtype), u_t, name, value_dtype)
+end
+
 local function complex_part(graph, op_type, input, name, out_dtype)
   local value_dtype = dtype_name((type(input) == "table" and input.dtype) or
     "complex64")

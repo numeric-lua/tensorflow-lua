@@ -366,6 +366,7 @@ tf.self_adjoint_eig = Ops.self_adjoint_eig
 tf.eig = Ops.eig
 tf.eigvals = Ops.eigvals
 tf.svd = Ops.svd
+tf.pinv = Ops.pinv
 tf.identity = Ops.identity
 tf.real = Ops.real
 tf.imag = Ops.imag
