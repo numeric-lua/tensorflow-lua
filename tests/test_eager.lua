@@ -681,6 +681,9 @@ test("executes eager Hann, Hamming, and Kaiser windows", function()
   local mfcc = context:mfccs_from_log_mel_spectrograms(
     context:constant({ { { 0, 0, 0, 0 } } }), 2)
   assert_eq(table.concat(mfcc:shape(), ","), "1,1,2")
+  local mel_matrix = context:linear_to_mel_weight_matrix(4, 8, 16000, 0,
+    8000)
+  assert_eq(table.concat(mel_matrix:shape(), ","), "8,4")
   assert_eq(table.concat(context:kaiser_window(4, 0, false):totable(), ","),
     "1,1,1,1")
   assert_true(context:kaiser_window(4, 3, false):totable()[1] <

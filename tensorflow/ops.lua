@@ -4140,6 +4140,61 @@ function Ops.audio_spectrogram(graph, input, window_size, stride, name,
   return output
 end
 
+function Ops.linear_to_mel_weight_matrix(graph, num_mel_bins,
+    num_spectrogram_bins, sample_rate, lower_edge_hertz, upper_edge_hertz,
+    name, dtype)
+  for label, value in pairs({ num_mel_bins = num_mel_bins,
+      num_spectrogram_bins = num_spectrogram_bins }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("linear_to_mel_weight_matrix " .. label ..
+        " must be a positive integer", 3)
+    end
+  end
+  if type(sample_rate) ~= "number" or sample_rate <= 0 then
+    error("linear_to_mel_weight_matrix sample_rate must be positive", 3)
+  end
+  if type(lower_edge_hertz) ~= "number" or
+      type(upper_edge_hertz) ~= "number" or lower_edge_hertz < 0 or
+      upper_edge_hertz <= lower_edge_hertz or
+      upper_edge_hertz > sample_rate / 2 then
+    error("linear_to_mel_weight_matrix frequency range is invalid", 3)
+  end
+  name = name or "linear_to_mel_weight_matrix"
+  local value_dtype = dtype_name(dtype or "float32")
+  local function hz_to_mel(hz)
+    return 2595 * math.log(1 + hz / 700) / math.log(10)
+  end
+  local function mel_to_hz(mel)
+    return 700 * (10 ^ (mel / 2595) - 1)
+  end
+  local band_points = {}
+  local lower_mel = hz_to_mel(lower_edge_hertz)
+  local upper_mel = hz_to_mel(upper_edge_hertz)
+  for i = 0, num_mel_bins + 1 do
+    local mel = lower_mel + (upper_mel - lower_mel) * i /
+      (num_mel_bins + 1)
+    band_points[i + 1] = mel
+  end
+  local matrix = {}
+  for bin = 0, num_spectrogram_bins - 1 do
+    local hz = sample_rate / 2 * bin / math.max(1, num_spectrogram_bins - 1)
+    local mel = hz_to_mel(hz)
+    matrix[bin + 1] = {}
+    for band = 0, num_mel_bins - 1 do
+      local left, center, right = band_points[band + 1],
+        band_points[band + 2], band_points[band + 3]
+      local weight = 0
+      if mel >= left and mel <= center and center > left then
+        weight = (mel - left) / (center - left)
+      elseif mel > center and mel <= right and right > center then
+        weight = (right - mel) / (right - center)
+      end
+      matrix[bin + 1][band + 1] = weight
+    end
+  end
+  return constant(graph, matrix, name, value_dtype)
+end
+
 function Ops.mfccs_from_log_mel_spectrograms(graph, log_mel, num_mfccs, name)
   if type(num_mfccs) ~= "number" or num_mfccs % 1 ~= 0 or num_mfccs < 1 then
     error("mfccs num_mfccs must be a positive integer", 3)

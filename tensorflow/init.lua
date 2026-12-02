@@ -254,6 +254,7 @@ tf.signal = {
   vorbis_window = Ops.vorbis_window,
   audio_spectrogram = Ops.audio_spectrogram,
   mfccs_from_log_mel_spectrograms = Ops.mfccs_from_log_mel_spectrograms,
+  linear_to_mel_weight_matrix = Ops.linear_to_mel_weight_matrix,
   encode_wav = Ops.encode_wav,
   decode_wav = Ops.decode_wav,
 }

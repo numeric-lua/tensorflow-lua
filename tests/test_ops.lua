@@ -2101,6 +2101,25 @@ test("multiplies tridiagonal matrices", function()
   session:close()
 end)
 
+test("builds linear-to-mel weight matrices", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.signal.linear_to_mel_weight_matrix(graph, 4, 8, 16000,
+    0, 8000, "mel_matrix")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { matrix })[1]
+  assert_eq(table.concat(output:shape(), ","), "8,4")
+  local values = output:totable()
+  local total = 0
+  for row = 1, #values do
+    for column = 1, #values[row] do
+      assert_true(values[row][column] >= 0)
+      total = total + values[row][column]
+    end
+  end
+  assert_true(total > 0)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
