@@ -1249,6 +1249,21 @@ function Ops.cholesky(graph, input, name, dtype)
   return typed_unary(graph, "Cholesky", input, name, dtype)
 end
 
+function Ops.tridiagonal_matmul(graph, superdiag, diag, subdiag, rhs, name,
+    dtype)
+  name = name or "tridiagonal_matmul"
+  local value_dtype = input_dtype(rhs, dtype)
+  local desc = graph:new_operation("TridiagonalMatMul", name)
+  desc:add_input(superdiag)
+  desc:add_input(diag)
+  desc:add_input(subdiag)
+  desc:add_input(rhs)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.tridiagonal_solve(graph, diagonals, rhs, name, dtype, options)
   options = options or {}
   name = name or "tridiagonal_solve"

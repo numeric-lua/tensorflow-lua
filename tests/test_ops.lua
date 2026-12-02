@@ -2083,6 +2083,24 @@ test("computes MFCCs from log-mel spectrograms", function()
   session:close()
 end)
 
+test("multiplies tridiagonal matrices", function()
+  local graph = tf.Graph.new()
+  local superdiag = tf.constant(graph, { { { 1, 1 } } }, "tri_super",
+    "float32")
+  local diag = tf.constant(graph, { { { 2, 2 } } }, "tri_diag", "float32")
+  local subdiag = tf.constant(graph, { { { 3, 3 } } }, "tri_sub",
+    "float32")
+  local rhs = tf.constant(graph, { { { 1, 2 }, { 3, 4 } } }, "tri_rhs",
+    "float32")
+  local result = tf.tridiagonal_matmul(graph, superdiag, diag, subdiag, rhs,
+    "tri")
+  local session = tf.Session.new(graph)
+  local output = session:run({}, { result })[1]:totable()[1]
+  assert_eq(output[1][1], 5)
+  assert_eq(output[2][1], 9)
+  session:close()
+end)
+
 test("computes additional special functions", function()
   local graph = tf.Graph.new()
   local function c(value, name)
