@@ -316,6 +316,11 @@ test("executes eager linear algebra and zero/one constructors", function()
     context:constant({ { 0, 0 }, { 2, 2 }, { 0, 0 } }),
     context:constant({ { 1 }, { 1 } }))
   assert_true(math.abs(tri:totable()[1][1] - 0.5) < 1e-5)
+  local tri_product = context:tridiagonal_matmul(
+    context:constant({ { { 1, 1 } } }), context:constant({ { { 2, 2 } } }),
+    context:constant({ { { 3, 3 } } }),
+    context:constant({ { { 1, 2 }, { 3, 4 } } }))
+  assert_eq(tri_product:totable()[1][1][1], 5)
   local solution = context:matrix_solve(
     context:constant({ { 2, 0 }, { 0, 4 } }),
     context:constant({ { 2 }, { 8 } }))

@@ -1932,6 +1932,11 @@ function Context:matrix_triangular_solve(matrix, rhs, lower, adjoint)
       adjoint = adjoint == true } })[1]
 end
 
+function Context:tridiagonal_matmul(superdiag, diag, subdiag, rhs)
+  return self:execute("TridiagonalMatMul", { superdiag, diag, subdiag, rhs },
+    { attrs = { T = rhs:dtype() } })[1]
+end
+
 function Context:tridiagonal_solve(diagonals, rhs, options)
   options = options or {}
   return self:execute("TridiagonalSolve", { diagonals, rhs },
