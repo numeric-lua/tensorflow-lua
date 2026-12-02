@@ -209,25 +209,25 @@ function Losses.log_loss(graph, predictions, targets, options)
   options = options or {}
   local dtype = options.dtype or "float32"
   local prefix = options.name or "log_loss"
-  local tf = require("tensorflow")
+  local api = require("tensorflow")
   local epsilon = options.epsilon or 1e-7
-  local low = tf.constant(graph, epsilon, prefix .. "/low", dtype)
-  local high = tf.constant(graph, 1 - epsilon, prefix .. "/high", dtype)
-  local probabilities = tf.maximum(graph, tf.minimum(graph, predictions, high,
+  local low = api.constant(graph, epsilon, prefix .. "/low", dtype)
+  local high = api.constant(graph, 1 - epsilon, prefix .. "/high", dtype)
+  local probabilities = api.maximum(graph, api.minimum(graph, predictions, high,
     prefix .. "/high_clip", dtype), low, prefix .. "/probabilities", dtype)
-  local log_p = tf.log(graph, probabilities, prefix .. "/log_p", dtype)
-  local one = tf.constant(graph, 1, prefix .. "/one", dtype)
-  local inverse = tf.sub(graph, one, probabilities, prefix .. "/inverse",
+  local log_p = api.log(graph, probabilities, prefix .. "/log_p", dtype)
+  local one = api.constant(graph, 1, prefix .. "/one", dtype)
+  local inverse = api.sub(graph, one, probabilities, prefix .. "/inverse",
     dtype)
-  local log_q = tf.log(graph, inverse, prefix .. "/log_q", dtype)
-  local positive = tf.mul(graph, targets, log_p, prefix .. "/positive",
+  local log_q = api.log(graph, inverse, prefix .. "/log_q", dtype)
+  local positive = api.mul(graph, targets, log_p, prefix .. "/positive",
     dtype)
-  local negative = tf.mul(graph, tf.sub(graph, one, targets,
+  local negative = api.mul(graph, api.sub(graph, one, targets,
     prefix .. "/inverse_target", dtype), log_q, prefix .. "/negative", dtype)
-  local total = tf.add(graph, positive, negative, prefix .. "/sum", dtype)
-  local loss = tf.sub(graph, tf.constant(graph, 0, prefix .. "/zero", dtype),
+  local total = api.add(graph, positive, negative, prefix .. "/sum", dtype)
+  local loss = api.sub(graph, api.constant(graph, 0, prefix .. "/zero", dtype),
     total, prefix .. "/loss", dtype)
-  return tf.reduce_mean(graph, loss, options.axes or { 0 },
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
@@ -235,15 +235,15 @@ function Losses.poisson(graph, predictions, targets, options)
   options = options or {}
   local dtype = options.dtype or "float32"
   local prefix = options.name or "poisson"
-  local tf = require("tensorflow")
+  local api = require("tensorflow")
   local epsilon = options.epsilon or 1e-7
-  local low = tf.constant(graph, epsilon, prefix .. "/low", dtype)
-  local rate = tf.maximum(graph, predictions, low, prefix .. "/rate", dtype)
-  local log_rate = tf.log(graph, rate, prefix .. "/log_rate", dtype)
-  local weighted = tf.mul(graph, targets, log_rate,
+  local low = api.constant(graph, epsilon, prefix .. "/low", dtype)
+  local rate = api.maximum(graph, predictions, low, prefix .. "/rate", dtype)
+  local log_rate = api.log(graph, rate, prefix .. "/log_rate", dtype)
+  local weighted = api.mul(graph, targets, log_rate,
     prefix .. "/weighted", dtype)
-  local loss = tf.sub(graph, rate, weighted, prefix .. "/loss", dtype)
-  return tf.reduce_mean(graph, loss, options.axes or { 0 },
+  local loss = api.sub(graph, rate, weighted, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
@@ -252,15 +252,15 @@ function Losses.kullback_leibler_divergence(graph, predictions, targets,
   options = options or {}
   local dtype = options.dtype or "float32"
   local prefix = options.name or "kullback_leibler_divergence"
-  local tf = require("tensorflow")
+  local api = require("tensorflow")
   local epsilon = options.epsilon or 1e-7
-  local low = tf.constant(graph, epsilon, prefix .. "/low", dtype)
-  local probabilities = tf.maximum(graph, predictions, low,
+  local low = api.constant(graph, epsilon, prefix .. "/low", dtype)
+  local probabilities = api.maximum(graph, predictions, low,
     prefix .. "/probabilities", dtype)
-  local ratio = tf.div(graph, targets, probabilities, prefix .. "/ratio",
+  local ratio = api.div(graph, targets, probabilities, prefix .. "/ratio",
     dtype)
-  local loss = tf.xlogy(graph, targets, ratio, prefix .. "/loss", dtype)
-  return tf.reduce_mean(graph, loss, options.axes or { 0 },
+  local loss = api.xlogy(graph, targets, ratio, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
@@ -268,16 +268,16 @@ function Losses.squared_hinge(graph, predictions, targets, options)
   options = options or {}
   local dtype = options.dtype or "float32"
   local prefix = options.name or "squared_hinge"
-  local tf = require("tensorflow")
-  local margin = tf.constant(graph, options.margin or 1, prefix .. "/margin",
+  local api = require("tensorflow")
+  local margin = api.constant(graph, options.margin or 1, prefix .. "/margin",
     dtype)
-  local product = tf.mul(graph, predictions, targets, prefix .. "/product",
+  local product = api.mul(graph, predictions, targets, prefix .. "/product",
     dtype)
-  local violation = tf.sub(graph, margin, product, prefix .. "/violation",
+  local violation = api.sub(graph, margin, product, prefix .. "/violation",
     dtype)
-  local clipped = tf.nn.relu(graph, violation, prefix .. "/clipped", dtype)
-  local loss = tf.square(graph, clipped, prefix .. "/loss", dtype)
-  return tf.reduce_mean(graph, loss, options.axes or { 0 },
+  local clipped = api.nn.relu(graph, violation, prefix .. "/clipped", dtype)
+  local loss = api.square(graph, clipped, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
@@ -285,24 +285,24 @@ function Losses.cosine_distance(graph, predictions, targets, options)
   options = options or {}
   local dtype = options.dtype or "float32"
   local prefix = options.name or "cosine_distance"
-  local tf = require("tensorflow")
+  local api = require("tensorflow")
   local epsilon = options.epsilon or 1e-7
-  local product = tf.mul(graph, predictions, targets, prefix .. "/product",
+  local product = api.mul(graph, predictions, targets, prefix .. "/product",
     dtype)
-  local dot = tf.reduce_sum(graph, product, { 1 }, prefix .. "/dot", dtype,
+  local dot = api.reduce_sum(graph, product, { 1 }, prefix .. "/dot", dtype,
     false)
-  local norm_a = tf.norm(graph, predictions, { 1 }, "l2",
+  local norm_a = api.norm(graph, predictions, { 1 }, "l2",
     prefix .. "/norm_a", dtype)
-  local norm_b = tf.norm(graph, targets, { 1 }, "l2",
+  local norm_b = api.norm(graph, targets, { 1 }, "l2",
     prefix .. "/norm_b", dtype)
-  local denominator = tf.maximum(graph, tf.mul(graph, norm_a, norm_b,
-    prefix .. "/norms", dtype), tf.constant(graph, epsilon,
+  local denominator = api.maximum(graph, api.mul(graph, norm_a, norm_b,
+    prefix .. "/norms", dtype), api.constant(graph, epsilon,
     prefix .. "/epsilon", dtype), prefix .. "/denominator", dtype)
-  local similarity = tf.div(graph, dot, denominator,
+  local similarity = api.div(graph, dot, denominator,
     prefix .. "/similarity", dtype)
-  local loss = tf.sub(graph, tf.constant(graph, 1, prefix .. "/one", dtype),
+  local loss = api.sub(graph, api.constant(graph, 1, prefix .. "/one", dtype),
     similarity, prefix .. "/loss", dtype)
-  return tf.reduce_mean(graph, loss, options.axes or { 0 },
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
