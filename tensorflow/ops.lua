@@ -1034,6 +1034,49 @@ function Ops.matrix_power(graph, input, power, name, dtype)
   return result
 end
 
+function Ops.matrix_exponential(graph, input, name, dtype, options)
+  options = options or {}
+  local terms = options.terms or 10
+  local squarings = options.squarings or 4
+  for label, value in pairs({ terms = terms, squarings = squarings }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
+      error("matrix_exponential " .. label ..
+        " must be a positive integer", 3)
+    end
+  end
+  name = name or "matrix_exponential"
+  local shape = graph:shape(input)
+  if shape == nil or #shape ~= 2 or shape[1] ~= shape[2] then
+    error("matrix_exponential expects a square matrix with static shape", 3)
+  end
+  local value_dtype = input_dtype(input, dtype)
+  if value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("matrix_exponential expects float32 or float64 input", 3)
+  end
+  local tf = require("tensorflow")
+  local divisor = 2 ^ squarings
+  local scaled = Ops.div(graph, input,
+    constant(graph, divisor, name .. "/scale", value_dtype),
+    name .. "/scaled", value_dtype)
+  local result = Ops.eye(graph, shape[1], name .. "/identity", value_dtype)
+  local term = Ops.eye(graph, shape[1], name .. "/term0", value_dtype)
+  for k = 1, terms do
+    term = tf.matmul(graph, term, scaled, name .. "/term_mul_" .. k,
+      value_dtype)
+    term = Ops.div(graph, term,
+      constant(graph, k, name .. "/term_div_" .. k, value_dtype),
+      name .. "/term_" .. k, value_dtype)
+    result = tf.add(graph, result, term, name .. "/sum_" .. k, value_dtype)
+    result.dtype = value_dtype
+  end
+  for k = 1, squarings do
+    result = tf.matmul(graph, result, result,
+      name .. "/square_" .. k, value_dtype)
+    result.dtype = value_dtype
+  end
+  return result
+end
+
 function Ops.matvec(graph, matrix, vector, name, dtype)
   name = name or "matvec"
   local value_dtype = input_dtype(matrix, dtype)

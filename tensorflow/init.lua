@@ -339,6 +339,7 @@ tf.matrix_inverse = Ops.matrix_inverse
 tf.matrix_square_root = Ops.matrix_square_root
 tf.matrix_logarithm = Ops.matrix_logarithm
 tf.matrix_power = Ops.matrix_power
+tf.matrix_exponential = Ops.matrix_exponential
 tf.matvec = Ops.matvec
 tf.vecmat = Ops.vecmat
 tf.outer = Ops.outer
