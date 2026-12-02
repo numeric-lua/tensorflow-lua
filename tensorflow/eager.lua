@@ -1469,6 +1469,32 @@ function Context:image_transform(a, transforms, output_shape, options)
     fill_mode = { string = fill_mode } } })[1]
 end
 
+function Context:image_scale(a, sx, sy, output_shape, options)
+  if type(sx) ~= "number" or type(sy) ~= "number" or sx == 0 or sy == 0 then
+    error("eager image_scale sx and sy must be non-zero numbers", 2)
+  end
+  local shape = a:shape()
+  if #shape ~= 4 then
+    error("eager image_scale expects a 4-D image tensor", 2)
+  end
+  local transforms = self:constant({ { sx, 0, 0, 0, sy, 0, 0, 0 } })
+  if shape[1] > 1 then transforms = self:tile(transforms, { shape[1], 1 }) end
+  return self:image_transform(a, transforms, output_shape, options)
+end
+
+function Context:image_translate(a, dx, dy, output_shape, options)
+  if type(dx) ~= "number" or type(dy) ~= "number" then
+    error("eager image_translate dx and dy must be numbers", 2)
+  end
+  local shape = a:shape()
+  if #shape ~= 4 then
+    error("eager image_translate expects a 4-D image tensor", 2)
+  end
+  local transforms = self:constant({ { 1, 0, dx, 0, 1, dy, 0, 0 } })
+  if shape[1] > 1 then transforms = self:tile(transforms, { shape[1], 1 }) end
+  return self:image_transform(a, transforms, output_shape, options)
+end
+
 function Context:scale_and_translate(a, size, scale, translation, options)
   options = options or {}
   for label, values in pairs({ scale = scale, translation = translation }) do

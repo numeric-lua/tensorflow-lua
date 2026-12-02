@@ -222,6 +222,48 @@ function Ops.image_transform(graph, images, transforms, output_shape, name,
   return output
 end
 
+function Ops.image_translate(graph, images, dx, dy, output_shape, name, dtype,
+    options)
+  if type(dx) ~= "number" or type(dy) ~= "number" then
+    error("image_translate dx and dy must be numbers", 3)
+  end
+  name = name or "image_translate"
+  local value_dtype = input_dtype(images, dtype)
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("image_translate expects a 4-D image tensor", 3)
+  end
+  local transforms = constant(graph, { { 1, 0, dx, 0, 1, dy, 0, 0 } },
+    name .. "/matrix", "float32")
+  if shape[1] > 1 then
+    transforms = Ops.tile(graph, transforms, { shape[1], 1 },
+      name .. "/tiled", "float32")
+  end
+  return Ops.image_transform(graph, images, transforms, output_shape, name,
+    value_dtype, options)
+end
+
+function Ops.image_scale(graph, images, sx, sy, output_shape, name, dtype,
+    options)
+  if type(sx) ~= "number" or type(sy) ~= "number" or sx == 0 or sy == 0 then
+    error("image_scale sx and sy must be non-zero numbers", 3)
+  end
+  name = name or "image_scale"
+  local value_dtype = input_dtype(images, dtype)
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("image_scale expects a 4-D image tensor", 3)
+  end
+  local transforms = constant(graph, { { sx, 0, 0, 0, sy, 0, 0, 0 } },
+    name .. "/matrix", "float32")
+  if shape[1] > 1 then
+    transforms = Ops.tile(graph, transforms, { shape[1], 1 },
+      name .. "/tiled", "float32")
+  end
+  return Ops.image_transform(graph, images, transforms, output_shape, name,
+    value_dtype, options)
+end
+
 function Ops.scale_and_translate(graph, images, size, scale, translation, name,
     dtype, options)
   options = options or {}
