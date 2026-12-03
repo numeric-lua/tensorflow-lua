@@ -750,6 +750,22 @@ Negative predictive value `tn / (tn + fn)`.
 
 Mean intersection-over-union across integer classes using one-hot overlaps.
 
+### `tf.metrics.mean_absolute_percentage_error`
+
+Mean absolute percentage error multiplied by 100.
+
+### `tf.metrics.mean_squared_logarithmic_error`
+
+Mean squared difference of `log1p(prediction)` and `log1p(target)`.
+
+### `tf.metrics.precision_at_k`, `recall_at_k`
+
+Top-k precision and recall for integer labels, using `opts.k`.
+
+### `tf.metrics.cohen_kappa(graph, predictions, labels, num_classes[, opts])`
+
+Cohen's kappa from the multiclass confusion matrix.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.

@@ -24,6 +24,9 @@
 - add `tf.metrics.true_positive_rate`, `tf.metrics.false_positive_rate`,
   `tf.metrics.specificity`, `tf.metrics.negative_predictive_value`, and
   `tf.metrics.mean_iou`;
+- add `tf.metrics.mean_absolute_percentage_error`,
+  `tf.metrics.mean_squared_logarithmic_error`, `tf.metrics.precision_at_k`,
+  `tf.metrics.recall_at_k`, and `tf.metrics.cohen_kappa`;
 - add graph `tf.norm`, `tf.matrix_diag`, `tf.matrix_diag_part`,
   `tf.matrix_band_part`, `tf.matrix_set_diag`, `tf.matrix_inverse`,
   `tf.matrix_determinant`, `tf.matrix_solve`, `tf.matrix_solve_ls`,
@@ -162,7 +165,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 419 dependency-free tests.
+- 420 dependency-free tests.
 
 ## 2.8.0
 
