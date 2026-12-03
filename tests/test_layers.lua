@@ -544,3 +544,36 @@ test("unrolled LSTM and GRU are trainable", function()
   assert_true(outputs[5] ~= nil)
   session:close()
 end)
+
+test("builds 1-D and 3-D padding, cropping, and upsampling layers", function()
+  local graph = tf.Graph.new()
+  local sequence = tf.constant(graph, { { { 1 }, { 2 } } }, "seq",
+    "float32")
+  local padded1 = tf.layers.zero_padding1d(graph, sequence, 1,
+    { input_shape = { 2, 1 } })
+  local cropped1 = tf.layers.cropping1d(graph, sequence, { 1, 0 },
+    { input_shape = { 2, 1 } })
+  local upsampled1 = tf.layers.upsampling1d(graph, sequence, 2,
+    { input_shape = { 2, 1 } })
+  local image = tf.constant(graph, {
+    { { { 1 }, { 2 }, { 3 } }, { { 4 }, { 5 }, { 6 } },
+      { { 7 }, { 8 }, { 9 } } },
+  }, "image", "float32")
+  local cropped2 = tf.layers.cropping2d(graph, image, 1,
+    { input_shape = { 3, 3, 1 } })
+  local volume = tf.constant(graph, {
+    { { { { 1 }, { 2 } }, { { 3 }, { 4 } } },
+      { { { 5 }, { 6 } }, { { 7 }, { 8 } } } },
+  }, "volume", "float32")
+  local padded3 = tf.layers.zero_padding3d(graph, volume, 1,
+    { input_shape = { 2, 2, 2, 1 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { padded1.output, cropped1.output,
+    upsampled1.output, cropped2.output, padded3.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,4,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,1,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,4,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,4,4,4,1")
+  session:close()
+end)

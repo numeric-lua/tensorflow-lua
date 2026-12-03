@@ -1968,4 +1968,147 @@ function Layers.sequential(graph, input, definitions, input_size)
   return layers
 end
 
+local function layer_input_shape(graph, input, options, rank, label)
+  local shape = options.input_shape
+  if shape == nil then
+    local full = graph:shape(input)
+    if full == nil or #full ~= rank + 1 then
+      error(label .. " requires options.input_shape", 3)
+    end
+    shape = {}
+    for i = 2, #full do shape[#shape + 1] = full[i] end
+  end
+  if type(shape) ~= "table" or #shape ~= rank then
+    error(label .. " input_shape has the wrong rank", 3)
+  end
+  return shape
+end
+
+function Layers.zero_padding1d(graph, input, padding, options)
+  options = options or {}
+  local left, right = padding, padding
+  if type(padding) == "table" then left, right = padding[1], padding[2] end
+  if type(left) ~= "number" or type(right) ~= "number" or left < 0 or
+      right < 0 then
+    error("zero_padding1d requires non-negative padding", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "zero_padding1d"
+  local tf = require("tensorflow")
+  local desc = graph:new_operation("Pad", prefix .. "/pad")
+  desc:add_input(input)
+  desc:add_input(tf.constant(graph, { { 0, 0 }, { left, right }, { 0, 0 } },
+    prefix .. "/paddings", "int32"))
+  desc:set_type("T", dtype)
+  desc:set_type("Tpaddings", "int32")
+  return { output = desc:finish(), variables = {}, initializers = {},
+    padding = { left, right } }
+end
+
+function Layers.cropping1d(graph, input, cropping, options)
+  options = options or {}
+  local left, right = 0, 0
+  if type(cropping) == "number" then left, right = cropping, cropping
+  elseif type(cropping) == "table" then
+    left, right = cropping[1], cropping[2]
+  end
+  if type(left) ~= "number" or type(right) ~= "number" or left < 0 or
+      right < 0 then
+    error("cropping1d requires non-negative cropping", 3)
+  end
+  local shape = layer_input_shape(graph, input, options, 2, "cropping1d")
+  local steps = shape[1]
+  if left + right >= steps then
+    error("cropping1d removes the whole sequence", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "cropping1d"
+  local tf = require("tensorflow")
+  local output = tf.slice(graph, input, { 0, left, 0 },
+    { -1, steps - left - right, -1 }, prefix .. "/slice", dtype)
+  return { output = output, variables = {}, initializers = {},
+    cropping = { left, right },
+    output_shape = { steps - left - right, shape[2] } }
+end
+
+function Layers.upsampling1d(graph, input, size, options)
+  options = options or {}
+  if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
+    error("upsampling1d requires a positive integer size", 3)
+  end
+  local shape = layer_input_shape(graph, input, options, 2, "upsampling1d")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "upsampling1d"
+  local tf = require("tensorflow")
+  local expanded = tf.reshape(graph, input,
+    { -1, shape[1], 1, shape[2] }, prefix .. "/expand", dtype)
+  local tiled = tf.tile(graph, expanded, { 1, 1, size, 1 },
+    prefix .. "/tile", dtype)
+  local output = tf.reshape(graph, tiled,
+    { -1, shape[1] * size, shape[2] }, prefix .. "/output", dtype)
+  return { output = output, variables = {}, initializers = {},
+    output_shape = { shape[1] * size, shape[2] }, scale = size }
+end
+
+function Layers.cropping2d(graph, input, cropping, options)
+  options = options or {}
+  local top, bottom, left, right = 0, 0, 0, 0
+  if type(cropping) == "number" then
+    top, bottom, left, right = cropping, cropping, cropping, cropping
+  elseif type(cropping) == "table" then
+    top, bottom, left, right = cropping[1], cropping[2], cropping[3],
+      cropping[4]
+  end
+  for label, value in pairs({ top = top, bottom = bottom, left = left,
+      right = right }) do
+    if type(value) ~= "number" or value < 0 then
+      error("cropping2d " .. label .. " must be non-negative", 3)
+    end
+  end
+  local shape = layer_input_shape(graph, input, options, 3, "cropping2d")
+  local height, width = shape[1], shape[2]
+  if top + bottom >= height or left + right >= width then
+    error("cropping2d removes the whole image", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "cropping2d"
+  local tf = require("tensorflow")
+  local output = tf.slice(graph, input, { 0, top, left, 0 },
+    { -1, height - top - bottom, width - left - right, -1 },
+    prefix .. "/slice", dtype)
+  return { output = output, variables = {}, initializers = {},
+    cropping = { top, bottom, left, right },
+    output_shape = { height - top - bottom, width - left - right, shape[3] } }
+end
+
+function Layers.zero_padding3d(graph, input, padding, options)
+  options = options or {}
+  local d0, d1, h0, h1, w0, w1
+  if type(padding) == "number" then
+    d0, d1, h0, h1, w0, w1 = padding, padding, padding, padding, padding,
+      padding
+  elseif type(padding) == "table" then
+    d0, d1, h0, h1, w0, w1 = padding[1], padding[2], padding[3], padding[4],
+      padding[5], padding[6]
+  end
+  for label, value in pairs({ d0 = d0, d1 = d1, h0 = h0, h1 = h1, w0 = w0,
+      w1 = w1 }) do
+    if type(value) ~= "number" or value < 0 then
+      error("zero_padding3d " .. label .. " must be non-negative", 3)
+    end
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "zero_padding3d"
+  local tf = require("tensorflow")
+  local desc = graph:new_operation("Pad", prefix .. "/pad")
+  desc:add_input(input)
+  desc:add_input(tf.constant(graph, {
+    { 0, 0 }, { d0, d1 }, { h0, h1 }, { w0, w1 }, { 0, 0 },
+  }, prefix .. "/paddings", "int32"))
+  desc:set_type("T", dtype)
+  desc:set_type("Tpaddings", "int32")
+  return { output = desc:finish(), variables = {}, initializers = {},
+    padding = { d0, d1, h0, h1, w0, w1 } }
+end
+
 return Layers
