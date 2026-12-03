@@ -738,6 +738,18 @@ Binary intersection-over-union after thresholding probabilities.
 
 Mean cosine similarity over the last axis.
 
+### `tf.metrics.true_positive_rate`, `false_positive_rate`, `specificity`
+
+Binary rates from thresholded predictions and boolean labels.
+
+### `tf.metrics.negative_predictive_value`
+
+Negative predictive value `tn / (tn + fn)`.
+
+### `tf.metrics.mean_iou(graph, predictions, labels, num_classes[, opts])`
+
+Mean intersection-over-union across integer classes using one-hot overlaps.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
