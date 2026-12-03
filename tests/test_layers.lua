@@ -577,3 +577,33 @@ test("builds 1-D and 3-D padding, cropping, and upsampling layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,4,4,4,1")
   session:close()
 end)
+
+test("builds noise and dropout layers", function()
+  local graph = tf.Graph.new()
+  local sequence = tf.constant(graph, { { { 1 }, { 2 } }, { { 3 }, { 4 } } },
+    "drop_seq", "float32")
+  local image = tf.constant(graph, {
+    { { { 1 }, { 2 } }, { { 3 }, { 4 } } },
+    { { { 5 }, { 6 } }, { { 7 }, { 8 } } },
+  }, "drop_image", "float32")
+  local identity = tf.layers.gaussian_noise(graph, sequence, 0.1,
+    { training = false })
+  local gaussian = tf.layers.gaussian_dropout(graph, sequence, 0.5,
+    { seed = { 1, 2 } })
+  local spatial1 = tf.layers.spatial_dropout1d(graph, sequence, 0.5,
+    { seed = { 3, 4 } })
+  local spatial2 = tf.layers.spatial_dropout2d(graph, image, 0.5,
+    { seed = { 5, 6 } })
+  local alpha = tf.layers.alpha_dropout(graph, sequence, 0.5,
+    { seed = { 7, 8 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { identity.output, gaussian.output,
+    spatial1.output, spatial2.output, alpha.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2,1")
+  assert_eq(result[1]:totable()[1][1][1], 1)
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "2,2,2,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "2,2,1")
+  session:close()
+end)

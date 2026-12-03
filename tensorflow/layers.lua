@@ -2111,4 +2111,122 @@ function Layers.zero_padding3d(graph, input, padding, options)
     padding = { d0, d1, h0, h1, w0, w1 } }
 end
 
+local function dropout_mask(graph, shape, rate, seed, prefix, dtype)
+  local tf = require("tensorflow")
+  if type(rate) ~= "number" or rate < 0 or rate >= 1 then
+    error(prefix .. " rate must be in [0, 1)", 3)
+  end
+  if type(shape) ~= "table" or #shape == 0 then
+    error(prefix .. " requires a static shape", 3)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error(prefix .. " seed must contain two integers", 3)
+  end
+  local uniform = tf.stateless_uniform(graph, shape, seed,
+    prefix .. "/uniform", dtype)
+  local threshold = tf.constant(graph, rate, prefix .. "/rate", dtype)
+  local keep = tf.greater(graph, uniform, threshold, prefix .. "/keep")
+  local mask = tf.cast(graph, keep, "bool", dtype, prefix .. "/mask")
+  local scale = tf.constant(graph, 1 / (1 - rate), prefix .. "/scale", dtype)
+  return tf.mul(graph, mask, scale, prefix .. "/scaled", dtype)
+end
+
+function Layers.gaussian_noise(graph, input, stddev, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "gaussian_noise"
+  if type(stddev) ~= "number" or stddev < 0 then
+    error("gaussian_noise stddev must be non-negative", 3)
+  end
+  if options.training == false then
+    return { output = input, variables = {}, initializers = {} }
+  end
+  local shape = graph:shape(input)
+  if shape == nil then error("gaussian_noise requires a static shape", 3) end
+  local tf = require("tensorflow")
+  local noise = tf.stateless_normal(graph, shape, options.seed or { 1, 2 },
+    prefix .. "/noise", dtype, 0, stddev)
+  return { output = tf.add(graph, input, noise, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
+function Layers.gaussian_dropout(graph, input, rate, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "gaussian_dropout"
+  if options.training == false then
+    return { output = input, variables = {}, initializers = {} }
+  end
+  local shape = graph:shape(input)
+  if shape == nil then error("gaussian_dropout requires a static shape", 3) end
+  local tf = require("tensorflow")
+  local mask = dropout_mask(graph, shape, rate, options.seed or { 1, 2 },
+    prefix, dtype)
+  return { output = tf.mul(graph, input, mask, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
+function Layers.spatial_dropout1d(graph, input, rate, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "spatial_dropout1d"
+  if options.training == false then
+    return { output = input, variables = {}, initializers = {} }
+  end
+  local shape = graph:shape(input)
+  if shape == nil or #shape ~= 3 then
+    error("spatial_dropout1d expects a static 3-D shape", 3)
+  end
+  local mask_shape = { shape[1], 1, shape[3] }
+  local tf = require("tensorflow")
+  local mask = dropout_mask(graph, mask_shape, rate, options.seed or { 1, 2 },
+    prefix, dtype)
+  return { output = tf.mul(graph, input, mask, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
+function Layers.spatial_dropout2d(graph, input, rate, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "spatial_dropout2d"
+  if options.training == false then
+    return { output = input, variables = {}, initializers = {} }
+  end
+  local shape = graph:shape(input)
+  if shape == nil or #shape ~= 4 then
+    error("spatial_dropout2d expects a static 4-D shape", 3)
+  end
+  local mask_shape = { shape[1], 1, 1, shape[4] }
+  local tf = require("tensorflow")
+  local mask = dropout_mask(graph, mask_shape, rate, options.seed or { 1, 2 },
+    prefix, dtype)
+  return { output = tf.mul(graph, input, mask, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
+function Layers.alpha_dropout(graph, input, rate, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "alpha_dropout"
+  if options.training == false then
+    return { output = input, variables = {}, initializers = {} }
+  end
+  local shape = graph:shape(input)
+  if shape == nil then error("alpha_dropout requires a static shape", 3) end
+  local tf = require("tensorflow")
+  local mask = dropout_mask(graph, shape, rate, options.seed or { 1, 2 },
+    prefix, dtype)
+  local alpha = tf.constant(graph, -1.7580993408473766,
+    prefix .. "/alpha", dtype)
+  local one = tf.constant(graph, 1, prefix .. "/one", dtype)
+  local dropped = tf.sub(graph, one, mask, prefix .. "/dropped", dtype)
+  local shifted = tf.add(graph, tf.mul(graph, input, mask,
+    prefix .. "/kept", dtype), tf.mul(graph, alpha, dropped,
+    prefix .. "/alpha_dropped", dtype), prefix .. "/shifted", dtype)
+  local scale = tf.constant(graph, 1.0507009873554805,
+    prefix .. "/alpha_scale", dtype)
+  return { output = tf.mul(graph, shifted, scale, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
 return Layers

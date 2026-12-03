@@ -200,6 +200,11 @@ test("exposes the public API surface", function()
     tf.layers.cropping1d ~= nil)
   assert_true(tf.layers.upsampling1d ~= nil and tf.layers.cropping2d ~= nil)
   assert_true(tf.layers.zero_padding3d ~= nil)
+  assert_true(tf.layers.gaussian_noise ~= nil and
+    tf.layers.gaussian_dropout ~= nil)
+  assert_true(tf.layers.spatial_dropout1d ~= nil and
+    tf.layers.spatial_dropout2d ~= nil)
+  assert_true(tf.layers.alpha_dropout ~= nil)
   assert_true(tf.layers.lstm ~= nil and tf.layers.gru ~= nil)
   assert_true(tf.layers.attention ~= nil)
   assert_true(tf.layers.multi_head_attention ~= nil)
