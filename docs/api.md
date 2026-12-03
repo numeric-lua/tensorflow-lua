@@ -720,7 +720,25 @@ and reduces the mean over the batch. Options: `dtype` (default `int32`), `axes`,
 
 Binary metrics over probabilities (thresholded by `opts.threshold`, default
 `0.5`). `opts.axes` defaults to `{ 0 }`; pass `{ 0, 1 }` for `[batch, 1]`
-outputs. ### `tf.metrics.auc(graph, predictions, labels[, opts])`
+outputs.
+
+### `tf.metrics.mean_absolute_error`, `mean_squared_error`
+
+Mean absolute/squared error over `opts.axes` (default `{ 0 }`).
+
+### `tf.metrics.top_k_accuracy(graph, predictions, labels[, opts])`
+
+Top-k accuracy using `opts.k` (default `1`) and `int32` labels.
+
+### `tf.metrics.binary_iou(graph, predictions, labels[, opts])`
+
+Binary intersection-over-union after thresholding probabilities.
+
+### `tf.metrics.cosine_proximity(graph, predictions, targets[, opts])`
+
+Mean cosine similarity over the last axis.
+
+### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
 The implementation is exact but O(N^2) in the batch size. Use moderate
