@@ -38,6 +38,8 @@
 - add `tf.layers.gaussian_noise`, `tf.layers.gaussian_dropout`,
   `tf.layers.spatial_dropout1d`, `tf.layers.spatial_dropout2d`, and
   `tf.layers.alpha_dropout`;
+- add `tf.layers.add`, `tf.layers.subtract`, `tf.layers.multiply`,
+  `tf.layers.average`, and `tf.layers.concatenate`;
 - add graph `tf.norm`, `tf.matrix_diag`, `tf.matrix_diag_part`,
   `tf.matrix_band_part`, `tf.matrix_set_diag`, `tf.matrix_inverse`,
   `tf.matrix_determinant`, `tf.matrix_solve`, `tf.matrix_solve_ls`,
@@ -176,7 +178,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 423 dependency-free tests.
+- 424 dependency-free tests.
 
 ## 2.8.0
 

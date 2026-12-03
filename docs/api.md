@@ -1028,6 +1028,11 @@ Inverted dropout masks for dense, sequence, and image inputs. Accept `opts.rate`
 
 Alpha dropout with the fixed SELU-compatible alpha constants.
 
+### `tf.layers.add`, `subtract`, `multiply`, `average`, `concatenate`
+
+Merge layers over an input list. `concatenate` accepts `opts.axis` (default
+`-1`); the others accept `opts.dtype` and `opts.name`.
+
 ### `tf.layers.flatten(graph, input, input_size[, opts])`
 
 Reshapes batched input to `[-1, input_size]`. Options: `name`, `dtype`.
