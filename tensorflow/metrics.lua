@@ -360,4 +360,113 @@ function Metrics.cosine_proximity(graph, predictions, targets, options)
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
+local function binary_confusion(graph, predictions, labels, options, prefix)
+  local dtype = options.dtype or "float32"
+  local labels_dtype = options.labels_dtype or "float32"
+  local api = require("tensorflow")
+  prefix = prefix or options.name or "binary_confusion"
+  local threshold = api.constant(graph, options.threshold or 0.5,
+    prefix .. "/threshold", dtype)
+  local predicted = api.greater_equal(graph, predictions, threshold,
+    prefix .. "/predicted")
+  local actual = api.cast(graph, labels, labels_dtype, "bool",
+    prefix .. "/actual")
+  local not_predicted = api.logical_not(graph, predicted,
+    prefix .. "/not_predicted")
+  local not_actual = api.logical_not(graph, actual, prefix .. "/not_actual")
+  local function count(value, name)
+    return api.reduce_sum(graph, api.cast(graph, value, "bool", "float32",
+      name .. "/cast"), { 0 }, name .. "/sum", "float32", false)
+  end
+  local tp = count(api.logical_and(graph, predicted, actual,
+    prefix .. "/tp"), prefix .. "/tp")
+  local fp = count(api.logical_and(graph, predicted, not_actual,
+    prefix .. "/fp"), prefix .. "/fp")
+  local tn = count(api.logical_and(graph, not_predicted, not_actual,
+    prefix .. "/tn"), prefix .. "/tn")
+  local fn = count(api.logical_and(graph, not_predicted, actual,
+    prefix .. "/fn"), prefix .. "/fn")
+  return tp, fp, tn, fn
+end
+
+local function ratio(graph, numerator, denominator, name)
+  local api = require("tensorflow")
+  local epsilon = api.constant(graph, 1e-7, name .. "/epsilon", "float32")
+  return api.div(graph, numerator, api.maximum(graph, denominator, epsilon,
+    name .. "/denominator", "float32"), name, "float32")
+end
+
+function Metrics.true_positive_rate(graph, predictions, labels, options)
+  options = options or {}
+  local tp, _, _, fn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "true_positive_rate") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, tp, api.add(graph, tp, fn, options.name and
+    options.name .. "/positives" or "true_positive_rate/positives", "float32"),
+    options.name or "true_positive_rate")
+end
+
+function Metrics.false_positive_rate(graph, predictions, labels, options)
+  options = options or {}
+  local _, fp, tn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "false_positive_rate") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, fp, api.add(graph, fp, tn, options.name and
+    options.name .. "/negatives" or "false_positive_rate/negatives", "float32"),
+    options.name or "false_positive_rate")
+end
+
+function Metrics.specificity(graph, predictions, labels, options)
+  options = options or {}
+  local _, fp, tn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "specificity") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, tn, api.add(graph, tn, fp, options.name and
+    options.name .. "/negatives" or "specificity/negatives", "float32"),
+    options.name or "specificity")
+end
+
+function Metrics.negative_predictive_value(graph, predictions, labels, options)
+  options = options or {}
+  local _, _, tn, fn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "negative_predictive_value") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, tn, api.add(graph, tn, fn, options.name and
+    options.name .. "/negatives" or
+    "negative_predictive_value/negatives", "float32"),
+    options.name or "negative_predictive_value")
+end
+
+function Metrics.mean_iou(graph, predictions, labels, num_classes, options)
+  options = options or {}
+  local prefix = options.name or "mean_iou"
+  if type(num_classes) ~= "number" or num_classes % 1 ~= 0 or
+      num_classes < 2 then
+    error("mean_iou num_classes must be an integer >= 2", 3)
+  end
+  if type(labels) ~= "table" or labels.dtype ~= "int32" then
+    error("mean_iou labels must be int32", 3)
+  end
+  local api = require("tensorflow")
+  local predicted = api.one_hot(graph, predictions, num_classes, {
+    dtype = "float32", name = prefix .. "/predicted",
+  })
+  local actual = api.one_hot(graph, labels, num_classes, {
+    dtype = "float32", name = prefix .. "/actual",
+  })
+  local intersection = api.reduce_sum(graph, api.mul(graph, predicted, actual,
+    prefix .. "/intersection_values", "float32"), { 0 },
+    prefix .. "/intersection", "float32", false)
+  local pred_count = api.reduce_sum(graph, predicted, { 0 },
+    prefix .. "/pred_count", "float32", false)
+  local label_count = api.reduce_sum(graph, actual, { 0 },
+    prefix .. "/label_count", "float32", false)
+  local union = api.sub(graph, api.add(graph, pred_count, label_count,
+    prefix .. "/count_sum", "float32"), intersection, prefix .. "/union",
+    "float32")
+  local iou = ratio(graph, intersection, union, prefix .. "/iou")
+  return api.reduce_mean(graph, iou, { 0 }, prefix .. "/mean", "float32",
+    options.keep_dims)
+end
+
 return Metrics

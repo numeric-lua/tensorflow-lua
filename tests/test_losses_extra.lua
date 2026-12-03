@@ -236,3 +236,33 @@ test("computes regression, top-k, IoU, and cosine metrics", function()
   assert_true(math.abs(cosine_value - 1) < 1e-6)
   session4:close()
 end)
+
+test("computes binary rates and mean IoU metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 3 }, "pred")
+  local labels = tf.placeholder(graph, "float32", { 3 }, "labels")
+  local tpr = tf.metrics.true_positive_rate(graph, predictions, labels)
+  local fpr = tf.metrics.false_positive_rate(graph, predictions, labels)
+  local specificity = tf.metrics.specificity(graph, predictions, labels)
+  local npv = tf.metrics.negative_predictive_value(graph, predictions, labels)
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [predictions] = { 0.9, 0.1, 0.8 }, [labels] = { 1, 0, 1 },
+  }, { tpr, fpr, specificity, npv })
+  assert_true(math.abs(values[1]:totable() - 1) < 1e-6)
+  assert_true(math.abs(values[2]:totable()) < 1e-6)
+  assert_true(math.abs(values[3]:totable() - 1) < 1e-6)
+  assert_true(math.abs(values[4]:totable() - 1) < 1e-6)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local classes = tf.placeholder(graph2, "int32", { 3 }, "classes")
+  local targets = tf.placeholder(graph2, "int32", { 3 }, "targets")
+  local iou = tf.metrics.mean_iou(graph2, classes, targets, 2)
+  local session2 = tf.Session.new(graph2)
+  local value = session2:run({
+    [classes] = { 0, 1, 1 }, [targets] = { 0, 1, 0 },
+  }, { iou })[1]:totable()
+  assert_true(math.abs(value - 0.5) < 1e-6)
+  session2:close()
+end)
