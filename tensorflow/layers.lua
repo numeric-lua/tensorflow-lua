@@ -2229,4 +2229,82 @@ function Layers.alpha_dropout(graph, input, rate, options)
     variables = {}, initializers = {} }
 end
 
+local function merge_inputs(inputs, label)
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error(label .. " expects a non-empty input list", 3)
+  end
+  for i, input in ipairs(inputs) do
+    if type(input) ~= "table" then
+      error(label .. " input " .. i .. " must be a tensor", 3)
+    end
+  end
+  return inputs
+end
+
+function Layers.add(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "add")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "add"
+  local tf = require("tensorflow")
+  local output = inputs[1]
+  for i = 2, #inputs do
+    output = tf.add(graph, output, inputs[i], prefix .. "/sum_" .. i, dtype)
+  end
+  return { output = output, variables = {}, initializers = {} }
+end
+
+function Layers.subtract(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "subtract")
+  if #inputs ~= 2 then
+    error("subtract expects exactly two inputs", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "subtract"
+  local tf = require("tensorflow")
+  return { output = tf.sub(graph, inputs[1], inputs[2], prefix .. "/output",
+    dtype), variables = {}, initializers = {} }
+end
+
+function Layers.multiply(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "multiply")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "multiply"
+  local tf = require("tensorflow")
+  local output = inputs[1]
+  for i = 2, #inputs do
+    output = tf.mul(graph, output, inputs[i], prefix .. "/product_" .. i,
+      dtype)
+  end
+  return { output = output, variables = {}, initializers = {} }
+end
+
+function Layers.average(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "average")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "average"
+  local tf = require("tensorflow")
+  local output = inputs[1]
+  for i = 2, #inputs do
+    output = tf.add(graph, output, inputs[i], prefix .. "/sum_" .. i, dtype)
+  end
+  local count = tf.constant(graph, #inputs, prefix .. "/count", dtype)
+  return { output = tf.div(graph, output, count, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
+function Layers.concatenate(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "concatenate")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "concatenate"
+  local axis = options.axis or -1
+  local tf = require("tensorflow")
+  return { output = tf.concat(graph, inputs, axis, prefix .. "/output",
+    dtype), variables = {}, initializers = {} }
+end
+
 return Layers
