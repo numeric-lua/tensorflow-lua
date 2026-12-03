@@ -995,6 +995,19 @@ Builds an inverted-dropout mask from the dynamic input shape. Options:
 output switches at runtime), `seed`, `seed2`, `dtype`, `name`. Returns
 `{ output }`.
 
+### `tf.layers.gaussian_noise(graph, input, stddev[, opts])`
+
+Adds stateless Gaussian noise; `opts.training = false` returns the input.
+
+### `tf.layers.gaussian_dropout`, `spatial_dropout1d`, `spatial_dropout2d`
+
+Inverted dropout masks for dense, sequence, and image inputs. Accept `opts.rate`,
+`opts.seed`, and `opts.training`.
+
+### `tf.layers.alpha_dropout(graph, input, rate[, opts])`
+
+Alpha dropout with the fixed SELU-compatible alpha constants.
+
 ### `tf.layers.flatten(graph, input, input_size[, opts])`
 
 Reshapes batched input to `[-1, input_size]`. Options: `name`, `dtype`.
