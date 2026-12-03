@@ -309,3 +309,58 @@ test("computes percentage, logarithmic, top-k, and kappa metrics", function()
   assert_true(math.abs(value - 1) < 1e-6)
   session3:close()
 end)
+
+test("computes percentage, log, focal, and cosine losses", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 2 }, "pred")
+  local targets = tf.placeholder(graph, "float32", { 2 }, "target")
+  local mape = tf.losses.mean_absolute_percentage_error(graph, predictions,
+    targets)
+  local msle = tf.losses.mean_squared_logarithmic_error(graph, predictions,
+    targets)
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [predictions] = { 1, 2 }, [targets] = { 2, 4 },
+  }, { mape, msle })
+  assert_true(math.abs(values[1]:totable() - 50) < 1e-5)
+  local expected_msle = ((math.log(2) - math.log(3)) ^ 2 +
+    (math.log(3) - math.log(5)) ^ 2) / 2
+  assert_true(math.abs(values[2]:totable() - expected_msle) < 1e-5)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local logits = tf.placeholder(graph2, "float32", { 1, 2 }, "logits")
+  local labels = tf.placeholder(graph2, "float32", { 1, 2 }, "labels")
+  local focal = tf.losses.categorical_focal_cross_entropy(graph2, logits,
+    labels)
+  local session2 = tf.Session.new(graph2)
+  local focal_value = session2:run({
+    [logits] = { { 0, 0 } }, [labels] = { { 1, 0 } },
+  }, { focal })[1]:totable()
+  assert_true(math.abs(focal_value - 0.25 * 0.25 * math.log(2)) < 1e-5)
+  session2:close()
+
+  local graph3 = tf.Graph.new()
+  local sparse_logits = tf.placeholder(graph3, "float32", { 1, 2 },
+    "sparse_logits")
+  local sparse_labels = tf.placeholder(graph3, "int32", { 1 }, "sparse_labels")
+  local sparse_focal = tf.losses.sparse_categorical_focal_cross_entropy(
+    graph3, sparse_logits, sparse_labels)
+  local session3 = tf.Session.new(graph3)
+  local sparse_value = session3:run({
+    [sparse_logits] = { { 0, 0 } }, [sparse_labels] = { 0 },
+  }, { sparse_focal })[1]:totable()
+  assert_true(math.abs(sparse_value - 0.25 * 0.25 * math.log(2)) < 1e-5)
+  session3:close()
+
+  local graph4 = tf.Graph.new()
+  local a = tf.placeholder(graph4, "float32", { 1, 2 }, "a")
+  local b = tf.placeholder(graph4, "float32", { 1, 2 }, "b")
+  local cosine = tf.losses.cosine_similarity(graph4, a, b)
+  local session4 = tf.Session.new(graph4)
+  local cosine_value = session4:run({
+    [a] = { { 1, 0 } }, [b] = { { 1, 0 } },
+  }, { cosine })[1]:totable()
+  assert_true(math.abs(cosine_value - 1) < 1e-6)
+  session4:close()
+end)

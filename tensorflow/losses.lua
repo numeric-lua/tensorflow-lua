@@ -460,4 +460,113 @@ function Losses.sparse_categorical_hinge(graph, logits, labels, options)
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
+function Losses.mean_absolute_percentage_error(graph, predictions, targets,
+    options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_absolute_percentage_error"
+  local api = require("tensorflow")
+  local epsilon = api.constant(graph, options.epsilon or 1e-7,
+    prefix .. "/epsilon", dtype)
+  local difference = api.sub(graph, targets, predictions, prefix .. "/diff",
+    dtype)
+  local absolute = api.abs(graph, difference, prefix .. "/abs", dtype)
+  local denominator = api.maximum(graph, api.abs(graph, targets,
+    prefix .. "/target_abs", dtype), epsilon, prefix .. "/denominator", dtype)
+  local percentage = api.div(graph, absolute, denominator,
+    prefix .. "/percentage", dtype)
+  local loss = api.mul(graph, percentage,
+    api.constant(graph, 100, prefix .. "/hundred", dtype), prefix .. "/loss",
+    dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Losses.mean_squared_logarithmic_error(graph, predictions, targets,
+    options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_squared_logarithmic_error"
+  local api = require("tensorflow")
+  local predicted = api.log1p(graph, predictions, prefix .. "/predicted",
+    dtype)
+  local actual = api.log1p(graph, targets, prefix .. "/actual", dtype)
+  local difference = api.sub(graph, predicted, actual, prefix .. "/diff",
+    dtype)
+  local loss = api.square(graph, difference, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+local function categorical_focal(graph, logits, labels, options, sparse)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "categorical_focal_cross_entropy"
+  local api = require("tensorflow")
+  local alpha = options.alpha or 0.25
+  local gamma = options.gamma or 2
+  local targets = labels
+  if sparse then
+    local classes = graph:shape(logits)[2]
+    targets = api.one_hot(graph, labels, classes, {
+      dtype = dtype, name = prefix .. "/labels",
+    })
+  end
+  local log_probabilities = api.nn.log_softmax(graph, logits,
+    prefix .. "/log_softmax", dtype)
+  local cross_entropy = api.mul(graph, api.sub(graph,
+    api.constant(graph, 0, prefix .. "/zero", dtype),
+    api.reduce_sum(graph, api.mul(graph, targets, log_probabilities,
+      prefix .. "/weighted_log_probabilities", dtype), { 1 },
+      prefix .. "/cross_entropy", dtype, false), prefix .. "/positive",
+    dtype), api.constant(graph, 1, prefix .. "/one", dtype),
+    prefix .. "/stable_cross_entropy", dtype)
+  local probabilities = api.nn.softmax(graph, logits,
+    prefix .. "/softmax", dtype)
+  local target_probability = api.reduce_sum(graph, api.mul(graph, targets,
+    probabilities, prefix .. "/target_probability_values", dtype), { 1 },
+    prefix .. "/target_probability", dtype, false)
+  local one = api.constant(graph, 1, prefix .. "/one_focal", dtype)
+  local modulation = api.pow(graph, api.sub(graph, one, target_probability,
+    prefix .. "/one_minus_probability", dtype), api.constant(graph, gamma,
+    prefix .. "/gamma", dtype), prefix .. "/modulation", dtype)
+  local weight = api.mul(graph, modulation, api.constant(graph, alpha,
+    prefix .. "/alpha", dtype), prefix .. "/weight", dtype)
+  local loss = api.mul(graph, weight, cross_entropy, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Losses.categorical_focal_cross_entropy(graph, logits, labels, options)
+  return categorical_focal(graph, logits, labels, options, false)
+end
+
+function Losses.sparse_categorical_focal_cross_entropy(graph, logits, labels,
+    options)
+  return categorical_focal(graph, logits, labels, options, true)
+end
+
+function Losses.cosine_similarity(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "cosine_similarity"
+  local api = require("tensorflow")
+  local epsilon = options.epsilon or 1e-7
+  local product = api.mul(graph, predictions, targets, prefix .. "/product",
+    dtype)
+  local dot = api.reduce_sum(graph, product, { 1 }, prefix .. "/dot", dtype,
+    false)
+  local norm_a = api.norm(graph, predictions, { 1 }, "l2",
+    prefix .. "/norm_a", dtype)
+  local norm_b = api.norm(graph, targets, { 1 }, "l2",
+    prefix .. "/norm_b", dtype)
+  local denominator = api.maximum(graph, api.mul(graph, norm_a, norm_b,
+    prefix .. "/norms", dtype), api.constant(graph, epsilon,
+    prefix .. "/epsilon", dtype), prefix .. "/denominator", dtype)
+  local similarity = api.div(graph, dot, denominator,
+    prefix .. "/similarity", dtype)
+  return api.reduce_mean(graph, similarity, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
 return Losses
