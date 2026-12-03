@@ -863,6 +863,22 @@ Pads an NHWC input. `padding` is a number or
 `{ top, bottom, left, right }`. Returns `{ output, variables = {},
 initializers = {} }`.
 
+### `tf.layers.zero_padding1d`, `cropping1d`, `upsampling1d`
+
+Sequence padding, cropping, and nearest-neighbor upsampling for `[batch, steps,
+channels]` inputs. Cropping/upsampling use `opts.input_shape = { steps,
+channels }`.
+
+### `tf.layers.cropping2d(graph, input, cropping[, opts])`
+
+Crops an NHWC input by a number or `{ top, bottom, left, right }`; requires
+`opts.input_shape = { h, w, c }`.
+
+### `tf.layers.zero_padding3d(graph, input, padding[, opts])`
+
+Pads an NDHWC volume by a number or
+`{ d0, d1, h0, h1, w0, w1 }`.
+
 ### `tf.layers.depthwise_conv2d(graph, input, multiplier, kernel_size[, opts])`
 
 Depthwise convolution with bias and optional activation. Options include
