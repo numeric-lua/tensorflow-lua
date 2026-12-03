@@ -627,6 +627,26 @@ Squared hinge loss with configurable `opts.margin` (default `1`).
 
 Mean cosine distance `1 - dot(a,b) / (||a|| ||b||)` over the last axis.
 
+### `tf.losses.mean_absolute_percentage_error`
+
+Mean absolute percentage error multiplied by 100.
+
+### `tf.losses.mean_squared_logarithmic_error`
+
+Mean squared difference of `log1p(prediction)` and `log1p(target)`.
+
+### `tf.losses.categorical_focal_cross_entropy`
+
+Categorical focal loss for one-hot labels with `opts.alpha` and `opts.gamma`.
+
+### `tf.losses.sparse_categorical_focal_cross_entropy`
+
+Sparse-label variant of categorical focal loss.
+
+### `tf.losses.cosine_similarity`
+
+Mean cosine similarity over the last axis.
+
 ### `tf.losses.mean_pairwise_squared_error(graph, predictions, targets[, opts])`
 
 Mean squared difference over all element pairs, excluding self-pairs.
