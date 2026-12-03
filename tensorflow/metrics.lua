@@ -262,4 +262,102 @@ function Metrics.auc(graph, predictions, labels, options)
     prefix .. "/safe_denominator", "float32"), prefix .. "/value", "float32")
 end
 
+function Metrics.mean_absolute_error(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_absolute_error"
+  local api = require("tensorflow")
+  local error = api.sub(graph, predictions, targets, prefix .. "/error",
+    dtype)
+  local absolute = api.abs(graph, error, prefix .. "/abs", dtype)
+  return api.reduce_mean(graph, absolute, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Metrics.mean_squared_error(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_squared_error"
+  local api = require("tensorflow")
+  local error = api.sub(graph, predictions, targets, prefix .. "/error",
+    dtype)
+  local squared = api.square(graph, error, prefix .. "/squared", dtype)
+  return api.reduce_mean(graph, squared, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Metrics.top_k_accuracy(graph, predictions, labels, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local labels_dtype = options.labels_dtype or "int32"
+  local prefix = options.name or "top_k_accuracy"
+  local api = require("tensorflow")
+  local k = options.k or 1
+  local matches = api.in_top_k(graph, predictions, labels, k,
+    prefix .. "/in_top_k", labels_dtype)
+  local values = api.cast(graph, matches, "bool", dtype, prefix .. "/cast")
+  return api.reduce_mean(graph, values, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Metrics.binary_iou(graph, predictions, labels, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local labels_dtype = options.labels_dtype or "float32"
+  local prefix = options.name or "binary_iou"
+  local api = require("tensorflow")
+  local threshold = api.constant(graph, options.threshold or 0.5,
+    prefix .. "/threshold", dtype)
+  local predicted = api.greater_equal(graph, predictions, threshold,
+    prefix .. "/predicted")
+  local actual = api.cast(graph, labels, labels_dtype, "bool",
+    prefix .. "/labels")
+  local not_predicted = api.logical_not(graph, predicted,
+    prefix .. "/not_predicted")
+  local not_actual = api.logical_not(graph, actual, prefix .. "/not_actual")
+  local true_positive = api.logical_and(graph, predicted, actual,
+    prefix .. "/true_positive")
+  local false_positive = api.logical_and(graph, predicted, not_actual,
+    prefix .. "/false_positive")
+  local false_negative = api.logical_and(graph, not_predicted, actual,
+    prefix .. "/false_negative")
+  local function count(value, name)
+    return api.reduce_sum(graph, api.cast(graph, value, "bool", "float32",
+      name .. "/cast"), { 0 }, name .. "/sum", "float32", false)
+  end
+  local tp = count(true_positive, prefix .. "/tp")
+  local fp = count(false_positive, prefix .. "/fp")
+  local fn = count(false_negative, prefix .. "/fn")
+  local union = api.add(graph, api.add(graph, tp, fp, prefix .. "/fp_sum",
+    "float32"), fn, prefix .. "/union", "float32")
+  local epsilon = api.constant(graph, options.epsilon or 1e-7,
+    prefix .. "/epsilon", "float32")
+  local denominator = api.maximum(graph, union, epsilon,
+    prefix .. "/denominator", "float32")
+  return api.div(graph, tp, denominator, prefix .. "/iou", "float32")
+end
+
+function Metrics.cosine_proximity(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "cosine_proximity"
+  local api = require("tensorflow")
+  local epsilon = options.epsilon or 1e-7
+  local product = api.mul(graph, predictions, targets, prefix .. "/product",
+    dtype)
+  local dot = api.reduce_sum(graph, product, { 1 }, prefix .. "/dot", dtype,
+    false)
+  local norm_a = api.norm(graph, predictions, { 1 }, "l2",
+    prefix .. "/norm_a", dtype)
+  local norm_b = api.norm(graph, targets, { 1 }, "l2",
+    prefix .. "/norm_b", dtype)
+  local denominator = api.maximum(graph, api.mul(graph, norm_a, norm_b,
+    prefix .. "/norms", dtype), api.constant(graph, epsilon,
+    prefix .. "/epsilon", dtype), prefix .. "/denominator", dtype)
+  local similarity = api.div(graph, dot, denominator,
+    prefix .. "/similarity", dtype)
+  return api.reduce_mean(graph, similarity, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
 return Metrics

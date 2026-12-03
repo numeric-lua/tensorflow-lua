@@ -188,3 +188,51 @@ test("computes pairwise, logcosh, focal, contrastive, and sparse hinge", functio
   assert_true(math.abs(sparse_value) < 1e-6)
   session4:close()
 end)
+
+test("computes regression, top-k, IoU, and cosine metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 2 }, "pred")
+  local targets = tf.placeholder(graph, "float32", { 2 }, "target")
+  local mae = tf.metrics.mean_absolute_error(graph, predictions, targets)
+  local mse = tf.metrics.mean_squared_error(graph, predictions, targets)
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [predictions] = { 1, 3 }, [targets] = { 2, 1 },
+  }, { mae, mse })
+  assert_true(math.abs(values[1]:totable() - 1.5) < 1e-6)
+  assert_true(math.abs(values[2]:totable() - 2.5) < 1e-6)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local logits = tf.placeholder(graph2, "float32", { 2, 2 }, "logits")
+  local labels = tf.placeholder(graph2, "int32", { 2 }, "labels")
+  local top_k = tf.metrics.top_k_accuracy(graph2, logits, labels, { k = 1 })
+  local session2 = tf.Session.new(graph2)
+  local accuracy = session2:run({
+    [logits] = { { 0.9, 0.1 }, { 0.2, 0.8 } }, [labels] = { 0, 0 },
+  }, { top_k })[1]:totable()
+  assert_true(math.abs(accuracy - 0.5) < 1e-6)
+  session2:close()
+
+  local graph3 = tf.Graph.new()
+  local probabilities = tf.placeholder(graph3, "float32", { 2 }, "prob")
+  local binary = tf.placeholder(graph3, "float32", { 2 }, "binary")
+  local iou = tf.metrics.binary_iou(graph3, probabilities, binary)
+  local session3 = tf.Session.new(graph3)
+  local iou_value = session3:run({
+    [probabilities] = { 0.9, 0.1 }, [binary] = { 1, 0 },
+  }, { iou })[1]:totable()
+  assert_true(math.abs(iou_value - 1) < 1e-6)
+  session3:close()
+
+  local graph4 = tf.Graph.new()
+  local a = tf.placeholder(graph4, "float32", { 1, 2 }, "a")
+  local b = tf.placeholder(graph4, "float32", { 1, 2 }, "b")
+  local cosine = tf.metrics.cosine_proximity(graph4, a, b)
+  local session4 = tf.Session.new(graph4)
+  local cosine_value = session4:run({
+    [a] = { { 1, 0 } }, [b] = { { 1, 0 } },
+  }, { cosine })[1]:totable()
+  assert_true(math.abs(cosine_value - 1) < 1e-6)
+  session4:close()
+end)

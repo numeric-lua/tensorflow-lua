@@ -218,5 +218,10 @@ test("exposes the public API surface", function()
   assert_true(tf.metrics.precision ~= nil and tf.metrics.recall ~= nil)
   assert_true(tf.metrics.f1 ~= nil)
   assert_true(tf.metrics.auc ~= nil and tf.metrics.multiclass_prf ~= nil)
+  assert_true(tf.metrics.mean_absolute_error ~= nil and
+    tf.metrics.mean_squared_error ~= nil)
+  assert_true(tf.metrics.top_k_accuracy ~= nil and
+    tf.metrics.binary_iou ~= nil)
+  assert_true(tf.metrics.cosine_proximity ~= nil)
   assert_eq(tf.VERSION, "2.9.0")
 end)
