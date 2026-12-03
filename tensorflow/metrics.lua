@@ -469,4 +469,131 @@ function Metrics.mean_iou(graph, predictions, labels, num_classes, options)
     options.keep_dims)
 end
 
+function Metrics.mean_absolute_percentage_error(graph, predictions, targets,
+    options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_absolute_percentage_error"
+  local api = require("tensorflow")
+  local epsilon = api.constant(graph, options.epsilon or 1e-7,
+    prefix .. "/epsilon", dtype)
+  local difference = api.sub(graph, targets, predictions, prefix .. "/diff",
+    dtype)
+  local absolute = api.abs(graph, difference, prefix .. "/abs", dtype)
+  local denominator = api.maximum(graph, api.abs(graph, targets,
+    prefix .. "/target_abs", dtype), epsilon, prefix .. "/denominator", dtype)
+  local percentage = api.div(graph, absolute, denominator,
+    prefix .. "/percentage", dtype)
+  local hundred = api.constant(graph, 100, prefix .. "/hundred", dtype)
+  local loss = api.mul(graph, percentage, hundred, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Metrics.mean_squared_logarithmic_error(graph, predictions, targets,
+    options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_squared_logarithmic_error"
+  local api = require("tensorflow")
+  local predicted = api.log1p(graph, predictions, prefix .. "/predicted",
+    dtype)
+  local actual = api.log1p(graph, targets, prefix .. "/actual", dtype)
+  local difference = api.sub(graph, predicted, actual, prefix .. "/diff",
+    dtype)
+  local loss = api.square(graph, difference, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+local function top_k_relevant(graph, predictions, labels, k, prefix)
+  local api = require("tensorflow")
+  local classes = graph:shape(predictions)[2]
+  local one_hot = api.one_hot(graph, labels, classes, {
+    dtype = "float32", name = prefix .. "/labels",
+  })
+  local top = api.top_k(graph, predictions, k, prefix .. "/top_k",
+    "float32", true)
+  return api.gather(graph, one_hot, top[2], 1, prefix .. "/relevant",
+    "float32", "int32", { batch_dims = 1 })
+end
+
+function Metrics.precision_at_k(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "precision_at_k"
+  local api = require("tensorflow")
+  local k = options.k or 1
+  local relevant = top_k_relevant(graph, predictions, labels, k, prefix .. "/found")
+  local per_sample = api.reduce_mean(graph, relevant, { 1 },
+    prefix .. "/per_sample", "float32", false)
+  return api.reduce_mean(graph, per_sample, { 0 }, prefix .. "/mean",
+    "float32", options.keep_dims)
+end
+
+function Metrics.recall_at_k(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "recall_at_k"
+  local api = require("tensorflow")
+  local k = options.k or 1
+  local classes = graph:shape(predictions)[2]
+  local one_hot = api.one_hot(graph, labels, classes, {
+    dtype = "float32", name = prefix .. "/labels",
+  })
+  local relevant = top_k_relevant(graph, predictions, labels, k, prefix .. "/found")
+  local found = api.reduce_sum(graph, relevant, { 1 }, prefix .. "/found",
+    "float32", false)
+  local total = api.reduce_sum(graph, one_hot, { 1 }, prefix .. "/total",
+    "float32", false)
+  local epsilon = api.constant(graph, 1e-7, prefix .. "/epsilon", "float32")
+  local per_sample = api.div(graph, found, api.maximum(graph, total, epsilon,
+    prefix .. "/denominator", "float32"), prefix .. "/per_sample", "float32")
+  return api.reduce_mean(graph, per_sample, { 0 }, prefix .. "/mean",
+    "float32", options.keep_dims)
+end
+
+function Metrics.cohen_kappa(graph, predictions, labels, num_classes, options)
+  options = options or {}
+  local prefix = options.name or "cohen_kappa"
+  if type(num_classes) ~= "number" or num_classes % 1 ~= 0 or
+      num_classes < 2 then
+    error("cohen_kappa num_classes must be an integer >= 2", 3)
+  end
+  if type(predictions) ~= "table" or predictions.dtype ~= "int32" or
+      type(labels) ~= "table" or labels.dtype ~= "int32" then
+    error("cohen_kappa expects int32 predictions and labels", 3)
+  end
+  local api = require("tensorflow")
+  local predicted = api.one_hot(graph, predictions, num_classes, {
+    dtype = "float32", name = prefix .. "/predicted",
+  })
+  local actual = api.one_hot(graph, labels, num_classes, {
+    dtype = "float32", name = prefix .. "/actual",
+  })
+  local confusion = api.matmul(graph, api.matrix_transpose(graph, predicted,
+    prefix .. "/predicted_t", "float32"), actual, prefix .. "/confusion",
+    "float32")
+  local total = api.reduce_sum(graph, confusion, { 0, 1 },
+    prefix .. "/total", "float32", false)
+  local observed = api.trace(graph, confusion, prefix .. "/observed", "float32")
+  local row_sums = api.reduce_sum(graph, confusion, { 1 },
+    prefix .. "/row_sums", "float32", false)
+  local column_sums = api.reduce_sum(graph, confusion, { 0 },
+    prefix .. "/column_sums", "float32", false)
+  local expected_sum = api.reduce_sum(graph, api.mul(graph, row_sums,
+    column_sums, prefix .. "/expected_values", "float32"), { 0 },
+    prefix .. "/expected_sum", "float32", false)
+  local squared_total = api.mul(graph, total, total,
+    prefix .. "/squared_total", "float32")
+  local expected = api.div(graph, expected_sum, squared_total,
+    prefix .. "/expected", "float32")
+  local observed_rate = api.div(graph, observed, total,
+    prefix .. "/observed_rate", "float32")
+  local numerator = api.sub(graph, observed_rate, expected,
+    prefix .. "/numerator", "float32")
+  local one = api.constant(graph, 1, prefix .. "/one", "float32")
+  local denominator = api.sub(graph, one, expected, prefix .. "/denominator",
+    "float32")
+  return api.div(graph, numerator, denominator, prefix .. "/kappa", "float32")
+end
+
 return Metrics

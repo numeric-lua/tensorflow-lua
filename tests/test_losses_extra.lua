@@ -266,3 +266,46 @@ test("computes binary rates and mean IoU metrics", function()
   assert_true(math.abs(value - 0.5) < 1e-6)
   session2:close()
 end)
+
+test("computes percentage, logarithmic, top-k, and kappa metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 2 }, "pred")
+  local targets = tf.placeholder(graph, "float32", { 2 }, "target")
+  local mape = tf.metrics.mean_absolute_percentage_error(graph, predictions,
+    targets)
+  local msle = tf.metrics.mean_squared_logarithmic_error(graph, predictions,
+    targets)
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [predictions] = { 1, 2 }, [targets] = { 2, 4 },
+  }, { mape, msle })
+  assert_true(math.abs(values[1]:totable() - 50) < 1e-5)
+  local expected_msle = ((math.log(2) - math.log(3)) ^ 2 +
+    (math.log(3) - math.log(5)) ^ 2) / 2
+  assert_true(math.abs(values[2]:totable() - expected_msle) < 1e-5)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local logits = tf.placeholder(graph2, "float32", { 2, 3 }, "logits")
+  local labels = tf.placeholder(graph2, "int32", { 2 }, "labels")
+  local precision = tf.metrics.precision_at_k(graph2, logits, labels, { k = 1 })
+  local recall = tf.metrics.recall_at_k(graph2, logits, labels, { k = 1 })
+  local session2 = tf.Session.new(graph2)
+  local at_k = session2:run({
+    [logits] = { { 0.9, 0.1, 0 }, { 0.2, 0.8, 0 } }, [labels] = { 0, 1 },
+  }, { precision, recall })
+  assert_true(math.abs(at_k[1]:totable() - 1) < 1e-6)
+  assert_true(math.abs(at_k[2]:totable() - 1) < 1e-6)
+  session2:close()
+
+  local graph3 = tf.Graph.new()
+  local predicted = tf.placeholder(graph3, "int32", { 2 }, "predicted")
+  local actual = tf.placeholder(graph3, "int32", { 2 }, "actual")
+  local kappa = tf.metrics.cohen_kappa(graph3, predicted, actual, 2)
+  local session3 = tf.Session.new(graph3)
+  local value = session3:run({
+    [predicted] = { 0, 1 }, [actual] = { 0, 1 },
+  }, { kappa })[1]:totable()
+  assert_true(math.abs(value - 1) < 1e-6)
+  session3:close()
+end)
