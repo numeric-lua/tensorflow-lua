@@ -983,6 +983,14 @@ kernel size and `opts.padding` to `"VALID"`.
 
 Reduces a rank-3 `[batch, steps, channels]` tensor over the time axis.
 
+### `tf.layers.global_sum_pool1d`, `global_sum_pool2d`, `global_sum_pool3d`
+
+Sum global pools over the spatial axes, preserving batch and channels.
+
+### `tf.layers.identity`, `scale`
+
+Return the input unchanged or multiply it by a numeric factor.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
