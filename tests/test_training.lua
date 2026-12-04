@@ -1144,3 +1144,41 @@ test("clips gradients by norm and global norm", function()
   end, "graph output")
   session2:close()
 end)
+
+test("clips, normalizes, and averages gradients", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { -2, 0, 3 }, "clip_values", "float32")
+  local clipped = tf.train.clip_by_value(graph, values, -1, 1)
+  local average = tf.train.clip_by_average_norm(graph,
+    tf.constant(graph, { 3, 4 }, "average_values", "float32"), 1)
+  local norms = tf.train.global_norm(graph, {
+    tf.constant(graph, { 3, 4 }, "norm_a", "float32"),
+    tf.constant(graph, { 0, 12 }, "norm_b", "float32"),
+  })
+  local averaged = tf.train.average_gradients(graph, {
+    { tf.constant(graph, { 1, 2 }, "grad_a1", "float32"),
+      tf.constant(graph, { 3, 4 }, "grad_b1", "float32") },
+    { tf.constant(graph, { 3, 4 }, "grad_a2", "float32"),
+      tf.constant(graph, { 5, 6 }, "grad_b2", "float32") },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { clipped, average, norms, averaged[1],
+    averaged[2] })
+  assert_eq(table.concat(result[1]:totable(), ","), "-1,0,1")
+  assert_true(math.abs(result[2]:totable()[1] - 1.2) < 1e-5)
+  assert_true(math.abs(result[2]:totable()[2] - 1.6) < 1e-5)
+  assert_true(math.abs(result[3]:totable() - 13) < 1e-5)
+  assert_eq(table.concat(result[4]:totable(), ","), "2,3")
+  assert_eq(table.concat(result[5]:totable(), ","), "4,5")
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local weight = tf.variable(graph2, 2, "grad_weight")
+  local loss = tf.mul(graph2, weight.read, weight.read, "square")
+  local gradients = tf.train.compute_gradients(graph2, loss, { weight })
+  local session2 = tf.Session.new(graph2)
+  session2:run({}, {}, { weight.initializer })
+  local value = session2:run({}, { gradients[1] })[1]:totable()
+  assert_true(math.abs(value - 4) < 1e-6)
+  session2:close()
+end)

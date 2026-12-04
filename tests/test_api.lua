@@ -72,6 +72,8 @@ test("exposes the public API surface", function()
     "adagrad", "adadelta", "clip_by_norm", "clip_by_global_norm",
     "ftrl", "proximal_adagrad", "momentum", "exponential_moving_average",
     "gradient_accumulation", "apply_gradients", "Saver",
+    "clip_by_value", "clip_by_average_norm", "global_norm",
+    "compute_gradients", "average_gradients",
   }
   for _, name in ipairs(train_functions) do
     assert_true(tf.train[name] ~= nil, "missing tf.train." .. name)

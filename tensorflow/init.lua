@@ -143,6 +143,21 @@ tf.train = {
   clip_by_global_norm = function(graph, gradients, clip_norm, name, dtype)
     return Train.clip_by_global_norm(graph, gradients, clip_norm, name, dtype)
   end,
+  clip_by_value = function(graph, gradient, clip_min, clip_max, name, dtype)
+    return Train.clip_by_value(graph, gradient, clip_min, clip_max, name, dtype)
+  end,
+  clip_by_average_norm = function(graph, gradient, clip_norm, name, dtype)
+    return Train.clip_by_average_norm(graph, gradient, clip_norm, name, dtype)
+  end,
+  global_norm = function(graph, gradients, name, dtype)
+    return Train.global_norm(graph, gradients, name, dtype)
+  end,
+  compute_gradients = function(graph, loss, variables, name)
+    return Train.compute_gradients(graph, loss, variables, name)
+  end,
+  average_gradients = function(graph, gradient_sets, name, dtype)
+    return Train.average_gradients(graph, gradient_sets, name, dtype)
+  end,
 }
 
 function tf.gradients(graph, outputs, inputs, grad_ys)

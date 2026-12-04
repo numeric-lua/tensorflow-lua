@@ -1926,6 +1926,108 @@ function Train.lookahead(graph, fast_variables, slow_variables, alpha, name)
   return targets, { fast = fast_variables, slow = slow_variables }
 end
 
+function Train.clip_by_value(graph, gradient, clip_min, clip_max, name, dtype)
+  if type(clip_min) ~= "number" or type(clip_max) ~= "number" or
+      clip_min > clip_max then
+    error("clip_by_value needs clip_min <= clip_max", 3)
+  end
+  return require("tensorflow").clip_by_value(graph, gradient, clip_min,
+    clip_max, name or "clip_by_value", dtype)
+end
+
+function Train.clip_by_average_norm(graph, gradient, clip_norm, name, dtype)
+  if type(clip_norm) ~= "number" or clip_norm <= 0 then
+    error("clip_by_average_norm clip_norm must be positive", 3)
+  end
+  local api = require("tensorflow")
+  name = name or "clip_by_average_norm"
+  local value_dtype = dtype or gradient.dtype or "float32"
+  local shape = graph:shape(gradient)
+  if shape == nil then
+    error("clip_by_average_norm requires a static shape", 3)
+  end
+  local elements = 1
+  for i = 1, #shape do elements = elements * shape[i] end
+  local axes = {}
+  for axis = 0, #shape - 1 do axes[#axes + 1] = axis end
+  local norm = api.norm(graph, gradient, axes, "l2", name .. "/norm",
+    value_dtype)
+  local average = api.div(graph, norm,
+    api.constant(graph, elements, name .. "/elements", value_dtype),
+    name .. "/average", value_dtype)
+  local scale = api.minimum(graph,
+    api.constant(graph, 1, name .. "/one", value_dtype),
+    api.div(graph,
+      api.constant(graph, clip_norm, name .. "/clip_norm", value_dtype),
+      api.maximum(graph, average,
+        api.constant(graph, 1e-7, name .. "/epsilon", value_dtype),
+        name .. "/safe_average", value_dtype), name .. "/ratio", value_dtype),
+    name .. "/scale", value_dtype)
+  return api.mul(graph, gradient, scale, name, value_dtype)
+end
+
+function Train.global_norm(graph, gradients, name, dtype)
+  if type(gradients) ~= "table" or #gradients == 0 then
+    error("global_norm needs a non-empty gradient list", 3)
+  end
+  local api = require("tensorflow")
+  name = name or "global_norm"
+  local value_dtype = dtype or gradients[1].dtype or "float32"
+  local squares = {}
+  for i, gradient in ipairs(gradients) do
+    local flat = api.reshape(graph, gradient, { -1 },
+      name .. "/flat_" .. i, value_dtype)
+    local norm = api.norm(graph, flat, { 0 }, "l2", name .. "/norm_" .. i,
+      value_dtype)
+    squares[#squares + 1] = api.square(graph, norm,
+      name .. "/square_" .. i, value_dtype)
+  end
+  local summed = api.add_n(graph, squares, name .. "/sum", value_dtype)
+  return api.sqrt(graph, summed, name, value_dtype)
+end
+
+function Train.compute_gradients(graph, loss, variables, name)
+  if type(variables) ~= "table" or #variables == 0 then
+    error("compute_gradients needs a non-empty variable list", 3)
+  end
+  local inputs = {}
+  for i, variable in ipairs(variables) do
+    inputs[i] = variable.read or variable
+  end
+  local gradients = require("tensorflow").gradients(graph, { loss }, inputs)
+  local named = {}
+  for i, gradient in ipairs(gradients) do
+    gradient.name = (name or "compute_gradients") .. "/gradient_" .. i
+    named[i] = gradient
+  end
+  return named
+end
+
+function Train.average_gradients(graph, gradient_sets, name, dtype)
+  if type(gradient_sets) ~= "table" or #gradient_sets == 0 then
+    error("average_gradients needs a non-empty list", 3)
+  end
+  local count = #gradient_sets
+  local width = #gradient_sets[1]
+  for i = 1, count do
+    if #gradient_sets[i] ~= width then
+      error("average_gradients sets must have equal lengths", 3)
+    end
+  end
+  local api = require("tensorflow")
+  name = name or "average_gradients"
+  local averaged = {}
+  for j = 1, width do
+    local values = {}
+    for i = 1, count do values[i] = gradient_sets[i][j] end
+    local sum = api.add_n(graph, values, name .. "/sum_" .. j, dtype)
+    averaged[j] = api.div(graph, sum,
+      api.constant(graph, count, name .. "/count_" .. j, dtype or "float32"),
+      name .. "/mean_" .. j, dtype or "float32")
+  end
+  return averaged
+end
+
 function Train.optimizer(kind, graph, loss, variables, options)
   if type(kind) ~= "string" or kind == "" then
     error("optimizer kind must be a non-empty string", 3)
