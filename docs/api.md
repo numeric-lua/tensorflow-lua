@@ -786,6 +786,18 @@ Top-k precision and recall for integer labels, using `opts.k`.
 
 Cohen's kappa from the multiclass confusion matrix.
 
+### `tf.metrics.categorical_accuracy`, `sparse_categorical_accuracy`
+
+Argmax-based accuracy for one-hot and integer labels respectively.
+
+### `tf.metrics.sparse_top_k_accuracy`
+
+Top-k accuracy for integer labels using `opts.k`.
+
+### `tf.metrics.mean_prediction`, `mean_label`
+
+Mean of predictions or labels over `opts.axes` (default `{ 0 }`).
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
