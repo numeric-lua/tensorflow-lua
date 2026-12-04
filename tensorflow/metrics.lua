@@ -756,4 +756,88 @@ function Metrics.max_error(graph, predictions, targets, options)
     prefix .. "/max", dtype, false)
 end
 
+function Metrics.balanced_accuracy(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "balanced_accuracy"
+  local api = require("tensorflow")
+  local tp, fp, tn, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local tpr = ratio(graph, tp, api.add(graph, tp, fn, prefix .. "/positives",
+    "float32"), prefix .. "/tpr")
+  local tnr = ratio(graph, tn, api.add(graph, tn, fp, prefix .. "/negatives",
+    "float32"), prefix .. "/tnr")
+  local sum = api.add(graph, tpr, tnr, prefix .. "/sum", "float32")
+  return api.div(graph, sum, api.constant(graph, 2, prefix .. "/two",
+    "float32"), prefix, "float32")
+end
+
+function Metrics.matthews_corrcoef(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "matthews_corrcoef"
+  local api = require("tensorflow")
+  local tp, fp, tn, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local numerator = api.sub(graph, api.mul(graph, tp, tn,
+    prefix .. "/true_product", "float32"), api.mul(graph, fp, fn,
+    prefix .. "/false_product", "float32"), prefix .. "/numerator", "float32")
+  local first = api.add(graph, tp, fp, prefix .. "/first", "float32")
+  local second = api.add(graph, tp, fn, prefix .. "/second", "float32")
+  local third = api.add(graph, tn, fp, prefix .. "/third", "float32")
+  local fourth = api.add(graph, tn, fn, prefix .. "/fourth", "float32")
+  local product = api.mul(graph, api.mul(graph, first, second,
+    prefix .. "/product_12", "float32"), api.mul(graph, third, fourth,
+    prefix .. "/product_34", "float32"), prefix .. "/product", "float32")
+  local denominator = api.sqrt(graph, product, prefix .. "/sqrt_denominator",
+    "float32")
+  return ratio(graph, numerator, denominator, prefix .. "/score")
+end
+
+function Metrics.jaccard_score(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "jaccard_score"
+  local api = require("tensorflow")
+  local tp, fp, _, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local union = api.add(graph, api.add(graph, tp, fp, prefix .. "/fp_sum",
+    "float32"), fn, prefix .. "/union", "float32")
+  return ratio(graph, tp, union, prefix)
+end
+
+function Metrics.brier_score(graph, predictions, labels, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "brier_score"
+  local api = require("tensorflow")
+  local difference = api.sub(graph, predictions, labels, prefix .. "/diff",
+    dtype)
+  local squared = api.square(graph, difference, prefix .. "/squared", dtype)
+  return api.reduce_mean(graph, squared, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Metrics.log_loss(graph, predictions, labels, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "log_loss"
+  local api = require("tensorflow")
+  local epsilon = options.epsilon or 1e-7
+  local low = api.constant(graph, epsilon, prefix .. "/low", dtype)
+  local high = api.constant(graph, 1 - epsilon, prefix .. "/high", dtype)
+  local probabilities = api.maximum(graph, api.minimum(graph, predictions, high,
+    prefix .. "/high_clip", dtype), low, prefix .. "/probabilities", dtype)
+  local log_p = api.log(graph, probabilities, prefix .. "/log_p", dtype)
+  local one = api.constant(graph, 1, prefix .. "/one", dtype)
+  local inverse = api.sub(graph, one, probabilities, prefix .. "/inverse",
+    dtype)
+  local log_q = api.log(graph, inverse, prefix .. "/log_q", dtype)
+  local positive = api.mul(graph, labels, log_p, prefix .. "/positive", dtype)
+  local negative = api.mul(graph, api.sub(graph, one, labels,
+    prefix .. "/inverse_labels", dtype), log_q, prefix .. "/negative", dtype)
+  local total = api.add(graph, positive, negative, prefix .. "/sum", dtype)
+  local loss = api.sub(graph, api.constant(graph, 0, prefix .. "/zero", dtype),
+    total, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
 return Metrics

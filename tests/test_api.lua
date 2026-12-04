@@ -265,5 +265,10 @@ test("exposes the public API surface", function()
   assert_true(tf.metrics.explained_variance ~= nil and
     tf.metrics.median_absolute_error ~= nil)
   assert_true(tf.metrics.max_error ~= nil)
+  assert_true(tf.metrics.balanced_accuracy ~= nil and
+    tf.metrics.matthews_corrcoef ~= nil)
+  assert_true(tf.metrics.jaccard_score ~= nil and
+    tf.metrics.brier_score ~= nil)
+  assert_true(tf.metrics.log_loss ~= nil)
   assert_eq(tf.VERSION, "2.9.0")
 end)

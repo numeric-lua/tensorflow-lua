@@ -425,3 +425,26 @@ test("computes RMSE, R2, variance, median, and max errors", function()
   assert_true(math.abs(values[5]:totable() - 2) < 1e-6)
   session:close()
 end)
+
+test("computes balanced, MCC, Jaccard, Brier, and log-loss metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 4 }, "pred")
+  local labels = tf.placeholder(graph, "float32", { 4 }, "labels")
+  local balanced = tf.metrics.balanced_accuracy(graph, predictions, labels)
+  local mcc = tf.metrics.matthews_corrcoef(graph, predictions, labels)
+  local jaccard = tf.metrics.jaccard_score(graph, predictions, labels)
+  local brier = tf.metrics.brier_score(graph, predictions, labels)
+  local log_loss = tf.metrics.log_loss(graph, predictions, labels)
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [predictions] = { 0.9, 0.1, 0.8, 0.2 },
+    [labels] = { 1, 0, 1, 0 },
+  }, { balanced, mcc, jaccard, brier, log_loss })
+  assert_true(math.abs(values[1]:totable() - 1) < 1e-6)
+  assert_true(math.abs(values[2]:totable() - 1) < 1e-6)
+  assert_true(math.abs(values[3]:totable() - 1) < 1e-6)
+  assert_true(math.abs(values[4]:totable() - 0.025) < 1e-6)
+  local expected = -(math.log(0.9) * 2 + math.log(0.8) * 2) / 4
+  assert_true(math.abs(values[5]:totable() - expected) < 1e-6)
+  session:close()
+end)
