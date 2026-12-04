@@ -2413,4 +2413,56 @@ function Layers.cropping3d(graph, input, cropping, options)
       shape[4] } }
 end
 
+function Layers.global_sum_pool1d(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "global_sum_pool1d"
+  return {
+    output = require("tensorflow").reduce_sum(graph, input, { 1 },
+      prefix .. "/sum", dtype, false),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.global_sum_pool2d(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "global_sum_pool2d"
+  return {
+    output = require("tensorflow").reduce_sum(graph, input, { 1, 2 },
+      prefix .. "/sum", dtype, false),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.global_sum_pool3d(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "global_sum_pool3d"
+  return {
+    output = require("tensorflow").reduce_sum(graph, input, { 1, 2, 3 },
+      prefix .. "/sum", dtype, false),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.identity(_graph, input)
+  return { output = input, variables = {}, initializers = {} }
+end
+
+function Layers.scale(graph, input, factor, options)
+  options = options or {}
+  if type(factor) ~= "number" then
+    error("scale factor must be a number", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "scale"
+  local api = require("tensorflow")
+  return {
+    output = api.mul(graph, input,
+      api.constant(graph, factor, prefix .. "/factor", dtype), prefix, dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

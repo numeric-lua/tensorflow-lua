@@ -217,6 +217,11 @@ test("exposes the public API surface", function()
   assert_true(tf.layers.maximum ~= nil and tf.layers.minimum ~= nil)
   assert_true(tf.layers.dot ~= nil and tf.layers.cosine_similarity ~= nil)
   assert_true(tf.layers.cropping3d ~= nil)
+  assert_true(tf.layers.global_sum_pool1d ~= nil and
+    tf.layers.global_sum_pool2d ~= nil)
+  assert_true(tf.layers.global_sum_pool3d ~= nil and
+    tf.layers.identity ~= nil)
+  assert_true(tf.layers.scale ~= nil)
   assert_true(tf.layers.lstm ~= nil and tf.layers.gru ~= nil)
   assert_true(tf.layers.attention ~= nil)
   assert_true(tf.layers.multi_head_attention ~= nil)
