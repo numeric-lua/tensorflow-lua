@@ -46,6 +46,8 @@
   `tf.layers.alpha_dropout`;
 - add `tf.layers.add`, `tf.layers.subtract`, `tf.layers.multiply`,
   `tf.layers.average`, and `tf.layers.concatenate`;
+- add `tf.layers.maximum`, `tf.layers.minimum`, `tf.layers.dot`,
+  `tf.layers.cosine_similarity`, and `tf.layers.cropping3d`;
 - add graph `tf.norm`, `tf.matrix_diag`, `tf.matrix_diag_part`,
   `tf.matrix_band_part`, `tf.matrix_set_diag`, `tf.matrix_inverse`,
   `tf.matrix_determinant`, `tf.matrix_solve`, `tf.matrix_solve_ls`,
@@ -187,7 +189,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 427 dependency-free tests.
+- 428 dependency-free tests.
 
 ## 2.8.0
 

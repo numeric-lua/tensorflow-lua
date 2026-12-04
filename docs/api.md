@@ -1053,6 +1053,15 @@ Alpha dropout with the fixed SELU-compatible alpha constants.
 Merge layers over an input list. `concatenate` accepts `opts.axis` (default
 `-1`); the others accept `opts.dtype` and `opts.name`.
 
+### `tf.layers.maximum`, `minimum`, `dot`, `cosine_similarity`
+
+Elementwise maximum/minimum and pairwise dot/cosine merge layers.
+
+### `tf.layers.cropping3d(graph, input, cropping[, opts])`
+
+Crops an NDHWC volume by a number or six values
+`{ d0, d1, h0, h1, w0, w1 }`; requires `opts.input_shape`.
+
 ### `tf.layers.flatten(graph, input, input_size[, opts])`
 
 Reshapes batched input to `[-1, input_size]`. Options: `name`, `dtype`.
