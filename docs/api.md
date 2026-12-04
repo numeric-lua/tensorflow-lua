@@ -739,6 +739,24 @@ Saves the model after epochs. `path` may contain `{epoch}`. Options: `monitor`,
 `mode`, `save_best_only`, `min_delta`, and `save_training` (persist optimizer
 slots, BatchNorm state, epoch, and learning rate via `save_training`).
 
+### `tf.callbacks.TerminateOnNaN([opts])`
+
+Stops training when the monitored history entry becomes NaN.
+
+### `tf.callbacks.LambdaCallback(opts)`
+
+Wraps any of `on_train_begin`, `on_train_end`, `on_epoch_begin`,
+`on_epoch_end`, `on_batch_begin`, and `on_batch_end`.
+
+### `tf.callbacks.CSVLogger(path[, opts])`
+
+Writes sorted history keys and per-epoch values. Options: `separator` and
+`append`.
+
+### `tf.callbacks.LearningRateScheduler(schedule[, opts])`
+
+Sets `model._current_lr` from `schedule(epoch - 1)` at each `on_epoch_begin`.
+
 ## Metrics
 
 ### `tf.metrics.binary_accuracy(graph, predictions, labels[, opts])`
