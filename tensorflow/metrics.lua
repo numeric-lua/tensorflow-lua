@@ -596,4 +596,62 @@ function Metrics.cohen_kappa(graph, predictions, labels, num_classes, options)
   return api.div(graph, numerator, denominator, prefix .. "/kappa", "float32")
 end
 
+function Metrics.categorical_accuracy(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "categorical_accuracy"
+  local api = require("tensorflow")
+  local predicted = api.argmax(graph, predictions, 1, prefix .. "/predicted",
+    "float32", "int32")
+  local actual = api.argmax(graph, labels, 1, prefix .. "/actual", "float32", "int32")
+  local matches = api.equal(graph, predicted, actual, prefix .. "/matches",
+    "int32")
+  local values = api.cast(graph, matches, "bool", "float32",
+    prefix .. "/cast")
+  return api.reduce_mean(graph, values, options.axes or { 0 },
+    prefix .. "/mean", "float32", options.keep_dims)
+end
+
+function Metrics.sparse_categorical_accuracy(graph, predictions, labels,
+    options)
+  options = options or {}
+  local prefix = options.name or "sparse_categorical_accuracy"
+  local api = require("tensorflow")
+  local predicted = api.argmax(graph, predictions, 1, prefix .. "/predicted",
+    "float32", "int32")
+  local matches = api.equal(graph, predicted, labels, prefix .. "/matches",
+    "int32")
+  local values = api.cast(graph, matches, "bool", "float32",
+    prefix .. "/cast")
+  return api.reduce_mean(graph, values, options.axes or { 0 },
+    prefix .. "/mean", "float32", options.keep_dims)
+end
+
+function Metrics.sparse_top_k_accuracy(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "sparse_top_k_accuracy"
+  local api = require("tensorflow")
+  local matches = api.in_top_k(graph, predictions, labels, options.k or 1,
+    prefix .. "/in_top_k", "int32")
+  local values = api.cast(graph, matches, "bool", "float32",
+    prefix .. "/cast")
+  return api.reduce_mean(graph, values, options.axes or { 0 },
+    prefix .. "/mean", "float32", options.keep_dims)
+end
+
+function Metrics.mean_prediction(graph, predictions, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_prediction"
+  return require("tensorflow").reduce_mean(graph, predictions,
+    options.axes or { 0 }, prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Metrics.mean_label(graph, labels, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "mean_label"
+  return require("tensorflow").reduce_mean(graph, labels,
+    options.axes or { 0 }, prefix .. "/mean", dtype, options.keep_dims)
+end
+
 return Metrics

@@ -364,3 +364,43 @@ test("computes percentage, log, focal, and cosine losses", function()
   assert_true(math.abs(cosine_value - 1) < 1e-6)
   session4:close()
 end)
+
+test("computes categorical and sparse accuracy metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 2, 2 }, "pred")
+  local one_hot = tf.placeholder(graph, "float32", { 2, 2 }, "one_hot")
+  local categorical = tf.metrics.categorical_accuracy(graph, predictions,
+    one_hot)
+  local session = tf.Session.new(graph)
+  local accuracy = session:run({
+    [predictions] = { { 0.9, 0.1 }, { 0.2, 0.8 } },
+    [one_hot] = { { 1, 0 }, { 1, 0 } },
+  }, { categorical })[1]:totable()
+  assert_true(math.abs(accuracy - 0.5) < 1e-6)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local logits = tf.placeholder(graph2, "float32", { 2, 2 }, "logits")
+  local labels = tf.placeholder(graph2, "int32", { 2 }, "labels")
+  local sparse = tf.metrics.sparse_categorical_accuracy(graph2, logits, labels)
+  local top_k = tf.metrics.sparse_top_k_accuracy(graph2, logits, labels,
+    { k = 1 })
+  local session2 = tf.Session.new(graph2)
+  local values = session2:run({
+    [logits] = { { 0.9, 0.1 }, { 0.2, 0.8 } }, [labels] = { 0, 0 },
+  }, { sparse, top_k })
+  assert_true(math.abs(values[1]:totable() - 0.5) < 1e-6)
+  assert_true(math.abs(values[2]:totable() - 0.5) < 1e-6)
+  session2:close()
+
+  local graph3 = tf.Graph.new()
+  local values_in = tf.placeholder(graph3, "float32", { 2 }, "values")
+  local mean_prediction = tf.metrics.mean_prediction(graph3, values_in)
+  local mean_label = tf.metrics.mean_label(graph3, values_in)
+  local session3 = tf.Session.new(graph3)
+  local means = session3:run({ [values_in] = { 1, 3 } },
+    { mean_prediction, mean_label })
+  assert_true(math.abs(means[1]:totable() - 2) < 1e-6)
+  assert_true(math.abs(means[2]:totable() - 2) < 1e-6)
+  session3:close()
+end)

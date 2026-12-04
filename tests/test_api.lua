@@ -250,5 +250,10 @@ test("exposes the public API surface", function()
   assert_true(tf.metrics.precision_at_k ~= nil and
     tf.metrics.recall_at_k ~= nil)
   assert_true(tf.metrics.cohen_kappa ~= nil)
+  assert_true(tf.metrics.categorical_accuracy ~= nil and
+    tf.metrics.sparse_categorical_accuracy ~= nil)
+  assert_true(tf.metrics.sparse_top_k_accuracy ~= nil)
+  assert_true(tf.metrics.mean_prediction ~= nil and
+    tf.metrics.mean_label ~= nil)
   assert_eq(tf.VERSION, "2.9.0")
 end)
