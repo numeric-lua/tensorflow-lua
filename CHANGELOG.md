@@ -87,6 +87,9 @@
   `tf.image.flip_up_down`, `tf.image.transpose_image`,
   `tf.image.adjust_saturation`, `tf.image.adjust_hue`,
   `tf.image.adjust_contrast`, `tf.image.rgb_to_hsv`, `tf.image.hsv_to_rgb`,
+  `tf.image.random_flip_left_right`, `tf.image.random_flip_up_down`,
+  `tf.image.random_brightness`, `tf.image.random_contrast`,
+  `tf.image.random_saturation`,
   `tf.image.extract_image_patches`, `tf.image.extract_glimpse`,
   `tf.image.draw_bounding_boxes`, `tf.image.crop_to_bounding_box`,
   `tf.image.rgb_to_grayscale`, `tf.image.grayscale_to_rgb`,
@@ -189,7 +192,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 428 dependency-free tests.
+- 429 dependency-free tests.
 
 ## 2.8.0
 
