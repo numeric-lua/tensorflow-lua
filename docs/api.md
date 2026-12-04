@@ -1216,6 +1216,10 @@ local cosine = tf.schedules.cosine_decay(0.1, 1000)
 local piecewise = tf.schedules.piecewise_constant(0.1, { 500 }, { 0.1, 0.01 })
 ```
 
+Additional factories: `inverse_time_decay`, `natural_exp_decay`,
+`cosine_decay_restarts`, `linear_cosine_decay`, and
+`cosine_decay_with_warmup`.
+
 `Sequential:compile({ optimizer = { learning_rate = schedule } })` calls the
 schedule once per epoch. Gradient accumulation is not implemented yet.
 

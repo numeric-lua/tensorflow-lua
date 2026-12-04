@@ -141,6 +141,9 @@
 - add `tf.train.yogi` with adaptive variance updates;
 - add `tf.train.lamb` with layerwise trust-ratio updates;
 - add `tf.train.lookahead` for interpolating fast and slow variables;
+- add `tf.schedules.inverse_time_decay`, `tf.schedules.natural_exp_decay`,
+  `tf.schedules.cosine_decay_restarts`, `tf.schedules.linear_cosine_decay`, and
+  `tf.schedules.cosine_decay_with_warmup`;
 - add `tf.train.exponential_moving_average` with synced shadow variables and
   update targets;
 - add `tf.train.gradient_accumulation` for accumulator, reset, and averaged
@@ -184,7 +187,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 426 dependency-free tests.
+- 427 dependency-free tests.
 
 ## 2.8.0
 
