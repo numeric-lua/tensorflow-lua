@@ -1542,6 +1542,11 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.random_brightness(graph, images, max_delta[, name[, dtype[, seed]]])` | random brightness |
 | `tf.image.random_contrast(graph, images, lower, upper[, name[, dtype[, seed]]])` | random contrast |
 | `tf.image.random_saturation(graph, images, lower, upper[, name[, dtype[, seed]]])` | random saturation |
+| `tf.image.random_hue(graph, images, max_delta[, name[, dtype[, seed]]])` | random hue |
+| `tf.image.encode_jpeg_variable_quality(graph, image, quality[, name])` | variable-quality JPEG |
+| `tf.image.adjust_jpeg_quality(graph, image, quality[, name[, opts]])` | JPEG round trip |
+| `tf.image.random_jpeg_quality(graph, image, min, max[, name[, dtype[, seed]]])` | random JPEG quality |
+| `tf.image.random_crop(graph, image, height, width[, name[, dtype[, seed]]])` | random crop |
 | `tf.image.rgb_to_hsv`, `tf.image.hsv_to_rgb` | RGB/HSV conversion |
 | `tf.image.extract_image_patches(graph, images, ksizes, strides, rates[, name[, dtype[, padding]]])` | ExtractImagePatches |
 | `tf.image.extract_glimpse(graph, image, size, offsets[, name[, dtype[, opts]]])` | ExtractGlimpse |
