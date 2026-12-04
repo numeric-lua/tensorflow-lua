@@ -1299,6 +1299,11 @@ function Sequential:fit(x, y, options)
     if self._lr_schedule ~= nil then
       self._current_lr = self._lr_schedule(self._epoch or 0)
     end
+    for _, callback in ipairs(callbacks) do
+      if type(callback.on_epoch_begin) == "function" then
+        callback.on_epoch_begin(history, epoch, self)
+      end
+    end
     local epoch_loss, batches = 0, 0
     local metric_sums = {}
     local last_feeds
@@ -1517,6 +1522,11 @@ function Sequential:fit_tensor(x, y, options)
   for epoch = 1, options.epochs or 1 do
     if self._lr_schedule ~= nil then
       self._current_lr = self._lr_schedule(self._epoch)
+    end
+    for _, callback in ipairs(callbacks) do
+      if type(callback.on_epoch_begin) == "function" then
+        callback.on_epoch_begin(history, epoch, self)
+      end
     end
     local epoch_loss, seen = 0, 0
     local metric_sums = {}

@@ -75,3 +75,48 @@ test("ModelCheckpoint can save training state", function()
   callback.on_epoch_end({ loss = { 1 } }, 4, model)
   assert_eq(saved, "/tmp/tf-model-4")
 end)
+
+test("runs NaN, lambda, CSV, and learning-rate callbacks", function()
+  local nan = tf.callbacks.TerminateOnNaN()
+  local history = { loss = { 1, 0 / 0 } }
+  nan.on_epoch_end(history, 2)
+  assert_eq(history.stop_training, true)
+  assert_eq(nan.stopped_epoch, 2)
+
+  local called = false
+  local lambda = tf.callbacks.LambdaCallback({
+    on_epoch_end = function() called = true end,
+  })
+  lambda.on_epoch_end({}, 1)
+  assert_true(called)
+
+  local path = os.tmpname()
+  local logger = tf.callbacks.CSVLogger(path)
+  logger.on_epoch_end({ loss = { 0.5 } })
+  logger.on_train_end()
+  local file = assert(io.open(path, "rb"))
+  local contents = file:read("*a")
+  file:close()
+  os.remove(path)
+  assert_true(contents:find("loss") ~= nil)
+  assert_true(contents:find("0.5") ~= nil)
+
+  local scheduler = tf.callbacks.LearningRateScheduler(function(step)
+    return 0.1 / (step + 1)
+  end)
+  local model = { _current_lr = 1 }
+  scheduler.on_epoch_begin({}, 2, model)
+  assert_true(math.abs(model._current_lr - 0.05) < 1e-9)
+end)
+
+test("calls on_epoch_begin during fit", function()
+  local model = linear_model()
+  local seen = 0
+  local callback = tf.callbacks.LambdaCallback({
+    on_epoch_begin = function(_, epoch) seen = epoch end,
+  })
+  model:fit({ { 0 }, { 1 } }, { { 1 }, { 3 } },
+    { epochs = 2, callbacks = { callback } })
+  assert_eq(seen, 2)
+  model:close()
+end)

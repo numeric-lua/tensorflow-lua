@@ -90,6 +90,10 @@ test("exposes the public API surface", function()
   assert_true(tf.save_bundle ~= nil and tf.load_bundle ~= nil)
   assert_true(tf.callbacks.EarlyStopping ~= nil)
   assert_true(tf.callbacks.ModelCheckpoint ~= nil)
+  assert_true(tf.callbacks.TerminateOnNaN ~= nil and
+    tf.callbacks.LambdaCallback ~= nil)
+  assert_true(tf.callbacks.CSVLogger ~= nil and
+    tf.callbacks.LearningRateScheduler ~= nil)
   local sequential_methods = {
     "new", "add", "compile", "fit", "fit_dataset", "evaluate",
     "evaluate_dataset", "predict", "predict_dataset", "predict_classes",

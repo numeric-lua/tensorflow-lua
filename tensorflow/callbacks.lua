@@ -159,4 +159,93 @@ function Callbacks.ModelCheckpoint(path, options)
   return callback
 end
 
+
+function Callbacks.TerminateOnNaN(options)
+  options = options or {}
+  local monitor = options.monitor or "loss"
+  local callback = { monitor = monitor, stopped_epoch = nil }
+  function callback.on_epoch_end(history, epoch)
+    local values = history[monitor]
+    if values ~= nil and #values > 0 then
+      local value = values[#values]
+      if value ~= value then
+        history.stop_training = true
+        callback.stopped_epoch = epoch
+      end
+    end
+  end
+  return callback
+end
+
+function Callbacks.LambdaCallback(options)
+  options = options or {}
+  local callback = {}
+  for _, name in ipairs({ "on_train_begin", "on_train_end", "on_epoch_begin",
+      "on_epoch_end", "on_batch_begin", "on_batch_end" }) do
+    if type(options[name]) == "function" then callback[name] = options[name] end
+  end
+  return callback
+end
+
+function Callbacks.CSVLogger(path, options)
+  options = options or {}
+  if type(path) ~= "string" or path == "" then
+    error("CSVLogger requires a path", 3)
+  end
+  local separator = options.separator or ","
+  local append = options.append == true
+  local callback = { path = path, file = nil, keys = nil }
+  local function open_file(history)
+    callback.file = assert(io.open(path, append and "a" or "w"))
+    local keys = {}
+    for key in pairs(history) do
+      if type(history[key]) == "table" and type(key) == "string" then
+        keys[#keys + 1] = key
+      end
+    end
+    table.sort(keys)
+    callback.keys = keys
+    if not append then callback.file:write(table.concat(keys, separator), "\n") end
+  end
+  function callback.on_epoch_end(history)
+    if callback.file == nil then open_file(history) end
+    local values = {}
+    for i, key in ipairs(callback.keys) do
+      local list = history[key]
+      values[i] = tostring(list[#list])
+    end
+    callback.file:write(table.concat(values, separator), "\n")
+    callback.file:flush()
+  end
+  function callback.on_train_end()
+    if callback.file ~= nil then
+      callback.file:close()
+      callback.file = nil
+    end
+  end
+  return callback
+end
+
+function Callbacks.LearningRateScheduler(schedule, options)
+  options = options or {}
+  if type(schedule) ~= "function" then
+    error("LearningRateScheduler requires a schedule function", 3)
+  end
+  local callback = { schedule = schedule }
+  function callback.on_epoch_begin(_history, epoch, model)
+    if model == nil then
+      error("LearningRateScheduler requires a model", 3)
+    end
+    local rate = schedule(epoch - 1)
+    if type(rate) ~= "number" or rate < 0 then
+      error("LearningRateScheduler returned an invalid rate", 3)
+    end
+    model._current_lr = rate
+    if options.verbose then
+      print(string.format("Epoch %d: learning rate %.8f", epoch, rate))
+    end
+  end
+  return callback
+end
+
 return Callbacks
