@@ -798,6 +798,14 @@ Top-k accuracy for integer labels using `opts.k`.
 
 Mean of predictions or labels over `opts.axes` (default `{ 0 }`).
 
+### `tf.metrics.root_mean_squared_error`, `r2_score`, `explained_variance`
+
+Regression scores computed from residual and target variances over `opts.axes`.
+
+### `tf.metrics.median_absolute_error`, `max_error`
+
+Median and maximum absolute error; the median sorts the static last dimension.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.

@@ -35,6 +35,9 @@
 - add `tf.metrics.categorical_accuracy`,
   `tf.metrics.sparse_categorical_accuracy`, `tf.metrics.sparse_top_k_accuracy`,
   `tf.metrics.mean_prediction`, and `tf.metrics.mean_label`;
+- add `tf.metrics.root_mean_squared_error`, `tf.metrics.r2_score`,
+  `tf.metrics.explained_variance`, `tf.metrics.median_absolute_error`, and
+  `tf.metrics.max_error`;
 - add `tf.layers.zero_padding1d`, `tf.layers.cropping1d`,
   `tf.layers.upsampling1d`, `tf.layers.cropping2d`, and
   `tf.layers.zero_padding3d`;
@@ -181,7 +184,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 425 dependency-free tests.
+- 426 dependency-free tests.
 
 ## 2.8.0
 
