@@ -822,6 +822,15 @@ Regression scores computed from residual and target variances over `opts.axes`.
 
 Median and maximum absolute error; the median sorts the static last dimension.
 
+### `tf.metrics.balanced_accuracy`, `matthews_corrcoef`, `jaccard_score`
+
+Binary balanced accuracy, Matthews correlation, and Jaccard overlap from
+thresholded predictions.
+
+### `tf.metrics.brier_score`, `log_loss`
+
+Mean squared probability error and numerically clipped binary log loss.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
