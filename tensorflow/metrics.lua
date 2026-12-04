@@ -654,4 +654,106 @@ function Metrics.mean_label(graph, labels, options)
     options.axes or { 0 }, prefix .. "/mean", dtype, options.keep_dims)
 end
 
+function Metrics.root_mean_squared_error(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "root_mean_squared_error"
+  local api = require("tensorflow")
+  local error = api.sub(graph, predictions, targets, prefix .. "/error",
+    dtype)
+  local squared = api.square(graph, error, prefix .. "/squared", dtype)
+  local mean = api.reduce_mean(graph, squared, options.axes or { 0 },
+    prefix .. "/mean", dtype, false)
+  return api.sqrt(graph, mean, prefix .. "/rmse", dtype)
+end
+
+function Metrics.r2_score(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "r2_score"
+  local api = require("tensorflow")
+  local axes = options.axes or { 0 }
+  local residual = api.sub(graph, targets, predictions, prefix .. "/residual",
+    dtype)
+  local residual_squared = api.square(graph, residual,
+    prefix .. "/residual_squared", dtype)
+  local total = api.sub(graph, targets, api.reduce_mean(graph, targets, axes,
+    prefix .. "/mean", dtype, true), prefix .. "/total", dtype)
+  local total_squared = api.square(graph, total, prefix .. "/total_squared",
+    dtype)
+  local ss_res = api.reduce_sum(graph, residual_squared, axes,
+    prefix .. "/ss_res", dtype, false)
+  local ss_tot = api.reduce_sum(graph, total_squared, axes, prefix .. "/ss_tot",
+    dtype, false)
+  local epsilon = api.constant(graph, options.epsilon or 1e-7,
+    prefix .. "/epsilon", dtype)
+  local denominator = api.maximum(graph, ss_tot, epsilon,
+    prefix .. "/denominator", dtype)
+  local fraction = api.div(graph, ss_res, denominator, prefix .. "/ratio",
+    dtype)
+  local one = api.constant(graph, 1, prefix .. "/one", dtype)
+  return api.sub(graph, one, fraction, prefix .. "/r2", dtype)
+end
+
+function Metrics.explained_variance(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "explained_variance"
+  local api = require("tensorflow")
+  local axes = options.axes or { 0 }
+  local residual = api.sub(graph, targets, predictions, prefix .. "/residual",
+    dtype)
+  local residual_variance = api.reduce_variance(graph, residual, axes,
+    prefix .. "/residual_variance", dtype, false)
+  local target_variance = api.reduce_variance(graph, targets, axes,
+    prefix .. "/target_variance", dtype, false)
+  local epsilon = api.constant(graph, options.epsilon or 1e-7,
+    prefix .. "/epsilon", dtype)
+  local denominator = api.maximum(graph, target_variance, epsilon,
+    prefix .. "/denominator", dtype)
+  local fraction = api.div(graph, residual_variance, denominator,
+    prefix .. "/ratio", dtype)
+  local one = api.constant(graph, 1, prefix .. "/one", dtype)
+  return api.sub(graph, one, fraction, prefix .. "/score", dtype)
+end
+
+function Metrics.median_absolute_error(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "median_absolute_error"
+  local api = require("tensorflow")
+  local error = api.sub(graph, predictions, targets, prefix .. "/error",
+    dtype)
+  local absolute = api.abs(graph, error, prefix .. "/abs", dtype)
+  local shape = graph:shape(absolute)
+  if shape == nil or #shape == 0 then
+    error("median_absolute_error requires a static last dimension", 3)
+  end
+  local length = shape[#shape]
+  local sorted = api.sort(graph, absolute, length, prefix .. "/sort", dtype)
+  local lower_index = api.constant(graph, math.floor((length - 1) / 2),
+    prefix .. "/lower_index", "int32")
+  local upper_index = api.constant(graph, math.floor(length / 2),
+    prefix .. "/upper_index", "int32")
+  local lower = api.gather(graph, sorted, lower_index, 0,
+    prefix .. "/lower", dtype, "int32")
+  local upper = api.gather(graph, sorted, upper_index, 0,
+    prefix .. "/upper", dtype, "int32")
+  local sum = api.add(graph, lower, upper, prefix .. "/sum", dtype)
+  local two = api.constant(graph, 2, prefix .. "/two", dtype)
+  return api.div(graph, sum, two, prefix .. "/median", dtype)
+end
+
+function Metrics.max_error(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "max_error"
+  local api = require("tensorflow")
+  local error = api.sub(graph, predictions, targets, prefix .. "/error",
+    dtype)
+  local absolute = api.abs(graph, error, prefix .. "/abs", dtype)
+  return api.reduce_max(graph, absolute, options.axes or { 0 },
+    prefix .. "/max", dtype, false)
+end
+
 return Metrics
