@@ -381,6 +381,22 @@ Returns `clipped_gradients, global_norm` for a non-empty list of graph-output
 gradients, scaling all gradients by the same factor when their combined L2 norm
 exceeds `clip_norm`. The returned norm is the pre-clipping norm.
 
+### `tf.train.clip_by_value`, `clip_by_average_norm`
+
+Clip a gradient to a range or by its average element norm.
+
+### `tf.train.global_norm(graph, gradients[, name[, dtype]])`
+
+L2 norm across a non-empty list of gradient tensors.
+
+### `tf.train.compute_gradients(graph, loss, variables[, name])`
+
+Returns gradients of `loss` with respect to the variables' read tensors.
+
+### `tf.train.average_gradients(graph, gradient_sets[, name[, dtype]])`
+
+Averages equal-length lists of gradient tensors elementwise.
+
 ### `tf.train.adam(graph, loss, variables[, opts])`
 
 Adds `ApplyAdam` updates and slot variables. Options: `learning_rate`/`lr`

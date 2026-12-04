@@ -151,6 +151,9 @@
 - add `tf.schedules.inverse_time_decay`, `tf.schedules.natural_exp_decay`,
   `tf.schedules.cosine_decay_restarts`, `tf.schedules.linear_cosine_decay`, and
   `tf.schedules.cosine_decay_with_warmup`;
+- add `tf.train.clip_by_value`, `tf.train.clip_by_average_norm`,
+  `tf.train.global_norm`, `tf.train.compute_gradients`, and
+  `tf.train.average_gradients`;
 - add `tf.train.exponential_moving_average` with synced shadow variables and
   update targets;
 - add `tf.train.gradient_accumulation` for accumulator, reset, and averaged
@@ -194,7 +197,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 430 dependency-free tests.
+- 431 dependency-free tests.
 
 ## 2.8.0
 
