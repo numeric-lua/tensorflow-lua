@@ -3022,3 +3022,25 @@ test("reduces products and boolean tensors and squares differences", function()
   assert_eq(result[5]:totable(), false)
   session:close()
 end)
+
+test("applies random image flips and adjustments", function()
+  local graph = tf.Graph.new()
+  local images = tf.ones(graph, { 1, 2, 2, 3 }, "random_image_x", "float32")
+  local horizontal = tf.image.random_flip_left_right(graph, images,
+    "random_lr", "float32", 1)
+  local vertical = tf.image.random_flip_up_down(graph, images, "random_ud",
+    "float32", 2)
+  local brightness = tf.image.random_brightness(graph, images, 0.1,
+    "random_bright", "float32", 3)
+  local contrast = tf.image.random_contrast(graph, images, 0.8, 1.2,
+    "random_contrast", "float32", 4)
+  local saturation = tf.image.random_saturation(graph, images, 0.8, 1.2,
+    "random_saturation", "float32", 5)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { horizontal, vertical, brightness, contrast,
+    saturation })
+  for i = 1, #result do
+    assert_eq(table.concat(result[i]:shape(), ","), "1,2,2,3")
+  end
+  session:close()
+end)

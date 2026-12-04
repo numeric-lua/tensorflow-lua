@@ -573,6 +573,83 @@ function Ops.adjust_hue(graph, images, delta, name, dtype)
   return output
 end
 
+local function random_image_scalar(graph, minimum, maximum, name, dtype, seed)
+  if type(minimum) ~= "number" or type(maximum) ~= "number" or
+      minimum > maximum then
+    error("random image range must satisfy minimum <= maximum", 3)
+  end
+  local value_dtype = dtype_name(dtype or "float32")
+  local uniform = Ops.random_uniform(graph, { 1 }, name, value_dtype, seed)
+  local span = constant(graph, maximum - minimum, name .. "/span", value_dtype)
+  local low = constant(graph, minimum, name .. "/minimum", value_dtype)
+  local scaled = require("tensorflow").add(graph,
+    require("tensorflow").mul(graph, uniform, span, name .. "/scaled",
+      value_dtype), low, name .. "/shifted", value_dtype)
+  return Ops.squeeze(graph, scaled, 0, name .. "/scalar", value_dtype)
+end
+
+function Ops.random_flip_left_right(graph, images, name, dtype, seed)
+  name = name or "random_flip_left_right"
+  local value_dtype = input_dtype(images, dtype)
+  local uniform = random_image_scalar(graph, 0, 1, name .. "/uniform",
+    value_dtype, seed)
+  local threshold = constant(graph, 0.5, name .. "/threshold", value_dtype)
+  local condition = require("tensorflow").greater(graph, uniform, threshold,
+    name .. "/condition")
+  local flipped = Ops.flip_left_right(graph, images, name .. "/flipped",
+    value_dtype)
+  return Ops.where(graph, condition, flipped, images, name, value_dtype)
+end
+
+function Ops.random_flip_up_down(graph, images, name, dtype, seed)
+  name = name or "random_flip_up_down"
+  local value_dtype = input_dtype(images, dtype)
+  local uniform = random_image_scalar(graph, 0, 1, name .. "/uniform",
+    value_dtype, seed)
+  local threshold = constant(graph, 0.5, name .. "/threshold", value_dtype)
+  local condition = require("tensorflow").greater(graph, uniform, threshold,
+    name .. "/condition")
+  local flipped = Ops.flip_up_down(graph, images, name .. "/flipped",
+    value_dtype)
+  return Ops.where(graph, condition, flipped, images, name, value_dtype)
+end
+
+function Ops.random_brightness(graph, images, max_delta, name, dtype, seed)
+  name = name or "random_brightness"
+  if type(max_delta) ~= "number" or max_delta < 0 then
+    error("random_brightness max_delta must be non-negative", 3)
+  end
+  local value_dtype = input_dtype(images, dtype)
+  local delta = random_image_scalar(graph, -max_delta, max_delta,
+    name .. "/delta", value_dtype, seed)
+  return require("tensorflow").add(graph, images, delta, name, value_dtype)
+end
+
+local function random_adjustment(graph, op_type, images, lower, upper, name,
+    dtype, seed)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(images, dtype)
+  local factor = random_image_scalar(graph, lower, upper, name .. "/factor",
+    "float32", seed)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(images)
+  desc:add_input(factor)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.random_contrast(graph, images, lower, upper, name, dtype, seed)
+  return random_adjustment(graph, "AdjustContrastv2", images, lower, upper,
+    name or "random_contrast", dtype, seed)
+end
+
+function Ops.random_saturation(graph, images, lower, upper, name, dtype, seed)
+  return random_adjustment(graph, "AdjustSaturation", images, lower, upper,
+    name or "random_saturation", dtype, seed)
+end
+
 function Ops.transpose_image(graph, images, name, dtype)
   return Ops.transpose(graph, images, { 0, 2, 1, 3 },
     name or "transpose_image", dtype)
