@@ -36,3 +36,27 @@ test("Sequential accepts a schedule as its learning rate", function()
   assert_eq(#history.loss, 3)
   x:destroy(); y:destroy(); model:close()
 end)
+
+test("exposes inverse, natural, restart, and warmup schedules", function()
+  local inverse = tf.schedules.inverse_time_decay(1, 10, 0.5)
+  assert_true(math.abs(inverse(0) - 1) < 1e-9)
+  assert_true(math.abs(inverse(10) - 1 / 1.5) < 1e-9)
+
+  local natural = tf.schedules.natural_exp_decay(1, 10, math.log(2))
+  assert_true(math.abs(natural(0) - 1) < 1e-9)
+  assert_true(math.abs(natural(10) - 0.5) < 1e-9)
+
+  local restarts = tf.schedules.cosine_decay_restarts(1, 10, 2, 1)
+  assert_true(math.abs(restarts(0) - 1) < 1e-9)
+  assert_true(math.abs(restarts(10) - 1) < 1e-9)
+  assert_true(math.abs(restarts(30) - 1) < 1e-9)
+
+  local linear = tf.schedules.linear_cosine_decay(1, 10, 0.5)
+  assert_true(math.abs(linear(0) - 1) < 1e-9)
+  assert_true(math.abs(linear(10)) < 1e-9)
+
+  local warmup = tf.schedules.cosine_decay_with_warmup(1, 5, 15)
+  assert_true(math.abs(warmup(0)) < 1e-9)
+  assert_true(math.abs(warmup(5) - 1) < 1e-9)
+  assert_true(math.abs(warmup(15)) < 1e-9)
+end)
