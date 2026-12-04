@@ -2307,4 +2307,110 @@ function Layers.concatenate(graph, inputs, options)
     dtype), variables = {}, initializers = {} }
 end
 
+function Layers.maximum(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "maximum")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "maximum"
+  local tf = require("tensorflow")
+  local output = inputs[1]
+  for i = 2, #inputs do
+    output = tf.maximum(graph, output, inputs[i], prefix .. "/max_" .. i,
+      dtype)
+  end
+  return { output = output, variables = {}, initializers = {} }
+end
+
+function Layers.minimum(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "minimum")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "minimum"
+  local tf = require("tensorflow")
+  local output = inputs[1]
+  for i = 2, #inputs do
+    output = tf.minimum(graph, output, inputs[i], prefix .. "/min_" .. i,
+      dtype)
+  end
+  return { output = output, variables = {}, initializers = {} }
+end
+
+function Layers.dot(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "dot")
+  if #inputs ~= 2 then
+    error("dot expects exactly two inputs", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "dot"
+  local tf = require("tensorflow")
+  local product = tf.mul(graph, inputs[1], inputs[2], prefix .. "/product",
+    dtype)
+  local output = tf.reduce_sum(graph, product, { 1 }, prefix .. "/output",
+    dtype, true)
+  return { output = output, variables = {}, initializers = {} }
+end
+
+function Layers.cosine_similarity(graph, inputs, options)
+  options = options or {}
+  merge_inputs(inputs, "cosine_similarity")
+  if #inputs ~= 2 then
+    error("cosine_similarity expects exactly two inputs", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "cosine_similarity"
+  local tf = require("tensorflow")
+  local product = tf.mul(graph, inputs[1], inputs[2], prefix .. "/product",
+    dtype)
+  local dot = tf.reduce_sum(graph, product, { 1 }, prefix .. "/dot", dtype,
+    true)
+  local norm_a = tf.norm(graph, inputs[1], { 1 }, "l2",
+    prefix .. "/norm_a", dtype)
+  local norm_b = tf.norm(graph, inputs[2], { 1 }, "l2",
+    prefix .. "/norm_b", dtype)
+  local norms = tf.mul(graph, norm_a, norm_b, prefix .. "/norms", dtype)
+  local epsilon = tf.constant(graph, options.epsilon or 1e-7,
+    prefix .. "/epsilon", dtype)
+  local denominator = tf.maximum(graph, norms, epsilon,
+    prefix .. "/denominator", dtype)
+  return { output = tf.div(graph, dot, denominator, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
+function Layers.cropping3d(graph, input, cropping, options)
+  options = options or {}
+  local values
+  if type(cropping) == "number" then
+    values = { cropping, cropping, cropping, cropping, cropping, cropping }
+  elseif type(cropping) == "table" then
+    values = cropping
+  end
+  if type(values) ~= "table" or #values ~= 6 then
+    error("cropping3d requires a number or six crop values", 3)
+  end
+  for i = 1, 6 do
+    if type(values[i]) ~= "number" or values[i] < 0 then
+      error("cropping3d crop values must be non-negative", 3)
+    end
+  end
+  local shape = layer_input_shape(graph, input, options, 4, "cropping3d")
+  local depth, height, width = shape[1], shape[2], shape[3]
+  if values[1] + values[2] >= depth or values[3] + values[4] >= height or
+      values[5] + values[6] >= width then
+    error("cropping3d removes the whole volume", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "cropping3d"
+  local tf = require("tensorflow")
+  local output = tf.slice(graph, input,
+    { 0, values[1], values[3], values[5], 0 },
+    { -1, depth - values[1] - values[2], height - values[3] - values[4],
+      width - values[5] - values[6], -1 }, prefix .. "/slice", dtype)
+  return { output = output, variables = {}, initializers = {},
+    cropping = values,
+    output_shape = { depth - values[1] - values[2],
+      height - values[3] - values[4], width - values[5] - values[6],
+      shape[4] } }
+end
+
 return Layers
