@@ -3044,3 +3044,25 @@ test("applies random image flips and adjustments", function()
   end
   session:close()
 end)
+
+test("applies random hue, JPEG quality, and crop ops", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 4, 4, 3 }, "jpeg_x", "uint8")
+  local float_image = tf.cast(graph, image, "uint8", "float32",
+    "float_image")
+  local hue = tf.image.random_hue(graph, float_image, 0.1, "hue_x",
+    "float32", 1)
+  local adjusted = tf.image.adjust_jpeg_quality(graph, image, 80,
+    "adjust_jpeg_x")
+  local random_jpeg = tf.image.random_jpeg_quality(graph, image, 60, 90,
+    "random_jpeg_x", "float32", 2)
+  local cropped = tf.image.random_crop(graph, image, 2, 2, "crop_x",
+    "uint8", 3)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { hue, adjusted, random_jpeg, cropped })
+  assert_eq(table.concat(result[1]:shape(), ","), "4,4,3")
+  assert_eq(table.concat(result[2]:shape(), ","), "4,4,3")
+  assert_eq(table.concat(result[3]:shape(), ","), "4,4,3")
+  assert_eq(table.concat(result[4]:shape(), ","), "2,2,3")
+  session:close()
+end)

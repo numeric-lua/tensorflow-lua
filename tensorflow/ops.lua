@@ -650,6 +650,95 @@ function Ops.random_saturation(graph, images, lower, upper, name, dtype, seed)
     name or "random_saturation", dtype, seed)
 end
 
+function Ops.random_hue(graph, images, max_delta, name, dtype, seed)
+  name = name or "random_hue"
+  if type(max_delta) ~= "number" or max_delta < 0 or max_delta > 0.5 then
+    error("random_hue max_delta must be in [0, 0.5]", 3)
+  end
+  return random_adjustment(graph, "AdjustHue", images, -max_delta, max_delta,
+    name, dtype, seed)
+end
+
+function Ops.encode_jpeg_variable_quality(graph, image, quality, name)
+  if input_dtype(image, nil) ~= "uint8" then
+    error("encode_jpeg_variable_quality expects uint8 input", 3)
+  end
+  name = name or "encode_jpeg_variable_quality"
+  local desc = graph:new_operation("EncodeJpegVariableQuality", name)
+  desc:add_input(image)
+  desc:add_input(quality)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.adjust_jpeg_quality(graph, image, quality, name, options)
+  name = name or "adjust_jpeg_quality"
+  options = options or {}
+  local encoded = Ops.encode_jpeg(graph, image, name .. "/encode", {
+    quality = quality, format = options.format,
+    chroma_downsampling = options.chroma_downsampling,
+  })
+  return Ops.decode_jpeg(graph, encoded, name .. "/decode", {
+    channels = options.channels, dct_method = options.dct_method,
+  })
+end
+
+function Ops.random_jpeg_quality(graph, image, min_jpeg_quality,
+    max_jpeg_quality, name, dtype, seed)
+  name = name or "random_jpeg_quality"
+  if type(min_jpeg_quality) ~= "number" or type(max_jpeg_quality) ~= "number" or
+      min_jpeg_quality < 0 or max_jpeg_quality > 100 or
+      min_jpeg_quality > max_jpeg_quality then
+    error("random_jpeg_quality needs 0 <= min <= max <= 100", 3)
+  end
+  local value_dtype = dtype_name(dtype or "float32")
+  local quality = random_image_scalar(graph, min_jpeg_quality,
+    max_jpeg_quality, name .. "/quality", value_dtype, seed)
+  quality = Ops.cast(graph, quality, value_dtype, "int32",
+    name .. "/quality_int")
+  local encoded = Ops.encode_jpeg_variable_quality(graph, image, quality,
+    name .. "/encode")
+  return Ops.decode_jpeg(graph, encoded, name .. "/decode")
+end
+
+function Ops.random_crop(graph, image, crop_height, crop_width, name, dtype, seed)
+  name = name or "random_crop"
+  local shape = graph:shape(image)
+  if shape == nil or #shape ~= 3 then
+    error("random_crop expects a 3-D image", 3)
+  end
+  local height, width = shape[1], shape[2]
+  if type(crop_height) ~= "number" or type(crop_width) ~= "number" or
+      crop_height < 1 or crop_width < 1 or crop_height > height or
+      crop_width > width then
+    error("random_crop target must fit the image", 3)
+  end
+  local value_dtype = input_dtype(image, dtype)
+  local offset_height = random_image_scalar(graph, 0, height - crop_height,
+    name .. "/offset_height", "float32", seed)
+  local offset_width = random_image_scalar(graph, 0, width - crop_width,
+    name .. "/offset_width", "float32", seed)
+  offset_height = Ops.cast(graph, offset_height, "float32", "int32",
+    name .. "/offset_height_int")
+  offset_width = Ops.cast(graph, offset_width, "float32", "int32",
+    name .. "/offset_width_int")
+  local zero = constant(graph, 0, name .. "/zero", "int32")
+  local begin_op = Ops.stack(graph, { offset_height, offset_width, zero }, 0,
+    name .. "/begin", "int32")
+  local size = constant(graph, { crop_height, crop_width, shape[3] },
+    name .. "/size", "int32")
+  local desc = graph:new_operation("Slice", name)
+  desc:add_input(image)
+  desc:add_input(begin_op)
+  desc:add_input(size)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Index", "int32")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.transpose_image(graph, images, name, dtype)
   return Ops.transpose(graph, images, { 0, 2, 1, 3 },
     name or "transpose_image", dtype)
