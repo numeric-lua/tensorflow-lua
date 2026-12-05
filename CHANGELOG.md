@@ -210,6 +210,8 @@
   `reverse_sequence`;
 - add eager `Context:gelu`, `swish`, `mish`, `hard_sigmoid`, and
   `hard_swish`;
+- add eager `Context:bias_add`, `l2_loss`, `crelu`, `dropout`, and
+  `weighted_cross_entropy_with_logits`;
 - add graph `tf.gather_nd`, `tf.scatter_nd`, `tf.tensor_scatter_nd_update`,
   `tf.tensor_scatter_nd_add`, `tf.unique`, `tf.unique_with_counts`, `tf.diag`,
   and `tf.diag_part`;
@@ -220,7 +222,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 444 dependency-free tests.
+- 445 dependency-free tests.
 
 ## 2.8.0
 
