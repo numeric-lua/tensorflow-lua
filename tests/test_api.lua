@@ -290,5 +290,9 @@ test("exposes the public API surface", function()
   assert_true(tf.metrics.jaccard_score ~= nil and
     tf.metrics.brier_score ~= nil)
   assert_true(tf.metrics.log_loss ~= nil)
+  assert_true(tf.metrics.huber ~= nil and tf.metrics.hinge ~= nil)
+  assert_true(tf.metrics.squared_hinge ~= nil and
+    tf.metrics.categorical_hinge ~= nil)
+  assert_true(tf.metrics.poisson ~= nil)
   assert_eq(tf.VERSION, "2.9.0")
 end)

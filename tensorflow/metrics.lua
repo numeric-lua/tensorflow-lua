@@ -840,4 +840,38 @@ function Metrics.log_loss(graph, predictions, labels, options)
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
+local function loss_metric(name, options, graph, predictions, targets, opts)
+  local loss = require("tensorflow.losses")[name]
+  if loss == nil then error("missing loss implementation for " .. name, 3) end
+  local merged = {}
+  for key, value in pairs(opts or {}) do merged[key] = value end
+  merged.name = merged.name or options
+  return loss(graph, predictions, targets, merged)
+end
+
+function Metrics.huber(graph, predictions, targets, options)
+  return loss_metric("huber", "huber_metric", graph, predictions, targets,
+    options)
+end
+
+function Metrics.hinge(graph, predictions, targets, options)
+  return loss_metric("hinge", "hinge_metric", graph, predictions, targets,
+    options)
+end
+
+function Metrics.squared_hinge(graph, predictions, targets, options)
+  return loss_metric("squared_hinge", "squared_hinge_metric", graph,
+    predictions, targets, options)
+end
+
+function Metrics.categorical_hinge(graph, predictions, targets, options)
+  return loss_metric("categorical_hinge", "categorical_hinge_metric", graph,
+    predictions, targets, options)
+end
+
+function Metrics.poisson(graph, predictions, targets, options)
+  return loss_metric("poisson", "poisson_metric", graph, predictions, targets,
+    options)
+end
+
 return Metrics

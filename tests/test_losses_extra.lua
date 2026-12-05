@@ -448,3 +448,33 @@ test("computes balanced, MCC, Jaccard, Brier, and log-loss metrics", function()
   assert_true(math.abs(values[5]:totable() - expected) < 1e-6)
   session:close()
 end)
+
+test("computes loss-style metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 2 }, "pred")
+  local targets = tf.placeholder(graph, "float32", { 2 }, "target")
+  local huber = tf.metrics.huber(graph, predictions, targets, { delta = 1 })
+  local hinge = tf.metrics.hinge(graph, predictions, targets, { margin = 1 })
+  local squared = tf.metrics.squared_hinge(graph, predictions, targets,
+    { margin = 1 })
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [predictions] = { 0.5, 2 }, [targets] = { -1, 1 },
+  }, { huber, hinge, squared })
+  assert_true(math.abs(values[1]:totable() - 0.75) < 1e-6)
+  assert_true(math.abs(values[2]:totable() - 0.75) < 1e-6)
+  assert_true(math.abs(values[3]:totable() - 1.125) < 1e-6)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local rates = tf.placeholder(graph2, "float32", { 2 }, "rates")
+  local counts = tf.placeholder(graph2, "float32", { 2 }, "counts")
+  local poisson = tf.metrics.poisson(graph2, rates, counts)
+  local session2 = tf.Session.new(graph2)
+  local poisson_value = session2:run({
+    [rates] = { 2, 3 }, [counts] = { 1, 2 },
+  }, { poisson })[1]:totable()
+  assert_true(math.abs(poisson_value -
+    ((2 - math.log(2)) + (3 - 2 * math.log(3))) / 2) < 1e-6)
+  session2:close()
+end)
