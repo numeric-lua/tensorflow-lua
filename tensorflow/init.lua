@@ -215,6 +215,11 @@ tf.nn = {
   mish = Ops.mish,
   hard_sigmoid = Ops.hard_sigmoid,
   hard_swish = Ops.hard_swish,
+  bias_add = Ops.bias_add,
+  l2_loss = Ops.l2_loss,
+  crelu = Ops.crelu,
+  dropout = Ops.dropout,
+  weighted_cross_entropy_with_logits = Ops.weighted_cross_entropy_with_logits,
 }
 
 tf.image = {

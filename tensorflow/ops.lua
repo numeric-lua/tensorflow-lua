@@ -69,6 +69,100 @@ function Ops.relu6(graph, input, name, dtype)
   return output
 end
 
+function Ops.bias_add(graph, value, bias, name, data_format, dtype)
+  name = name or "bias_add"
+  local value_dtype = input_dtype(value, dtype)
+  data_format = string.upper(data_format or "NHWC")
+  if data_format ~= "NHWC" and data_format ~= "NCHW" then
+    error("bias_add data_format must be NHWC or NCHW", 3)
+  end
+  local desc = graph:new_operation("BiasAdd", name)
+  desc:add_input(value)
+  desc:add_input(bias)
+  desc:set_type("T", value_dtype)
+  desc:set_string("data_format", data_format)
+  return desc:finish()
+end
+
+function Ops.l2_loss(graph, input, name, dtype)
+  name = name or "l2_loss"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local shape = graph:shape(input)
+  if shape == nil then error("l2_loss requires a static shape", 3) end
+  local axes = {}
+  for axis = 0, #shape - 1 do axes[#axes + 1] = axis end
+  local squared = api.square(graph, input, name .. "/squared", value_dtype)
+  local total = api.reduce_sum(graph, squared, axes, name .. "/sum",
+    value_dtype, false)
+  return api.mul(graph, total,
+    constant(graph, 0.5, name .. "/half", value_dtype), name, value_dtype)
+end
+
+function Ops.crelu(graph, input, name, dtype)
+  name = name or "crelu"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local positive = api.nn.relu(graph, input, name .. "/positive", value_dtype)
+  local negative = api.nn.relu(graph, api.mul(graph, input,
+    constant(graph, -1, name .. "/minus_one", value_dtype),
+    name .. "/negated", value_dtype), name .. "/negative", value_dtype)
+  local shape = graph:shape(input)
+  local axis = shape ~= nil and #shape - 1 or -1
+  return api.concat(graph, { positive, negative }, axis, name, value_dtype)
+end
+
+function Ops.dropout(graph, input, rate, name, options)
+  if type(name) == "table" and options == nil then
+    options, name = name, nil
+  end
+  name = name or "dropout"
+  options = options or {}
+  local value_dtype = input_dtype(input, options.dtype)
+  if type(rate) ~= "number" or rate < 0 or rate >= 1 then
+    error("dropout rate must be in [0, 1)", 3)
+  end
+  if options.training == false or rate == 0 then return input end
+  local shape = graph:shape(input)
+  if shape == nil then error("dropout requires a static shape", 3) end
+  local api = require("tensorflow")
+  local uniform = api.random_uniform(graph, shape, name .. "/uniform",
+    value_dtype, options.seed)
+  local threshold = constant(graph, rate, name .. "/rate", value_dtype)
+  local keep = api.greater(graph, uniform, threshold, name .. "/keep")
+  local mask = api.cast(graph, keep, "bool", value_dtype, name .. "/mask")
+  local scale = constant(graph, 1 / (1 - rate), name .. "/scale", value_dtype)
+  return api.mul(graph, api.mul(graph, input, mask, name .. "/masked",
+    value_dtype), scale, name, value_dtype)
+end
+
+function Ops.weighted_cross_entropy_with_logits(graph, logits, targets,
+    pos_weight, name, dtype)
+  name = name or "weighted_cross_entropy_with_logits"
+  local value_dtype = input_dtype(logits, dtype)
+  local api = require("tensorflow")
+  local one = constant(graph, 1, name .. "/one", value_dtype)
+  local negative_logits = api.mul(graph, logits,
+    constant(graph, -1, name .. "/minus_one", value_dtype),
+    name .. "/negative_logits", value_dtype)
+  local softplus = api.nn.softplus(graph, negative_logits,
+    name .. "/softplus", value_dtype)
+  local unweighted = api.mul(graph, api.sub(graph, one, targets,
+    name .. "/inverse_targets", value_dtype), logits, name .. "/unweighted",
+    value_dtype)
+  if type(pos_weight) == "number" then
+    pos_weight = constant(graph, pos_weight, name .. "/pos_weight",
+      value_dtype)
+  end
+  local weight = api.add(graph, one, api.mul(graph,
+    api.sub(graph, pos_weight, one, name .. "/pos_minus_one", value_dtype),
+    targets, name .. "/weighted_targets", value_dtype), name .. "/weight",
+    value_dtype)
+  local weighted = api.mul(graph, weight, softplus, name .. "/weighted",
+    value_dtype)
+  return api.add(graph, unweighted, weighted, name, value_dtype)
+end
+
 function Ops.gelu(graph, input, name, dtype)
   name = name or "gelu"
   local value_dtype = input_dtype(input, dtype)
