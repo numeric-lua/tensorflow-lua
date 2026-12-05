@@ -1063,6 +1063,76 @@ function Context:hard_swish(a)
   return self:mul(a, self:hard_sigmoid(a))
 end
 
+local function eager_four_values(value, default)
+  if value == nil then value = default end
+  if type(value) == "number" then return { 1, value, value, 1 } end
+  if type(value) ~= "table" or #value ~= 4 then
+    error("eager convolution parameter must be a number or four values", 3)
+  end
+  return value
+end
+
+function Context:conv2d(a, filter, strides, padding, options)
+  options = options or {}
+  return self:execute("Conv2D", { a, filter }, {
+    attrs = {
+      T = a:dtype(),
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+      dilations = { ints = eager_four_values(options.dilations, 1) },
+      use_cudnn_on_gpu = false,
+    },
+  })[1]
+end
+
+function Context:depthwise_conv2d(a, filter, strides, padding, options)
+  options = options or {}
+  return self:execute("DepthwiseConv2dNative", { a, filter }, {
+    attrs = {
+      T = a:dtype(),
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+      dilations = { ints = eager_four_values(options.dilations, 1) },
+    },
+  })[1]
+end
+
+function Context:separable_conv2d(a, depthwise_filter, pointwise_filter, strides,
+    padding, options)
+  options = options or {}
+  local depthwise = self:depthwise_conv2d(a, depthwise_filter, strides,
+    padding, options)
+  return self:conv2d(depthwise, pointwise_filter, 1, padding, options)
+end
+
+function Context:avg_pool(a, ksize, strides, padding, options)
+  options = options or {}
+  return self:execute("AvgPool", { a }, {
+    attrs = {
+      T = a:dtype(),
+      ksize = { ints = eager_four_values(ksize, 1) },
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+    },
+  })[1]
+end
+
+function Context:max_pool(a, ksize, strides, padding, options)
+  options = options or {}
+  return self:execute("MaxPool", { a }, {
+    attrs = {
+      T = a:dtype(),
+      ksize = { ints = eager_four_values(ksize, 1) },
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+    },
+  })[1]
+end
+
 function Context:bias_add(a, bias, data_format)
   return self:execute("BiasAdd", { a, bias }, {
     attrs = { T = a:dtype(), data_format = { string = data_format or "NHWC" } },
