@@ -45,8 +45,8 @@
   `tf.layers.upsampling1d`, `tf.layers.cropping2d`, and
   `tf.layers.zero_padding3d`;
 - add `tf.layers.gaussian_noise`, `tf.layers.gaussian_dropout`,
-  `tf.layers.spatial_dropout1d`, `tf.layers.spatial_dropout2d`, and
-  `tf.layers.alpha_dropout`;
+  `tf.layers.spatial_dropout1d`, `tf.layers.spatial_dropout2d`,
+  `tf.layers.spatial_dropout3d`, and `tf.layers.alpha_dropout`;
 - add `tf.layers.add`, `tf.layers.subtract`, `tf.layers.multiply`,
   `tf.layers.average`, and `tf.layers.concatenate`;
 - add `tf.layers.maximum`, `tf.layers.minimum`, `tf.layers.dot`,
@@ -156,6 +156,8 @@
 - add `tf.callbacks.TerminateOnNaN`, `tf.callbacks.LambdaCallback`,
   `tf.callbacks.CSVLogger`, and `tf.callbacks.LearningRateScheduler`, and fire
   `on_epoch_begin` during `fit`;
+- add `tf.callbacks.StopAtStep`, `tf.callbacks.TimeStopping`,
+  `tf.callbacks.ProgbarLogger`, and `tf.callbacks.BackupAndRestore`;
 - add `tf.schedules.inverse_time_decay`, `tf.schedules.natural_exp_decay`,
   `tf.schedules.cosine_decay_restarts`, `tf.schedules.linear_cosine_decay`, and
   `tf.schedules.cosine_decay_with_warmup`;
@@ -208,7 +210,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 436 dependency-free tests.
+- 439 dependency-free tests.
 
 ## 2.8.0
 

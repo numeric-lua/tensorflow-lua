@@ -757,6 +757,24 @@ Writes sorted history keys and per-epoch values. Options: `separator` and
 
 Sets `model._current_lr` from `schedule(epoch - 1)` at each `on_epoch_begin`.
 
+### `tf.callbacks.StopAtStep(stop_step)`
+
+Stops after the given epoch.
+
+### `tf.callbacks.TimeStopping(seconds)`
+
+Stops once the wall-clock training time reaches `seconds`.
+
+### `tf.callbacks.ProgbarLogger([opts])`
+
+Prints the monitored history value at each epoch; `opts.verbose = false`
+disables output.
+
+### `tf.callbacks.BackupAndRestore(path[, opts])`
+
+Saves the model each epoch and at the end; restores at the beginning when
+`opts.restore ~= false`.
+
 ## Metrics
 
 ### `tf.metrics.binary_accuracy(graph, predictions, labels[, opts])`
@@ -1090,10 +1108,10 @@ output switches at runtime), `seed`, `seed2`, `dtype`, `name`. Returns
 
 Adds stateless Gaussian noise; `opts.training = false` returns the input.
 
-### `tf.layers.gaussian_dropout`, `spatial_dropout1d`, `spatial_dropout2d`
+### `tf.layers.gaussian_dropout`, `spatial_dropout1d`, `spatial_dropout2d`, `spatial_dropout3d`
 
-Inverted dropout masks for dense, sequence, and image inputs. Accept `opts.rate`,
-`opts.seed`, and `opts.training`.
+Inverted dropout masks for dense, sequence, image, and volume inputs. Accept
+`opts.rate`, `opts.seed`, and `opts.training`.
 
 ### `tf.layers.alpha_dropout(graph, input, rate[, opts])`
 
