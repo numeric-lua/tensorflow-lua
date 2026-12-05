@@ -1038,6 +1038,31 @@ function Context:relu6(a)
   return unary(self, "Relu6", a)
 end
 
+function Context:gelu(a)
+  local scaled = self:div(a, self:constant(math.sqrt(2)))
+  local cdf = self:add(self:constant(1), self:erf(scaled))
+  return self:mul(self:mul(a, cdf), self:constant(0.5))
+end
+
+function Context:swish(a)
+  return self:mul(a, self:sigmoid(a))
+end
+
+function Context:mish(a)
+  return self:mul(a, self:tanh(self:softplus(a)))
+end
+
+function Context:hard_sigmoid(a)
+  local shifted = self:add(self:mul(a, self:constant(0.2)),
+    self:constant(0.5))
+  return self:minimum(self:maximum(shifted, self:constant(0)),
+    self:constant(1))
+end
+
+function Context:hard_swish(a)
+  return self:mul(a, self:hard_sigmoid(a))
+end
+
 function Context:sigmoid(a)
   return unary(self, "Sigmoid", a)
 end
