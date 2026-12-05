@@ -120,3 +120,37 @@ test("calls on_epoch_begin during fit", function()
   assert_eq(seen, 2)
   model:close()
 end)
+
+test("stops by step and time", function()
+  local history = {}
+  local step = tf.callbacks.StopAtStep(3)
+  step.on_epoch_end(history, 2)
+  assert_eq(history.stop_training, nil)
+  step.on_epoch_end(history, 3)
+  assert_eq(history.stop_training, true)
+
+  local timed_history = {}
+  local time = tf.callbacks.TimeStopping(0)
+  time.on_train_begin()
+  time.on_epoch_end(timed_history, 1)
+  assert_eq(timed_history.stop_training, true)
+  assert_eq(time.stopped_epoch, 1)
+end)
+
+test("logs progress and backs up a model", function()
+  local logger = tf.callbacks.ProgbarLogger({ verbose = false })
+  assert_eq(type(logger.on_epoch_end), "function")
+  logger.on_epoch_end({ loss = { 1 } }, 1)
+
+  local saves, loads = 0, 0
+  local model = {
+    save = function() saves = saves + 1 end,
+    load = function() loads = loads + 1 end,
+  }
+  local backup = tf.callbacks.BackupAndRestore("unused")
+  backup.on_train_begin({}, model)
+  backup.on_epoch_end({}, 1, model)
+  backup.on_train_end({}, model)
+  assert_eq(saves, 2)
+  assert_eq(loads, 1)
+end)

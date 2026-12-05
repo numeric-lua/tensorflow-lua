@@ -248,4 +248,66 @@ function Callbacks.LearningRateScheduler(schedule, options)
   return callback
 end
 
+function Callbacks.StopAtStep(stop_step, _options)
+  if type(stop_step) ~= "number" or stop_step % 1 ~= 0 or stop_step < 1 then
+    error("StopAtStep requires a positive integer step", 3)
+  end
+  local callback = { stop_step = stop_step }
+  function callback.on_epoch_end(history, epoch)
+    if epoch >= stop_step then history.stop_training = true end
+  end
+  return callback
+end
+
+function Callbacks.TimeStopping(seconds, _options)
+  if type(seconds) ~= "number" or seconds < 0 then
+    error("TimeStopping seconds must be non-negative", 3)
+  end
+  local callback = { seconds = seconds, started = nil, stopped_epoch = nil }
+  function callback.on_train_begin()
+    callback.started = os.time()
+  end
+  function callback.on_epoch_end(history, epoch)
+    if callback.started ~= nil and
+        os.time() - callback.started >= callback.seconds then
+      history.stop_training = true
+      callback.stopped_epoch = epoch
+    end
+  end
+  return callback
+end
+
+function Callbacks.ProgbarLogger(options)
+  options = options or {}
+  local callback = { verbose = options.verbose ~= false,
+    monitor = options.monitor or "loss" }
+  function callback.on_epoch_end(history, epoch)
+    if not callback.verbose then return end
+    local values = history[callback.monitor]
+    local value = values and values[#values] or 0
+    print(string.format("Epoch %d - %s: %.4f", epoch, callback.monitor, value))
+  end
+  return callback
+end
+
+function Callbacks.BackupAndRestore(path, options)
+  options = options or {}
+  if type(path) ~= "string" or path == "" then
+    error("BackupAndRestore requires a path", 3)
+  end
+  local callback = { path = path, restore = options.restore ~= false }
+  function callback.on_train_begin(_, model)
+    if callback.restore and model ~= nil and model.load ~= nil then
+      pcall(model.load, model, path)
+    end
+  end
+  function callback.on_epoch_end(_, _, model)
+    if model ~= nil and model.save ~= nil then model:save(path) end
+  end
+  function callback.on_train_end(_, model)
+    if model ~= nil and model.save ~= nil then model:save(path) end
+  end
+  return callback
+end
+
 return Callbacks

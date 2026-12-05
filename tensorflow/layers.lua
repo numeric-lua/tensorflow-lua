@@ -2465,4 +2465,23 @@ function Layers.scale(graph, input, factor, options)
   }
 end
 
+function Layers.spatial_dropout3d(graph, input, rate, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "spatial_dropout3d"
+  if options.training == false then
+    return { output = input, variables = {}, initializers = {} }
+  end
+  local shape = graph:shape(input)
+  if shape == nil or #shape ~= 5 then
+    error("spatial_dropout3d expects a static 5-D shape", 3)
+  end
+  local mask_shape = { shape[1], 1, 1, 1, shape[5] }
+  local tf = require("tensorflow")
+  local mask = dropout_mask(graph, mask_shape, rate, options.seed or { 1, 2 },
+    prefix, dtype)
+  return { output = tf.mul(graph, input, mask, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
 return Layers

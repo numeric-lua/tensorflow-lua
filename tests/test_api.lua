@@ -94,6 +94,10 @@ test("exposes the public API surface", function()
     tf.callbacks.LambdaCallback ~= nil)
   assert_true(tf.callbacks.CSVLogger ~= nil and
     tf.callbacks.LearningRateScheduler ~= nil)
+  assert_true(tf.callbacks.StopAtStep ~= nil and
+    tf.callbacks.TimeStopping ~= nil)
+  assert_true(tf.callbacks.ProgbarLogger ~= nil and
+    tf.callbacks.BackupAndRestore ~= nil)
   local sequential_methods = {
     "new", "add", "compile", "fit", "fit_dataset", "evaluate",
     "evaluate_dataset", "predict", "predict_dataset", "predict_classes",
@@ -222,6 +226,7 @@ test("exposes the public API surface", function()
   assert_true(tf.layers.global_sum_pool3d ~= nil and
     tf.layers.identity ~= nil)
   assert_true(tf.layers.scale ~= nil)
+  assert_true(tf.layers.spatial_dropout3d ~= nil)
   assert_true(tf.layers.lstm ~= nil and tf.layers.gru ~= nil)
   assert_true(tf.layers.attention ~= nil)
   assert_true(tf.layers.multi_head_attention ~= nil)

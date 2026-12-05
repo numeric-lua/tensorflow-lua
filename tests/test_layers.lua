@@ -677,3 +677,15 @@ test("builds global sum, identity, and scale layers", function()
   assert_true(math.abs(result[5]:totable()[1][2][1] - 4) < 1e-6)
   session:close()
 end)
+
+test("builds 3-D spatial dropout", function()
+  local graph = tf.Graph.new()
+  local volume = tf.ones(graph, { 2, 2, 2, 2, 3 }, "drop_volume_3d",
+    "float32")
+  local layer = tf.layers.spatial_dropout3d(graph, volume, 0.5,
+    { seed = { 9, 10 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { layer.output })[1]
+  assert_eq(table.concat(result:shape(), ","), "2,2,2,2,3")
+  session:close()
+end)
