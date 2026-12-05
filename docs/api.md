@@ -867,6 +867,14 @@ thresholded predictions.
 
 Mean squared probability error and numerically clipped binary log loss.
 
+### `tf.metrics.huber`, `hinge`, `squared_hinge`, `categorical_hinge`
+
+Loss-style evaluation metrics mirroring the corresponding `tf.losses` builders.
+
+### `tf.metrics.poisson`
+
+Poisson deviance-style metric mirroring `tf.losses.poisson`.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.

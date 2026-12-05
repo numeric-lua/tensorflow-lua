@@ -41,6 +41,8 @@
 - add `tf.metrics.balanced_accuracy`, `tf.metrics.matthews_corrcoef`,
   `tf.metrics.jaccard_score`, `tf.metrics.brier_score`, and
   `tf.metrics.log_loss`;
+- add `tf.metrics.huber`, `tf.metrics.hinge`, `tf.metrics.squared_hinge`,
+  `tf.metrics.categorical_hinge`, and `tf.metrics.poisson`;
 - add `tf.layers.zero_padding1d`, `tf.layers.cropping1d`,
   `tf.layers.upsampling1d`, `tf.layers.cropping2d`, and
   `tf.layers.zero_padding3d`;
@@ -224,7 +226,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 446 dependency-free tests.
+- 447 dependency-free tests.
 
 ## 2.8.0
 
