@@ -187,4 +187,90 @@ function Schedules.cosine_decay_with_warmup(initial_rate, warmup_steps,
   end
 end
 
+function Schedules.step_decay(initial_rate, step_size, gamma)
+  positive(initial_rate, "step_decay initial_rate")
+  positive(step_size, "step_decay step_size")
+  positive(gamma, "step_decay gamma")
+  return function(step)
+    return initial_rate * (gamma ^ math.floor((step or 0) / step_size))
+  end
+end
+
+function Schedules.multi_step_decay(initial_rate, milestones, gamma)
+  positive(initial_rate, "multi_step_decay initial_rate")
+  positive(gamma, "multi_step_decay gamma")
+  if type(milestones) ~= "table" or #milestones == 0 then
+    error("multi_step_decay requires milestones", 3)
+  end
+  for i = 1, #milestones do
+    if type(milestones[i]) ~= "number" or milestones[i] < 0 or
+        (i > 1 and milestones[i] <= milestones[i - 1]) then
+      error("multi_step_decay milestones must increase", 3)
+    end
+  end
+  return function(step)
+    step = step or 0
+    local drops = 0
+    for i = 1, #milestones do
+      if step >= milestones[i] then drops = drops + 1 end
+    end
+    return initial_rate * (gamma ^ drops)
+  end
+end
+
+function Schedules.cyclic_learning_rate(initial_rate, max_rate, step_size)
+  positive(initial_rate, "cyclic_learning_rate initial_rate")
+  positive(max_rate, "cyclic_learning_rate max_rate")
+  positive(step_size, "cyclic_learning_rate step_size")
+  if max_rate < initial_rate then
+    error("cyclic_learning_rate max_rate must be >= initial_rate", 3)
+  end
+  return function(step)
+    local position = (step or 0) / step_size
+    local triangle = 1 - math.abs(position - 2 * math.floor(position / 2) - 1)
+    return initial_rate + (max_rate - initial_rate) * triangle
+  end
+end
+
+function Schedules.one_cycle(max_rate, total_steps, start_rate, end_rate)
+  positive(max_rate, "one_cycle max_rate")
+  positive(total_steps, "one_cycle total_steps")
+  start_rate = start_rate or max_rate * 0.1
+  end_rate = end_rate or max_rate * 0.01
+  non_negative(start_rate, "one_cycle start_rate")
+  non_negative(end_rate, "one_cycle end_rate")
+  if start_rate > max_rate or end_rate > max_rate then
+    error("one_cycle rates must not exceed max_rate", 3)
+  end
+  local midpoint = total_steps / 2
+  return function(step)
+    step = math.min(total_steps, math.max(0, step or 0))
+    if step <= midpoint then
+      return start_rate + (max_rate - start_rate) * (step / midpoint)
+    end
+    local progress = (step - midpoint) / (total_steps - midpoint)
+    local cosine = 0.5 * (1 + math.cos(math.pi * progress))
+    return end_rate + (max_rate - end_rate) * cosine
+  end
+end
+
+function Schedules.warmup_linear(initial_rate, warmup_steps, decay_steps)
+  positive(initial_rate, "warmup_linear initial_rate")
+  non_negative(warmup_steps, "warmup_linear warmup_steps")
+  positive(decay_steps, "warmup_linear decay_steps")
+  if warmup_steps >= decay_steps then
+    error("warmup_linear needs decay_steps > warmup_steps", 3)
+  end
+  return function(step)
+    step = step or 0
+    if step < warmup_steps then
+      if warmup_steps == 0 then return initial_rate end
+      return initial_rate * step / warmup_steps
+    end
+    local progress = math.min(1, (step - warmup_steps) /
+      (decay_steps - warmup_steps))
+    return initial_rate * (1 - progress)
+  end
+end
+
 return Schedules
