@@ -225,6 +225,11 @@ tf.nn = {
   lrn = Ops.lrn,
   embedding_lookup = Ops.embedding_lookup,
   softmax_cross_entropy_with_logits = Ops.softmax_cross_entropy_with_logits,
+  conv2d = Ops.conv2d,
+  depthwise_conv2d = Ops.depthwise_conv2d,
+  separable_conv2d = Ops.separable_conv2d,
+  avg_pool = Ops.avg_pool,
+  max_pool = Ops.max_pool,
 }
 
 tf.image = {

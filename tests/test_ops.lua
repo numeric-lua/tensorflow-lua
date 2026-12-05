@@ -3145,3 +3145,31 @@ test("computes nn normalization, moments, LRN, lookup, and CE", function()
     1e-5)
   session:close()
 end)
+
+test("computes raw convolution and pooling ops", function()
+  local graph = tf.Graph.new()
+  local image = tf.constant(graph, { { { { 2 } } } }, "nn_image", "float32")
+  local filter = tf.constant(graph, { { { { 3 } } } }, "nn_filter",
+    "float32")
+  local convolved = tf.nn.conv2d(graph, image, filter, 1, "VALID",
+    "nn_conv")
+  local depthwise = tf.nn.depthwise_conv2d(graph, image, filter, 1, "VALID",
+    "nn_depthwise")
+  local pointwise = tf.constant(graph, { { { { 1 } } } }, "nn_pointwise",
+    "float32")
+  local separable = tf.nn.separable_conv2d(graph, image, filter, pointwise,
+    1, "VALID", "nn_separable")
+  local pooled = tf.constant(graph,
+    { { { { 1 }, { 2 } }, { { 3 }, { 4 } } } }, "nn_pool", "float32")
+  local average = tf.nn.avg_pool(graph, pooled, 2, 2, "VALID", "nn_avg")
+  local maximum = tf.nn.max_pool(graph, pooled, 2, 2, "VALID", "nn_max")
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { convolved, depthwise, separable, average,
+    maximum })
+  assert_true(math.abs(values[1]:totable()[1][1][1][1] - 6) < 1e-6)
+  assert_true(math.abs(values[2]:totable()[1][1][1][1] - 6) < 1e-6)
+  assert_true(math.abs(values[3]:totable()[1][1][1][1] - 6) < 1e-6)
+  assert_true(math.abs(values[4]:totable()[1][1][1][1] - 2.5) < 1e-6)
+  assert_true(math.abs(values[5]:totable()[1][1][1][1] - 4) < 1e-6)
+  session:close()
+end)

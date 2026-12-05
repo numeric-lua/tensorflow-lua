@@ -69,6 +69,109 @@ function Ops.relu6(graph, input, name, dtype)
   return output
 end
 
+local function four_values(value, label, default)
+  if value == nil then value = default end
+  if type(value) == "number" then
+    return { 1, value, value, 1 }
+  end
+  if type(value) ~= "table" or #value ~= 4 then
+    error(label .. " must be a number or a four-element table", 3)
+  end
+  for i = 1, 4 do
+    if type(value[i]) ~= "number" or value[i] < 1 or value[i] % 1 ~= 0 then
+      error(label .. " values must be positive integers", 3)
+    end
+  end
+  return value
+end
+
+function Ops.conv2d(graph, input, filter, strides, padding, name, dtype, options)
+  name = name or "conv2d"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local stride_values = four_values(strides, "conv2d strides", 1)
+  local dilation_values = four_values(options.dilations, "conv2d dilations", 1)
+  padding = string.upper(padding or "SAME")
+  if padding ~= "SAME" and padding ~= "VALID" then
+    error("conv2d padding must be SAME or VALID", 3)
+  end
+  local data_format = string.upper(options.data_format or "NHWC")
+  local desc = graph:new_operation("Conv2D", name)
+  desc:add_input(input)
+  desc:add_input(filter)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides", stride_values)
+  desc:set_string("padding", padding)
+  desc:set_string("data_format", data_format)
+  desc:set_int_list("dilations", dilation_values)
+  desc:set_bool("use_cudnn_on_gpu", false)
+  return desc:finish()
+end
+
+function Ops.depthwise_conv2d(graph, input, filter, strides, padding, name,
+    dtype, options)
+  name = name or "depthwise_conv2d"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local stride_values = four_values(strides, "depthwise_conv2d strides", 1)
+  local dilation_values = four_values(options.dilations,
+    "depthwise_conv2d dilations", 1)
+  padding = string.upper(padding or "SAME")
+  if padding ~= "SAME" and padding ~= "VALID" then
+    error("depthwise_conv2d padding must be SAME or VALID", 3)
+  end
+  local desc = graph:new_operation("DepthwiseConv2dNative", name)
+  desc:add_input(input)
+  desc:add_input(filter)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides", stride_values)
+  desc:set_string("padding", padding)
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  desc:set_int_list("dilations", dilation_values)
+  return desc:finish()
+end
+
+function Ops.separable_conv2d(graph, input, depthwise_filter, pointwise_filter,
+    strides, padding, name, dtype, options)
+  name = name or "separable_conv2d"
+  options = options or {}
+  padding = string.upper(padding or "SAME")
+  local depthwise = Ops.depthwise_conv2d(graph, input, depthwise_filter,
+    strides, padding, name .. "/depthwise", dtype, options)
+  return Ops.conv2d(graph, depthwise, pointwise_filter, 1, padding,
+    name .. "/pointwise", dtype, { data_format = options.data_format })
+end
+
+local function pool(graph, op_type, input, ksize, strides, padding, name, dtype,
+    options)
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local kernel = four_values(ksize, op_type .. " ksize", 1)
+  local stride_values = four_values(strides, op_type .. " strides", 1)
+  padding = string.upper(padding or "VALID")
+  if padding ~= "SAME" and padding ~= "VALID" then
+    error(op_type .. " padding must be SAME or VALID", 3)
+  end
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksize", kernel)
+  desc:set_int_list("strides", stride_values)
+  desc:set_string("padding", padding)
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  return desc:finish()
+end
+
+function Ops.avg_pool(graph, input, ksize, strides, padding, name, dtype, options)
+  return pool(graph, "AvgPool", input, ksize, strides, padding,
+    name or "avg_pool", dtype, options)
+end
+
+function Ops.max_pool(graph, input, ksize, strides, padding, name, dtype, options)
+  return pool(graph, "MaxPool", input, ksize, strides, padding,
+    name or "max_pool", dtype, options)
+end
+
 function Ops.moments(graph, input, axes, name, dtype, keep_dims)
   name = name or "moments"
   local value_dtype = input_dtype(input, dtype)
