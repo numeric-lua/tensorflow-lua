@@ -1574,3 +1574,26 @@ test("executes eager modern activations", function()
   assert_true(math.abs(hard_swish[2] + 0.3) < 1e-6)
   context:close()
 end)
+
+test("executes eager nn helpers", function()
+  local context = tf.eager.Context.new()
+  local value = context:constant({ { 1, 2 } })
+  local bias = context:constant({ 1, 1 })
+  local biased = context:bias_add(value, bias):totable()
+  assert_eq(table.concat(biased[1], ","), "2,3")
+
+  local l2 = context:l2_loss(context:constant({ 3, 4 })):totable()
+  assert_true(math.abs(l2 - 12.5) < 1e-6)
+
+  local crelu = context:crelu(context:constant({ -1, 2 })):totable()
+  assert_eq(table.concat(crelu, ","), "0,2,1,0")
+
+  local dropped = context:dropout(context:constant({ -1, 2 }), 0.5,
+    { training = false }):totable()
+  assert_eq(table.concat(dropped, ","), "-1,2")
+
+  local wce = context:weighted_cross_entropy_with_logits(
+    context:constant({ 0 }), context:constant({ 1 }), 2):totable()
+  assert_true(math.abs(wce[1] - 2 * math.log(2)) < 1e-5)
+  context:close()
+end)

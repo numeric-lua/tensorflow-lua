@@ -1063,6 +1063,51 @@ function Context:hard_swish(a)
   return self:mul(a, self:hard_sigmoid(a))
 end
 
+function Context:bias_add(a, bias, data_format)
+  return self:execute("BiasAdd", { a, bias }, {
+    attrs = { T = a:dtype(), data_format = { string = data_format or "NHWC" } },
+  })[1]
+end
+
+function Context:l2_loss(a)
+  local shape = a:shape()
+  local axes = {}
+  for i = 1, #shape do axes[i] = i - 1 end
+  local squared = self:mul(a, a)
+  return self:mul(self:reduce_sum(squared, axes, false), self:constant(0.5))
+end
+
+function Context:crelu(a)
+  local negative = self:relu(self:mul(a, self:constant(-1)))
+  return self:concat({ self:relu(a), negative }, #a:shape() - 1)
+end
+
+function Context:dropout(a, rate, options)
+  options = options or {}
+  if type(rate) ~= "number" or rate < 0 or rate >= 1 then
+    error("eager dropout rate must be in [0, 1)", 2)
+  end
+  if options.training == false or rate == 0 then return a end
+  local shape = a:shape()
+  local uniform = self:random_uniform(shape, a:dtype(), options.seed)
+  local keep = self:greater(uniform, self:constant(rate, a:dtype()))
+  local mask = self:cast(keep, a:dtype())
+  local scale = self:constant(1 / (1 - rate), a:dtype())
+  return self:mul(self:mul(a, mask), scale)
+end
+
+function Context:weighted_cross_entropy_with_logits(logits, targets, pos_weight)
+  local one = self:constant(1)
+  if type(pos_weight) == "number" then
+    pos_weight = self:constant(pos_weight)
+  end
+  local softplus = self:softplus(self:mul(logits, self:constant(-1)))
+  local unweighted = self:mul(self:sub(one, targets), logits)
+  local weight = self:add(one,
+    self:mul(self:sub(pos_weight, one), targets))
+  return self:add(unweighted, self:mul(weight, softplus))
+end
+
 function Context:sigmoid(a)
   return unary(self, "Sigmoid", a)
 end
