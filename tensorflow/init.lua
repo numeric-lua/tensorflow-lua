@@ -210,6 +210,11 @@ tf.nn = {
   softmax = Ops.softmax,
   log_softmax = Ops.log_softmax,
   softplus = Ops.softplus,
+  gelu = Ops.gelu,
+  swish = Ops.swish,
+  mish = Ops.mish,
+  hard_sigmoid = Ops.hard_sigmoid,
+  hard_swish = Ops.hard_swish,
 }
 
 tf.image = {

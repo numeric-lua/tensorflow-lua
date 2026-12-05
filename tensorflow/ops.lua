@@ -69,6 +69,59 @@ function Ops.relu6(graph, input, name, dtype)
   return output
 end
 
+function Ops.gelu(graph, input, name, dtype)
+  name = name or "gelu"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local sqrt_two = constant(graph, math.sqrt(2), name .. "/sqrt_two",
+    value_dtype)
+  local scaled = api.div(graph, input, sqrt_two, name .. "/scaled", value_dtype)
+  local erf = Ops.erf(graph, scaled, name .. "/erf", value_dtype)
+  local one = constant(graph, 1, name .. "/one", value_dtype)
+  local half = constant(graph, 0.5, name .. "/half", value_dtype)
+  return api.mul(graph, api.mul(graph, input, api.add(graph, one, erf,
+    name .. "/cdf", value_dtype), name .. "/weighted", value_dtype), half, name,
+    value_dtype)
+end
+
+function Ops.swish(graph, input, name, dtype)
+  name = name or "swish"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local gate = api.nn.sigmoid(graph, input, name .. "/sigmoid", value_dtype)
+  return api.mul(graph, input, gate, name, value_dtype)
+end
+
+function Ops.mish(graph, input, name, dtype)
+  name = name or "mish"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local softplus = api.nn.softplus(graph, input, name .. "/softplus",
+    value_dtype)
+  local gate = Ops.tanh(graph, softplus, name .. "/tanh", value_dtype)
+  return api.mul(graph, input, gate, name, value_dtype)
+end
+
+function Ops.hard_sigmoid(graph, input, name, dtype)
+  name = name or "hard_sigmoid"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local scaled = api.add(graph, api.mul(graph, input,
+    constant(graph, 0.2, name .. "/slope", value_dtype),
+    name .. "/scaled", value_dtype), constant(graph, 0.5,
+    name .. "/offset", value_dtype), name .. "/shifted", value_dtype)
+  return Ops.clip_by_value(graph, scaled, 0, 1, name, value_dtype)
+end
+
+function Ops.hard_swish(graph, input, name, dtype)
+  name = name or "hard_swish"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local gate = Ops.hard_sigmoid(graph, input, name .. "/hard_sigmoid",
+    value_dtype)
+  return api.mul(graph, input, gate, name, value_dtype)
+end
+
 function Ops.sigmoid(graph, input, name, dtype)
   return unary(graph, "Sigmoid", input, name, dtype)
 end

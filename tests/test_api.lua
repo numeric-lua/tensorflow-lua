@@ -81,6 +81,7 @@ test("exposes the public API surface", function()
   local nn_functions = {
     "relu", "relu6", "leaky_relu", "elu", "softsign", "selu", "sigmoid",
     "tanh", "softmax", "log_softmax", "softplus",
+    "gelu", "swish", "mish", "hard_sigmoid", "hard_swish",
   }
   for _, name in ipairs(nn_functions) do
     assert_true(tf.nn[name] ~= nil, "missing tf.nn." .. name)
