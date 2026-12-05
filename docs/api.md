@@ -1439,6 +1439,11 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.crelu(graph, x, name[, dtype])` | concatenated ReLU pair |
 | `tf.nn.dropout(graph, x, rate[, name[, opts]])` | scaled random mask |
 | `tf.nn.weighted_cross_entropy_with_logits(graph, logits, targets, pos_weight[, name[, dtype]])` | weighted sigmoid CE |
+| `tf.nn.l2_normalize(graph, x, axes[, name[, dtype[, epsilon]]])` | L2 normalization |
+| `tf.nn.moments(graph, x, axes[, name[, dtype[, keep_dims]]])` | mean and variance |
+| `tf.nn.lrn(graph, x[, name[, dtype[, opts]]])` | LocalResponseNorm |
+| `tf.nn.embedding_lookup(graph, params, ids[, name[, dtype[, ids_dtype]]])` | Gather |
+| `tf.nn.softmax_cross_entropy_with_logits(graph, logits, labels[, name[, dtype]])` | softmax CE |
 | `tf.nn.sigmoid(graph, x, name[, dtype])` | Sigmoid |
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
