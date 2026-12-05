@@ -198,6 +198,8 @@
   names;
 - add graph `tf.nn.softsign`, `tf.nn.selu`, `tf.invert_permutation`, and
   `tf.reverse_sequence`;
+- add graph `tf.nn.gelu`, `tf.nn.swish`, `tf.nn.mish`,
+  `tf.nn.hard_sigmoid`, and `tf.nn.hard_swish`;
 - add eager `Context:softsign`, `selu`, `invert_permutation`, and
   `reverse_sequence`;
 - add graph `tf.gather_nd`, `tf.scatter_nd`, `tf.tensor_scatter_nd_update`,
@@ -210,7 +212,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 439 dependency-free tests.
+- 440 dependency-free tests.
 
 ## 2.8.0
 

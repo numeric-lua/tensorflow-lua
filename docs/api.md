@@ -1429,6 +1429,11 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.elu(graph, x, name[, dtype])` | Elu |
 | `tf.nn.softsign(graph, x, name[, dtype])` | Softsign |
 | `tf.nn.selu(graph, x, name[, dtype])` | Selu |
+| `tf.nn.gelu(graph, x, name[, dtype])` | exact erf GELU |
+| `tf.nn.swish(graph, x, name[, dtype])` | x * sigmoid(x) |
+| `tf.nn.mish(graph, x, name[, dtype])` | x * tanh(softplus(x)) |
+| `tf.nn.hard_sigmoid(graph, x, name[, dtype])` | clipped linear sigmoid |
+| `tf.nn.hard_swish(graph, x, name[, dtype])` | x * hard_sigmoid(x) |
 | `tf.nn.sigmoid(graph, x, name[, dtype])` | Sigmoid |
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
