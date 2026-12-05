@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 2.9.0
+## 3.0.0 — 2026-12-05
 
 - decode scalar tensor attributes through `Graph:attribute` and include them in
   `Graph:attributes`;
