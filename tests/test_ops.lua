@@ -3112,3 +3112,36 @@ test("computes bias, L2, CReLU, dropout, and weighted CE", function()
   assert_true(math.abs(values[5]:totable()[1] - 2 * math.log(2)) < 1e-5)
   session:close()
 end)
+
+test("computes nn normalization, moments, LRN, lookup, and CE", function()
+  local graph = tf.Graph.new()
+  local vector = tf.constant(graph, { 3, 4 }, "nn_vector", "float32")
+  local normalized = tf.nn.l2_normalize(graph, vector, { 0 }, "nn_l2")
+  local moments = tf.nn.moments(graph,
+    tf.constant(graph, { 1, 2, 3 }, "nn_moments", "float32"), { 0 },
+    "nn_moments_op")
+  local mean, variance = moments[1], moments[2]
+  local lrn = tf.nn.lrn(graph,
+    tf.constant(graph, { { { { 1, 2, 3 } } } }, "nn_lrn", "float32"),
+    "nn_lrn_op")
+  local table_input = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "nn_table",
+    "float32")
+  local lookup = tf.nn.embedding_lookup(graph, table_input,
+    tf.constant(graph, { 1, 0 }, "nn_ids", "int32"), "nn_lookup")
+  local logits = tf.constant(graph, { { 1, 0 } }, "nn_logits", "float32")
+  local labels = tf.constant(graph, { { 1, 0 } }, "nn_labels", "float32")
+  local ce = tf.nn.softmax_cross_entropy_with_logits(graph, logits, labels,
+    "nn_ce")
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { normalized, mean, variance, lrn, lookup,
+    ce })
+  assert_true(math.abs(values[1]:totable()[1] - 0.6) < 1e-5)
+  assert_true(math.abs(values[1]:totable()[2] - 0.8) < 1e-5)
+  assert_true(math.abs(values[2]:totable() - 2) < 1e-6)
+  assert_true(math.abs(values[3]:totable() - 2 / 3) < 1e-6)
+  assert_eq(table.concat(values[4]:shape(), ","), "1,1,1,3")
+  assert_eq(table.concat(values[5]:totable()[1], ","), "3,4")
+  assert_true(math.abs(values[6]:totable()[1] - math.log(1 + math.exp(-1))) <
+    1e-5)
+  session:close()
+end)

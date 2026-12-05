@@ -69,6 +69,72 @@ function Ops.relu6(graph, input, name, dtype)
   return output
 end
 
+function Ops.moments(graph, input, axes, name, dtype, keep_dims)
+  name = name or "moments"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local mean = api.reduce_mean(graph, input, axes, name .. "/mean",
+    value_dtype, true)
+  local squared = api.squared_difference(graph, input, mean,
+    name .. "/squared", value_dtype)
+  local variance = api.reduce_mean(graph, squared, axes,
+    name .. "/variance", value_dtype, keep_dims)
+  if keep_dims then
+    mean = api.reduce_mean(graph, input, axes, name .. "/mean_keep",
+      value_dtype, true)
+  else
+    mean = api.reduce_mean(graph, input, axes, name .. "/mean_final",
+      value_dtype, false)
+  end
+  return { mean, variance }
+end
+
+function Ops.lrn(graph, input, name, dtype, options)
+  name = name or "lrn"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local depth_radius = options.depth_radius or 5
+  local bias = options.bias or 1
+  local alpha = options.alpha or 1
+  local beta = options.beta or 0.5
+  if type(depth_radius) ~= "number" or depth_radius % 1 ~= 0 or
+      depth_radius < 1 then
+    error("lrn depth_radius must be a positive integer", 3)
+  end
+  for label, value in pairs({ bias = bias, alpha = alpha, beta = beta }) do
+    if type(value) ~= "number" or value < 0 then
+      error("lrn " .. label .. " must be non-negative", 3)
+    end
+  end
+  local desc = graph:new_operation("LRN", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_int("depth_radius", depth_radius)
+  desc:set_float("bias", bias)
+  desc:set_float("alpha", alpha)
+  desc:set_float("beta", beta)
+  return desc:finish()
+end
+
+function Ops.embedding_lookup(graph, params, ids, name, dtype, ids_dtype)
+  name = name or "embedding_lookup"
+  return Ops.gather(graph, params, ids, 0, name, dtype,
+    ids_dtype or (type(ids) == "table" and ids.dtype) or "int32")
+end
+
+function Ops.softmax_cross_entropy_with_logits(graph, logits, labels, name,
+    dtype)
+  name = name or "softmax_cross_entropy_with_logits"
+  local value_dtype = input_dtype(logits, dtype)
+  local desc = graph:new_operation("SoftmaxCrossEntropyWithLogits", name)
+  desc:add_input(logits)
+  desc:add_input(labels)
+  desc:set_type("T", value_dtype)
+  local result = desc:finish()
+  return { oper = result.oper, index = 0, name = name .. ":0",
+    dtype = value_dtype }
+end
+
 function Ops.bias_add(graph, value, bias, name, data_format, dtype)
   name = name or "bias_add"
   local value_dtype = input_dtype(value, dtype)

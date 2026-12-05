@@ -220,6 +220,11 @@ tf.nn = {
   crelu = Ops.crelu,
   dropout = Ops.dropout,
   weighted_cross_entropy_with_logits = Ops.weighted_cross_entropy_with_logits,
+  l2_normalize = Ops.l2_normalize,
+  moments = Ops.moments,
+  lrn = Ops.lrn,
+  embedding_lookup = Ops.embedding_lookup,
+  softmax_cross_entropy_with_logits = Ops.softmax_cross_entropy_with_logits,
 }
 
 tf.image = {
