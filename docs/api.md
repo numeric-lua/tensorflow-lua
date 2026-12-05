@@ -1444,6 +1444,11 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.lrn(graph, x[, name[, dtype[, opts]]])` | LocalResponseNorm |
 | `tf.nn.embedding_lookup(graph, params, ids[, name[, dtype[, ids_dtype]]])` | Gather |
 | `tf.nn.softmax_cross_entropy_with_logits(graph, logits, labels[, name[, dtype]])` | softmax CE |
+| `tf.nn.conv2d(graph, input, filter, strides, padding[, name[, dtype[, opts]]])` | Conv2D |
+| `tf.nn.depthwise_conv2d(graph, input, filter, strides, padding[, name[, dtype[, opts]]])` | DepthwiseConv2dNative |
+| `tf.nn.separable_conv2d(graph, input, depthwise, pointwise, strides, padding[, name[, dtype[, opts]]])` | depthwise + pointwise |
+| `tf.nn.avg_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | AvgPool |
+| `tf.nn.max_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | MaxPool |
 | `tf.nn.sigmoid(graph, x, name[, dtype])` | Sigmoid |
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
