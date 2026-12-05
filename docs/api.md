@@ -1434,6 +1434,11 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.mish(graph, x, name[, dtype])` | x * tanh(softplus(x)) |
 | `tf.nn.hard_sigmoid(graph, x, name[, dtype])` | clipped linear sigmoid |
 | `tf.nn.hard_swish(graph, x, name[, dtype])` | x * hard_sigmoid(x) |
+| `tf.nn.bias_add(graph, value, bias[, name[, data_format[, dtype]]])` | BiasAdd |
+| `tf.nn.l2_loss(graph, x, name[, dtype])` | sum(x^2) / 2 |
+| `tf.nn.crelu(graph, x, name[, dtype])` | concatenated ReLU pair |
+| `tf.nn.dropout(graph, x, rate[, name[, opts]])` | scaled random mask |
+| `tf.nn.weighted_cross_entropy_with_logits(graph, logits, targets, pos_weight[, name[, dtype]])` | weighted sigmoid CE |
 | `tf.nn.sigmoid(graph, x, name[, dtype])` | Sigmoid |
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
