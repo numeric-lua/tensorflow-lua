@@ -159,6 +159,9 @@
 - add `tf.schedules.inverse_time_decay`, `tf.schedules.natural_exp_decay`,
   `tf.schedules.cosine_decay_restarts`, `tf.schedules.linear_cosine_decay`, and
   `tf.schedules.cosine_decay_with_warmup`;
+- add `tf.schedules.step_decay`, `tf.schedules.multi_step_decay`,
+  `tf.schedules.cyclic_learning_rate`, `tf.schedules.one_cycle`, and
+  `tf.schedules.warmup_linear`;
 - add `tf.train.clip_by_value`, `tf.train.clip_by_average_norm`,
   `tf.train.global_norm`, `tf.train.compute_gradients`, and
   `tf.train.average_gradients`;
@@ -205,7 +208,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 435 dependency-free tests.
+- 436 dependency-free tests.
 
 ## 2.8.0
 
