@@ -172,6 +172,84 @@ function Ops.max_pool(graph, input, ksize, strides, padding, name, dtype, option
     name or "max_pool", dtype, options)
 end
 
+function Ops.sigmoid_cross_entropy_with_logits(graph, logits, labels, name,
+    dtype)
+  name = name or "sigmoid_cross_entropy_with_logits"
+  local value_dtype = input_dtype(logits, dtype)
+  local api = require("tensorflow")
+  local relu = api.nn.relu(graph, logits, name .. "/relu", value_dtype)
+  local weighted = api.mul(graph, logits, labels, name .. "/weighted",
+    value_dtype)
+  local negative = api.mul(graph, logits,
+    constant(graph, -1, name .. "/minus_one", value_dtype),
+    name .. "/negative", value_dtype)
+  local softplus = api.nn.softplus(graph, negative, name .. "/softplus",
+    value_dtype)
+  return api.add(graph, api.sub(graph, relu, weighted, name .. "/sub",
+    value_dtype), softplus, name, value_dtype)
+end
+
+function Ops.sparse_softmax_cross_entropy_with_logits(graph, logits, labels,
+    name, dtype)
+  name = name or "sparse_softmax_cross_entropy_with_logits"
+  local value_dtype = input_dtype(logits, dtype)
+  local desc = graph:new_operation("SparseSoftmaxCrossEntropyWithLogits", name)
+  desc:add_input(logits)
+  desc:add_input(labels)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tlabels", "int32")
+  local result = desc:finish()
+  return { oper = result.oper, index = 0, name = name .. ":0",
+    dtype = value_dtype }
+end
+
+function Ops.log_poisson_loss(graph, logits, targets, name, dtype)
+  name = name or "log_poisson_loss"
+  local value_dtype = input_dtype(logits, dtype)
+  local api = require("tensorflow")
+  local rate = api.exp(graph, logits, name .. "/rate", value_dtype)
+  local weighted = api.mul(graph, targets, logits, name .. "/weighted",
+    value_dtype)
+  local factorial = Ops.lgamma(graph, api.add(graph, targets,
+    constant(graph, 1, name .. "/one", value_dtype), name .. "/targets_plus_one",
+    value_dtype), name .. "/lgamma", value_dtype)
+  return api.add(graph, api.sub(graph, rate, weighted, name .. "/deviance",
+    value_dtype), factorial, name, value_dtype)
+end
+
+function Ops.compute_average_loss(graph, loss, global_batch_size, name, dtype)
+  name = name or "compute_average_loss"
+  local value_dtype = input_dtype(loss, dtype)
+  local api = require("tensorflow")
+  local axes = {}
+  local shape = graph:shape(loss)
+  if shape ~= nil then
+    for axis = 0, #shape - 1 do axes[#axes + 1] = axis end
+  end
+  local total = api.reduce_sum(graph, loss, axes, name .. "/sum", value_dtype,
+    false)
+  return api.div(graph, total, constant(graph, global_batch_size,
+    name .. "/batch_size", value_dtype), name, value_dtype)
+end
+
+function Ops.batch_normalization(graph, input, mean, variance, offset, scale,
+    name, dtype, options)
+  name = name or "batch_normalization"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local epsilon = constant(graph, options.epsilon or 1e-3,
+    name .. "/epsilon", value_dtype)
+  local denominator = api.sqrt(graph, api.add(graph, variance, epsilon,
+    name .. "/variance_epsilon", value_dtype), name .. "/stddev", value_dtype)
+  local normalized = api.div(graph, api.sub(graph, input, mean,
+    name .. "/centered", value_dtype), denominator, name .. "/normalized",
+    value_dtype)
+  local scaled = api.mul(graph, normalized, scale, name .. "/scaled",
+    value_dtype)
+  return api.add(graph, scaled, offset, name, value_dtype)
+end
+
 function Ops.moments(graph, input, axes, name, dtype, keep_dims)
   name = name or "moments"
   local value_dtype = input_dtype(input, dtype)

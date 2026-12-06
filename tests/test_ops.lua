@@ -3173,3 +3173,37 @@ test("computes raw convolution and pooling ops", function()
   assert_true(math.abs(values[5]:totable()[1][1][1][1] - 4) < 1e-6)
   session:close()
 end)
+
+test("computes nn loss and normalization helpers", function()
+  local graph = tf.Graph.new()
+  local logits = tf.constant(graph, { 0 }, "loss_logits", "float32")
+  local labels = tf.constant(graph, { 1 }, "loss_labels", "float32")
+  local sigmoid_ce = tf.nn.sigmoid_cross_entropy_with_logits(graph, logits,
+    labels)
+  local sparse_logits = tf.constant(graph, { { 1, 0 } }, "sparse_logits",
+    "float32")
+  local sparse_labels = tf.constant(graph, { 0 }, "sparse_labels", "int32")
+  local sparse_ce = tf.nn.sparse_softmax_cross_entropy_with_logits(graph,
+    sparse_logits, sparse_labels)
+  local poisson = tf.nn.log_poisson_loss(graph, logits,
+    tf.constant(graph, { 0 }, "poisson_target", "float32"))
+  local average = tf.nn.compute_average_loss(graph,
+    tf.constant(graph, { 1, 2, 3 }, "loss_values", "float32"), 3)
+  local normalized = tf.nn.batch_normalization(graph,
+    tf.constant(graph, { 1, 2 }, "bn_input", "float32"),
+    tf.constant(graph, 1, "bn_mean", "float32"),
+    tf.constant(graph, 1, "bn_variance", "float32"),
+    tf.constant(graph, 0, "bn_offset", "float32"),
+    tf.constant(graph, 1, "bn_scale", "float32"))
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { sigmoid_ce, sparse_ce, poisson, average,
+    normalized })
+  assert_true(math.abs(values[1]:totable()[1] - math.log(2)) < 1e-5)
+  assert_true(math.abs(values[2]:totable()[1] - math.log(1 + math.exp(-1))) <
+    1e-5)
+  assert_true(math.abs(values[3]:totable()[1] - 1) < 1e-5)
+  assert_true(math.abs(values[4]:totable() - 2) < 1e-6)
+  assert_true(math.abs(values[5]:totable()[1]) < 1e-4)
+  assert_true(math.abs(values[5]:totable()[2] - 1) < 1e-3)
+  session:close()
+end)

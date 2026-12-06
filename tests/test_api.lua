@@ -87,6 +87,9 @@ test("exposes the public API surface", function()
     "l2_normalize", "moments", "lrn", "embedding_lookup",
     "softmax_cross_entropy_with_logits",
     "conv2d", "depthwise_conv2d", "separable_conv2d", "avg_pool", "max_pool",
+    "sigmoid_cross_entropy_with_logits",
+    "sparse_softmax_cross_entropy_with_logits", "log_poisson_loss",
+    "compute_average_loss", "batch_normalization",
   }
   for _, name in ipairs(nn_functions) do
     assert_true(tf.nn[name] ~= nil, "missing tf.nn." .. name)

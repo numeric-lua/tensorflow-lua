@@ -230,6 +230,12 @@ tf.nn = {
   separable_conv2d = Ops.separable_conv2d,
   avg_pool = Ops.avg_pool,
   max_pool = Ops.max_pool,
+  sigmoid_cross_entropy_with_logits = Ops.sigmoid_cross_entropy_with_logits,
+  sparse_softmax_cross_entropy_with_logits =
+    Ops.sparse_softmax_cross_entropy_with_logits,
+  log_poisson_loss = Ops.log_poisson_loss,
+  compute_average_loss = Ops.compute_average_loss,
+  batch_normalization = Ops.batch_normalization,
 }
 
 tf.image = {
