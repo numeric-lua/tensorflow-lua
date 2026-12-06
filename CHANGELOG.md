@@ -216,6 +216,8 @@
   `weighted_cross_entropy_with_logits`;
 - add eager `Context:conv2d`, `depthwise_conv2d`, `separable_conv2d`,
   `avg_pool`, and `max_pool`;
+- add eager `Context:adjust_hue`, `adjust_contrast`, and `adjust_saturation`,
+  and make eager flips rank-aware;
 - add graph `tf.gather_nd`, `tf.scatter_nd`, `tf.tensor_scatter_nd_update`,
   `tf.tensor_scatter_nd_add`, `tf.unique`, `tf.unique_with_counts`, `tf.diag`,
   and `tf.diag_part`;
@@ -226,7 +228,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 447 dependency-free tests.
+- 448 dependency-free tests.
 
 ## 2.8.0
 
