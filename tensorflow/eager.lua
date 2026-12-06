@@ -1187,6 +1187,55 @@ function Context:max_pool(a, ksize, strides, padding, options)
   })[1]
 end
 
+function Context:lrn(a, options)
+  options = options or {}
+  return self:execute("LRN", { a }, {
+    attrs = {
+      T = a:dtype(),
+      depth_radius = { int = options.depth_radius or 5 },
+      bias = { float = options.bias or 1 },
+      alpha = { float = options.alpha or 1 },
+      beta = { float = options.beta or 0.5 },
+    },
+  })[1]
+end
+
+function Context:embedding_lookup(params, ids)
+  return self:gather(params, ids, 0)
+end
+
+function Context:softmax_cross_entropy_with_logits(logits, labels)
+  local log_probabilities = self:log_softmax(logits)
+  local weighted = self:mul(labels, log_probabilities)
+  local axes = { #logits:shape() - 1 }
+  return self:mul(self:reduce_sum(weighted, axes, false),
+    self:constant(-1))
+end
+
+function Context:adjust_jpeg_quality(image, quality, options)
+  options = options or {}
+  local encoded = self:encode_jpeg(image, { quality = quality })
+  return self:decode_jpeg(encoded, options)
+end
+
+function Context:random_crop(image, crop_height, crop_width, seed)
+  local shape = image:shape()
+  if #shape ~= 3 then error("eager random_crop expects a 3-D image", 2) end
+  local height, width = shape[1], shape[2]
+  local offset_height = self:cast(self:mul(self:squeeze(
+    self:random_uniform({ 1 }, "float32", seed), 0),
+    self:constant(height - crop_height)), "int32")
+  local offset_width = self:cast(self:mul(self:squeeze(
+    self:random_uniform({ 1 }, "float32", seed), 0),
+    self:constant(width - crop_width)), "int32")
+  local begin = self:stack({ offset_height, offset_width,
+    self:constant(0, "int32") })
+  local size = self:constant({ crop_height, crop_width, shape[3] }, "int32")
+  return self:execute("Slice", { image, begin, size }, {
+    attrs = { T = image:dtype(), Index = "int32" },
+  })[1]
+end
+
 function Context:moments(a, axes, keep_dims)
   local mean = self:reduce_mean(a, axes, true)
   local centered = self:sub(a, mean)

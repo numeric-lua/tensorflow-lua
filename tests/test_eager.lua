@@ -1696,3 +1696,30 @@ test("executes eager moments", function()
   assert_true(math.abs(moments[2]:totable() - 2 / 3) < 1e-6)
   context:close()
 end)
+
+test("executes eager normalization, lookup, and JPEG ops", function()
+  local context = tf.eager.Context.new()
+  local volume = context:constant({ { { { 1, 2, 3 } } } })
+  local lrn = context:lrn(volume)
+  assert_eq(table.concat(lrn:shape(), ","), "1,1,1,3")
+
+  local table_input = context:constant({ { 1, 2 }, { 3, 4 } })
+  local lookup = context:embedding_lookup(table_input,
+    context:constant({ 1 }, "int32")):totable()
+  assert_eq(table.concat(lookup[1], ","), "3,4")
+
+  local logits = context:constant({ { 1, 0 } })
+  local labels = context:constant({ { 1, 0 } })
+  local ce = context:softmax_cross_entropy_with_logits(logits,
+    labels):totable()
+  assert_true(math.abs(ce[1] - math.log(1 + math.exp(-1))) < 1e-5)
+
+  local image = context:constant({ { { 255 } , { 0 } }, { { 0 }, { 255 } } },
+    "uint8")
+  local adjusted = context:adjust_jpeg_quality(image, 80)
+  assert_eq(table.concat(adjusted:shape(), ","), "2,2,1")
+
+  local cropped = context:random_crop(image, 1, 1, 1)
+  assert_eq(table.concat(cropped:shape(), ","), "1,1,1")
+  context:close()
+end)
