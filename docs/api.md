@@ -711,7 +711,8 @@ end
 `take(count)`, `skip(count)`, `cache()`, `prefetch(count)`,
 `concatenate(other)`, `flat_map(fn)`, `shard(index, count)`,
 `take_while(fn)`, `skip_while(fn)`, `enumerate()`, `from_generator(fn[,
-label_fn])`, and `each()` return batches as `{ x = ..., y = ... }`.
+label_fn])`, `unbatch()`, `zip(other)`, `window(size)`, `from_table(x[, y])`,
+and `each()` return batches as `{ x = ..., y = ... }`.
 `opts.drop_last` discards a partial final
 batch. (`repeat` is a Lua keyword, so the method is
 `repeat_times`.)
@@ -1414,7 +1415,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `separable_conv2d`, `avg_pool`, `max_pool`, `adjust_hue`, `adjust_contrast`,
 `adjust_saturation`, `sigmoid_cross_entropy_with_logits`,
 `sparse_softmax_cross_entropy_with_logits`, `log_poisson_loss`,
-`compute_average_loss`, `batch_normalization`, `random_flip_left_right`,
+`compute_average_loss`, `batch_normalization`, `moments`,
+`random_flip_left_right`,
 `random_flip_up_down`, `random_brightness`, `random_contrast`,
 `random_saturation`, `exp`, `log`, `sqrt`, `floor`,
 `ceil`, `round`,
