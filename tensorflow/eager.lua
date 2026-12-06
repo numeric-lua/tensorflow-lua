@@ -715,6 +715,22 @@ function Context:pow(a, exponent)
     { attrs = { T = a:dtype() } })[1]
 end
 
+function Context:adjust_hue(a, delta)
+  return self:execute("AdjustHue", { a, self:constant(delta, "float32") }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:adjust_contrast(a, factor)
+  return self:execute("AdjustContrastv2",
+    { a, self:constant(factor, "float32") }, { attrs = { T = a:dtype() } })[1]
+end
+
+function Context:adjust_saturation(a, factor)
+  return self:execute("AdjustSaturation",
+    { a, self:constant(factor, "float32") }, { attrs = { T = a:dtype() } })[1]
+end
+
 function Context:adjust_gamma(a, gamma)
   if type(gamma) ~= "number" or gamma <= 0 then
     error("eager adjust_gamma gamma must be positive", 2)
@@ -1910,7 +1926,7 @@ function Context:crop_to_bounding_box(a, offset_height, offset_width,
 end
 
 function Context:flip_left_right(a)
-  return self:reverse(a, { 2 })
+  return self:reverse(a, { #a:shape() == 4 and 2 or 1 })
 end
 
 function Context:resize_with_crop_or_pad(a, target_height, target_width)
@@ -1940,7 +1956,7 @@ function Context:resize_with_crop_or_pad(a, target_height, target_width)
 end
 
 function Context:flip_up_down(a)
-  return self:reverse(a, { 1 })
+  return self:reverse(a, { #a:shape() == 4 and 1 or 0 })
 end
 
 function Context:transpose_image(a)

@@ -1617,3 +1617,27 @@ test("executes eager convolution and pooling", function()
   assert_true(math.abs(maximum[1][1][1][1] - 4) < 1e-6)
   context:close()
 end)
+
+test("executes eager image flips and adjustments", function()
+  local context = tf.eager.Context.new()
+  local image = context:constant({
+    { { 1 }, { 2 } }, { { 3 }, { 4 } },
+  })
+  local horizontal = context:flip_left_right(image):totable()
+  local vertical = context:flip_up_down(image):totable()
+  assert_eq(horizontal[1][1][1], 2)
+  assert_eq(horizontal[2][1][1], 4)
+  assert_eq(vertical[1][1][1], 3)
+  assert_eq(vertical[2][1][1], 1)
+
+  local rgb = context:constant({
+    { { { 1, 0, 0 }, { 0, 1, 0 } } },
+  })
+  local hue = context:adjust_hue(rgb, 0.1)
+  local contrast = context:adjust_contrast(rgb, 1.2)
+  local saturation = context:adjust_saturation(rgb, 1.2)
+  assert_eq(table.concat(hue:shape(), ","), "1,1,2,3")
+  assert_eq(table.concat(contrast:shape(), ","), "1,1,2,3")
+  assert_eq(table.concat(saturation:shape(), ","), "1,1,2,3")
+  context:close()
+end)
