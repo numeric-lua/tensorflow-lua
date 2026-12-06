@@ -51,6 +51,8 @@
   `tf.layers.spatial_dropout3d`, and `tf.layers.alpha_dropout`;
 - add `Dataset:skip`, `Dataset:cache`, `Dataset:prefetch`,
   `Dataset:concatenate`, and `Dataset:flat_map`;
+- add `Dataset:shard`, `Dataset:take_while`, `Dataset:skip_while`,
+  `Dataset.from_generator`, and `Dataset:enumerate`;
 - add `tf.layers.add`, `tf.layers.subtract`, `tf.layers.multiply`,
   `tf.layers.average`, and `tf.layers.concatenate`;
 - add `tf.layers.maximum`, `tf.layers.minimum`, `tf.layers.dot`,
@@ -230,7 +232,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 449 dependency-free tests.
+- 450 dependency-free tests.
 
 ## 2.8.0
 

@@ -709,8 +709,10 @@ end
 `Dataset.new(x[, y])`, `size()`, `batch(size[, opts])`, `shuffle([seed])`,
 `map(fn)`, `filter(fn)`, `split(fraction)`, `repeat_times(count)`,
 `take(count)`, `skip(count)`, `cache()`, `prefetch(count)`,
-`concatenate(other)`, `flat_map(fn)`, and `each()` return batches as
-`{ x = ..., y = ... }`. `opts.drop_last` discards a partial final
+`concatenate(other)`, `flat_map(fn)`, `shard(index, count)`,
+`take_while(fn)`, `skip_while(fn)`, `enumerate()`, `from_generator(fn[,
+label_fn])`, and `each()` return batches as `{ x = ..., y = ... }`.
+`opts.drop_last` discards a partial final
 batch. (`repeat` is a Lua keyword, so the method is
 `repeat_times`.)
 
