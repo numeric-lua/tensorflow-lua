@@ -58,6 +58,8 @@
 - add eager `Context:lrn`, `embedding_lookup`,
   `softmax_cross_entropy_with_logits`, `adjust_jpeg_quality`, and
   `random_crop`;
+- add `tf.nextafter`, `tf.lbeta`, `tf.is_non_decreasing`,
+  `tf.is_strictly_increasing`, and `tf.nn.log_sigmoid`;
 - add `tf.layers.add`, `tf.layers.subtract`, `tf.layers.multiply`,
   `tf.layers.average`, and `tf.layers.concatenate`;
 - add `tf.layers.maximum`, `tf.layers.minimum`, `tf.layers.dot`,
@@ -245,7 +247,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 456 dependency-free tests.
+- 458 dependency-free tests.
 
 ## 2.8.0
 

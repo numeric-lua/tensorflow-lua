@@ -1482,6 +1482,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
 | `tf.nn.log_softmax(graph, x, name[, dtype])` | LogSoftmax |
+| `tf.nn.log_sigmoid(graph, x, name[, dtype])` | -softplus(-x) |
 | `tf.exp`, `tf.log`, `tf.sqrt`, `tf.floor`, `tf.ceil`, `tf.round`, `tf.sign`, `tf.rsqrt`, `tf.reciprocal` | elementwise unary ops |
 | `tf.erf`, `tf.erfc` | elementwise error functions |
 | `tf.lgamma`, `tf.digamma`, `tf.erfinv`, `tf.ndtri` | elementwise log-gamma, digamma, inverse error/normal |
@@ -1492,7 +1493,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.zeta`, `tf.igamma`, `tf.igammac`, `tf.polygamma` | binary special functions |
 | `tf.betainc(graph, a, b, x[, name[, dtype]])` | regularized incomplete beta |
 | `tf.xlogy`, `tf.xdivy`, `tf.xlog1py`, `tf.divide_no_nan`, `tf.reciprocal_no_nan` | zero-safe binary math |
-| `tf.next_after`, `tf.floor_mod` | next representable float and floor modulo |
+| `tf.next_after`, `tf.nextafter`, `tf.floor_mod` | next representable float and floor modulo |
+| `tf.lbeta(graph, a, b[, name[, dtype]])` | log beta |
+| `tf.is_non_decreasing`, `tf.is_strictly_increasing` | monotonic vector checks |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
 | `tf.debugging.check_numerics(graph, x, message[, name[, dtype]])` | CheckNumerics |
 | `tf.zeros_like(graph, x[, name[, dtype]])` | ZerosLike |
