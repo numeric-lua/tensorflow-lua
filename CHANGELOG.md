@@ -228,6 +228,8 @@
   `compute_average_loss`, and `batch_normalization`;
 - add eager `Context:adjust_hue`, `adjust_contrast`, and `adjust_saturation`,
   and make eager flips rank-aware;
+- add eager `Context:random_flip_left_right`, `random_flip_up_down`,
+  `random_brightness`, `random_contrast`, and `random_saturation`;
 - add graph `tf.gather_nd`, `tf.scatter_nd`, `tf.tensor_scatter_nd_update`,
   `tf.tensor_scatter_nd_add`, `tf.unique`, `tf.unique_with_counts`, `tf.diag`,
   and `tf.diag_part`;
@@ -238,7 +240,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 452 dependency-free tests.
+- 453 dependency-free tests.
 
 ## 2.8.0
 
