@@ -215,6 +215,48 @@ function Dataset:enumerate()
   return Dataset.new(x, self._y ~= nil and y or nil)
 end
 
+function Dataset:unbatch()
+  self._batch_size = 1
+  self._drop_last = false
+  return self
+end
+
+function Dataset:zip(other)
+  if getmetatable(other) ~= Dataset then error("zip expects a Dataset", 2) end
+  if #self._x ~= #other._x then
+    error("zip datasets must have the same length", 2)
+  end
+  if (self._y == nil) ~= (other._y == nil) then
+    error("zip datasets must both have labels or neither", 2)
+  end
+  local x, y = {}, {}
+  for i = 1, #self._x do
+    x[i] = { left = self._x[i], right = other._x[i] }
+    if self._y ~= nil then
+      y[i] = { left = self._y[i], right = other._y[i] }
+    end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
+function Dataset:window(size)
+  if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
+    error("window size must be a positive integer", 2)
+  end
+  local x, y = {}, {}
+  for i = 1, #self._x - size + 1 do
+    local window = {}
+    for j = 1, size do window[j] = self._x[i + j - 1] end
+    x[#x + 1] = window
+    if self._y ~= nil then y[#y + 1] = self._y[i + size - 1] end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
+function Dataset.from_table(x, y)
+  return Dataset.new(x, y)
+end
+
 function Dataset:shuffle(seed)
   self._seed = seed
   self._shuffle = true
