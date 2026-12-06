@@ -1688,3 +1688,11 @@ test("executes eager random image operations", function()
   end
   context:close()
 end)
+
+test("executes eager moments", function()
+  local context = tf.eager.Context.new()
+  local moments = context:moments(context:constant({ 1, 2, 3 }), { 0 }, false)
+  assert_true(math.abs(moments[1]:totable()[1] - 2) < 1e-6)
+  assert_true(math.abs(moments[2]:totable() - 2 / 3) < 1e-6)
+  context:close()
+end)

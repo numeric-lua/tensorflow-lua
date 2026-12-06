@@ -1187,6 +1187,13 @@ function Context:max_pool(a, ksize, strides, padding, options)
   })[1]
 end
 
+function Context:moments(a, axes, keep_dims)
+  local mean = self:reduce_mean(a, axes, true)
+  local centered = self:sub(a, mean)
+  local variance = self:reduce_mean(self:square(centered), axes, keep_dims)
+  return { mean, variance }
+end
+
 function Context:sigmoid_cross_entropy_with_logits(logits, labels)
   local relu = self:relu(logits)
   local weighted = self:mul(logits, labels)
