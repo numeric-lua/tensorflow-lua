@@ -145,6 +145,76 @@ function Dataset:flat_map(fn)
   return Dataset.new(x, has_labels and y or nil)
 end
 
+function Dataset:shard(index, count)
+  if type(index) ~= "number" or type(count) ~= "number" or index % 1 ~= 0 or
+      count % 1 ~= 0 or count < 1 or index < 0 or index >= count then
+    error("shard expects 0 <= index < count", 2)
+  end
+  local x, y = {}, {}
+  for i = 1, #self._x do
+    if (i - 1) % count == index then
+      x[#x + 1] = self._x[i]
+      if self._y ~= nil then y[#y + 1] = self._y[i] end
+    end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
+function Dataset:take_while(fn)
+  if type(fn) ~= "function" then error("take_while expects a function", 2) end
+  local x, y = {}, {}
+  for i = 1, #self._x do
+    local value = self._y and self._y[i] or nil
+    if not fn(self._x[i], value) then break end
+    x[#x + 1] = self._x[i]
+    if self._y ~= nil then y[#y + 1] = value end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
+function Dataset:skip_while(fn)
+  if type(fn) ~= "function" then error("skip_while expects a function", 2) end
+  local skipping = true
+  local x, y = {}, {}
+  for i = 1, #self._x do
+    local value = self._y and self._y[i] or nil
+    if skipping then
+      if not fn(self._x[i], value) then skipping = false end
+    end
+    if not skipping then
+      x[#x + 1] = self._x[i]
+      if self._y ~= nil then y[#y + 1] = value end
+    end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
+function Dataset.from_generator(fn, label_fn)
+  if type(fn) ~= "function" then
+    error("from_generator expects a function", 2)
+  end
+  if label_fn ~= nil and type(label_fn) ~= "function" then
+    error("from_generator label function must be callable", 2)
+  end
+  local x, y = {}, {}
+  for i = 1, math.huge do
+    local value = fn(i)
+    if value == nil then break end
+    x[#x + 1] = value
+    if label_fn ~= nil then y[#y + 1] = label_fn(i) end
+  end
+  return Dataset.new(x, label_fn ~= nil and y or nil)
+end
+
+function Dataset:enumerate()
+  local x, y = {}, {}
+  for i = 1, #self._x do
+    x[#x + 1] = { index = i, value = self._x[i] }
+    if self._y ~= nil then y[#y + 1] = self._y[i] end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
 function Dataset:shuffle(seed)
   self._seed = seed
   self._shuffle = true

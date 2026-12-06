@@ -128,3 +128,28 @@ test("skips, concatenates, and flat-maps datasets", function()
   assert_eq(first:cache(), first)
   assert_eq(first:prefetch(2), first)
 end)
+
+test("shards, filters, generates, and enumerates datasets", function()
+  local dataset = tf.data.Dataset.new({ 1, 2, 3, 4 }, { 10, 20, 30, 40 })
+  local shard = dataset:shard(1, 2)
+  local shard_batch = shard:each()()
+  assert_eq(table.concat(shard_batch.x, ","), "2,4")
+  assert_eq(table.concat(shard_batch.y, ","), "20,40")
+
+  local taken = dataset:take_while(function(value) return value < 3 end)
+  assert_eq(table.concat(taken:each()().x, ","), "1,2")
+  local skipped = dataset:skip_while(function(value) return value < 3 end)
+  assert_eq(table.concat(skipped:each()().x, ","), "3,4")
+
+  local generated = tf.data.Dataset.from_generator(function(i)
+    if i > 3 then return nil end
+    return i * i
+  end, function(i) return i end)
+  local generated_batch = generated:each()()
+  assert_eq(table.concat(generated_batch.x, ","), "1,4,9")
+  assert_eq(table.concat(generated_batch.y, ","), "1,2,3")
+
+  local enumerated = dataset:enumerate():each()()
+  assert_eq(enumerated.x[3].index, 3)
+  assert_eq(enumerated.x[3].value, 3)
+end)
