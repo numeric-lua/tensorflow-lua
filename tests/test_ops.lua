@@ -3207,3 +3207,42 @@ test("computes nn loss and normalization helpers", function()
   assert_true(math.abs(values[5]:totable()[2] - 1) < 1e-3)
   session:close()
 end)
+
+test("computes nextafter, xlog1py, lbeta, and monotonic checks", function()
+  local graph = tf.Graph.new()
+  local one = tf.constant(graph, 1, "math_one", "float32")
+  local two = tf.constant(graph, 2, "math_two", "float32")
+  local next_value = tf.nextafter(graph, one, two, "math_next")
+  local xlog1py = tf.xlog1py(graph, one,
+    tf.constant(graph, 0, "math_zero", "float32"), "math_xlog1py")
+  local lbeta = tf.lbeta(graph, one, one, "math_lbeta")
+  local increasing = tf.is_non_decreasing(graph,
+    tf.constant(graph, { 1, 2, 2 }, "math_nondecreasing", "float32"),
+    "math_nondecreasing_op")
+  local strict = tf.is_strictly_increasing(graph,
+    tf.constant(graph, { 1, 2, 3 }, "math_strict", "float32"),
+    "math_strict_op")
+  local not_strict = tf.is_strictly_increasing(graph,
+    tf.constant(graph, { 1, 1 }, "math_flat", "float32"),
+    "math_flat_op")
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { next_value, xlog1py, lbeta, increasing,
+    strict, not_strict })
+  assert_true(values[1]:totable() > 1)
+  assert_true(math.abs(values[2]:totable()) < 1e-6)
+  assert_true(math.abs(values[3]:totable()) < 1e-6)
+  assert_eq(values[4]:totable(), true)
+  assert_eq(values[5]:totable(), true)
+  assert_eq(values[6]:totable(), false)
+  session:close()
+end)
+
+test("computes log sigmoid", function()
+  local graph = tf.Graph.new()
+  local value = tf.nn.log_sigmoid(graph,
+    tf.constant(graph, { 0 }, "log_sigmoid_x", "float32"), "log_sigmoid_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { value })[1]:totable()
+  assert_true(math.abs(result[1] + math.log(2)) < 1e-6)
+  session:close()
+end)

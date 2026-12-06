@@ -236,6 +236,7 @@ tf.nn = {
   log_poisson_loss = Ops.log_poisson_loss,
   compute_average_loss = Ops.compute_average_loss,
   batch_normalization = Ops.batch_normalization,
+  log_sigmoid = Ops.log_sigmoid,
 }
 
 tf.image = {
@@ -557,6 +558,10 @@ tf.igamma = Ops.igamma
 tf.igammac = Ops.igammac
 tf.polygamma = Ops.polygamma
 tf.xlogy = Ops.xlogy
+tf.nextafter = Ops.next_after
+tf.lbeta = Ops.lbeta
+tf.is_non_decreasing = Ops.is_non_decreasing
+tf.is_strictly_increasing = Ops.is_strictly_increasing
 tf.xdivy = Ops.xdivy
 tf.xlog1py = Ops.xlog1py
 tf.next_after = Ops.next_after

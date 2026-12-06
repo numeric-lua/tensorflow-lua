@@ -410,6 +410,62 @@ function Ops.weighted_cross_entropy_with_logits(graph, logits, targets,
   return api.add(graph, unweighted, weighted, name, value_dtype)
 end
 
+function Ops.log_sigmoid(graph, input, name, dtype)
+  name = name or "log_sigmoid"
+  local value_dtype = input_dtype(input, dtype)
+  local api = require("tensorflow")
+  local negative = api.mul(graph, input,
+    constant(graph, -1, name .. "/minus_one", value_dtype),
+    name .. "/negative", value_dtype)
+  local softplus = api.nn.softplus(graph, negative, name .. "/softplus",
+    value_dtype)
+  return api.mul(graph, softplus,
+    constant(graph, -1, name .. "/negate", value_dtype), name, value_dtype)
+end
+
+function Ops.lbeta(graph, a, b, name, dtype)
+  name = name or "lbeta"
+  local value_dtype = input_dtype(a, dtype)
+  local api = require("tensorflow")
+  local first = Ops.lgamma(graph, a, name .. "/lgamma_a", value_dtype)
+  local second = Ops.lgamma(graph, b, name .. "/lgamma_b", value_dtype)
+  local combined = Ops.lgamma(graph, api.add(graph, a, b, name .. "/sum",
+    value_dtype), name .. "/lgamma_sum", value_dtype)
+  return api.sub(graph, api.add(graph, first, second, name .. "/lgammas",
+    value_dtype), combined, name, value_dtype)
+end
+
+local function monotonic_slices(graph, input, name, dtype)
+  local shape = graph:shape(input)
+  if shape == nil or #shape ~= 1 or shape[1] < 2 then
+    error("monotonic checks require a static vector of length >= 2", 3)
+  end
+  local length = shape[1] - 1
+  local left = Ops.slice(graph, input, { 0 }, { length }, name .. "/left",
+    dtype)
+  local right = Ops.slice(graph, input, { 1 }, { length }, name .. "/right",
+    dtype)
+  return left, right
+end
+
+function Ops.is_non_decreasing(graph, input, name, dtype)
+  name = name or "is_non_decreasing"
+  local value_dtype = input_dtype(input, dtype)
+  local left, right = monotonic_slices(graph, input, name, value_dtype)
+  local comparison = require("tensorflow").greater_equal(graph, right, left,
+    name .. "/comparison", value_dtype)
+  return Ops.reduce_all(graph, comparison, { 0 }, name, "bool", false)
+end
+
+function Ops.is_strictly_increasing(graph, input, name, dtype)
+  name = name or "is_strictly_increasing"
+  local value_dtype = input_dtype(input, dtype)
+  local left, right = monotonic_slices(graph, input, name, value_dtype)
+  local comparison = require("tensorflow").greater(graph, right, left,
+    name .. "/comparison", value_dtype)
+  return Ops.reduce_all(graph, comparison, { 0 }, name, "bool", false)
+end
+
 function Ops.gelu(graph, input, name, dtype)
   name = name or "gelu"
   local value_dtype = input_dtype(input, dtype)
