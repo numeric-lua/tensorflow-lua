@@ -212,6 +212,9 @@
   `tf.nn.embedding_lookup`, and `tf.nn.softmax_cross_entropy_with_logits`;
 - add graph `tf.nn.conv2d`, `tf.nn.depthwise_conv2d`,
   `tf.nn.separable_conv2d`, `tf.nn.avg_pool`, and `tf.nn.max_pool`;
+- add graph `tf.nn.sigmoid_cross_entropy_with_logits`,
+  `tf.nn.sparse_softmax_cross_entropy_with_logits`, `tf.nn.log_poisson_loss`,
+  `tf.nn.compute_average_loss`, and `tf.nn.batch_normalization`;
 - add eager `Context:softsign`, `selu`, `invert_permutation`, and
   `reverse_sequence`;
 - add eager `Context:gelu`, `swish`, `mish`, `hard_sigmoid`, and
@@ -232,7 +235,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 450 dependency-free tests.
+- 451 dependency-free tests.
 
 ## 2.8.0
 

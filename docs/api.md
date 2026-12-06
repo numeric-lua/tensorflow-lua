@@ -1466,6 +1466,11 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.separable_conv2d(graph, input, depthwise, pointwise, strides, padding[, name[, dtype[, opts]]])` | depthwise + pointwise |
 | `tf.nn.avg_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | AvgPool |
 | `tf.nn.max_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | MaxPool |
+| `tf.nn.sigmoid_cross_entropy_with_logits(graph, logits, labels[, name[, dtype]])` | sigmoid CE |
+| `tf.nn.sparse_softmax_cross_entropy_with_logits(graph, logits, labels[, name[, dtype]])` | sparse softmax CE |
+| `tf.nn.log_poisson_loss(graph, logits, targets[, name[, dtype]])` | Poisson deviance |
+| `tf.nn.compute_average_loss(graph, loss, global_batch_size[, name[, dtype]])` | scaled sum |
+| `tf.nn.batch_normalization(graph, input, mean, variance, offset, scale[, name[, dtype[, opts]]])` | normalization |
 | `tf.nn.sigmoid(graph, x, name[, dtype])` | Sigmoid |
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
