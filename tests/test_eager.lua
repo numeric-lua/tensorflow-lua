@@ -1671,3 +1671,20 @@ test("executes eager nn loss helpers", function()
   assert_true(math.abs(normalized[2] - 1) < 1e-3)
   context:close()
 end)
+
+test("executes eager random image operations", function()
+  local context = tf.eager.Context.new()
+  local image = context:constant({
+    { { { 1, 0, 0 }, { 0, 1, 0 } }, { { 0, 0, 1 }, { 1, 1, 1 } } },
+  })
+  local horizontal = context:random_flip_left_right(image, 1)
+  local vertical = context:random_flip_up_down(image, 2)
+  local brightness = context:random_brightness(image, 0.1, 3)
+  local contrast = context:random_contrast(image, 0.8, 1.2, 4)
+  local saturation = context:random_saturation(image, 0.8, 1.2, 5)
+  for _, value in ipairs({ horizontal, vertical, brightness, contrast,
+      saturation }) do
+    assert_eq(table.concat(value:shape(), ","), "1,2,2,3")
+  end
+  context:close()
+end)

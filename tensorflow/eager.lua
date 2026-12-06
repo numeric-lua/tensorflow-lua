@@ -715,6 +715,44 @@ function Context:pow(a, exponent)
     { attrs = { T = a:dtype() } })[1]
 end
 
+local function eager_random_scalar(context, dtype, seed, minimum, maximum)
+  local uniform = context:random_uniform({ 1 }, dtype, seed)
+  local value = context:squeeze(uniform, 0)
+  return context:add(context:mul(value, context:constant(maximum - minimum,
+    dtype)), context:constant(minimum, dtype))
+end
+
+function Context:random_flip_left_right(a, seed)
+  local condition = self:greater(self:random_uniform({ 1 }, a:dtype(), seed),
+    self:constant(0.5, a:dtype()))
+  condition = self:squeeze(condition, 0)
+  return self:where(condition, self:flip_left_right(a), a)
+end
+
+function Context:random_flip_up_down(a, seed)
+  local condition = self:greater(self:random_uniform({ 1 }, a:dtype(), seed),
+    self:constant(0.5, a:dtype()))
+  condition = self:squeeze(condition, 0)
+  return self:where(condition, self:flip_up_down(a), a)
+end
+
+function Context:random_brightness(a, max_delta, seed)
+  return self:add(a, eager_random_scalar(self, a:dtype(), seed, -max_delta,
+    max_delta))
+end
+
+function Context:random_contrast(a, lower, upper, seed)
+  local factor = eager_random_scalar(self, "float32", seed, lower, upper)
+  return self:execute("AdjustContrastv2", { a, factor },
+    { attrs = { T = a:dtype() } })[1]
+end
+
+function Context:random_saturation(a, lower, upper, seed)
+  local factor = eager_random_scalar(self, "float32", seed, lower, upper)
+  return self:execute("AdjustSaturation", { a, factor },
+    { attrs = { T = a:dtype() } })[1]
+end
+
 function Context:adjust_hue(a, delta)
   return self:execute("AdjustHue", { a, self:constant(delta, "float32") }, {
     attrs = { T = a:dtype() },
