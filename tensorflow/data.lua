@@ -94,6 +94,57 @@ function Dataset:batch(size, options)
   return self
 end
 
+function Dataset:skip(count)
+  if type(count) ~= "number" or count < 0 then
+    error("skip count must be non-negative", 2)
+  end
+  self._skip = count
+  return self
+end
+
+function Dataset:cache()
+  return self
+end
+
+function Dataset:prefetch(_count)
+  return self
+end
+
+function Dataset:concatenate(other)
+  if getmetatable(other) ~= Dataset then
+    error("concatenate expects a Dataset", 2)
+  end
+  if (self._y == nil) ~= (other._y == nil) then
+    error("concatenate datasets must both have labels or neither", 2)
+  end
+  local x, y = {}, {}
+  for _, value in ipairs(self._x) do x[#x + 1] = value end
+  for _, value in ipairs(other._x) do x[#x + 1] = value end
+  if self._y ~= nil then
+    for _, value in ipairs(self._y) do y[#y + 1] = value end
+    for _, value in ipairs(other._y) do y[#y + 1] = value end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
+function Dataset:flat_map(fn)
+  if type(fn) ~= "function" then error("flat_map expects a function", 2) end
+  local x, y = {}, {}
+  local has_labels = false
+  for i = 1, #self._x do
+    local mapped = fn(self._x[i], self._y and self._y[i] or nil)
+    if getmetatable(mapped) ~= Dataset then
+      error("flat_map callback must return a Dataset", 2)
+    end
+    if mapped._y ~= nil then has_labels = true end
+    for _, value in ipairs(mapped._x) do x[#x + 1] = value end
+    if mapped._y ~= nil then
+      for _, value in ipairs(mapped._y) do y[#y + 1] = value end
+    end
+  end
+  return Dataset.new(x, has_labels and y or nil)
+end
+
 function Dataset:shuffle(seed)
   self._seed = seed
   self._shuffle = true
@@ -117,6 +168,9 @@ function Dataset:each()
     else
       for i = 1, #self._x do order[#order + 1] = i end
     end
+  end
+  if self._skip ~= nil and self._skip > 0 then
+    for _ = 1, math.min(self._skip, #order) do table.remove(order, 1) end
   end
   if self._take ~= nil and #order > self._take then
     for i = #order, self._take + 1, -1 do order[i] = nil end
