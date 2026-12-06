@@ -1149,6 +1149,43 @@ function Context:max_pool(a, ksize, strides, padding, options)
   })[1]
 end
 
+function Context:sigmoid_cross_entropy_with_logits(logits, labels)
+  local relu = self:relu(logits)
+  local weighted = self:mul(logits, labels)
+  local softplus = self:softplus(self:mul(logits, self:constant(-1)))
+  return self:add(self:sub(relu, weighted), softplus)
+end
+
+function Context:sparse_softmax_cross_entropy_with_logits(logits, labels)
+  return self:execute("SparseSoftmaxCrossEntropyWithLogits", { logits, labels }, {
+    attrs = { T = logits:dtype(), Tlabels = "int32" },
+  })[1]
+end
+
+function Context:log_poisson_loss(logits, targets)
+  local rate = self:exp(logits)
+  local factorial = self:execute("Lgamma", {
+    self:add(targets, self:constant(1)),
+  }, { attrs = { T = targets:dtype() } })[1]
+  return self:add(self:sub(rate, self:mul(targets, logits)), factorial)
+end
+
+function Context:compute_average_loss(loss, global_batch_size)
+  local axes = {}
+  local shape = loss:shape()
+  for i = 1, #shape do axes[i] = i - 1 end
+  return self:div(self:reduce_sum(loss, axes, false),
+    self:constant(global_batch_size))
+end
+
+function Context:batch_normalization(a, mean, variance, offset, scale, options)
+  options = options or {}
+  local epsilon = self:constant(options.epsilon or 1e-3)
+  local denominator = self:sqrt(self:add(variance, epsilon))
+  local normalized = self:div(self:sub(a, mean), denominator)
+  return self:add(self:mul(normalized, scale), offset)
+end
+
 function Context:bias_add(a, bias, data_format)
   return self:execute("BiasAdd", { a, bias }, {
     attrs = { T = a:dtype(), data_format = { string = data_format or "NHWC" } },

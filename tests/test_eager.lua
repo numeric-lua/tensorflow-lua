@@ -1641,3 +1641,33 @@ test("executes eager image flips and adjustments", function()
   assert_eq(table.concat(saturation:shape(), ","), "1,1,2,3")
   context:close()
 end)
+
+test("executes eager nn loss helpers", function()
+  local context = tf.eager.Context.new()
+  local zero = context:constant({ 0 })
+  local one = context:constant({ 1 })
+  local sigmoid_ce = context:sigmoid_cross_entropy_with_logits(zero,
+    one):totable()
+  assert_true(math.abs(sigmoid_ce[1] - math.log(2)) < 1e-5)
+
+  local logits = context:constant({ { 1, 0 } })
+  local labels = context:constant({ 0 }, "int32")
+  local sparse = context:sparse_softmax_cross_entropy_with_logits(logits,
+    labels):totable()
+  assert_true(math.abs(sparse[1] - math.log(1 + math.exp(-1))) < 1e-5)
+
+  local poisson = context:log_poisson_loss(zero,
+    context:constant({ 0 })):totable()
+  assert_true(math.abs(poisson[1] - 1) < 1e-5)
+
+  local average = context:compute_average_loss(
+    context:constant({ 1, 2, 3 }), 3):totable()
+  assert_true(math.abs(average - 2) < 1e-6)
+
+  local normalized = context:batch_normalization(
+    context:constant({ 1, 2 }), context:constant(1), context:constant(1),
+    context:constant(0), context:constant(1)):totable()
+  assert_true(math.abs(normalized[1]) < 1e-3)
+  assert_true(math.abs(normalized[2] - 1) < 1e-3)
+  context:close()
+end)
