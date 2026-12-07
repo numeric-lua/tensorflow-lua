@@ -58,6 +58,8 @@
   `Dataset.from_generator`, and `Dataset:enumerate`;
 - add `Dataset:unbatch`, `Dataset:zip`, `Dataset:window`, and
   `Dataset.from_table`, plus eager `Context:moments`;
+- add `Dataset:padded_batch`, `Dataset:cardinality`,
+  `Dataset:assert_cardinality`, `Dataset:prepend`, and `Dataset:interleave`;
 - add eager `Context:lrn`, `embedding_lookup`,
   `softmax_cross_entropy_with_logits`, `adjust_jpeg_quality`, and
   `random_crop`;
@@ -252,7 +254,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 461 dependency-free tests.
+- 462 dependency-free tests.
 
 ## 2.8.0
 
