@@ -1723,3 +1723,22 @@ test("executes eager normalization, lookup, and JPEG ops", function()
   assert_eq(table.concat(cropped:shape(), ","), "1,1,1")
   context:close()
 end)
+
+test("executes eager math helpers", function()
+  local context = tf.eager.Context.new()
+  local one = context:constant(1)
+  local two = context:constant(2)
+  local next_value = context:nextafter(one, two):totable()
+  assert_true(next_value > 1)
+  local beta = context:lbeta(one, one):totable()
+  assert_true(math.abs(beta) < 1e-6)
+  assert_eq(context:is_non_decreasing(
+    context:constant({ 1, 2, 2 })):totable(), true)
+  assert_eq(context:is_strictly_increasing(
+    context:constant({ 1, 2, 3 })):totable(), true)
+  assert_eq(context:is_strictly_increasing(
+    context:constant({ 1, 1 })):totable(), false)
+  local log_sigmoid = context:log_sigmoid(context:constant({ 0 })):totable()
+  assert_true(math.abs(log_sigmoid[1] + math.log(2)) < 1e-6)
+  context:close()
+end)

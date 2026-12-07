@@ -2614,6 +2614,42 @@ function Context:xlog1py(a, b)
   return binary_special(self, "Xlog1py", a, b)
 end
 
+function Context:nextafter(a, b)
+  return self:next_after(a, b)
+end
+
+function Context:lbeta(a, b)
+  return self:sub(self:add(self:lgamma(a), self:lgamma(b)),
+    self:lgamma(self:add(a, b)))
+end
+
+function Context:is_non_decreasing(a)
+  local shape = a:shape()
+  if #shape ~= 1 or shape[1] < 2 then
+    error("eager is_non_decreasing expects a vector of length >= 2", 2)
+  end
+  local length = shape[1] - 1
+  local left = self:slice(a, { 0 }, { length })
+  local right = self:slice(a, { 1 }, { length })
+  return self:reduce_all(self:greater_equal(right, left), { 0 }, false)
+end
+
+function Context:is_strictly_increasing(a)
+  local shape = a:shape()
+  if #shape ~= 1 or shape[1] < 2 then
+    error("eager is_strictly_increasing expects a vector of length >= 2", 2)
+  end
+  local length = shape[1] - 1
+  local left = self:slice(a, { 0 }, { length })
+  local right = self:slice(a, { 1 }, { length })
+  return self:reduce_all(self:greater(right, left), { 0 }, false)
+end
+
+function Context:log_sigmoid(a)
+  return self:mul(self:softplus(self:mul(a, self:constant(-1))),
+    self:constant(-1))
+end
+
 function Context:next_after(a, b)
   return binary_special(self, "NextAfter", a, b)
 end
