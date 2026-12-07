@@ -1153,6 +1153,22 @@ function Context:depthwise_conv2d(a, filter, strides, padding, options)
   })[1]
 end
 
+function Context:depthwise_conv1d(a, filter, strides, padding, options)
+  local lifted = self:expand_dims(a, 1)
+  local convolved = self:depthwise_conv2d(lifted, filter,
+    { 1, 1, strides or 1, 1 }, padding, options)
+  return self:squeeze(convolved, 1)
+end
+
+function Context:separable_conv1d(a, depthwise_filter, pointwise_filter, strides,
+    padding, options)
+  local depthwise = self:depthwise_conv1d(a, depthwise_filter, strides,
+    padding, options)
+  local lifted = self:expand_dims(depthwise, 1)
+  local convolved = self:conv2d(lifted, pointwise_filter, 1, padding, options)
+  return self:squeeze(convolved, 1)
+end
+
 function Context:separable_conv2d(a, depthwise_filter, pointwise_filter, strides,
     padding, options)
   options = options or {}

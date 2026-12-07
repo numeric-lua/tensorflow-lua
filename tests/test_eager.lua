@@ -1742,3 +1742,17 @@ test("executes eager math helpers", function()
   assert_true(math.abs(log_sigmoid[1] + math.log(2)) < 1e-6)
   context:close()
 end)
+
+test("executes eager 1-D depthwise and separable convolution", function()
+  local context = tf.eager.Context.new()
+  local input = context:constant({ { { 1, 2 }, { 3, 4 } } })
+  local depthwise_filter = context:constant({ { { { 1 }, { 2 } } } })
+  local pointwise_filter = context:constant({ { { { 1 }, { 1 } } } })
+  local depthwise = context:depthwise_conv1d(input, depthwise_filter, 1,
+    "SAME")
+  local separable = context:separable_conv1d(input, depthwise_filter,
+    pointwise_filter, 1, "SAME")
+  assert_eq(table.concat(depthwise:shape(), ","), "1,2,2")
+  assert_eq(table.concat(separable:shape(), ","), "1,2,1")
+  context:close()
+end)
