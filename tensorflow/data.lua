@@ -257,6 +257,79 @@ function Dataset.from_table(x, y)
   return Dataset.new(x, y)
 end
 
+function Dataset:padded_batch(size, options)
+  options = options or {}
+  if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
+    error("padded_batch size must be a positive integer", 2)
+  end
+  local padding = options.padding or 0
+  local drop_last = options.drop_last or false
+  local x, y = {}, {}
+  for first = 1, #self._x, size do
+    local last = math.min(first + size - 1, #self._x)
+    if drop_last and last - first + 1 < size then break end
+    local max_width = 0
+    for i = first, last do
+      local row = self._x[i]
+      if type(row) ~= "table" then
+        error("padded_batch expects table rows", 2)
+      end
+      max_width = math.max(max_width, #row)
+    end
+    for i = first, last do
+      local padded = {}
+      for j = 1, max_width do padded[j] = self._x[i][j] or padding end
+      x[#x + 1] = padded
+      if self._y ~= nil then
+        local label = self._y[i]
+        if type(label) == "table" then
+          local label_width = 0
+          for j = first, last do
+            if type(self._y[j]) == "table" then
+              label_width = math.max(label_width, #self._y[j])
+            end
+          end
+          local padded_label = {}
+          for j = 1, label_width do padded_label[j] = label[j] or padding end
+          y[#y + 1] = padded_label
+        else
+          y[#y + 1] = label
+        end
+      end
+    end
+  end
+  local dataset = Dataset.new(x, self._y ~= nil and y or nil)
+  dataset._batch_size = size
+  dataset._drop_last = drop_last
+  return dataset
+end
+
+function Dataset:cardinality()
+  return #self._x
+end
+
+function Dataset:assert_cardinality(expected)
+  if type(expected) ~= "number" or expected % 1 ~= 0 or expected < 0 then
+    error("assert_cardinality expects a non-negative integer", 2)
+  end
+  if #self._x ~= expected then
+    error("dataset cardinality mismatch: expected " .. expected .. ", got " ..
+      #self._x, 2)
+  end
+  return self
+end
+
+function Dataset:prepend(other)
+  if getmetatable(other) ~= Dataset then
+    error("prepend expects a Dataset", 2)
+  end
+  return other:concatenate(self)
+end
+
+function Dataset:interleave(fn)
+  return self:flat_map(fn)
+end
+
 function Dataset:shuffle(seed)
   self._seed = seed
   self._shuffle = true
