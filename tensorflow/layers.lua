@@ -2484,4 +2484,174 @@ function Layers.spatial_dropout3d(graph, input, rate, options)
     variables = {}, initializers = {} }
 end
 
+function Layers.depthwise_conv1d(graph, input, multiplier, kernel_size, options)
+  options = options or {}
+  local in_channels = options.in_channels
+  if type(in_channels) ~= "number" or in_channels < 1 then
+    error("depthwise_conv1d requires options.in_channels", 3)
+  end
+  if type(multiplier) ~= "number" or multiplier % 1 ~= 0 or multiplier < 1 then
+    error("depthwise_conv1d multiplier must be a positive integer", 3)
+  end
+  local kernel = kernel_size
+  local stride = options.stride or 1
+  local dilation = options.dilation or 1
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "depthwise_conv1d"
+  local tf = require("tensorflow")
+  local bound = math.sqrt(6 / (kernel * in_channels))
+  local values = { {} }
+  for k = 1, kernel do
+    values[1][k] = {}
+    for c = 1, in_channels do
+      values[1][k][c] = {}
+      for m = 1, multiplier do
+        values[1][k][c][m] = (math.random() * 2 - 1) * bound
+      end
+    end
+  end
+  local weight = tf.variable(graph, values, prefix .. "/weight",
+    { dtype = dtype })
+  local lifted = tf.expand_dims(graph, input, 1, prefix .. "/expand", dtype)
+  local desc = graph:new_operation("DepthwiseConv2dNative", prefix .. "/conv")
+  desc:add_input(lifted)
+  desc:add_input(weight.read)
+  desc:set_type("T", dtype)
+  desc:set_int_list("strides", { 1, 1, stride, 1 })
+  desc:set_string("padding", options.padding or "SAME")
+  desc:set_string("data_format", "NHWC")
+  desc:set_int_list("dilations", { 1, 1, dilation, 1 })
+  local convolved = desc:finish()
+  local output = tf.squeeze(graph, convolved, 1, prefix .. "/squeeze", dtype)
+  local variables, initializers = { weight }, { weight.initializer }
+  local bias = nil
+  if options.use_bias ~= false then
+    local zeros = {}
+    for i = 1, in_channels * multiplier do zeros[i] = 0 end
+    bias = tf.variable(graph, zeros, prefix .. "/bias", { dtype = dtype })
+    variables[#variables + 1] = bias
+    initializers[#initializers + 1] = bias.initializer
+    output = tf.add(graph, output, bias.read, prefix .. "/bias_add", dtype)
+  end
+  local activation = options.activation
+  if type(activation) == "string" then
+    local fn = tf.nn[activation]
+    if fn == nil then error("unknown activation '" .. activation .. "'", 3) end
+    output = fn(graph, output, prefix .. "/" .. activation, dtype)
+  end
+  return { output = output, weight = weight, bias = bias,
+    variables = variables, initializers = initializers,
+    filters = in_channels * multiplier, kernel_size = kernel, dtype = dtype }
+end
+
+function Layers.separable_conv1d(graph, input, filters, kernel_size, options)
+  options = options or {}
+  local in_channels = options.in_channels
+  if type(in_channels) ~= "number" or in_channels < 1 then
+    error("separable_conv1d requires options.in_channels", 3)
+  end
+  local multiplier = options.multiplier or 1
+  local depthwise = Layers.depthwise_conv1d(graph, input, multiplier,
+    kernel_size, { in_channels = in_channels, stride = options.stride,
+      dilation = options.dilation, padding = options.padding, dtype = options.dtype,
+      name = (options.name or "separable_conv1d") .. "/depthwise",
+      use_bias = false })
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "separable_conv1d"
+  local tf = require("tensorflow")
+  local bound = math.sqrt(6 / (in_channels * multiplier + filters))
+  local values = { { {} } }
+  for c = 1, in_channels * multiplier do
+    values[1][1][c] = {}
+    for f = 1, filters do values[1][1][c][f] = (math.random() * 2 - 1) * bound end
+  end
+  local weight = tf.variable(graph, values, prefix .. "/pointwise",
+    { dtype = dtype })
+  local convolved = tf.nn.conv2d(graph, tf.expand_dims(graph, depthwise.output,
+    1, prefix .. "/expand", dtype), weight.read, 1, "SAME",
+    prefix .. "/pointwise_conv", dtype)
+  local output = tf.squeeze(graph, convolved, 1, prefix .. "/squeeze", dtype)
+  local variables = { depthwise.weight, weight }
+  local initializers = { depthwise.weight.initializer, weight.initializer }
+  local bias = nil
+  if options.use_bias ~= false then
+    local zeros = {}
+    for i = 1, filters do zeros[i] = 0 end
+    bias = tf.variable(graph, zeros, prefix .. "/bias", { dtype = dtype })
+    variables[#variables + 1] = bias
+    initializers[#initializers + 1] = bias.initializer
+    output = tf.add(graph, output, bias.read, prefix .. "/bias_add", dtype)
+  end
+  local activation = options.activation
+  if type(activation) == "string" then
+    local fn = tf.nn[activation]
+    if fn == nil then error("unknown activation '" .. activation .. "'", 3) end
+    output = fn(graph, output, prefix .. "/" .. activation, dtype)
+  end
+  return { output = output, weight = weight, bias = bias,
+    depthwise_weight = depthwise.weight, variables = variables,
+    initializers = initializers, filters = filters, kernel_size = kernel_size,
+    dtype = dtype }
+end
+
+function Layers.conv1d_transpose(graph, input, filters, kernel_size, options)
+  options = options or {}
+  local in_channels = options.in_channels
+  if type(in_channels) ~= "number" or in_channels < 1 then
+    error("conv1d_transpose requires options.in_channels", 3)
+  end
+  local kernel = kernel_size
+  local stride = options.stride or 1
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "conv1d_transpose"
+  local shape = options.input_shape
+  if type(shape) ~= "table" or #shape < 2 then
+    error("conv1d_transpose requires options.input_shape = { steps, channels }", 3)
+  end
+  local steps = shape[1]
+  local padding = string.upper(options.padding or "SAME")
+  local out_steps = padding == "SAME" and steps * stride or
+    (steps - 1) * stride + kernel
+  local tf = require("tensorflow")
+  local bound = math.sqrt(6 / (kernel * in_channels + filters))
+  local values = { {} }
+  for k = 1, kernel do
+    values[1][k] = {}
+    for f = 1, filters do
+      values[1][k][f] = {}
+      for c = 1, in_channels do values[1][k][f][c] = (math.random() * 2 - 1) * bound end
+    end
+  end
+  local weight = tf.variable(graph, values, prefix .. "/weight",
+    { dtype = dtype })
+  local lifted = tf.expand_dims(graph, input, 1, prefix .. "/expand", dtype)
+  local batch = options.batch_size or 1
+  local output_shape = tf.constant(graph, { batch, 1, out_steps, filters },
+    prefix .. "/output_shape", "int32")
+  local desc = graph:new_operation("Conv2DBackpropInput", prefix .. "/conv")
+  desc:add_input(output_shape)
+  desc:add_input(weight.read)
+  desc:add_input(lifted)
+  desc:set_type("T", dtype)
+  desc:set_int_list("strides", { 1, 1, stride, 1 })
+  desc:set_string("padding", padding)
+  desc:set_string("data_format", "NHWC")
+  desc:set_int_list("dilations", { 1, 1, 1, 1 })
+  local convolved = desc:finish()
+  local output = tf.squeeze(graph, convolved, 1, prefix .. "/squeeze", dtype)
+  local variables, initializers = { weight }, { weight.initializer }
+  local bias = nil
+  if options.use_bias ~= false then
+    local zeros = {}
+    for i = 1, filters do zeros[i] = 0 end
+    bias = tf.variable(graph, zeros, prefix .. "/bias", { dtype = dtype })
+    variables[#variables + 1] = bias
+    initializers[#initializers + 1] = bias.initializer
+    output = tf.add(graph, output, bias.read, prefix .. "/bias_add", dtype)
+  end
+  return { output = output, weight = weight, bias = bias,
+    variables = variables, initializers = initializers, filters = filters,
+    kernel_size = kernel, dtype = dtype, output_shape = { out_steps, filters } }
+end
+
 return Layers

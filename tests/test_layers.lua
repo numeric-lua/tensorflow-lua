@@ -689,3 +689,23 @@ test("builds 3-D spatial dropout", function()
   assert_eq(table.concat(result:shape(), ","), "2,2,2,2,3")
   session:close()
 end)
+
+test("builds depthwise, separable, and transposed 1-D convolutions", function()
+  local graph = tf.Graph.new()
+  local input = tf.ones(graph, { 1, 2, 2 }, "conv1d_x", "float32")
+  local depthwise = tf.layers.depthwise_conv1d(graph, input, 1, 3,
+    { in_channels = 2, use_bias = false })
+  local separable = tf.layers.separable_conv1d(graph, input, 3, 3,
+    { in_channels = 2, use_bias = false })
+  local transposed = tf.layers.conv1d_transpose(graph, input, 2, 3,
+    { in_channels = 2, input_shape = { 2, 2 }, stride = 2, use_bias = false })
+  local session = tf.Session.new(graph)
+  session:run({}, {}, { depthwise.initializers[1], separable.initializers[1],
+    separable.initializers[2], transposed.initializers[1] })
+  local result = session:run({}, { depthwise.output, separable.output,
+    transposed.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,3")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,4,2")
+  session:close()
+end)
