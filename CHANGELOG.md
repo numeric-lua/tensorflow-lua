@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## [3.1.0] — 2026-12-07
+
+### Added
+
+- 1-D convolution layers and eager ops: `tf.layers.depthwise_conv1d`,
+  `tf.layers.separable_conv1d`, `tf.layers.conv1d_transpose`, and eager
+  `Context:depthwise_conv1d`/`Context:separable_conv1d`;
+- eager math: `nextafter`, `lbeta`, `monotonic`, `log_sigmoid`, and moments;
+- eager NN/image helpers: loss and normalization ops, LRN, lookup, softmax
+  cross-entropy, JPEG coding, crops, flips, adjustments, and random image ops;
+- dataset composition: `padded_batch`, `cardinality`, `unbatch`, `zip`,
+  `window`, `from_table`, `shard`, `while`-style filters, generators,
+  `enumerate`, `skip`, `concatenate`, `flat_map`, `cache`, and `prefetch`;
+- API docs and examples for the new convolution, math, image and data helpers.
 
 ## 3.0.0 — 2026-12-05
 

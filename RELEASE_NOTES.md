@@ -1,3 +1,20 @@
+# tensorflow-lua 3.1.0
+
+Native LuaJIT bindings for the TensorFlow C API.
+
+3.1.0 is an additive feature release over 3.0.0:
+
+- **1-D convolutions.** `tf.layers.depthwise_conv1d`,
+  `tf.layers.separable_conv1d`, `tf.layers.conv1d_transpose`, plus eager
+  depthwise/separable `Context` equivalents.
+- **Eager math and losses.** `nextafter`, `lbeta`, `monotonic`, `log_sigmoid`,
+  moments, NN loss helpers, LRN/lookup/softmax cross-entropy.
+- **Images.** JPEG coding, crops, flips, adjustments, random image operations.
+- **Datasets.** `padded_batch`, `cardinality`, `unbatch`, `zip`, `window`,
+  `from_table`, `shard`, generator/enumerate filters, `skip`, `concatenate`,
+  `flat_map`, `cache`, and `prefetch`.
+- 462 tests passing.
+
 # tensorflow-lua 3.0.0
 
 Native LuaJIT bindings for the TensorFlow C API.

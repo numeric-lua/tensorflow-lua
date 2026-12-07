@@ -23,7 +23,7 @@ local Data = require("tensorflow.data")
 local Callbacks = require("tensorflow.callbacks")
 
 local tf = {
-  VERSION = "3.0.0",
+  VERSION = "3.1.0",
   Tensor = Tensor,
   Graph = Graph,
   Session = Session,
