@@ -60,6 +60,8 @@
   `random_crop`;
 - add `tf.nextafter`, `tf.lbeta`, `tf.is_non_decreasing`,
   `tf.is_strictly_increasing`, and `tf.nn.log_sigmoid`;
+- add eager `Context:nextafter`, `lbeta`, `is_non_decreasing`,
+  `is_strictly_increasing`, and `log_sigmoid`;
 - add `tf.layers.add`, `tf.layers.subtract`, `tf.layers.multiply`,
   `tf.layers.average`, and `tf.layers.concatenate`;
 - add `tf.layers.maximum`, `tf.layers.minimum`, `tf.layers.dot`,
@@ -247,7 +249,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 458 dependency-free tests.
+- 459 dependency-free tests.
 
 ## 2.8.0
 
