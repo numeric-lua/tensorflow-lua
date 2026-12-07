@@ -49,6 +49,9 @@
 - add `tf.layers.gaussian_noise`, `tf.layers.gaussian_dropout`,
   `tf.layers.spatial_dropout1d`, `tf.layers.spatial_dropout2d`,
   `tf.layers.spatial_dropout3d`, and `tf.layers.alpha_dropout`;
+- add `tf.layers.depthwise_conv1d`, `tf.layers.separable_conv1d`,
+  `tf.layers.conv1d_transpose`, and eager `Context:depthwise_conv1d` and
+  `Context:separable_conv1d`;
 - add `Dataset:skip`, `Dataset:cache`, `Dataset:prefetch`,
   `Dataset:concatenate`, and `Dataset:flat_map`;
 - add `Dataset:shard`, `Dataset:take_while`, `Dataset:skip_while`,
@@ -249,7 +252,7 @@
   `tf.train.momentum`, `tf.train.adamax`, `tf.train.rmsprop`,
   `tf.train.centered_rmsprop`, `tf.train.adagrad`, `tf.train.adadelta`,
   `tf.train.proximal_adagrad`, and `tf.train.ftrl`;
-- 459 dependency-free tests.
+- 461 dependency-free tests.
 
 ## 2.8.0
 

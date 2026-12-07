@@ -923,6 +923,18 @@ internal 2-D convolution lift. Required option: `in_channels`. Other options:
 Returns `{ output, weight, bias, variables, initializers, filters,
 kernel_size }`.
 
+### `tf.layers.depthwise_conv1d`, `separable_conv1d`
+
+Depthwise and separable 1-D convolutions over `[batch, steps, channels]`,
+implemented with a 2-D lift. Options: `in_channels`, `stride`, `dilation`,
+`padding`, `multiplier`, `use_bias`, `activation`.
+
+### `tf.layers.conv1d_transpose(graph, input, filters, kernel_size[, opts])`
+
+Transposed 1-D convolution using `Conv2DBackpropInput`. Requires
+`opts.in_channels` and `opts.input_shape = { steps, channels }`; accepts
+`opts.stride`, `opts.padding`, `opts.batch_size`, `opts.use_bias`.
+
 ### `tf.layers.max_pool2d(graph, input, kernel_size[, opts])`
 
 Builds a `MaxPool` operation. Options: `stride`, `padding` (`VALID` by
@@ -1412,7 +1424,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `log_softmax`, `softplus`, `gelu`, `swish`, `mish`, `hard_sigmoid`,
 `hard_swish`, `bias_add`, `l2_loss`, `crelu`, `dropout`,
 `weighted_cross_entropy_with_logits`, `conv2d`, `depthwise_conv2d`,
-`separable_conv2d`, `avg_pool`, `max_pool`, `adjust_hue`, `adjust_contrast`,
+`separable_conv2d`, `depthwise_conv1d`, `separable_conv1d`, `avg_pool`,
+`max_pool`, `adjust_hue`, `adjust_contrast`,
 `adjust_saturation`, `sigmoid_cross_entropy_with_logits`,
 `sparse_softmax_cross_entropy_with_logits`, `log_poisson_loss`,
 `compute_average_loss`, `batch_normalization`, `moments`, `lrn`,
