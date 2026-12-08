@@ -1774,3 +1774,25 @@ test("executes eager signal transforms", function()
   assert_eq(table.concat(mfccs:shape(), ","), "3,2")
   context:close()
 end)
+
+test("executes eager quantization", function()
+  local context = tf.eager.Context.new()
+  local values = context:constant({ 0, 0.5, 1 })
+  local low = context:constant(0)
+  local high = context:constant(1)
+  local quantized = context:quantize(values, low, high)
+  local restored = context:dequantize(quantized[1], quantized[2],
+    quantized[3]):totable()
+  assert_true(math.abs(restored[2] - 0.5) < 0.01)
+  local fake = context:fake_quant_with_min_max_args(values,
+    { min = 0, max = 1 }):totable()
+  assert_true(math.abs(fake[3] - 1) < 0.01)
+  local fake_vars = context:fake_quant_with_min_max_vars(values, low,
+    high):totable()
+  assert_true(math.abs(fake_vars[2] - 0.5) < 0.01)
+  local per_channel = context:fake_quant_with_min_max_vars_per_channel(
+    context:constant({ 1, 1 }), context:constant({ 0, 0 }),
+    context:constant({ 1, 1 })):totable()
+  assert_true(math.abs(per_channel[1] - 1) < 0.01)
+  context:close()
+end)

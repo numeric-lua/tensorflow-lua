@@ -1641,6 +1641,66 @@ function Context:vorbis_window(length)
     "float32")
 end
 
+function Context:quantize(a, min_range, max_range, options)
+  options = options or {}
+  local out_dtype = options.out_dtype or "qint8"
+  return self:execute("QuantizeV2", { a, min_range, max_range }, {
+    attrs = {
+      T = out_dtype,
+      mode = { string = string.upper(options.mode or "MIN_COMBINED") },
+      round_mode = { string = options.round_mode or "HALF_AWAY_FROM_ZERO" },
+      narrow_range = options.narrow_range == true,
+      ensure_minimum_range = { float = options.ensure_minimum_range or 0.01 },
+    },
+  })
+end
+
+function Context:dequantize(a, min_range, max_range, options)
+  options = options or {}
+  return self:execute("Dequantize", { a, min_range, max_range }, {
+    attrs = {
+      T = a:dtype(),
+      dtype = options.out_dtype or "float32",
+      mode = { string = string.upper(options.mode or "MIN_COMBINED") },
+      narrow_range = options.narrow_range == true,
+    },
+  })[1]
+end
+
+function Context:fake_quant_with_min_max_args(a, options)
+  options = options or {}
+  return self:execute("FakeQuantWithMinMaxArgs", { a }, {
+    attrs = {
+      min = { float = options.min or -6 },
+      max = { float = options.max or 6 },
+      num_bits = { int = options.num_bits or 8 },
+      narrow_range = options.narrow_range == true,
+    },
+  })[1]
+end
+
+function Context:fake_quant_with_min_max_vars(a, min_range, max_range, options)
+  options = options or {}
+  return self:execute("FakeQuantWithMinMaxVars", { a, min_range, max_range }, {
+    attrs = {
+      num_bits = { int = options.num_bits or 8 },
+      narrow_range = options.narrow_range == true,
+    },
+  })[1]
+end
+
+function Context:fake_quant_with_min_max_vars_per_channel(a, min_range, max_range,
+    options)
+  options = options or {}
+  return self:execute("FakeQuantWithMinMaxVarsPerChannel",
+    { a, min_range, max_range }, {
+      attrs = {
+        num_bits = { int = options.num_bits or 8 },
+        narrow_range = options.narrow_range == true,
+      },
+    })[1]
+end
+
 function Context:spectrogram(a, window_size, stride)
   return self:audio_spectrogram(a, window_size, stride, true)
 end
