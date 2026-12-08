@@ -3441,6 +3441,37 @@ function Context:string_to_number(a, out_dtype)
     { attrs = { out_type = output_dtype } })[1]
 end
 
+function Context:read_file(filename)
+  return self:execute("ReadFile", { filename }, {
+    attrs = {},
+  })[1]
+end
+
+function Context:write_file(filename, contents)
+  return self:execute("WriteFile", { filename, contents }, { attrs = {} })[1]
+end
+
+function Context:matching_files(pattern)
+  return self:execute("MatchingFiles", { pattern }, { attrs = {} })[1]
+end
+
+function Context:random_hue(a, max_delta, seed)
+  local delta = self:add(self:mul(
+    self:squeeze(self:random_uniform({ 1 }, "float32", seed), 0),
+    self:constant(2 * max_delta)), self:constant(-max_delta))
+  return self:execute("AdjustHue", { a, delta },
+    { attrs = { T = a:dtype() } })[1]
+end
+
+function Context:random_jpeg_quality(image, minimum, maximum, seed)
+  local uniform = self:squeeze(self:random_uniform({ 1 }, "float32", seed), 0)
+  local quality = self:cast(self:add(self:mul(uniform,
+    self:constant(maximum - minimum)), self:constant(minimum)), "int32")
+  local encoded = self:execute("EncodeJpegVariableQuality", { image, quality },
+    { attrs = {} })[1]
+  return self:decode_jpeg(encoded)
+end
+
 function Context:encode_base64(a, pad)
   if a:dtype() ~= "string" then
     error("eager encode_base64 expects a string input", 2)
