@@ -565,6 +565,12 @@ tf.polygamma = Ops.polygamma
 tf.xlogy = Ops.xlogy
 tf.nextafter = Ops.next_after
 tf.lbeta = Ops.lbeta
+tf.quantize = Ops.quantize
+tf.dequantize = Ops.dequantize
+tf.fake_quant_with_min_max_args = Ops.fake_quant_with_min_max_args
+tf.fake_quant_with_min_max_vars = Ops.fake_quant_with_min_max_vars
+tf.fake_quant_with_min_max_vars_per_channel =
+  Ops.fake_quant_with_min_max_vars_per_channel
 tf.is_non_decreasing = Ops.is_non_decreasing
 tf.is_strictly_increasing = Ops.is_strictly_increasing
 tf.xdivy = Ops.xdivy

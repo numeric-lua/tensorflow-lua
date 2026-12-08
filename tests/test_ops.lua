@@ -3270,3 +3270,29 @@ test("computes spectrogram, dB, mel, and MFCC transforms", function()
   assert_eq(table.concat(values[5]:shape(), ","), "3,2")
   session:close()
 end)
+
+test("quantizes and fake-quantizes tensors", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 0, 0.5, 1 }, "quant_x", "float32")
+  local low = tf.constant(graph, 0, "quant_min", "float32")
+  local high = tf.constant(graph, 1, "quant_max", "float32")
+  local quantized = tf.quantize(graph, values, low, high)
+  local restored = tf.dequantize(graph, quantized[1], quantized[2],
+    quantized[3])
+  local fake_args = tf.fake_quant_with_min_max_args(graph, values,
+    "fake_args", { min = 0, max = 1 })
+  local fake_vars = tf.fake_quant_with_min_max_vars(graph, values, low, high)
+  local per_channel = tf.fake_quant_with_min_max_vars_per_channel(graph,
+    tf.constant(graph, { 1, 1 }, "per_channel_x", "float32"),
+    tf.constant(graph, { 0, 0 }, "per_channel_min", "float32"),
+    tf.constant(graph, { 1, 1 }, "per_channel_max", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { restored, fake_args, fake_vars,
+    per_channel })
+  assert_eq(table.concat(result[1]:shape(), ","), "3")
+  assert_true(math.abs(result[1]:totable()[2] - 0.5) < 0.01)
+  assert_true(math.abs(result[2]:totable()[3] - 1) < 0.01)
+  assert_true(math.abs(result[3]:totable()[2] - 0.5) < 0.01)
+  assert_eq(table.concat(result[4]:shape(), ","), "2")
+  session:close()
+end)

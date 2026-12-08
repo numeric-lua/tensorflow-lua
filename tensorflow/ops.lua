@@ -410,6 +410,95 @@ function Ops.weighted_cross_entropy_with_logits(graph, logits, targets,
   return api.add(graph, unweighted, weighted, name, value_dtype)
 end
 
+function Ops.quantize(graph, input, min_range, max_range, name, options)
+  name = name or "quantize"
+  options = options or {}
+  local value_dtype = input_dtype(input, options.dtype)
+  local out_dtype = options.out_dtype or "qint8"
+  local mode = string.upper(options.mode or "MIN_COMBINED")
+  if out_dtype ~= "qint8" and out_dtype ~= "quint8" and
+      out_dtype ~= "qint32" and out_dtype ~= "qint16" and
+      out_dtype ~= "quint16" then
+    error("quantize out_dtype is unsupported", 3)
+  end
+  local desc = graph:new_operation("QuantizeV2", name)
+  desc:add_input(input)
+  desc:add_input(min_range)
+  desc:add_input(max_range)
+  desc:set_type("T", out_dtype)
+  desc:set_string("mode", mode)
+  desc:set_string("round_mode", options.round_mode or "HALF_AWAY_FROM_ZERO")
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = out_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = value_dtype },
+  }
+end
+
+function Ops.dequantize(graph, input, min_range, max_range, name, options)
+  name = name or "dequantize"
+  options = options or {}
+  local value_dtype = input_dtype(input, options.dtype)
+  local out_dtype = options.out_dtype or "float32"
+  local desc = graph:new_operation("Dequantize", name)
+  desc:add_input(input)
+  desc:add_input(min_range)
+  desc:add_input(max_range)
+  desc:set_type("T", value_dtype)
+  desc:set_type("dtype", out_dtype)
+  desc:set_string("mode", string.upper(options.mode or "MIN_COMBINED"))
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  local output = desc:finish()
+  output.dtype = out_dtype
+  return output
+end
+
+function Ops.fake_quant_with_min_max_args(graph, input, name, options)
+  name = name or "fake_quant_with_min_max_args"
+  options = options or {}
+  local value_dtype = input_dtype(input, options.dtype)
+  local desc = graph:new_operation("FakeQuantWithMinMaxArgs", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_float("min", options.min or -6)
+  desc:set_float("max", options.max or 6)
+  desc:set_int("num_bits", options.num_bits or 8)
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  return desc:finish()
+end
+
+function Ops.fake_quant_with_min_max_vars(graph, input, min_range, max_range,
+    name, options)
+  name = name or "fake_quant_with_min_max_vars"
+  options = options or {}
+  local value_dtype = input_dtype(input, options.dtype)
+  local desc = graph:new_operation("FakeQuantWithMinMaxVars", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:add_input(min_range)
+  desc:add_input(max_range)
+  desc:set_int("num_bits", options.num_bits or 8)
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  return desc:finish()
+end
+
+function Ops.fake_quant_with_min_max_vars_per_channel(graph, input, min_range,
+    max_range, name, options)
+  name = name or "fake_quant_with_min_max_vars_per_channel"
+  options = options or {}
+  local value_dtype = input_dtype(input, options.dtype)
+  local desc = graph:new_operation("FakeQuantWithMinMaxVarsPerChannel", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:add_input(min_range)
+  desc:add_input(max_range)
+  desc:set_int("num_bits", options.num_bits or 8)
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  return desc:finish()
+end
+
 function Ops.log_sigmoid(graph, input, name, dtype)
   name = name or "log_sigmoid"
   local value_dtype = input_dtype(input, dtype)
