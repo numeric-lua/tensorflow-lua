@@ -23,10 +23,13 @@
   `tf.io.encode_base64`, and `tf.io.decode_base64`, plus eager
   `Context:read_file`, `write_file`, `matching_files`, `random_hue`, and
   `random_jpeg_quality`.
+- `tf.losses.categorical_cross_entropy`, `binary_focal_cross_entropy`,
+  `sparse_categorical_cross_entropy`, `sigmoid_cross_entropy`, and
+  `kl_divergence`.
 
 ### Tests
 
-- 470 dependency-free tests.
+- 471 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

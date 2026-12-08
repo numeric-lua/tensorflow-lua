@@ -659,6 +659,15 @@ Categorical focal loss for one-hot labels with `opts.alpha` and `opts.gamma`.
 
 Sparse-label variant of categorical focal loss.
 
+### `tf.losses.categorical_cross_entropy`
+
+Cross entropy over probability predictions with epsilon clipping.
+
+### `tf.losses.binary_focal_cross_entropy`, `sigmoid_cross_entropy`,
+`sparse_categorical_cross_entropy`, `kl_divergence`
+
+Convenience aliases mirroring the corresponding existing loss builders.
+
 ### `tf.losses.cosine_similarity`
 
 Mean cosine similarity over the last axis.
