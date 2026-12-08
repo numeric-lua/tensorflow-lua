@@ -713,7 +713,8 @@ end
 `take_while(fn)`, `skip_while(fn)`, `enumerate()`, `from_generator(fn[,
 label_fn])`, `unbatch()`, `zip(other)`, `window(size)`, `from_table(x[, y])`,
 `padded_batch(size[, opts])`, `cardinality()`, `assert_cardinality(n)`,
-`prepend(other)`, `interleave(fn)`, and `each()` return batches as
+`prepend(other)`, `interleave(fn)`, `filter_map(fn)`, `map_batches(fn)`,
+`split_at(index)`, `head(n)`, `tail(n)`, and `each()` return batches as
 `{ x = ..., y = ... }`.
 `opts.drop_last` discards a partial final
 batch. (`repeat` is a Lua keyword, so the method is
