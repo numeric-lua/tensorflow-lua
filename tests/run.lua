@@ -85,6 +85,9 @@ dofile(root .. "/tests/test_losses_extra.lua")
 current = "test_losses.lua"
 dofile(root .. "/tests/test_losses.lua")
 
+current = "test_io.lua"
+dofile(root .. "/tests/test_io.lua")
+
 current = "test_layers.lua"
 dofile(root .. "/tests/test_layers.lua")
 

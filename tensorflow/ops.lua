@@ -499,6 +499,32 @@ function Ops.fake_quant_with_min_max_vars_per_channel(graph, input, min_range,
   return desc:finish()
 end
 
+function Ops.read_file(graph, filename, name)
+  name = name or "read_file"
+  local desc = graph:new_operation("ReadFile", name)
+  desc:add_input(filename)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.write_file(graph, filename, contents, name)
+  name = name or "write_file"
+  local desc = graph:new_operation("WriteFile", name)
+  desc:add_input(filename)
+  desc:add_input(contents)
+  return desc:finish()
+end
+
+function Ops.matching_files(graph, pattern, name)
+  name = name or "matching_files"
+  local desc = graph:new_operation("MatchingFiles", name)
+  desc:add_input(pattern)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 function Ops.log_sigmoid(graph, input, name, dtype)
   name = name or "log_sigmoid"
   local value_dtype = input_dtype(input, dtype)

@@ -333,6 +333,13 @@ tf.save_bundle = Bundle.save
 tf.load_bundle = Bundle.load
 tf.Sequential = Sequential
 tf.callbacks = Callbacks
+tf.io = {
+  read_file = Ops.read_file,
+  write_file = Ops.write_file,
+  matching_files = Ops.matching_files,
+  encode_base64 = Ops.encode_base64,
+  decode_base64 = Ops.decode_base64,
+}
 tf.data = Data
 tf.depth_to_space = Ops.depth_to_space
 tf.space_to_depth = Ops.space_to_depth
