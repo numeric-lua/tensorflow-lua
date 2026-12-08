@@ -569,4 +569,54 @@ function Losses.cosine_similarity(graph, predictions, targets, options)
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
+function Losses.categorical_cross_entropy(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "categorical_cross_entropy"
+  local api = require("tensorflow")
+  local epsilon = options.epsilon or 1e-7
+  local low = api.constant(graph, epsilon, prefix .. "/low", dtype)
+  local high = api.constant(graph, 1 - epsilon, prefix .. "/high", dtype)
+  local probabilities = api.maximum(graph, api.minimum(graph, predictions, high,
+    prefix .. "/high_clip", dtype), low, prefix .. "/probabilities", dtype)
+  local log_probabilities = api.log(graph, probabilities,
+    prefix .. "/log", dtype)
+  local weighted = api.mul(graph, targets, log_probabilities,
+    prefix .. "/weighted", dtype)
+  local per_example = api.mul(graph, api.reduce_sum(graph, weighted, { 1 },
+    prefix .. "/sum", dtype, false), api.constant(graph, -1,
+    prefix .. "/minus_one", dtype), prefix .. "/per_example", dtype)
+  return api.reduce_mean(graph, per_example, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Losses.binary_focal_cross_entropy(graph, logits, labels, options)
+  local merged = {}
+  for key, value in pairs(options or {}) do merged[key] = value end
+  merged.name = merged.name or "binary_focal_cross_entropy"
+  return Losses.sigmoid_focal_cross_entropy(graph, logits, labels, merged)
+end
+
+function Losses.sparse_categorical_cross_entropy(graph, logits, labels, options)
+  local merged = {}
+  for key, value in pairs(options or {}) do merged[key] = value end
+  merged.name = merged.name or "sparse_categorical_cross_entropy"
+  return Losses.sparse_softmax_cross_entropy(graph, logits, labels, merged)
+end
+
+function Losses.sigmoid_cross_entropy(graph, logits, labels, options)
+  local merged = {}
+  for key, value in pairs(options or {}) do merged[key] = value end
+  merged.name = merged.name or "sigmoid_cross_entropy"
+  return Losses.binary_cross_entropy(graph, logits, labels, merged)
+end
+
+function Losses.kl_divergence(graph, predictions, targets, options)
+  local merged = {}
+  for key, value in pairs(options or {}) do merged[key] = value end
+  merged.name = merged.name or "kl_divergence"
+  return Losses.kullback_leibler_divergence(graph, predictions, targets,
+    merged)
+end
+
 return Losses
