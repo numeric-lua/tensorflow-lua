@@ -297,6 +297,11 @@ tf.image = {
 
 tf.debugging = {
   check_numerics = Ops.check_numerics,
+  assert_equal = Ops.assert_equal,
+  assert_near = Ops.assert_near,
+  assert_positive = Ops.assert_positive,
+  assert_non_negative = Ops.assert_non_negative,
+  assert_less = Ops.assert_less,
 }
 
 tf.signal = {

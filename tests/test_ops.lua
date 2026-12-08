@@ -3296,3 +3296,27 @@ test("quantizes and fake-quantizes tensors", function()
   assert_eq(table.concat(result[4]:shape(), ","), "2")
   session:close()
 end)
+
+test("runs debugging assertions", function()
+  local graph = tf.Graph.new()
+  local one = tf.constant(graph, 1, "assert_one", "float32")
+  local two = tf.constant(graph, 2, "assert_two", "float32")
+  local targets = {
+    tf.debugging.assert_equal(graph, one, one),
+    tf.debugging.assert_near(graph, one, one, 1e-5),
+    tf.debugging.assert_positive(graph, one),
+    tf.debugging.assert_non_negative(graph, one),
+    tf.debugging.assert_less(graph, one, two),
+  }
+  local session = tf.Session.new(graph)
+  session:run({}, {}, targets)
+  session:close()
+
+  local bad_graph = tf.Graph.new()
+  local bad = tf.debugging.assert_equal(bad_graph,
+    tf.constant(bad_graph, 1, "bad_one", "float32"),
+    tf.constant(bad_graph, 2, "bad_two", "float32"))
+  local bad_session = tf.Session.new(bad_graph)
+  assert_error(function() bad_session:run({}, {}, { bad }) end, "assert")
+  bad_session:close()
+end)

@@ -525,6 +525,62 @@ function Ops.matching_files(graph, pattern, name)
   return output
 end
 
+local function assert_op(graph, condition, data, name, summarize)
+  name = name or "assert"
+  local desc = graph:new_operation("Assert", name)
+  desc:add_input(condition)
+  desc:add_inputs(data)
+  desc:set_int("summarize", summarize or 6)
+  local dtypes = {}
+  for i, value in ipairs(data) do dtypes[i] = input_dtype(value, nil) end
+  desc:set_type_list("T", dtypes)
+  return desc:finish()
+end
+
+function Ops.assert_equal(graph, x, y, name, summarize)
+  local condition = Ops.equal(graph, x, y, (name or "assert_equal") .. "/eq",
+    input_dtype(x, nil))
+  return assert_op(graph, condition, { x, y }, name or "assert_equal",
+    summarize)
+end
+
+function Ops.assert_near(graph, x, y, tolerance, name, summarize)
+  local difference = Ops.abs(graph, require("tensorflow").sub(graph, x, y,
+    (name or "assert_near") .. "/diff", input_dtype(x, nil)),
+    (name or "assert_near") .. "/abs", input_dtype(x, nil))
+  local limit = constant(graph, tolerance, (name or "assert_near") .. "/tol",
+    input_dtype(x, nil))
+  local condition = Ops.less_equal(graph, difference, limit,
+    (name or "assert_near") .. "/le", input_dtype(x, nil))
+  return assert_op(graph, condition, { x, y }, name or "assert_near",
+    summarize)
+end
+
+function Ops.assert_positive(graph, x, name, summarize)
+  local condition = Ops.greater(graph, x,
+    constant(graph, 0, (name or "assert_positive") .. "/zero",
+      input_dtype(x, nil)), (name or "assert_positive") .. "/gt",
+    input_dtype(x, nil))
+  return assert_op(graph, condition, { x }, name or "assert_positive",
+    summarize)
+end
+
+function Ops.assert_non_negative(graph, x, name, summarize)
+  local condition = Ops.greater_equal(graph, x,
+    constant(graph, 0, (name or "assert_non_negative") .. "/zero",
+      input_dtype(x, nil)), (name or "assert_non_negative") .. "/ge",
+    input_dtype(x, nil))
+  return assert_op(graph, condition, { x }, name or "assert_non_negative",
+    summarize)
+end
+
+function Ops.assert_less(graph, x, y, name, summarize)
+  local condition = Ops.less(graph, x, y, (name or "assert_less") .. "/lt",
+    input_dtype(x, nil))
+  return assert_op(graph, condition, { x, y }, name or "assert_less",
+    summarize)
+end
+
 function Ops.log_sigmoid(graph, input, name, dtype)
   name = name or "log_sigmoid"
   local value_dtype = input_dtype(input, dtype)
