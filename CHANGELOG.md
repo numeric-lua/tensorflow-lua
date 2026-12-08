@@ -15,11 +15,14 @@
   `tf.metrics.contrastive_loss`.
 - `tf.quantize`, `tf.dequantize`, `tf.fake_quant_with_min_max_args`,
   `tf.fake_quant_with_min_max_vars`, and
-  `tf.fake_quant_with_min_max_vars_per_channel`.
+  `tf.fake_quant_with_min_max_vars_per_channel`, plus eager
+  `Context:quantize`, `dequantize`, `fake_quant_with_min_max_args`,
+  `fake_quant_with_min_max_vars`, and
+  `fake_quant_with_min_max_vars_per_channel`.
 
 ### Tests
 
-- 467 dependency-free tests.
+- 468 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
