@@ -6,11 +6,12 @@
 
 - `tf.signal.spectrogram`, `tf.signal.power_to_db`,
   `tf.signal.amplitude_to_db`, `tf.signal.log_mel_spectrogram`, and
-  `tf.signal.mfccs`.
+  `tf.signal.mfccs`, plus eager `Context:spectrogram`, `power_to_db`,
+  `amplitude_to_db`, `log_mel_spectrogram`, and `mfccs`.
 
 ### Tests
 
-- 463 dependency-free tests.
+- 464 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
