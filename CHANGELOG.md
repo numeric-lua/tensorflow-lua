@@ -20,11 +20,13 @@
   `fake_quant_with_min_max_vars`, and
   `fake_quant_with_min_max_vars_per_channel`.
 - `tf.io.read_file`, `tf.io.write_file`, `tf.io.matching_files`,
-  `tf.io.encode_base64`, and `tf.io.decode_base64`.
+  `tf.io.encode_base64`, and `tf.io.decode_base64`, plus eager
+  `Context:read_file`, `write_file`, `matching_files`, `random_hue`, and
+  `random_jpeg_quality`.
 
 ### Tests
 
-- 469 dependency-free tests.
+- 470 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
