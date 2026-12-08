@@ -10,10 +10,13 @@
   `amplitude_to_db`, `log_mel_spectrogram`, and `mfccs`.
 - `Dataset:filter_map`, `Dataset:map_batches`, `Dataset:split_at`,
   `Dataset:head`, and `Dataset:tail`.
+- `tf.metrics.cosine_similarity`, `tf.metrics.mean_pairwise_squared_error`,
+  `tf.metrics.logcosh`, `tf.metrics.sigmoid_focal_cross_entropy`, and
+  `tf.metrics.contrastive_loss`.
 
 ### Tests
 
-- 465 dependency-free tests.
+- 466 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

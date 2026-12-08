@@ -883,6 +883,14 @@ Loss-style evaluation metrics mirroring the corresponding `tf.losses` builders.
 
 Poisson deviance-style metric mirroring `tf.losses.poisson`.
 
+### `tf.metrics.cosine_similarity`, `mean_pairwise_squared_error`, `logcosh`
+
+Similarity and regression metrics mirroring the corresponding losses.
+
+### `tf.metrics.sigmoid_focal_cross_entropy`, `contrastive_loss`
+
+Focal and contrastive metrics mirroring the corresponding losses.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
