@@ -1640,6 +1640,10 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.signal.flat_top_window(graph, length[, periodic[, name]])` | flat-top window constant |
 | `tf.signal.vorbis_window(graph, length[, name])` | Vorbis window constant |
 | `tf.signal.audio_spectrogram(graph, x, window_size, stride[, name[, squared]])` | AudioSpectrogram |
+| `tf.signal.spectrogram(graph, x, window_size, stride[, name])` | squared audio spectrogram |
+| `tf.signal.power_to_db`, `tf.signal.amplitude_to_db` | dB conversion |
+| `tf.signal.log_mel_spectrogram(graph, x, bins, rate, low, high[, name[, dtype]])` | log mel |
+| `tf.signal.mfccs(graph, x, bins, mfccs, rate, low, high[, name[, dtype]])` | log-mel MFCCs |
 | `tf.signal.encode_wav(graph, audio, sample_rate[, name])` | EncodeWav |
 | `tf.signal.decode_wav(graph, contents[, name[, opts]])` | DecodeWav (audio, sample_rate) |
 | `tf.signal.mfccs_from_log_mel_spectrograms(graph, x, num_mfccs[, name])` | orthonormal DCT-II |

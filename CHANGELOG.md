@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `tf.signal.spectrogram`, `tf.signal.power_to_db`,
+  `tf.signal.amplitude_to_db`, `tf.signal.log_mel_spectrogram`, and
+  `tf.signal.mfccs`.
+
+### Tests
+
+- 463 dependency-free tests.
+
 ## [3.1.0] — 2026-12-07
 
 ### Added
