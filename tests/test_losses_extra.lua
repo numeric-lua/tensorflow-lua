@@ -478,3 +478,54 @@ test("computes loss-style metrics", function()
     ((2 - math.log(2)) + (3 - 2 * math.log(3))) / 2) < 1e-6)
   session2:close()
 end)
+
+test("computes similarity and focal-style metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.placeholder(graph, "float32", { 2 }, "pred")
+  local targets = tf.placeholder(graph, "float32", { 2 }, "target")
+  local pairwise = tf.metrics.mean_pairwise_squared_error(graph, predictions,
+    targets)
+  local logcosh = tf.metrics.logcosh(graph, predictions, targets)
+  local session = tf.Session.new(graph)
+  local values = session:run({
+    [predictions] = { 1, 2 }, [targets] = { 0, 0 },
+  }, { pairwise, logcosh })
+  assert_true(math.abs(values[1]:totable() - 1) < 1e-6)
+  assert_true(math.abs(values[2]:totable() -
+    (math.log(math.cosh(1)) + math.log(math.cosh(2))) / 2) < 1e-6)
+  session:close()
+
+  local graph2 = tf.Graph.new()
+  local logits = tf.placeholder(graph2, "float32", { 1 }, "logits")
+  local labels = tf.placeholder(graph2, "float32", { 1 }, "labels")
+  local focal = tf.metrics.sigmoid_focal_cross_entropy(graph2, logits, labels)
+  local session2 = tf.Session.new(graph2)
+  local focal_value = session2:run({
+    [logits] = { 0 }, [labels] = { 1 },
+  }, { focal })[1]:totable()
+  assert_true(math.abs(focal_value - 0.25 * 0.25 * math.log(2)) < 1e-6)
+  session2:close()
+
+  local graph3 = tf.Graph.new()
+  local a = tf.placeholder(graph3, "float32", { 1, 2 }, "a")
+  local b = tf.placeholder(graph3, "float32", { 1, 2 }, "b")
+  local cosine = tf.metrics.cosine_similarity(graph3, a, b)
+  local session3 = tf.Session.new(graph3)
+  local cosine_value = session3:run({
+    [a] = { { 1, 0 } }, [b] = { { 1, 0 } },
+  }, { cosine })[1]:totable()
+  assert_true(math.abs(cosine_value - 1) < 1e-6)
+  session3:close()
+
+  local graph4 = tf.Graph.new()
+  local p = tf.placeholder(graph4, "float32", { 1, 2 }, "p")
+  local t = tf.placeholder(graph4, "float32", { 1, 2 }, "t")
+  local same = tf.placeholder(graph4, "float32", { 1 }, "same")
+  local contrastive = tf.metrics.contrastive_loss(graph4, p, t, same)
+  local session4 = tf.Session.new(graph4)
+  local contrastive_value = session4:run({
+    [p] = { { 1, 0 } }, [t] = { { 0, 0 } }, [same] = { 1 },
+  }, { contrastive })[1]:totable()
+  assert_true(math.abs(contrastive_value - 1) < 1e-5)
+  session4:close()
+end)

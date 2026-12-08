@@ -297,5 +297,10 @@ test("exposes the public API surface", function()
   assert_true(tf.metrics.squared_hinge ~= nil and
     tf.metrics.categorical_hinge ~= nil)
   assert_true(tf.metrics.poisson ~= nil)
+  assert_true(tf.metrics.cosine_similarity ~= nil and
+    tf.metrics.mean_pairwise_squared_error ~= nil)
+  assert_true(tf.metrics.logcosh ~= nil and
+    tf.metrics.sigmoid_focal_cross_entropy ~= nil)
+  assert_true(tf.metrics.contrastive_loss ~= nil)
   assert_eq(tf.VERSION, "3.1.0")
 end)

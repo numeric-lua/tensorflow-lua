@@ -874,4 +874,33 @@ function Metrics.poisson(graph, predictions, targets, options)
     options)
 end
 
+function Metrics.cosine_similarity(graph, predictions, targets, options)
+  return loss_metric("cosine_similarity", "cosine_similarity_metric", graph,
+    predictions, targets, options)
+end
+
+function Metrics.mean_pairwise_squared_error(graph, predictions, targets,
+    options)
+  return loss_metric("mean_pairwise_squared_error",
+    "mean_pairwise_squared_error_metric", graph, predictions, targets, options)
+end
+
+function Metrics.logcosh(graph, predictions, targets, options)
+  return loss_metric("logcosh", "logcosh_metric", graph, predictions, targets,
+    options)
+end
+
+function Metrics.sigmoid_focal_cross_entropy(graph, logits, labels, options)
+  return loss_metric("sigmoid_focal_cross_entropy",
+    "sigmoid_focal_cross_entropy_metric", graph, logits, labels, options)
+end
+
+function Metrics.contrastive_loss(graph, predictions, targets, labels, options)
+  local merged = {}
+  for key, value in pairs(options or {}) do merged[key] = value end
+  merged.name = merged.name or "contrastive_loss_metric"
+  return require("tensorflow.losses").contrastive_loss(graph, predictions,
+    targets, labels, merged)
+end
+
 return Metrics
