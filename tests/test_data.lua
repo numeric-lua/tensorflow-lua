@@ -201,3 +201,25 @@ test("pads batches, asserts cardinality, and prepends", function()
   end)
   assert_eq(interleaved:size(), 2)
 end)
+
+test("filters, maps batches, splits, and slices datasets", function()
+  local dataset = tf.data.Dataset.new({ 1, 2, 3, 4 }, { 10, 20, 30, 40 })
+  local filtered = dataset:filter_map(function(value)
+    if value % 2 == 0 then return value * 10 end
+  end)
+  assert_eq(table.concat(filtered:each()().x, ","), "20,40")
+
+  local mapped = dataset:map_batches(function(batch)
+    local x = {}
+    for i, value in ipairs(batch.x) do x[i] = value * 2 end
+    return { x = x, y = batch.y }
+  end)
+  assert_eq(table.concat(mapped:each()().x, ","), "2,4,6,8")
+
+  local left, right = dataset:split_at(2)
+  assert_eq(table.concat(left:each()().x, ","), "1,2")
+  assert_eq(table.concat(right:each()().x, ","), "3,4")
+
+  assert_eq(table.concat(dataset:head(2):each()().x, ","), "1,2")
+  assert_eq(table.concat(dataset:tail(2):each()().x, ","), "3,4")
+end)

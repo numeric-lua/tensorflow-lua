@@ -330,6 +330,82 @@ function Dataset:interleave(fn)
   return self:flat_map(fn)
 end
 
+function Dataset:filter_map(fn)
+  if type(fn) ~= "function" then error("filter_map expects a function", 2) end
+  local x, y = {}, {}
+  for i = 1, #self._x do
+    local value = self._y and self._y[i] or nil
+    local mapped = fn(self._x[i], value)
+    if mapped ~= nil then
+      if type(mapped) == "table" and mapped.x ~= nil then
+        x[#x + 1] = mapped.x
+        if mapped.y ~= nil then y[#y + 1] = mapped.y end
+      else
+        x[#x + 1] = mapped
+        if self._y ~= nil then y[#y + 1] = value end
+      end
+    end
+  end
+  return Dataset.new(x, #y > 0 and y or nil)
+end
+
+function Dataset:map_batches(fn)
+  if type(fn) ~= "function" then error("map_batches expects a function", 2) end
+  local x, y = {}, {}
+  for batch in self:each() do
+    local mapped = fn(batch)
+    if mapped ~= nil then
+      for _, value in ipairs(mapped.x or {}) do x[#x + 1] = value end
+      for _, value in ipairs(mapped.y or {}) do y[#y + 1] = value end
+    end
+  end
+  return Dataset.new(x, #y > 0 and y or nil)
+end
+
+function Dataset:split_at(index)
+  if type(index) ~= "number" or index % 1 ~= 0 or index < 0 or
+      index > #self._x then
+    error("split_at index is out of range", 2)
+  end
+  local left_x, left_y, right_x, right_y = {}, {}, {}, {}
+  for i = 1, #self._x do
+    if i <= index then
+      left_x[#left_x + 1] = self._x[i]
+      if self._y ~= nil then left_y[#left_y + 1] = self._y[i] end
+    else
+      right_x[#right_x + 1] = self._x[i]
+      if self._y ~= nil then right_y[#right_y + 1] = self._y[i] end
+    end
+  end
+  return Dataset.new(left_x, self._y ~= nil and left_y or nil),
+    Dataset.new(right_x, self._y ~= nil and right_y or nil)
+end
+
+function Dataset:head(count)
+  if type(count) ~= "number" or count < 0 then
+    error("head count must be non-negative", 2)
+  end
+  local x, y = {}, {}
+  for i = 1, math.min(count, #self._x) do
+    x[#x + 1] = self._x[i]
+    if self._y ~= nil then y[#y + 1] = self._y[i] end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
+function Dataset:tail(count)
+  if type(count) ~= "number" or count < 0 then
+    error("tail count must be non-negative", 2)
+  end
+  local first = math.max(1, #self._x - count + 1)
+  local x, y = {}, {}
+  for i = first, #self._x do
+    x[#x + 1] = self._x[i]
+    if self._y ~= nil then y[#y + 1] = self._y[i] end
+  end
+  return Dataset.new(x, self._y ~= nil and y or nil)
+end
+
 function Dataset:shuffle(seed)
   self._seed = seed
   self._shuffle = true
