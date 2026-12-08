@@ -26,10 +26,12 @@
 - `tf.losses.categorical_cross_entropy`, `binary_focal_cross_entropy`,
   `sparse_categorical_cross_entropy`, `sigmoid_cross_entropy`, and
   `kl_divergence`.
+- `tf.debugging.assert_equal`, `assert_near`, `assert_positive`,
+  `assert_non_negative`, and `assert_less`.
 
 ### Tests
 
-- 471 dependency-free tests.
+- 472 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

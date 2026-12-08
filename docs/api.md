@@ -1539,6 +1539,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.fake_quant_with_min_max_args`, `..._vars`, `..._vars_per_channel` | fake quantization |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
 | `tf.debugging.check_numerics(graph, x, message[, name[, dtype]])` | CheckNumerics |
+| `tf.debugging.assert_equal`, `assert_near`, `assert_less` | runtime assertions |
+| `tf.debugging.assert_positive`, `assert_non_negative` | positivity assertions |
 | `tf.zeros_like(graph, x[, name[, dtype]])` | ZerosLike |
 | `tf.ones_like(graph, x[, name[, dtype]])` | OnesLike |
 | `tf.identity(graph, x[, name[, dtype]])` | Identity |
