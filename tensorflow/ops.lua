@@ -5056,6 +5056,83 @@ function Ops.audio_spectrogram(graph, input, window_size, stride, name,
   return output
 end
 
+function Ops.spectrogram(graph, input, window_size, stride, name, _dtype)
+  return Ops.audio_spectrogram(graph, input, window_size, stride,
+    name or "spectrogram", true)
+end
+
+local function db_scale(graph, spectrogram, multiplier, ref, amin, top_db, name,
+    dtype)
+  name = name or "power_to_db"
+  local value_dtype = input_dtype(spectrogram, dtype)
+  local api = require("tensorflow")
+  local floor = constant(graph, amin or 1e-10, name .. "/amin", value_dtype)
+  local clipped = api.maximum(graph, spectrogram, floor, name .. "/clipped",
+    value_dtype)
+  local reference = api.maximum(graph, constant(graph, ref or 1,
+    name .. "/ref", value_dtype), floor, name .. "/reference", value_dtype)
+  local log_values = api.log(graph, api.div(graph, clipped, reference,
+    name .. "/ratio", value_dtype), name .. "/log", value_dtype)
+  local scaled = api.mul(graph, log_values, constant(graph, multiplier,
+    name .. "/multiplier", value_dtype), name .. "/scaled", value_dtype)
+  if top_db ~= nil then
+    local shape = graph:shape(scaled)
+    local axes = {}
+    if shape ~= nil then
+      for axis = 0, #shape - 1 do axes[#axes + 1] = axis end
+    end
+    local maximum = api.reduce_max(graph, scaled, axes, name .. "/max",
+      value_dtype, false)
+    local threshold = api.sub(graph, maximum, constant(graph, top_db,
+      name .. "/top_db", value_dtype), name .. "/threshold", value_dtype)
+    scaled = api.maximum(graph, scaled, threshold, name .. "/clamped",
+      value_dtype)
+  end
+  return scaled
+end
+
+function Ops.power_to_db(graph, spectrogram, ref, amin, top_db, name, dtype)
+  return db_scale(graph, spectrogram, 10 / math.log(10), ref, amin, top_db,
+    name or "power_to_db", dtype)
+end
+
+function Ops.amplitude_to_db(graph, spectrogram, ref, amin, top_db, name, dtype)
+  return db_scale(graph, spectrogram, 20 / math.log(10), ref, amin, top_db,
+    name or "amplitude_to_db", dtype)
+end
+
+function Ops.log_mel_spectrogram(graph, spectrogram, num_mel_bins, sample_rate,
+    lower_edge_hertz, upper_edge_hertz, name, dtype)
+  local value_dtype = dtype_name(dtype or "float32")
+  local shape = graph:shape(spectrogram)
+  if shape == nil or #shape < 2 then
+    error("log_mel_spectrogram expects a ranked spectrogram", 3)
+  end
+  local bins = shape[#shape]
+  local mel = Ops.linear_to_mel_weight_matrix(graph, num_mel_bins, bins,
+    sample_rate, lower_edge_hertz, upper_edge_hertz,
+    (name or "log_mel_spectrogram") .. "/mel", value_dtype)
+  local flat = Ops.reshape(graph, spectrogram, { -1, bins },
+    (name or "log_mel_spectrogram") .. "/flat", value_dtype)
+  local product = require("tensorflow").matmul(graph, flat, mel,
+    (name or "log_mel_spectrogram") .. "/matmul", value_dtype)
+  local api = require("tensorflow")
+  local epsilon = constant(graph, 1e-10,
+    (name or "log_mel_spectrogram") .. "/epsilon", value_dtype)
+  return api.log(graph, api.maximum(graph, product, epsilon,
+    (name or "log_mel_spectrogram") .. "/clipped", value_dtype),
+    name or "log_mel_spectrogram", value_dtype)
+end
+
+function Ops.mfccs(graph, spectrogram, num_mel_bins, num_mfccs, sample_rate,
+    lower_edge_hertz, upper_edge_hertz, name, dtype)
+  local log_mel = Ops.log_mel_spectrogram(graph, spectrogram, num_mel_bins,
+    sample_rate, lower_edge_hertz, upper_edge_hertz,
+    (name or "mfccs") .. "/log_mel", dtype)
+  return Ops.mfccs_from_log_mel_spectrograms(graph, log_mel, num_mfccs,
+    name or "mfccs")
+end
+
 function Ops.linear_to_mel_weight_matrix(graph, num_mel_bins,
     num_spectrogram_bins, sample_rate, lower_edge_hertz, upper_edge_hertz,
     name, dtype)

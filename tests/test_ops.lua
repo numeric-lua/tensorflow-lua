@@ -3246,3 +3246,27 @@ test("computes log sigmoid", function()
   assert_true(math.abs(result[1] + math.log(2)) < 1e-6)
   session:close()
 end)
+
+test("computes spectrogram, dB, mel, and MFCC transforms", function()
+  local graph = tf.Graph.new()
+  local audio = tf.constant(graph, {
+    { 1 }, { 2 }, { 3 }, { 4 }, { 5 }, { 6 }, { 7 }, { 8 },
+  }, "signal_x", "float32")
+  local spectrogram = tf.signal.spectrogram(graph, audio, 4, 2)
+  local power = tf.signal.power_to_db(graph,
+    tf.constant(graph, 10, "power_x", "float32"), 1)
+  local amplitude = tf.signal.amplitude_to_db(graph,
+    tf.constant(graph, 10, "amplitude_x", "float32"), 1)
+  local log_mel = tf.signal.log_mel_spectrogram(graph, spectrogram, 3, 8000,
+    0, 4000)
+  local mfccs = tf.signal.mfccs(graph, spectrogram, 3, 2, 8000, 0, 4000)
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { spectrogram, power, amplitude, log_mel,
+    mfccs })
+  assert_eq(table.concat(values[1]:shape(), ","), "1,3,3")
+  assert_true(math.abs(values[2]:totable() - 10) < 1e-5)
+  assert_true(math.abs(values[3]:totable() - 20) < 1e-5)
+  assert_eq(table.concat(values[4]:shape(), ","), "3,3")
+  assert_eq(table.concat(values[5]:shape(), ","), "3,2")
+  session:close()
+end)
