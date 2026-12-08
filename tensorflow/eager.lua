@@ -1641,6 +1641,45 @@ function Context:vorbis_window(length)
     "float32")
 end
 
+function Context:spectrogram(a, window_size, stride)
+  return self:audio_spectrogram(a, window_size, stride, true)
+end
+
+local function eager_db_scale(context, a, multiplier, ref, amin)
+  local floor = context:constant(amin or 1e-10)
+  local clipped = context:maximum(a, floor)
+  local reference = context:maximum(context:constant(ref or 1), floor)
+  local ratio = context:div(clipped, reference)
+  return context:mul(context:log(ratio),
+    context:constant(multiplier / math.log(10)))
+end
+
+function Context:power_to_db(a, ref, amin)
+  return eager_db_scale(self, a, 10, ref, amin)
+end
+
+function Context:amplitude_to_db(a, ref, amin)
+  return eager_db_scale(self, a, 20, ref, amin)
+end
+
+function Context:log_mel_spectrogram(a, num_mel_bins, sample_rate,
+    lower_edge_hertz, upper_edge_hertz)
+  local shape = a:shape()
+  local bins = shape[#shape]
+  local mel = self:linear_to_mel_weight_matrix(num_mel_bins, bins, sample_rate,
+    lower_edge_hertz, upper_edge_hertz)
+  local flat = self:reshape(a, { -1, bins })
+  local product = self:matmul(flat, mel)
+  return self:log(self:maximum(product, self:constant(1e-10)))
+end
+
+function Context:mfccs(a, num_mel_bins, num_mfccs, sample_rate, lower_edge_hertz,
+    upper_edge_hertz)
+  return self:mfccs_from_log_mel_spectrograms(
+    self:log_mel_spectrogram(a, num_mel_bins, sample_rate, lower_edge_hertz,
+      upper_edge_hertz), num_mfccs)
+end
+
 function Context:audio_spectrogram(a, window_size, stride, magnitude_squared)
   for label, value in pairs({ window_size = window_size, stride = stride }) do
     if type(value) ~= "number" or value % 1 ~= 0 or value < 1 then
