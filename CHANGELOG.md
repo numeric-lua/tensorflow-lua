@@ -13,10 +13,13 @@
 - `tf.metrics.cosine_similarity`, `tf.metrics.mean_pairwise_squared_error`,
   `tf.metrics.logcosh`, `tf.metrics.sigmoid_focal_cross_entropy`, and
   `tf.metrics.contrastive_loss`.
+- `tf.quantize`, `tf.dequantize`, `tf.fake_quant_with_min_max_args`,
+  `tf.fake_quant_with_min_max_vars`, and
+  `tf.fake_quant_with_min_max_vars_per_channel`.
 
 ### Tests
 
-- 466 dependency-free tests.
+- 467 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

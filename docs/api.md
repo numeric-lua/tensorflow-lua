@@ -1522,6 +1522,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.next_after`, `tf.nextafter`, `tf.floor_mod` | next representable float and floor modulo |
 | `tf.lbeta(graph, a, b[, name[, dtype]])` | log beta |
 | `tf.is_non_decreasing`, `tf.is_strictly_increasing` | monotonic vector checks |
+| `tf.quantize(graph, x, min, max[, name[, opts]])` | QuantizeV2 outputs |
+| `tf.dequantize(graph, x, min, max[, name[, opts]])` | Dequantize |
+| `tf.fake_quant_with_min_max_args`, `..._vars`, `..._vars_per_channel` | fake quantization |
 | `tf.is_nan`, `tf.is_inf`, `tf.is_finite` | boolean numeric predicates |
 | `tf.debugging.check_numerics(graph, x, message[, name[, dtype]])` | CheckNumerics |
 | `tf.zeros_like(graph, x[, name[, dtype]])` | ZerosLike |
