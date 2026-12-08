@@ -1599,6 +1599,10 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_to_number(graph, x[, name[, out_dtype]])` | StringToNumber |
 | `tf.encode_base64(graph, x[, name[, pad]])` | EncodeBase64 |
 | `tf.decode_base64(graph, x[, name])` | DecodeBase64 |
+| `tf.io.encode_base64`, `tf.io.decode_base64` | base64 helpers |
+| `tf.io.read_file(graph, filename[, name])` | ReadFile |
+| `tf.io.write_file(graph, filename, contents[, name])` | WriteFile target |
+| `tf.io.matching_files(graph, pattern[, name])` | MatchingFiles |
 | `tf.string_lower(graph, x[, name])` | StringLower |
 | `tf.string_upper(graph, x[, name])` | StringUpper |
 | `tf.regex_replace(graph, x, pattern, rewrite[, replace_global[, name]])` | RegexReplace |

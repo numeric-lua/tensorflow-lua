@@ -19,10 +19,12 @@
   `Context:quantize`, `dequantize`, `fake_quant_with_min_max_args`,
   `fake_quant_with_min_max_vars`, and
   `fake_quant_with_min_max_vars_per_channel`.
+- `tf.io.read_file`, `tf.io.write_file`, `tf.io.matching_files`,
+  `tf.io.encode_base64`, and `tf.io.decode_base64`.
 
 ### Tests
 
-- 468 dependency-free tests.
+- 469 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
