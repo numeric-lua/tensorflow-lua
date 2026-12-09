@@ -3320,3 +3320,32 @@ test("runs debugging assertions", function()
   assert_error(function() bad_session:run({}, {}, { bad }) end, "assert")
   bad_session:close()
 end)
+
+test("validates assertion static and runtime checks", function()
+  local graph = tf.Graph.new()
+  local one = tf.constant(graph, 1, "assert_static_one", "float32")
+  local two = tf.constant(graph, 2, "assert_static_two", "float32")
+  local matrix = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "assert_matrix",
+    "float32")
+  local targets = {
+    tf.debugging.assert_greater(graph, two, one),
+    tf.debugging.assert_less_equal(graph, one, one),
+  }
+  assert_eq(tf.debugging.assert_rank(graph, matrix, 2), matrix)
+  assert_eq(tf.debugging.assert_shapes(graph, matrix, { 2, 2 }), matrix)
+  local integers = tf.constant(graph, { 1, 2 }, "assert_integers", "int32")
+  assert_eq(tf.debugging.assert_integer(graph, integers), integers)
+  local session = tf.Session.new(graph)
+  session:run({}, {}, targets)
+  session:close()
+
+  assert_error(function()
+    tf.debugging.assert_rank(graph, matrix, 1)
+  end, "rank")
+  assert_error(function()
+    tf.debugging.assert_shapes(graph, matrix, { 2, 3 })
+  end, "dimension")
+  assert_error(function()
+    tf.debugging.assert_integer(graph, matrix)
+  end, "integer")
+end)

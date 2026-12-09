@@ -537,6 +537,62 @@ local function assert_op(graph, condition, data, name, summarize)
   return desc:finish()
 end
 
+function Ops.assert_greater(graph, x, y, name, summarize)
+  local condition = Ops.greater(graph, x, y, (name or "assert_greater") .. "/gt",
+    input_dtype(x, nil))
+  return assert_op(graph, condition, { x, y }, name or "assert_greater",
+    summarize)
+end
+
+function Ops.assert_less_equal(graph, x, y, name, summarize)
+  local condition = Ops.less_equal(graph, x, y,
+    (name or "assert_less_equal") .. "/le", input_dtype(x, nil))
+  return assert_op(graph, condition, { x, y }, name or "assert_less_equal",
+    summarize)
+end
+
+function Ops.assert_rank(graph, input, rank, name)
+  name = name or "assert_rank"
+  if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 then
+    error("assert_rank rank must be a non-negative integer", 3)
+  end
+  local shape = graph:shape(input)
+  if shape ~= nil and #shape ~= rank then
+    error(name .. ": expected rank " .. rank .. ", got " .. #shape, 3)
+  end
+  return input
+end
+
+function Ops.assert_shapes(graph, input, expected, name)
+  name = name or "assert_shapes"
+  if type(expected) ~= "table" then
+    error("assert_shapes expected must be a shape table", 3)
+  end
+  local shape = graph:shape(input)
+  if shape ~= nil then
+    if #shape ~= #expected then
+      error(name .. ": expected rank " .. #expected .. ", got " .. #shape, 3)
+    end
+    for i = 1, #expected do
+      if expected[i] ~= -1 and shape[i] ~= expected[i] then
+        error(name .. ": dimension " .. i .. " mismatch", 3)
+      end
+    end
+  end
+  return input
+end
+
+function Ops.assert_integer(_graph, input, name)
+  name = name or "assert_integer"
+  local dtype = input_dtype(input, nil)
+  if dtype ~= "int8" and dtype ~= "int16" and dtype ~= "int32" and
+      dtype ~= "int64" and dtype ~= "uint8" and dtype ~= "uint16" and
+      dtype ~= "uint32" and dtype ~= "uint64" then
+    error(name .. ": expected an integer dtype, got " .. dtype, 3)
+  end
+  return input
+end
+
 function Ops.assert_equal(graph, x, y, name, summarize)
   local condition = Ops.equal(graph, x, y, (name or "assert_equal") .. "/eq",
     input_dtype(x, nil))

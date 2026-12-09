@@ -302,6 +302,11 @@ tf.debugging = {
   assert_positive = Ops.assert_positive,
   assert_non_negative = Ops.assert_non_negative,
   assert_less = Ops.assert_less,
+  assert_greater = Ops.assert_greater,
+  assert_less_equal = Ops.assert_less_equal,
+  assert_rank = Ops.assert_rank,
+  assert_shapes = Ops.assert_shapes,
+  assert_integer = Ops.assert_integer,
 }
 
 tf.signal = {
