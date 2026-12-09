@@ -733,3 +733,20 @@ test("builds bias, scale, center, and normalization layers", function()
   assert_true(math.abs(result[3]:totable()[1][1] + 1) < 1e-6)
   session:close()
 end)
+
+test("builds group norm, LRN, softmax, and GELU layers", function()
+  local graph = tf.Graph.new()
+  local input = tf.ones(graph, { 1, 2, 2, 4 }, "group_x", "float32")
+  local group = tf.layers.group_normalization(graph, input, { groups = 2 })
+  local lrn = tf.layers.local_response_normalization(graph, input)
+  local softmax = tf.layers.softmax(graph, input)
+  local log_softmax = tf.layers.log_softmax(graph, input)
+  local gelu = tf.layers.gelu(graph, input)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { group.output, lrn.output, softmax.output,
+    log_softmax.output, gelu.output })
+  for i = 1, #result do
+    assert_eq(table.concat(result[i]:shape(), ","), "1,2,2,4")
+  end
+  session:close()
+end)

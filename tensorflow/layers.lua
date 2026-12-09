@@ -2763,4 +2763,71 @@ function Layers.instance_normalization(graph, input, options)
   return { output = normalized, variables = {}, initializers = {} }
 end
 
+function Layers.group_normalization(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "group_normalization"
+  local groups = options.groups
+  if type(groups) ~= "number" or groups % 1 ~= 0 or groups < 1 then
+    error("group_normalization requires options.groups", 3)
+  end
+  local shape = graph:shape(input)
+  if shape == nil or #shape ~= 4 then
+    error("group_normalization expects a static 4-D input", 3)
+  end
+  local batch, height, width, channels = shape[1], shape[2], shape[3], shape[4]
+  if channels % groups ~= 0 then
+    error("group_normalization channels must be divisible by groups", 3)
+  end
+  local per_group = math.floor(channels / groups)
+  local api = require("tensorflow")
+  local grouped = api.reshape(graph, input,
+    { batch, height, width, groups, per_group }, prefix .. "/grouped", dtype)
+  local mean = api.reduce_mean(graph, grouped, { 1, 2, 4 },
+    prefix .. "/mean", dtype, true)
+  local centered = api.sub(graph, grouped, mean, prefix .. "/centered", dtype)
+  local variance = api.reduce_mean(graph, api.square(graph, centered,
+    prefix .. "/square", dtype), { 1, 2, 4 }, prefix .. "/variance", dtype,
+    true)
+  local epsilon = api.constant(graph, options.epsilon or 1e-5,
+    prefix .. "/epsilon", dtype)
+  local normalized = api.div(graph, centered, api.sqrt(graph,
+    api.add(graph, variance, epsilon, prefix .. "/variance_eps", dtype),
+    prefix .. "/stddev", dtype), prefix .. "/normalized", dtype)
+  local output = api.reshape(graph, normalized,
+    { batch, height, width, channels }, prefix .. "/output", dtype)
+  return { output = output, variables = {}, initializers = {} }
+end
+
+function Layers.local_response_normalization(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "local_response_normalization"
+  return {
+    output = require("tensorflow").nn.lrn(graph, input, prefix, dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.softmax(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.softmax(graph, input,
+    options.name or "softmax", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.log_softmax(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.log_softmax(graph, input,
+    options.name or "log_softmax", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.gelu(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.gelu(graph, input,
+    options.name or "gelu", dtype), variables = {}, initializers = {} }
+end
+
 return Layers
