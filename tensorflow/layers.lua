@@ -2654,4 +2654,113 @@ function Layers.conv1d_transpose(graph, input, filters, kernel_size, options)
     kernel_size = kernel, dtype = dtype, output_shape = { out_steps, filters } }
 end
 
+local function channel_count(graph, input, options, label)
+  if options.channels ~= nil then return options.channels end
+  local shape = graph:shape(input)
+  if shape == nil or #shape == 0 then
+    error(label .. " requires options.channels", 3)
+  end
+  return shape[#shape]
+end
+
+function Layers.bias(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "bias"
+  local channels = channel_count(graph, input, options, "bias")
+  local zeros = {}
+  for i = 1, channels do zeros[i] = 0 end
+  local tf = require("tensorflow")
+  local bias = tf.variable(graph, zeros, prefix .. "/weight", { dtype = dtype })
+  return { output = tf.add(graph, input, bias.read, prefix .. "/add", dtype),
+    weight = bias, variables = { bias }, initializers = { bias.initializer } }
+end
+
+function Layers.scale_parameter(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "scale_parameter"
+  local channels = channel_count(graph, input, options, "scale")
+  local ones = {}
+  for i = 1, channels do ones[i] = 1 end
+  local tf = require("tensorflow")
+  local scale = tf.variable(graph, ones, prefix .. "/weight", { dtype = dtype })
+  return { output = tf.mul(graph, input, scale.read, prefix .. "/mul", dtype),
+    weight = scale, variables = { scale }, initializers = { scale.initializer } }
+end
+
+local function leading_axes(_, _, count)
+  local axes = {}
+  for axis = 0, count - 1 do axes[#axes + 1] = axis end
+  return axes
+end
+
+function Layers.center(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "center"
+  local rank = #graph:shape(input)
+  local axes = leading_axes(graph, input, rank - 1)
+  local api = require("tensorflow")
+  local mean = api.reduce_mean(graph, input, axes, prefix .. "/mean", dtype,
+    true)
+  return { output = api.sub(graph, input, mean, prefix, dtype),
+    variables = {}, initializers = {} }
+end
+
+function Layers.rms_normalization(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "rms_normalization"
+  local rank = #graph:shape(input)
+  local axes = leading_axes(graph, input, rank - 1)
+  local api = require("tensorflow")
+  local squared = api.square(graph, input, prefix .. "/square", dtype)
+  local mean = api.reduce_mean(graph, squared, axes, prefix .. "/mean", dtype,
+    true)
+  local epsilon = api.constant(graph, options.epsilon or 1e-6,
+    prefix .. "/epsilon", dtype)
+  local denominator = api.sqrt(graph, api.add(graph, mean, epsilon,
+    prefix .. "/mean_eps", dtype), prefix .. "/rms", dtype)
+  local normalized = api.div(graph, input, denominator, prefix .. "/normalized",
+    dtype)
+  local variables, initializers = {}, {}
+  if options.affine ~= false then
+    local channels = channel_count(graph, input, options, "rms_normalization")
+    local ones = {}
+    for i = 1, channels do ones[i] = 1 end
+    local weight = api.variable(graph, ones, prefix .. "/weight",
+      { dtype = dtype })
+    normalized = api.mul(graph, normalized, weight.read,
+      prefix .. "/scaled", dtype)
+    variables[#variables + 1] = weight
+    initializers[#initializers + 1] = weight.initializer
+  end
+  return { output = normalized, variables = variables,
+    initializers = initializers }
+end
+
+function Layers.instance_normalization(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "instance_normalization"
+  local shape = graph:shape(input)
+  if shape == nil or #shape < 3 then
+    error("instance_normalization expects rank >= 3", 3)
+  end
+  local axes = leading_axes(graph, input, #shape - 2)
+  local api = require("tensorflow")
+  local mean = api.reduce_mean(graph, input, axes, prefix .. "/mean", dtype,
+    true)
+  local centered = api.sub(graph, input, mean, prefix .. "/centered", dtype)
+  local variance = api.reduce_mean(graph, api.square(graph, centered,
+    prefix .. "/square", dtype), axes, prefix .. "/variance", dtype, true)
+  local epsilon = api.constant(graph, options.epsilon or 1e-5,
+    prefix .. "/epsilon", dtype)
+  local normalized = api.div(graph, centered, api.sqrt(graph,
+    api.add(graph, variance, epsilon, prefix .. "/variance_eps", dtype),
+    prefix .. "/stddev", dtype), prefix .. "/normalized", dtype)
+  return { output = normalized, variables = {}, initializers = {} }
+end
+
 return Layers
