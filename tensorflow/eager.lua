@@ -1160,6 +1160,77 @@ function Context:depthwise_conv2d(a, filter, strides, padding, options)
   })[1]
 end
 
+local function eager_five_values(value, default)
+  if value == nil then value = default end
+  if type(value) == "number" then return { 1, value, value, value, 1 } end
+  if type(value) ~= "table" or #value ~= 5 then
+    error("eager 3-D parameter must be a number or five values", 3)
+  end
+  return value
+end
+
+function Context:conv1d(a, filter, stride, padding, options)
+  local lifted = self:expand_dims(a, 1)
+  local convolved = self:conv2d(lifted, filter, { 1, 1, stride or 1, 1 },
+    padding, options)
+  return self:squeeze(convolved, 1)
+end
+
+function Context:conv3d(a, filter, strides, padding, options)
+  options = options or {}
+  return self:execute("Conv3D", { a, filter }, {
+    attrs = {
+      T = a:dtype(),
+      strides = { ints = eager_five_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NDHWC") },
+      dilations = { ints = eager_five_values(options.dilations, 1) },
+    },
+  })[1]
+end
+
+function Context:conv3d_transpose(a, filter, output_shape, strides, padding,
+    options)
+  options = options or {}
+  return self:execute("Conv3DBackpropInputV2", {
+    self:constant(output_shape, "int32"), filter, a,
+  }, {
+    attrs = {
+      T = a:dtype(),
+      strides = { ints = eager_five_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NDHWC") },
+      dilations = { ints = eager_five_values(options.dilations, 1) },
+    },
+  })[1]
+end
+
+function Context:max_pool3d(a, ksize, strides, padding, options)
+  options = options or {}
+  return self:execute("MaxPool3D", { a }, {
+    attrs = {
+      T = a:dtype(),
+      ksize = { ints = eager_five_values(ksize, 1) },
+      strides = { ints = eager_five_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NDHWC") },
+    },
+  })[1]
+end
+
+function Context:avg_pool3d(a, ksize, strides, padding, options)
+  options = options or {}
+  return self:execute("AvgPool3D", { a }, {
+    attrs = {
+      T = a:dtype(),
+      ksize = { ints = eager_five_values(ksize, 1) },
+      strides = { ints = eager_five_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NDHWC") },
+    },
+  })[1]
+end
+
 function Context:depthwise_conv1d(a, filter, strides, padding, options)
   local lifted = self:expand_dims(a, 1)
   local convolved = self:depthwise_conv2d(lifted, filter,
