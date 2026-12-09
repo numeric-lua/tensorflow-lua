@@ -33,11 +33,12 @@
 - eager `Context:assert_equal`, `assert_near`, `assert_positive`,
   `assert_non_negative`, and `assert_less`, plus eager type-list attributes.
 - `tf.nn.conv1d`, `tf.nn.conv3d`, `tf.nn.conv3d_transpose`,
-  `tf.nn.max_pool3d`, and `tf.nn.avg_pool3d`.
+  `tf.nn.max_pool3d`, and `tf.nn.avg_pool3d`, plus eager `Context:conv1d`,
+  `conv3d`, `conv3d_transpose`, `max_pool3d`, and `avg_pool3d`.
 
 ### Tests
 
-- 475 dependency-free tests.
+- 476 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
