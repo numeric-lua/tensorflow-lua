@@ -439,14 +439,14 @@ function Dataset:each()
   local position = 1
   return function()
     if position > #order then return nil end
-    local last = math.min(position + size - 1, #order)
+    local batch_last = math.min(position + size - 1, #order)
     local batch_x, batch_y = {}, {}
-    for i = position, last do
+    for i = position, batch_last do
       local index = order[i]
       batch_x[#batch_x + 1] = self._x[index]
       if self._y ~= nil then batch_y[#batch_y + 1] = self._y[index] end
     end
-    position = last + 1
+    position = batch_last + 1
     if self._drop_last and #batch_x < size then return nil end
     return { x = batch_x, y = self._y ~= nil and batch_y or nil }
   end
@@ -503,32 +503,98 @@ function TensorDataset:take(count)
   return self
 end
 
+function TensorDataset:repeat_times(count)
+  if count ~= nil and (type(count) ~= "number" or count < 1) then
+    error("repeat count must be positive or nil", 2)
+  end
+  self._repeats = count
+  return self
+end
+
+function TensorDataset:skip(count)
+  if type(count) ~= "number" or count < 0 then
+    error("skip count must be non-negative", 2)
+  end
+  self._skip = count
+  return self
+end
+
+function TensorDataset:head(count)
+  if type(count) ~= "number" or count < 0 then
+    error("head count must be non-negative", 2)
+  end
+  self._take = count
+  return self
+end
+
+function TensorDataset:tail(count)
+  if type(count) ~= "number" or count < 0 then
+    error("tail count must be non-negative", 2)
+  end
+  local size = self:size()
+  self._start = math.max(1, size - count + 1)
+  self._take = count
+  return self
+end
+
+function TensorDataset:split(fraction)
+  if type(fraction) ~= "number" or fraction <= 0 or fraction >= 1 then
+    error("split fraction must be between 0 and 1", 2)
+  end
+  local cut = math.floor(self:size() * fraction)
+  if cut < 1 or cut >= self:size() then
+    error("split fraction produces an empty partition", 2)
+  end
+  local TableDataset = require("tensorflow.data").Dataset
+  local x = self._x:totable()
+  local y = self._y ~= nil and self._y:totable() or nil
+  local train_x, train_y, validation_x, validation_y = {}, {}, {}, {}
+  for i = 1, cut do
+    train_x[i] = x[i]
+    if y ~= nil then train_y[i] = y[i] end
+  end
+  for i = cut + 1, #x do
+    validation_x[#validation_x + 1] = x[i]
+    if y ~= nil then validation_y[#validation_y + 1] = y[i] end
+  end
+  return TableDataset.new(train_x, y ~= nil and train_y or nil),
+    TableDataset.new(validation_x, y ~= nil and validation_y or nil)
+end
+
 function TensorDataset:each()
   local count = self:size()
   local size = self._batch_size or count
-  local order = {}
-  for index = 1, count do order[index] = index end
-  if self._shuffle then
-    if self._seed ~= nil then math.randomseed(self._seed) end
-    for index = count, 2, -1 do
-      local swap = math.random(index)
-      order[index], order[swap] = order[swap], order[index]
-    end
+  local first = self._start or 1
+  local last = math.min(count, first + (self._take or count) - 1)
+  local base = {}
+  for index = first, last do base[#base + 1] = index end
+  if self._skip ~= nil and self._skip > 0 then
+    for _ = 1, math.min(self._skip, #base) do table.remove(base, 1) end
   end
-  if self._take ~= nil and #order > self._take then
-    for index = #order, self._take + 1, -1 do order[index] = nil end
+  local order = {}
+  for _ = 1, self._repeats or 1 do
+    local pass = {}
+    for i, index in ipairs(base) do pass[i] = index end
+    if self._shuffle then
+      if self._seed ~= nil then math.randomseed(self._seed) end
+      for index = #pass, 2, -1 do
+        local swap = math.random(index)
+        pass[index], pass[swap] = pass[swap], pass[index]
+      end
+    end
+    for _, index in ipairs(pass) do order[#order + 1] = index end
   end
   local position = 1
   return function()
     if position > #order then return nil end
-    local last = math.min(position + size - 1, #order)
+    local batch_last = math.min(position + size - 1, #order)
     local indices = {}
-    for index = position, last do
+    for index = position, batch_last do
       indices[#indices + 1] = order[index]
     end
     local batch_x = self._x:take_rows(indices)
     local batch_y = self._y and self._y:take_rows(indices) or nil
-    position = last + 1
+    position = batch_last + 1
     if self._drop_last and #indices < size then
       batch_x:destroy(); if batch_y then batch_y:destroy() end
       return nil
