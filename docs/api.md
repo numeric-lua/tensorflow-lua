@@ -702,8 +702,10 @@ per-example weights.
 
 `tf.data.Dataset.from_tensor(x, y)` creates a tensor-backed dataset. Batches
 are produced with byte-level row slices and never convert the full tensors to
-Lua tables. It supports `batch(size)`, `shuffle(seed)`, `take(count)`, `each()`,
-and `size()`. `Sequential:fit_dataset`, `evaluate_dataset`, and
+Lua tables. It supports `batch(size)`, `shuffle(seed)`, `take(count)`,
+`repeat_times(count)`, `skip(count)`, `head(count)`, `tail(count)`,
+`split(fraction)`, `each()`, and `size()`. `Sequential:fit_dataset`,
+`evaluate_dataset`, and
 `predict_dataset` detect the tensor dataset and route to the tensor paths;
 `predict_tensor` accepts a tensor directly.
 

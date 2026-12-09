@@ -35,10 +35,11 @@
 - `tf.nn.conv1d`, `tf.nn.conv3d`, `tf.nn.conv3d_transpose`,
   `tf.nn.max_pool3d`, and `tf.nn.avg_pool3d`, plus eager `Context:conv1d`,
   `conv3d`, `conv3d_transpose`, `max_pool3d`, and `avg_pool3d`.
+- `TensorDataset:repeat_times`, `skip`, `head`, `tail`, and `split`.
 
 ### Tests
 
-- 476 dependency-free tests.
+- 477 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
