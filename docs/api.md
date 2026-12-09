@@ -1416,7 +1416,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `non_max_suppression_overlaps`, `non_max_suppression_padded`,
 `combined_non_max_suppression`, `stateless_uniform`, `stateless_normal`,
 `stateless_random_uniform_full_int`, `stateless_random_gamma`,
-`stateless_random_poisson`,
+`stateless_random_poisson`, `stateless_random_binomial`,
+`stateless_truncated_normal`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `read_file`, `write_file`, `matching_files`, `random_hue`,
 `random_jpeg_quality`, `unicode_script`, `unicode_decode_with_offsets`,
@@ -1660,6 +1661,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.stateless_random_uniform_full_int(graph, shape, seed[, name[, dtype]])` | StatelessRandomUniformFullInt |
 | `tf.stateless_random_gamma(graph, shape, seed, alpha[, name[, dtype]])` | StatelessRandomGammaV2 |
 | `tf.stateless_random_poisson(graph, shape, seed, lam[, name[, dtype]])` | StatelessRandomPoisson |
+| `tf.stateless_random_binomial(graph, shape, seed, counts, probs[, name[, dtype[, out_dtype]]])` | StatelessRandomBinomial |
+| `tf.stateless_truncated_normal(graph, shape, seed[, name[, dtype]])` | StatelessTruncatedNormal |
+| `tf.stateless_shuffle(graph, value[, key[, counter[, name[, alg]]]])` | StatelessShuffle |
 | `tf.cumsum(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumsum |
 | `tf.cumprod(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumprod |
 | `tf.cumulative_logsumexp(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | CumulativeLogsumexp |

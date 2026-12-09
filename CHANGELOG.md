@@ -39,10 +39,13 @@
 - `tf.unicode_script`, `tf.unicode_decode_with_offsets`,
   `tf.unsorted_segment_join`, and eager `Context:unicode_script` and
   `unicode_decode_with_offsets`.
+- `tf.stateless_random_binomial`, `tf.stateless_truncated_normal`, and
+  `tf.stateless_shuffle`, plus eager `Context:stateless_random_binomial` and
+  `stateless_truncated_normal`.
 
 ### Tests
 
-- 479 dependency-free tests.
+- 481 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
