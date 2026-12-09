@@ -1419,7 +1419,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `stateless_random_poisson`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `read_file`, `write_file`, `matching_files`, `random_hue`,
-`random_jpeg_quality`, `string_lower`, `string_upper`, `regex_replace`,
+`random_jpeg_quality`, `unicode_script`, `unicode_decode_with_offsets`,
+`string_lower`, `string_upper`, `regex_replace`,
 `regex_full_match`,
 `string_join`, `reduce_join`, `ngrams`, `as_string`, `string_strip`,
 `string_to_hash_bucket_fast`,
@@ -1640,6 +1641,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_split(graph, x, separator[, skip_empty[, name]])` | StringSplit (indices, values, shape) |
 | `tf.bytes_split(graph, x[, name])` | split strings into bytes |
 | `tf.unicode_decode(graph, x[, name[, dtype[, opts]]])` | UnicodeDecode (row_splits, values) |
+| `tf.unicode_script(graph, x[, name])` | UnicodeScript |
+| `tf.unicode_decode_with_offsets(graph, x[, name[, dtype[, opts]]])` | decoded values and offsets |
+| `tf.unsorted_segment_join(graph, inputs, segment_ids, n, separator[, name])` | segment join |
 | `tf.unicode_split(graph, x[, name[, opts]])` | per-character strings and row splits |
 | `tf.unicode_encode(graph, values, splits[, name[, opts]])` | UnicodeEncode |
 | `tf.unicode_transcode(graph, x[, name[, opts]])` | UnicodeTranscode |

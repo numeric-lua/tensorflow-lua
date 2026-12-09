@@ -36,10 +36,13 @@
   `tf.nn.max_pool3d`, and `tf.nn.avg_pool3d`, plus eager `Context:conv1d`,
   `conv3d`, `conv3d_transpose`, `max_pool3d`, and `avg_pool3d`.
 - `TensorDataset:repeat_times`, `skip`, `head`, `tail`, and `split`.
+- `tf.unicode_script`, `tf.unicode_decode_with_offsets`,
+  `tf.unsorted_segment_join`, and eager `Context:unicode_script` and
+  `unicode_decode_with_offsets`.
 
 ### Tests
 
-- 477 dependency-free tests.
+- 479 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
