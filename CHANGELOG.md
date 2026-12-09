@@ -30,10 +30,12 @@
   `assert_non_negative`, and `assert_less`.
 - `tf.debugging.assert_greater`, `assert_less_equal`, `assert_rank`,
   `assert_shapes`, and `assert_integer`.
+- eager `Context:assert_equal`, `assert_near`, `assert_positive`,
+  `assert_non_negative`, and `assert_less`, plus eager type-list attributes.
 
 ### Tests
 
-- 473 dependency-free tests.
+- 474 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

@@ -1461,7 +1461,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `ceil`, `round`,
 `sign`, `rsqrt`, `reciprocal`, `zeros_like`, `ones_like`, `identity`,
 `stop_gradient`, `erf`, `erfc`, `is_nan`, `is_inf`, `is_finite`,
-`check_numerics`, `abs`,
+`check_numerics`, `assert_equal`, `assert_near`, `assert_positive`,
+`assert_non_negative`, `assert_less`, `abs`,
 `square`, and `reshape`.
 Reduction methods accept an integer axes table and an optional `keep_dims`
 boolean. `pad` accepts `CONSTANT`, `REFLECT`, or `SYMMETRIC`; `split` accepts a
