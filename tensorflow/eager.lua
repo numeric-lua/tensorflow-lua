@@ -192,6 +192,13 @@ function Context:execute(op_type, inputs, options)
           lib.TFE_OpSetAttrFloat(op, name, value.float)
         elseif value.bool ~= nil then
           lib.TFE_OpSetAttrBool(op, name, value.bool and 1 or 0)
+        elseif value.types ~= nil then
+          local types = ffi.new("TF_DataType[?]", #value.types)
+          for i, dtype in ipairs(value.types) do
+            local _, info = Tensor.dtype_info(dtype)
+            types[i - 1] = info.code
+          end
+          lib.TFE_OpSetAttrTypeList(op, name, types, #value.types)
         elseif value.type ~= nil then
           local _, info = Tensor.dtype_info(value.type)
           lib.TFE_OpSetAttrType(op, name, info.code)
@@ -3439,6 +3446,39 @@ function Context:string_to_number(a, out_dtype)
   local output_dtype = out_dtype or "float32"
   return self:execute("StringToNumber", { a },
     { attrs = { out_type = output_dtype } })[1]
+end
+
+local function eager_assert(context, condition, data)
+  local types = {}
+  for i, value in ipairs(data) do types[i] = value:dtype() end
+  return context:execute("Assert", { condition }, {
+    input_lists = { data },
+    attrs = { T = { types = types }, summarize = { int = 6 } },
+  })
+end
+
+function Context:assert_equal(a, b)
+  return eager_assert(self, self:equal(a, b), { a, b })
+end
+
+function Context:assert_near(a, b, tolerance)
+  local difference = self:abs(self:sub(a, b))
+  local condition = self:less_equal(difference, self:constant(tolerance))
+  return eager_assert(self, condition, { a, b })
+end
+
+function Context:assert_positive(a)
+  return eager_assert(self, self:greater(a, self:constant(0, a:dtype())),
+    { a })
+end
+
+function Context:assert_non_negative(a)
+  return eager_assert(self, self:greater_equal(a, self:constant(0, a:dtype())),
+    { a })
+end
+
+function Context:assert_less(a, b)
+  return eager_assert(self, self:less(a, b), { a, b })
 end
 
 function Context:read_file(filename)
