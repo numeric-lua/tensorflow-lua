@@ -3372,3 +3372,22 @@ test("computes raw 1-D and 3-D convolution and pooling", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,1,1,1,1")
   session:close()
 end)
+
+test("computes Unicode scripts, offsets, and segment joins", function()
+  local graph = tf.Graph.new()
+  local scripts = tf.unicode_script(graph,
+    tf.constant(graph, { 65, 48 }, "script_codes", "int32"), "script_op")
+  local decoded = tf.unicode_decode_with_offsets(graph,
+    tf.constant(graph, { "ab" }, "offset_text", "string"), "offset_op")
+  local joined = tf.unsorted_segment_join(graph,
+    tf.constant(graph, { "a", "b", "c" }, "join_inputs", "string"),
+    tf.constant(graph, { 0, 1, 0 }, "join_segments", "int32"), 2, "-",
+    "join_op")
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { scripts, decoded[2], decoded[3], joined })
+  assert_eq(table.concat(values[1]:shape(), ","), "2")
+  assert_eq(table.concat(values[2]:totable(), ","), "97,98")
+  assert_eq(table.concat(values[3]:totable(), ","), "0,1")
+  assert_eq(table.concat(values[4]:totable(), ","), "a-c,b")
+  session:close()
+end)

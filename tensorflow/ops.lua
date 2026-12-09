@@ -4995,6 +4995,56 @@ function Ops.unicode_decode(graph, input, name, dtype, options)
   }
 end
 
+function Ops.unicode_script(graph, input, name)
+  name = name or "unicode_script"
+  local desc = graph:new_operation("UnicodeScript", name)
+  desc:add_input(input)
+  local output = desc:finish()
+  output.dtype = "int32"
+  return output
+end
+
+function Ops.unicode_decode_with_offsets(graph, input, name, dtype, options)
+  if string_dtype(input) ~= "string" then
+    error("unicode_decode_with_offsets expects a string input", 3)
+  end
+  options = options or {}
+  name = name or "unicode_decode_with_offsets"
+  local value_dtype = dtype_name(dtype or "int32")
+  local errors = options.errors or "replace"
+  local replacement = options.replacement_char or 65533
+  local desc = graph:new_operation("UnicodeDecodeWithOffsets", name)
+  desc:add_input(input)
+  desc:set_string("input_encoding", "UTF-8")
+  desc:set_string("errors", errors)
+  desc:set_int("replacement_char", replacement)
+  desc:set_bool("replace_control_characters",
+    options.replace_control_characters == true)
+  desc:set_type("Tsplits", "int64")
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
+  }
+end
+
+function Ops.unsorted_segment_join(graph, inputs, segment_ids, num_segments,
+    separator, name)
+  name = name or "unsorted_segment_join"
+  local desc = graph:new_operation("UnsortedSegmentJoin", name)
+  desc:add_input(inputs)
+  desc:add_input(segment_ids)
+  desc:add_input(constant(graph, num_segments, name .. "/num_segments",
+    "int32"))
+  desc:set_string("separator", separator or "")
+  desc:set_type("Tindices", "int32")
+  desc:set_type("Tnumsegments", "int32")
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 function Ops.unicode_split(graph, input, name, options)
   name = name or "unicode_split"
   local decoded = Ops.unicode_decode(graph, input, name .. "/decode", nil,
