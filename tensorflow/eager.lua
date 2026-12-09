@@ -3729,6 +3729,24 @@ function Context:string_format(template, inputs, options)
   })[1]
 end
 
+function Context:unicode_script(a)
+  return self:execute("UnicodeScript", { a }, { attrs = {} })[1]
+end
+
+function Context:unicode_decode_with_offsets(a, options)
+  options = options or {}
+  return self:execute("UnicodeDecodeWithOffsets", { a }, {
+    attrs = {
+      input_encoding = { string = "UTF-8" },
+      errors = { string = options.errors or "replace" },
+      replacement_char = { int = options.replacement_char or 65533 },
+      replace_control_characters = options.replace_control_characters == true,
+      Tsplits = "int64",
+    },
+    num_outputs = 3,
+  })
+end
+
 function Context:unicode_decode(a, dtype, options)
   if a:dtype() ~= "string" then
     error("eager unicode_decode expects a string input", 2)

@@ -1860,3 +1860,15 @@ test("executes eager 1-D and 3-D convolution and pooling", function()
   assert_eq(table.concat(average:shape(), ","), "1,1,1,1,1")
   context:close()
 end)
+
+test("executes eager Unicode scripts and offsets", function()
+  local context = tf.eager.Context.new()
+  local scripts = context:unicode_script(context:constant({ 65, 48 },
+    "int32"))
+  assert_eq(table.concat(scripts:shape(), ","), "2")
+  local decoded = context:unicode_decode_with_offsets(
+    context:constant({ "ab" }))
+  assert_eq(table.concat(decoded[2]:totable(), ","), "97,98")
+  assert_eq(table.concat(decoded[3]:totable(), ","), "0,1")
+  context:close()
+end)
