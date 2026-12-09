@@ -42,10 +42,12 @@
 - `tf.stateless_random_binomial`, `tf.stateless_truncated_normal`, and
   `tf.stateless_shuffle`, plus eager `Context:stateless_random_binomial` and
   `stateless_truncated_normal`.
+- `tf.layers.bias`, `scale_parameter`, `center`, `rms_normalization`, and
+  `instance_normalization`.
 
 ### Tests
 
-- 481 dependency-free tests.
+- 482 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

@@ -1056,6 +1056,14 @@ Sum global pools over the spatial axes, preserving batch and channels.
 
 Return the input unchanged or multiply it by a numeric factor.
 
+### `tf.layers.bias`, `scale_parameter`
+
+Add a trainable bias or multiply by a trainable per-channel scale.
+
+### `tf.layers.center`, `rms_normalization`, `instance_normalization`
+
+Per-channel centering, RMS normalization, and per-instance normalization.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
