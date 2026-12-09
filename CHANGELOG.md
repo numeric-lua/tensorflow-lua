@@ -44,10 +44,12 @@
   `stateless_truncated_normal`.
 - `tf.layers.bias`, `scale_parameter`, `center`, `rms_normalization`, and
   `instance_normalization`.
+- `tf.layers.group_normalization`, `local_response_normalization`, `softmax`,
+  `log_softmax`, and `gelu`.
 
 ### Tests
 
-- 482 dependency-free tests.
+- 483 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

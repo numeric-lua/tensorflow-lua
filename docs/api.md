@@ -1064,6 +1064,15 @@ Add a trainable bias or multiply by a trainable per-channel scale.
 
 Per-channel centering, RMS normalization, and per-instance normalization.
 
+### `tf.layers.group_normalization`, `local_response_normalization`
+
+Group normalization for NHWC inputs (`opts.groups`) and LRN (`opts.depth_radius`,
+`bias`, `alpha`, `beta`).
+
+### `tf.layers.softmax`, `log_softmax`, `gelu`
+
+Activation layers over the last axis.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
