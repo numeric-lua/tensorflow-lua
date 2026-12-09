@@ -1512,6 +1512,10 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.separable_conv2d(graph, input, depthwise, pointwise, strides, padding[, name[, dtype[, opts]]])` | depthwise + pointwise |
 | `tf.nn.avg_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | AvgPool |
 | `tf.nn.max_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | MaxPool |
+| `tf.nn.conv1d(graph, input, filter, stride, padding[, name[, dtype]])` | Conv2D lift |
+| `tf.nn.conv3d(graph, input, filter, strides, padding[, name[, dtype[, opts]]])` | Conv3D |
+| `tf.nn.conv3d_transpose(graph, input, filter, output_shape, strides, padding[, name[, dtype[, opts]]])` | Conv3DBackpropInputV2 |
+| `tf.nn.max_pool3d`, `tf.nn.avg_pool3d` | 3-D pooling |
 | `tf.nn.sigmoid_cross_entropy_with_logits(graph, logits, labels[, name[, dtype]])` | sigmoid CE |
 | `tf.nn.sparse_softmax_cross_entropy_with_logits(graph, logits, labels[, name[, dtype]])` | sparse softmax CE |
 | `tf.nn.log_poisson_loss(graph, logits, targets[, name[, dtype]])` | Poisson deviance |

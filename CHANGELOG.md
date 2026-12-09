@@ -32,10 +32,12 @@
   `assert_shapes`, and `assert_integer`.
 - eager `Context:assert_equal`, `assert_near`, `assert_positive`,
   `assert_non_negative`, and `assert_less`, plus eager type-list attributes.
+- `tf.nn.conv1d`, `tf.nn.conv3d`, `tf.nn.conv3d_transpose`,
+  `tf.nn.max_pool3d`, and `tf.nn.avg_pool3d`.
 
 ### Tests
 
-- 474 dependency-free tests.
+- 475 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
