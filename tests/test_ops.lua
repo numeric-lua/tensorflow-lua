@@ -3391,3 +3391,22 @@ test("computes Unicode scripts, offsets, and segment joins", function()
   assert_eq(table.concat(values[4]:totable(), ","), "a-c,b")
   session:close()
 end)
+
+test("computes stateless binomial, truncated, and shuffle", function()
+  local graph = tf.Graph.new()
+  local binomial = tf.stateless_random_binomial(graph, { 2 }, { 1, 2 },
+    tf.constant(graph, 10, "binom_counts", "float32"),
+    tf.constant(graph, 0.5, "binom_probs", "float32"), "binom_op")
+  local truncated = tf.stateless_truncated_normal(graph, { 2 }, { 3, 4 },
+    "trunc_op")
+  local shuffled = tf.stateless_shuffle(graph,
+    tf.constant(graph, { 1, 2, 3 }, "shuffle_x", "float32"), 1, 2, "shuffle_op")
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { binomial, truncated, shuffled })
+  local counts = values[1]:totable()
+  assert_eq(#counts, 2)
+  assert_true(counts[1] >= 0 and counts[1] <= 10)
+  assert_eq(table.concat(values[2]:shape(), ","), "2")
+  assert_eq(table.concat(values[3]:shape(), ","), "3")
+  session:close()
+end)

@@ -3095,6 +3095,64 @@ local function stateless_random(graph, op_type, shape, seed, name, dtype,
   return output
 end
 
+function Ops.stateless_random_binomial(graph, shape, seed, counts, probs,
+    name, dtype, out_dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("stateless_random_binomial expects a shape table", 3)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("stateless_random_binomial seed must contain two integers", 3)
+  end
+  name = name or "stateless_random_binomial"
+  local value_dtype = dtype_name(dtype or "float32")
+  local result_dtype = dtype_name(out_dtype or "int32")
+  local desc = graph:new_operation("StatelessRandomBinomial", name)
+  desc:add_input(constant(graph, shape, name .. "/shape", "int32"))
+  desc:add_input(constant(graph, seed, name .. "/seed", "int32"))
+  desc:add_input(counts)
+  desc:add_input(probs)
+  desc:set_type("S", "int32")
+  desc:set_type("Tseed", "int32")
+  desc:set_type("T", value_dtype)
+  desc:set_type("dtype", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
+function Ops.stateless_truncated_normal(graph, shape, seed, name, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("stateless_truncated_normal expects a shape table", 3)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("stateless_truncated_normal seed must contain two integers", 3)
+  end
+  name = name or "stateless_truncated_normal"
+  local value_dtype = dtype_name(dtype or "float32")
+  local desc = graph:new_operation("StatelessTruncatedNormal", name)
+  desc:add_input(constant(graph, shape, name .. "/shape", "int32"))
+  desc:add_input(constant(graph, seed, name .. "/seed", "int32"))
+  desc:set_type("Tseed", "int32")
+  desc:set_type("dtype", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.stateless_shuffle(graph, value, key, counter, name, alg)
+  name = name or "stateless_shuffle"
+  local value_dtype = input_dtype(value, nil)
+  local desc = graph:new_operation("StatelessShuffle", name)
+  desc:add_input(value)
+  desc:add_input(constant(graph, { key or 0 }, name .. "/key", "uint64"))
+  desc:add_input(constant(graph, { counter or 0 }, name .. "/counter", "uint64"))
+  desc:add_input(constant(graph, alg or 1, name .. "/alg", "int32"))
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.stateless_uniform(graph, shape, seed, name, dtype)
   return stateless_random(graph, "StatelessRandomUniform", shape, seed, name,
     dtype)
