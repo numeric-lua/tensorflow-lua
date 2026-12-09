@@ -85,6 +85,102 @@ local function four_values(value, label, default)
   return value
 end
 
+function Ops.conv1d(graph, input, filter, stride, padding, name, dtype)
+  name = name or "conv1d"
+  local value_dtype = input_dtype(input, dtype)
+  local lifted = Ops.expand_dims(graph, input, 1, name .. "/expand", value_dtype)
+  local convolved = Ops.conv2d(graph, lifted, filter, { 1, 1, stride or 1, 1 },
+    padding, name .. "/conv", value_dtype)
+  return Ops.squeeze(graph, convolved, 1, name, value_dtype)
+end
+
+function Ops.conv3d(graph, input, filter, strides, padding, name, dtype, options)
+  name = name or "conv3d"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local stride_values = four_values(strides, "conv3d strides", 1)
+  local dilation_values = four_values(options.dilations, "conv3d dilations", 1)
+  padding = string.upper(padding or "SAME")
+  if padding ~= "SAME" and padding ~= "VALID" then
+    error("conv3d padding must be SAME or VALID", 3)
+  end
+  local desc = graph:new_operation("Conv3D", name)
+  desc:add_input(input)
+  desc:add_input(filter)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides",
+    { stride_values[1], stride_values[2], stride_values[2], stride_values[2],
+      stride_values[4] })
+  desc:set_string("padding", padding)
+  desc:set_string("data_format", string.upper(options.data_format or "NDHWC"))
+  desc:set_int_list("dilations",
+    { dilation_values[1], dilation_values[2], dilation_values[2],
+      dilation_values[2], dilation_values[4] })
+  return desc:finish()
+end
+
+function Ops.conv3d_transpose(graph, input, filter, output_shape, strides,
+    padding, name, dtype, options)
+  name = name or "conv3d_transpose"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local stride_values = four_values(strides, "conv3d_transpose strides", 1)
+  local dilation_values = four_values(options.dilations,
+    "conv3d_transpose dilations", 1)
+  padding = string.upper(padding or "SAME")
+  if padding ~= "SAME" and padding ~= "VALID" then
+    error("conv3d_transpose padding must be SAME or VALID", 3)
+  end
+  local shape_op = constant(graph, output_shape, name .. "/output_shape",
+    "int32")
+  local desc = graph:new_operation("Conv3DBackpropInputV2", name)
+  desc:add_input(shape_op)
+  desc:add_input(filter)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides",
+    { stride_values[1], stride_values[2], stride_values[2], stride_values[2],
+      stride_values[4] })
+  desc:set_string("padding", padding)
+  desc:set_string("data_format", string.upper(options.data_format or "NDHWC"))
+  desc:set_int_list("dilations",
+    { dilation_values[1], dilation_values[2], dilation_values[2],
+      dilation_values[2], dilation_values[4] })
+  return desc:finish()
+end
+
+local function pool3d(graph, op_type, input, ksize, strides, padding, name,
+    dtype, options)
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local kernel = four_values(ksize, op_type .. " ksize", 1)
+  local stride_values = four_values(strides, op_type .. " strides", 1)
+  padding = string.upper(padding or "VALID")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksize",
+    { kernel[1], kernel[2], kernel[2], kernel[2], kernel[4] })
+  desc:set_int_list("strides",
+    { stride_values[1], stride_values[2], stride_values[2], stride_values[2],
+      stride_values[4] })
+  desc:set_string("padding", padding)
+  desc:set_string("data_format", string.upper(options.data_format or "NDHWC"))
+  return desc:finish()
+end
+
+function Ops.max_pool3d(graph, input, ksize, strides, padding, name, dtype,
+    options)
+  return pool3d(graph, "MaxPool3D", input, ksize, strides, padding,
+    name or "max_pool3d", dtype, options)
+end
+
+function Ops.avg_pool3d(graph, input, ksize, strides, padding, name, dtype,
+    options)
+  return pool3d(graph, "AvgPool3D", input, ksize, strides, padding,
+    name or "avg_pool3d", dtype, options)
+end
+
 function Ops.conv2d(graph, input, filter, strides, padding, name, dtype, options)
   name = name or "conv2d"
   options = options or {}

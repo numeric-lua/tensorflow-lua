@@ -237,6 +237,11 @@ tf.nn = {
   compute_average_loss = Ops.compute_average_loss,
   batch_normalization = Ops.batch_normalization,
   log_sigmoid = Ops.log_sigmoid,
+  conv1d = Ops.conv1d,
+  conv3d = Ops.conv3d,
+  conv3d_transpose = Ops.conv3d_transpose,
+  max_pool3d = Ops.max_pool3d,
+  avg_pool3d = Ops.avg_pool3d,
 }
 
 tf.image = {
