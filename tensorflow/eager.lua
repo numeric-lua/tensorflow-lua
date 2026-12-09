@@ -3729,6 +3729,29 @@ function Context:string_format(template, inputs, options)
   })[1]
 end
 
+function Context:stateless_random_binomial(shape, seed, counts, probs,
+    options)
+  options = options or {}
+  return self:execute("StatelessRandomBinomial", {
+    self:constant(shape, "int32"), self:constant(seed, "int32"), counts, probs,
+  }, {
+    attrs = {
+      S = "int32",
+      Tseed = "int32",
+      T = counts:dtype(),
+      dtype = options.dtype or "int32",
+    },
+  })[1]
+end
+
+function Context:stateless_truncated_normal(shape, seed, dtype)
+  return self:execute("StatelessTruncatedNormal", {
+    self:constant(shape, "int32"), self:constant(seed, "int32"),
+  }, {
+    attrs = { Tseed = "int32", dtype = dtype or "float32" },
+  })[1]
+end
+
 function Context:unicode_script(a)
   return self:execute("UnicodeScript", { a }, { attrs = {} })[1]
 end
