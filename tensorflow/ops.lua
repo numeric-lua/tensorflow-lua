@@ -517,6 +517,75 @@ function Ops.compute_average_loss(graph, loss, global_batch_size, name, dtype)
     name .. "/batch_size", value_dtype), name, value_dtype)
 end
 
+local function fused_batch_norm_desc(graph, op_type, input, scale, offset, mean,
+    variance, name, dtype, options)
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(input)
+  desc:add_input(scale)
+  desc:add_input(offset)
+  desc:add_input(mean)
+  desc:add_input(variance)
+  desc:set_type("T", value_dtype)
+  desc:set_float("epsilon", options.epsilon or 1e-4)
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  desc:set_bool("is_training", options.training ~= false)
+  return desc:finish()
+end
+
+function Ops.fused_batch_norm(graph, input, scale, offset, mean, variance, name,
+    dtype, options)
+  name = name or "fused_batch_norm"
+  local result = fused_batch_norm_desc(graph, "FusedBatchNorm", input, scale,
+    offset, mean, variance, name, dtype, options)
+  local value_dtype = input_dtype(input, dtype)
+  local outputs = {}
+  for i = 0, 4 do
+    outputs[#outputs + 1] = { oper = result.oper, index = i,
+      name = name .. ":" .. i, dtype = value_dtype }
+  end
+  return outputs
+end
+
+function Ops.fused_batch_norm_v3(graph, input, scale, offset, mean, variance,
+    name, dtype, options)
+  name = name or "fused_batch_norm_v3"
+  local result = fused_batch_norm_desc(graph, "FusedBatchNormV3", input, scale,
+    offset, mean, variance, name, dtype, options)
+  local value_dtype = input_dtype(input, dtype)
+  local outputs = {}
+  for i = 0, 5 do
+    outputs[#outputs + 1] = { oper = result.oper, index = i,
+      name = name .. ":" .. i, dtype = value_dtype }
+  end
+  return outputs
+end
+
+function Ops.fused_batch_norm_grad(graph, y_backprop, x, scale, mean, variance,
+    name, dtype, options)
+  name = name or "fused_batch_norm_grad"
+  options = options or {}
+  local value_dtype = input_dtype(x, dtype)
+  local desc = graph:new_operation("FusedBatchNormGrad", name)
+  desc:add_input(y_backprop)
+  desc:add_input(x)
+  desc:add_input(scale)
+  desc:add_input(mean)
+  desc:add_input(variance)
+  desc:set_type("T", value_dtype)
+  desc:set_float("epsilon", options.epsilon or 1e-4)
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  desc:set_bool("is_training", options.training ~= false)
+  local result = desc:finish()
+  local outputs = {}
+  for i = 0, 4 do
+    outputs[#outputs + 1] = { oper = result.oper, index = i,
+      name = name .. ":" .. i, dtype = value_dtype }
+  end
+  return outputs
+end
+
 function Ops.batch_normalization(graph, input, mean, variance, offset, scale,
     name, dtype, options)
   name = name or "batch_normalization"
