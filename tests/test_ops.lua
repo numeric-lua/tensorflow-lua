@@ -3437,3 +3437,31 @@ test("computes convolution backprop and argmax pooling", function()
   assert_eq(table.concat(result[6]:shape(), ","), "1,1,1,1")
   session:close()
 end)
+
+test("computes convolution and pooling gradients", function()
+  local graph = tf.Graph.new()
+  local volume = tf.ones(graph, { 1, 2, 2, 2, 1 }, "grad_volume", "float32")
+  local small_volume = tf.ones(graph, { 1, 1, 1, 1, 1 }, "grad_small_volume",
+    "float32")
+  local conv_filter = tf.nn.conv3d_backprop_filter(graph, volume,
+    { 1, 1, 1, 1, 1 }, volume, 1, "SAME", "grad_conv_filter")
+  local avg3 = tf.nn.avg_pool3d_grad(graph, { 1, 2, 2, 2, 1 },
+    small_volume, 2, 2, "VALID", "grad_avg3")
+  local max3 = tf.nn.max_pool3d_grad(graph, volume, small_volume,
+    small_volume, 2, 2, "VALID", "grad_max3")
+  local image = tf.ones(graph, { 1, 2, 2, 1 }, "grad_image", "float32")
+  local small_image = tf.ones(graph, { 1, 1, 1, 1 }, "grad_small_image",
+    "float32")
+  local avg2 = tf.nn.avg_pool_grad(graph, { 1, 2, 2, 1 }, small_image, 2, 2,
+    "VALID", "grad_avg2")
+  local max2 = tf.nn.max_pool_grad(graph, image, small_image, small_image, 2,
+    2, "VALID", "grad_max2")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { conv_filter, avg3, max3, avg2, max2 })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,1,1,1,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,1")
+  session:close()
+end)

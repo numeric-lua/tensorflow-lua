@@ -204,6 +204,99 @@ function Ops.conv2d(graph, input, filter, strides, padding, name, dtype, options
   return desc:finish()
 end
 
+local function five_values(value, label, default)
+  local four = four_values(value, label, default)
+  return { four[1], four[2], four[2], four[2], four[4] }
+end
+
+function Ops.conv3d_backprop_filter(graph, input, filter_sizes, out_backprop,
+    strides, padding, name, dtype, options)
+  name = name or "conv3d_backprop_filter"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("Conv3DBackpropFilterV2", name)
+  desc:add_input(input)
+  desc:add_input(constant(graph, filter_sizes, name .. "/filter_sizes",
+    "int32"))
+  desc:add_input(out_backprop)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides", five_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "SAME"))
+  desc:set_string("data_format", string.upper(options.data_format or "NDHWC"))
+  desc:set_int_list("dilations", five_values(options.dilations,
+    name .. " dilations", 1))
+  return desc:finish()
+end
+
+function Ops.avg_pool3d_grad(graph, orig_input_shape, grad, ksize, strides,
+    padding, name, dtype, options)
+  name = name or "avg_pool3d_grad"
+  options = options or {}
+  local value_dtype = input_dtype(grad, dtype)
+  local desc = graph:new_operation("AvgPool3DGrad", name)
+  desc:add_input(constant(graph, orig_input_shape, name .. "/orig_shape",
+    "int32"))
+  desc:add_input(grad)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksize", five_values(ksize, name .. " ksize", 1))
+  desc:set_int_list("strides", five_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  desc:set_string("data_format", string.upper(options.data_format or "NDHWC"))
+  return desc:finish()
+end
+
+function Ops.max_pool3d_grad(graph, orig_input, orig_output, grad, ksize,
+    strides, padding, name, dtype, options)
+  name = name or "max_pool3d_grad"
+  options = options or {}
+  local value_dtype = input_dtype(grad, dtype)
+  local desc = graph:new_operation("MaxPool3DGrad", name)
+  desc:add_input(orig_input)
+  desc:add_input(orig_output)
+  desc:add_input(grad)
+  desc:set_type("T", value_dtype)
+  desc:set_type("TInput", value_dtype)
+  desc:set_int_list("ksize", five_values(ksize, name .. " ksize", 1))
+  desc:set_int_list("strides", five_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  desc:set_string("data_format", string.upper(options.data_format or "NDHWC"))
+  return desc:finish()
+end
+
+function Ops.avg_pool_grad(graph, orig_input_shape, grad, ksize, strides,
+    padding, name, dtype, options)
+  name = name or "avg_pool_grad"
+  options = options or {}
+  local value_dtype = input_dtype(grad, dtype)
+  local desc = graph:new_operation("AvgPoolGrad", name)
+  desc:add_input(constant(graph, orig_input_shape, name .. "/orig_shape",
+    "int32"))
+  desc:add_input(grad)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksize", four_values(ksize, name .. " ksize", 1))
+  desc:set_int_list("strides", four_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  return desc:finish()
+end
+
+function Ops.max_pool_grad(graph, orig_input, orig_output, grad, ksize,
+    strides, padding, name, dtype, options)
+  name = name or "max_pool_grad"
+  options = options or {}
+  local value_dtype = input_dtype(grad, dtype)
+  local desc = graph:new_operation("MaxPoolGrad", name)
+  desc:add_input(orig_input)
+  desc:add_input(orig_output)
+  desc:add_input(grad)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksize", four_values(ksize, name .. " ksize", 1))
+  desc:set_int_list("strides", four_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  return desc:finish()
+end
+
 function Ops.conv2d_backprop_input(graph, output_shape, filter, out_backprop,
     strides, padding, name, dtype, options)
   name = name or "conv2d_backprop_input"
