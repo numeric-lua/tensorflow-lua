@@ -54,11 +54,11 @@
   `depthwise_conv2d_backprop_input`, `depthwise_conv2d_backprop_filter`, and
   `max_pool_with_argmax`, plus eager equivalents.
 - `tf.nn.conv3d_backprop_filter`, `avg_pool3d_grad`, `max_pool3d_grad`,
-  `avg_pool_grad`, and `max_pool_grad`.
+  `avg_pool_grad`, and `max_pool_grad`, plus eager equivalents.
 
 ### Tests
 
-- 489 dependency-free tests.
+- 490 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
