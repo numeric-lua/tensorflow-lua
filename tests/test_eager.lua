@@ -1883,3 +1883,26 @@ test("executes eager stateless binomial and truncated normal", function()
   assert_eq(table.concat(truncated:shape(), ","), "2")
   context:close()
 end)
+
+test("executes eager convolution gradients and argmax pooling", function()
+  local context = tf.eager.Context.new()
+  local gradient = context:ones({ 1, 2, 2, 1 })
+  local filter = context:ones({ 1, 1, 1, 1 })
+  local input = context:ones({ 1, 2, 2, 1 })
+  local input_grad = context:conv2d_backprop_input({ 1, 2, 2, 1 }, filter,
+    gradient, 1, "SAME")
+  local filter_grad = context:conv2d_backprop_filter(input, { 1, 1, 1, 1 },
+    gradient, 1, "SAME")
+  local depthwise_grad = context:depthwise_conv2d_backprop_input(
+    { 1, 2, 2, 1 }, filter, gradient, 1, "SAME")
+  local depthwise_filter = context:depthwise_conv2d_backprop_filter(input,
+    { 1, 1, 1, 1 }, gradient, 1, "SAME")
+  local pooled = context:max_pool_with_argmax(input, 2, 2, "VALID")
+  assert_eq(table.concat(input_grad:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(filter_grad:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(depthwise_grad:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(depthwise_filter:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(pooled[1]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(pooled[2]:shape(), ","), "1,1,1,1")
+  context:close()
+end)

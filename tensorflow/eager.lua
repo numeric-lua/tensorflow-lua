@@ -1169,6 +1169,85 @@ local function eager_five_values(value, default)
   return value
 end
 
+function Context:conv2d_backprop_input(output_shape, filter, out_backprop,
+    strides, padding, options)
+  options = options or {}
+  return self:execute("Conv2DBackpropInput", {
+    self:constant(output_shape, "int32"), filter, out_backprop,
+  }, {
+    attrs = {
+      T = out_backprop:dtype(),
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+      dilations = { ints = eager_four_values(options.dilations, 1) },
+    },
+  })[1]
+end
+
+function Context:conv2d_backprop_filter(input, filter_sizes, out_backprop,
+    strides, padding, options)
+  options = options or {}
+  return self:execute("Conv2DBackpropFilter", {
+    input, self:constant(filter_sizes, "int32"), out_backprop,
+  }, {
+    attrs = {
+      T = input:dtype(),
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+      dilations = { ints = eager_four_values(options.dilations, 1) },
+    },
+  })[1]
+end
+
+function Context:depthwise_conv2d_backprop_input(input_sizes, filter,
+    out_backprop, strides, padding, options)
+  options = options or {}
+  return self:execute("DepthwiseConv2dNativeBackpropInput", {
+    self:constant(input_sizes, "int32"), filter, out_backprop,
+  }, {
+    attrs = {
+      T = out_backprop:dtype(),
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+      dilations = { ints = eager_four_values(options.dilations, 1) },
+    },
+  })[1]
+end
+
+function Context:depthwise_conv2d_backprop_filter(input, filter_sizes,
+    out_backprop, strides, padding, options)
+  options = options or {}
+  return self:execute("DepthwiseConv2dNativeBackpropFilter", {
+    input, self:constant(filter_sizes, "int32"), out_backprop,
+  }, {
+    attrs = {
+      T = input:dtype(),
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+      dilations = { ints = eager_four_values(options.dilations, 1) },
+    },
+  })[1]
+end
+
+function Context:max_pool_with_argmax(a, ksize, strides, padding, options)
+  options = options or {}
+  return self:execute("MaxPoolWithArgmax", { a }, {
+    attrs = {
+      T = a:dtype(),
+      ksize = { ints = eager_four_values(ksize, 1) },
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      Targmax = options.argmax_dtype or "int64",
+      include_batch_in_index = options.include_batch_in_index == true,
+    },
+    num_outputs = 2,
+  })
+end
+
 function Context:conv1d(a, filter, stride, padding, options)
   local lifted = self:expand_dims(a, 1)
   local convolved = self:conv2d(lifted, filter, { 1, 1, stride or 1, 1 },
