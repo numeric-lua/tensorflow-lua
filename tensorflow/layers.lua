@@ -2941,4 +2941,40 @@ function Layers.total_variation(graph, images, options)
   }
 end
 
+function Layers.relu(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.relu(graph, input,
+    options.name or "relu", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.relu6(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.relu6(graph, input,
+    options.name or "relu6", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.leaky_relu(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.leaky_relu(graph, input,
+    options.name or "leaky_relu", dtype, options.alpha), variables = {},
+    initializers = {} }
+end
+
+function Layers.elu(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.elu(graph, input,
+    options.name or "elu", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.selu(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.selu(graph, input,
+    options.name or "selu", dtype), variables = {}, initializers = {} }
+end
+
 return Layers
