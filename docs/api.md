@@ -1490,7 +1490,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `adjust_hue`, `adjust_contrast`,
 `adjust_saturation`, `sigmoid_cross_entropy_with_logits`,
 `sparse_softmax_cross_entropy_with_logits`, `log_poisson_loss`,
-`compute_average_loss`, `batch_normalization`, `moments`, `lrn`,
+`compute_average_loss`, `batch_normalization`, `fused_batch_norm`,
+`fused_batch_norm_v3`, `moments`, `lrn`,
 `embedding_lookup`, `softmax_cross_entropy_with_logits`, `nextafter`, `lbeta`,
 `is_non_decreasing`, `is_strictly_increasing`, `log_sigmoid`,
 `adjust_jpeg_quality`, `random_crop`, `random_flip_left_right`,
@@ -1566,6 +1567,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.log_poisson_loss(graph, logits, targets[, name[, dtype]])` | Poisson deviance |
 | `tf.nn.compute_average_loss(graph, loss, global_batch_size[, name[, dtype]])` | scaled sum |
 | `tf.nn.batch_normalization(graph, input, mean, variance, offset, scale[, name[, dtype[, opts]]])` | normalization |
+| `tf.nn.fused_batch_norm`, `fused_batch_norm_v3` | fused batch norm outputs |
+| `tf.nn.fused_batch_norm_grad` | fused batch norm gradients |
 | `tf.nn.sigmoid(graph, x, name[, dtype])` | Sigmoid |
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |

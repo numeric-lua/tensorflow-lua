@@ -55,10 +55,12 @@
   `max_pool_with_argmax`, plus eager equivalents.
 - `tf.nn.conv3d_backprop_filter`, `avg_pool3d_grad`, `max_pool3d_grad`,
   `avg_pool_grad`, and `max_pool_grad`, plus eager equivalents.
+- `tf.nn.fused_batch_norm`, `fused_batch_norm_v3`, and `fused_batch_norm_grad`,
+  plus eager `Context:fused_batch_norm` and `fused_batch_norm_v3`.
 
 ### Tests
 
-- 490 dependency-free tests.
+- 492 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
