@@ -3410,3 +3410,30 @@ test("computes stateless binomial, truncated, and shuffle", function()
   assert_eq(table.concat(values[3]:shape(), ","), "3")
   session:close()
 end)
+
+test("computes convolution backprop and argmax pooling", function()
+  local graph = tf.Graph.new()
+  local gradient = tf.ones(graph, { 1, 2, 2, 1 }, "bp_gradient", "float32")
+  local filter = tf.ones(graph, { 1, 1, 1, 1 }, "bp_filter", "float32")
+  local input = tf.ones(graph, { 1, 2, 2, 1 }, "bp_input", "float32")
+  local input_grad = tf.nn.conv2d_backprop_input(graph, { 1, 2, 2, 1 },
+    filter, gradient, 1, "SAME", "bp_input_op")
+  local filter_grad = tf.nn.conv2d_backprop_filter(graph, input, { 1, 1, 1, 1 },
+    gradient, 1, "SAME", "bp_filter_op")
+  local depthwise_grad = tf.nn.depthwise_conv2d_backprop_input(graph,
+    { 1, 2, 2, 1 }, filter, gradient, 1, "SAME", "bp_depth_input_op")
+  local depthwise_filter = tf.nn.depthwise_conv2d_backprop_filter(graph, input,
+    { 1, 1, 1, 1 }, gradient, 1, "SAME", "bp_depth_filter_op")
+  local pooled = tf.nn.max_pool_with_argmax(graph, input, 2, 2, "VALID",
+    "bp_pool_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { input_grad, filter_grad, depthwise_grad,
+    depthwise_filter, pooled[1], pooled[2] })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[6]:shape(), ","), "1,1,1,1")
+  session:close()
+end)

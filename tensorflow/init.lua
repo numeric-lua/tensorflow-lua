@@ -242,6 +242,11 @@ tf.nn = {
   conv3d_transpose = Ops.conv3d_transpose,
   max_pool3d = Ops.max_pool3d,
   avg_pool3d = Ops.avg_pool3d,
+  conv2d_backprop_input = Ops.conv2d_backprop_input,
+  conv2d_backprop_filter = Ops.conv2d_backprop_filter,
+  depthwise_conv2d_backprop_input = Ops.depthwise_conv2d_backprop_input,
+  depthwise_conv2d_backprop_filter = Ops.depthwise_conv2d_backprop_filter,
+  max_pool_with_argmax = Ops.max_pool_with_argmax,
 }
 
 tf.image = {

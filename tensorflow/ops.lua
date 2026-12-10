@@ -204,6 +204,102 @@ function Ops.conv2d(graph, input, filter, strides, padding, name, dtype, options
   return desc:finish()
 end
 
+function Ops.conv2d_backprop_input(graph, output_shape, filter, out_backprop,
+    strides, padding, name, dtype, options)
+  name = name or "conv2d_backprop_input"
+  options = options or {}
+  local value_dtype = input_dtype(out_backprop, dtype)
+  local stride_values = four_values(strides, name .. " strides", 1)
+  local desc = graph:new_operation("Conv2DBackpropInput", name)
+  desc:add_input(constant(graph, output_shape, name .. "/shape", "int32"))
+  desc:add_input(filter)
+  desc:add_input(out_backprop)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides", stride_values)
+  desc:set_string("padding", string.upper(padding or "SAME"))
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  desc:set_int_list("dilations", four_values(options.dilations,
+    name .. " dilations", 1))
+  return desc:finish()
+end
+
+function Ops.conv2d_backprop_filter(graph, input, filter_sizes, out_backprop,
+    strides, padding, name, dtype, options)
+  name = name or "conv2d_backprop_filter"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("Conv2DBackpropFilter", name)
+  desc:add_input(input)
+  desc:add_input(constant(graph, filter_sizes, name .. "/filter_sizes",
+    "int32"))
+  desc:add_input(out_backprop)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides", four_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "SAME"))
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  desc:set_int_list("dilations", four_values(options.dilations,
+    name .. " dilations", 1))
+  return desc:finish()
+end
+
+function Ops.depthwise_conv2d_backprop_input(graph, input_sizes, filter,
+    out_backprop, strides, padding, name, dtype, options)
+  name = name or "depthwise_conv2d_backprop_input"
+  options = options or {}
+  local value_dtype = input_dtype(out_backprop, dtype)
+  local desc = graph:new_operation("DepthwiseConv2dNativeBackpropInput", name)
+  desc:add_input(constant(graph, input_sizes, name .. "/input_sizes", "int32"))
+  desc:add_input(filter)
+  desc:add_input(out_backprop)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides", four_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "SAME"))
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  desc:set_int_list("dilations", four_values(options.dilations,
+    name .. " dilations", 1))
+  return desc:finish()
+end
+
+function Ops.depthwise_conv2d_backprop_filter(graph, input, filter_sizes,
+    out_backprop, strides, padding, name, dtype, options)
+  name = name or "depthwise_conv2d_backprop_filter"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("DepthwiseConv2dNativeBackpropFilter", name)
+  desc:add_input(input)
+  desc:add_input(constant(graph, filter_sizes, name .. "/filter_sizes",
+    "int32"))
+  desc:add_input(out_backprop)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides", four_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "SAME"))
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  desc:set_int_list("dilations", four_values(options.dilations,
+    name .. " dilations", 1))
+  return desc:finish()
+end
+
+function Ops.max_pool_with_argmax(graph, input, ksize, strides, padding, name,
+    dtype, options)
+  name = name or "max_pool_with_argmax"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("MaxPoolWithArgmax", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksize", four_values(ksize, name .. " ksize", 1))
+  desc:set_int_list("strides", four_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  desc:set_type("Targmax", options.argmax_dtype or "int64")
+  desc:set_bool("include_batch_in_index", options.include_batch_in_index == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = options.argmax_dtype or "int64" },
+  }
+end
+
 function Ops.depthwise_conv2d(graph, input, filter, strides, padding, name,
     dtype, options)
   name = name or "depthwise_conv2d"
