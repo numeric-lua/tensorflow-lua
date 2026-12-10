@@ -750,3 +750,26 @@ test("builds group norm, LRN, softmax, and GELU layers", function()
   end
   session:close()
 end)
+
+test("builds regularization losses", function()
+  local graph = tf.Graph.new()
+  local weights = tf.constant(graph, { 1, -2 }, "reg_weights", "float32")
+  local l2_weights = tf.constant(graph, { 3, 4 }, "reg_l2_weights", "float32")
+  local l1 = tf.layers.l1_regularization(graph, weights)
+  local l2 = tf.layers.l2_regularization(graph, l2_weights)
+  local elastic = tf.layers.elastic_net(graph, l2_weights,
+    { l1_ratio = 0.5 })
+  local orthogonal = tf.layers.orthogonal_regularization(graph,
+    tf.eye(graph, 2, "reg_identity", "float32"))
+  local variation = tf.layers.total_variation(graph,
+    tf.ones(graph, { 1, 2, 2, 1 }, "reg_image", "float32"))
+  local session = tf.Session.new(graph)
+  local values = session:run({}, { l1.loss, l2.loss, elastic.loss,
+    orthogonal.loss, variation.loss })
+  assert_true(math.abs(values[1]:totable() - 3) < 1e-6)
+  assert_true(math.abs(values[2]:totable() - 12.5) < 1e-6)
+  assert_true(math.abs(values[3]:totable() - 9.75) < 1e-6)
+  assert_true(math.abs(values[4]:totable()) < 1e-6)
+  assert_true(math.abs(values[5]:totable()) < 1e-6)
+  session:close()
+end)

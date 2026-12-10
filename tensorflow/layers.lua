@@ -2830,4 +2830,115 @@ function Layers.gelu(graph, input, options)
     options.name or "gelu", dtype), variables = {}, initializers = {} }
 end
 
+local function all_axes(graph, input)
+  local shape = graph:shape(input)
+  if shape == nil then return nil end
+  local axes = {}
+  for axis = 0, #shape - 1 do axes[#axes + 1] = axis end
+  return axes
+end
+
+function Layers.l1_regularization(graph, weights, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local api = require("tensorflow")
+  local absolute = api.abs(graph, weights,
+    (options.name or "l1_regularization") .. "/abs", dtype)
+  return {
+    loss = api.reduce_sum(graph, absolute, all_axes(graph, weights),
+      options.name or "l1_regularization", dtype, false),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.l2_regularization(graph, weights, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local api = require("tensorflow")
+  local squared = api.square(graph, weights,
+    (options.name or "l2_regularization") .. "/square", dtype)
+  local total = api.reduce_sum(graph, squared, all_axes(graph, weights),
+    (options.name or "l2_regularization") .. "/sum", dtype, false)
+  return {
+    loss = api.mul(graph, total, api.constant(graph, 0.5,
+      (options.name or "l2_regularization") .. "/half", dtype),
+      options.name or "l2_regularization", dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.elastic_net(graph, weights, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local lambda = options.l1_ratio or 0.5
+  local l1 = Layers.l1_regularization(graph, weights,
+    { dtype = dtype, name = (options.name or "elastic_net") .. "/l1" }).loss
+  local l2 = Layers.l2_regularization(graph, weights,
+    { dtype = dtype, name = (options.name or "elastic_net") .. "/l2" }).loss
+  local api = require("tensorflow")
+  return {
+    loss = api.add(graph, api.mul(graph, l1,
+      api.constant(graph, lambda, (options.name or "elastic_net") .. "/lambda",
+        dtype), (options.name or "elastic_net") .. "/l1_weighted", dtype),
+      api.mul(graph, l2, api.constant(graph, 1 - lambda,
+        (options.name or "elastic_net") .. "/one_minus", dtype),
+        (options.name or "elastic_net") .. "/l2_weighted", dtype),
+      options.name or "elastic_net", dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.orthogonal_regularization(graph, weights, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "orthogonal_regularization"
+  local api = require("tensorflow")
+  local shape = graph:shape(weights)
+  if shape == nil or #shape ~= 2 then
+    error("orthogonal_regularization expects a static matrix", 3)
+  end
+  local columns = shape[2]
+  local product = api.matmul(graph, api.matrix_transpose(graph, weights,
+    prefix .. "/transpose", dtype), weights, prefix .. "/product", dtype)
+  local identity = api.eye(graph, columns, prefix .. "/identity", dtype)
+  local difference = api.sub(graph, product, identity, prefix .. "/difference",
+    dtype)
+  local squared = api.square(graph, difference, prefix .. "/square", dtype)
+  return {
+    loss = api.reduce_sum(graph, squared, { 0, 1 }, prefix, dtype, false),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.total_variation(graph, images, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "total_variation"
+  local shape = graph:shape(images)
+  if shape == nil or #shape ~= 4 then
+    error("total_variation expects a static NHWC image", 3)
+  end
+  local height, width = shape[2], shape[3]
+  local api = require("tensorflow")
+  local top = api.slice(graph, images, { 0, 0, 0, 0 },
+    { -1, height - 1, width, -1 }, prefix .. "/top", dtype)
+  local bottom = api.slice(graph, images, { 0, 1, 0, 0 },
+    { -1, height - 1, width, -1 }, prefix .. "/bottom", dtype)
+  local left = api.slice(graph, images, { 0, 0, 0, 0 },
+    { -1, height, width - 1, -1 }, prefix .. "/left", dtype)
+  local right = api.slice(graph, images, { 0, 0, 1, 0 },
+    { -1, height, width - 1, -1 }, prefix .. "/right", dtype)
+  local vertical = api.abs(graph, api.sub(graph, top, bottom,
+    prefix .. "/vertical_diff", dtype), prefix .. "/vertical_abs", dtype)
+  local horizontal = api.abs(graph, api.sub(graph, left, right,
+    prefix .. "/horizontal_diff", dtype), prefix .. "/horizontal_abs", dtype)
+  return {
+    loss = api.add(graph, api.reduce_sum(graph, vertical, { 0, 1, 2, 3 },
+      prefix .. "/vertical_sum", dtype, false), api.reduce_sum(graph,
+      horizontal, { 0, 1, 2, 3 }, prefix .. "/horizontal_sum", dtype, false),
+      prefix, dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
