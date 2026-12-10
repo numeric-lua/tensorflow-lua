@@ -1522,6 +1522,33 @@ function Context:compute_average_loss(loss, global_batch_size)
     self:constant(global_batch_size))
 end
 
+function Context:fused_batch_norm(a, scale, offset, mean, variance, options)
+  options = options or {}
+  return self:execute("FusedBatchNorm", { a, scale, offset, mean, variance }, {
+    attrs = {
+      T = a:dtype(),
+      epsilon = { float = options.epsilon or 1e-4 },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+      is_training = options.training ~= false,
+    },
+    num_outputs = 5,
+  })
+end
+
+function Context:fused_batch_norm_v3(a, scale, offset, mean, variance, options)
+  options = options or {}
+  return self:execute("FusedBatchNormV3",
+    { a, scale, offset, mean, variance }, {
+      attrs = {
+        T = a:dtype(),
+        epsilon = { float = options.epsilon or 1e-4 },
+        data_format = { string = string.upper(options.data_format or "NHWC") },
+        is_training = options.training ~= false,
+      },
+      num_outputs = 6,
+    })
+end
+
 function Context:batch_normalization(a, mean, variance, offset, scale, options)
   options = options or {}
   local epsilon = self:constant(options.epsilon or 1e-3)
