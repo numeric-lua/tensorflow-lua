@@ -3012,4 +3012,73 @@ function Layers.hard_swish(graph, input, options)
     options.name or "hard_swish", dtype), variables = {}, initializers = {} }
 end
 
+function Layers.weight_normalization(graph, weight, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "weight_normalization"
+  local shape = graph:shape(weight)
+  if shape == nil or #shape < 2 then
+    error("weight_normalization expects a static matrix", 3)
+  end
+  local api = require("tensorflow")
+  local axes = {}
+  for axis = 1, #shape - 1 do axes[#axes + 1] = axis end
+  local norm = api.norm(graph, weight, axes, "l2", prefix .. "/norm", dtype,
+    true)
+  local normalized = api.div(graph, weight, api.maximum(graph, norm,
+    api.constant(graph, 1e-7, prefix .. "/epsilon", dtype),
+    prefix .. "/safe_norm", dtype), prefix .. "/normalized", dtype)
+  local ones = {}
+  for i = 1, shape[1] do ones[i] = 1 end
+  local gain = api.variable(graph, ones, prefix .. "/gain", { dtype = dtype })
+  local output = api.mul(graph, normalized, gain.read, prefix .. "/output",
+    dtype)
+  return { output = output, weight = gain, variables = { gain },
+    initializers = { gain.initializer } }
+end
+
+function Layers.spectral_normalization(graph, weight, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "spectral_normalization"
+  local shape = graph:shape(weight)
+  if shape == nil or #shape ~= 2 then
+    error("spectral_normalization expects a static matrix", 3)
+  end
+  local rows, columns = shape[1], shape[2]
+  local api = require("tensorflow")
+  local u_values, v_values = {}, {}
+  for i = 1, rows do u_values[i] = 1 end
+  for i = 1, columns do v_values[i] = 1 end
+  local u = api.variable(graph, u_values, prefix .. "/u", { dtype = dtype })
+  local v = api.variable(graph, v_values, prefix .. "/v", { dtype = dtype })
+  local epsilon = api.constant(graph, 1e-7, prefix .. "/epsilon", dtype)
+  local transposed = api.matrix_transpose(graph, weight,
+    prefix .. "/transpose", dtype)
+  local v_estimate = require("tensorflow").matvec(graph, transposed, u.read,
+    prefix .. "/v_product", dtype)
+  v_estimate = api.div(graph, v_estimate, api.maximum(graph,
+    api.norm(graph, v_estimate, { 0 }, "l2", prefix .. "/v_norm", dtype, true),
+    epsilon, prefix .. "/v_safe", dtype), prefix .. "/v_est", dtype)
+  local u_estimate = require("tensorflow").matvec(graph, weight, v_estimate,
+    prefix .. "/u_product", dtype)
+  u_estimate = api.div(graph, u_estimate, api.maximum(graph,
+    api.norm(graph, u_estimate, { 0 }, "l2", prefix .. "/u_norm", dtype, true),
+    epsilon, prefix .. "/u_safe", dtype), prefix .. "/u_est", dtype)
+  local sigma_product = require("tensorflow").matvec(graph, weight,
+    v_estimate, prefix .. "/sigma_product", dtype)
+  local sigma = api.reduce_sum(graph, api.mul(graph, u_estimate,
+    sigma_product, prefix .. "/sigma_values", dtype), { 0 },
+    prefix .. "/sigma", dtype, false)
+  local output = api.div(graph, weight, api.maximum(graph,
+    api.abs(graph, sigma, prefix .. "/sigma_abs", dtype), epsilon,
+    prefix .. "/sigma_safe", dtype), prefix .. "/output", dtype)
+  return { output = output, u = u, v = v, variables = { u, v },
+    initializers = { u.initializer, v.initializer } }
+end
+
+Layers.batch_norm = Layers.batch_normalization
+Layers.layer_norm = Layers.layer_normalization
+Layers.group_norm = Layers.group_normalization
+
 return Layers
