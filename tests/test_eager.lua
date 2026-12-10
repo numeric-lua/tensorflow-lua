@@ -1906,3 +1906,27 @@ test("executes eager convolution gradients and argmax pooling", function()
   assert_eq(table.concat(pooled[2]:shape(), ","), "1,1,1,1")
   context:close()
 end)
+
+test("executes eager 3-D and pooling gradients", function()
+  local context = tf.eager.Context.new()
+  local volume = context:ones({ 1, 2, 2, 2, 1 })
+  local small_volume = context:ones({ 1, 1, 1, 1, 1 })
+  local conv_filter = context:conv3d_backprop_filter(volume, { 1, 1, 1, 1, 1 },
+    volume, 1, "SAME")
+  local avg3 = context:avg_pool3d_grad({ 1, 2, 2, 2, 1 }, small_volume, 2, 2,
+    "VALID")
+  local max3 = context:max_pool3d_grad(volume, small_volume, small_volume, 2,
+    2, "VALID")
+  local image = context:ones({ 1, 2, 2, 1 })
+  local small_image = context:ones({ 1, 1, 1, 1 })
+  local avg2 = context:avg_pool_grad({ 1, 2, 2, 1 }, small_image, 2, 2,
+    "VALID")
+  local max2 = context:max_pool_grad(image, small_image, small_image, 2, 2,
+    "VALID")
+  assert_eq(table.concat(conv_filter:shape(), ","), "1,1,1,1,1")
+  assert_eq(table.concat(avg3:shape(), ","), "1,2,2,2,1")
+  assert_eq(table.concat(max3:shape(), ","), "1,2,2,2,1")
+  assert_eq(table.concat(avg2:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(max2:shape(), ","), "1,2,2,1")
+  context:close()
+end)

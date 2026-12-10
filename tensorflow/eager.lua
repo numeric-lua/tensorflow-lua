@@ -1248,6 +1248,83 @@ function Context:max_pool_with_argmax(a, ksize, strides, padding, options)
   })
 end
 
+function Context:conv3d_backprop_filter(input, filter_sizes, out_backprop,
+    strides, padding, options)
+  options = options or {}
+  return self:execute("Conv3DBackpropFilterV2", {
+    input, self:constant(filter_sizes, "int32"), out_backprop,
+  }, {
+    attrs = {
+      T = input:dtype(),
+      strides = { ints = eager_five_values(strides, 1) },
+      padding = { string = string.upper(padding or "SAME") },
+      data_format = { string = string.upper(options.data_format or "NDHWC") },
+      dilations = { ints = eager_five_values(options.dilations, 1) },
+    },
+  })[1]
+end
+
+function Context:avg_pool3d_grad(orig_input_shape, grad, ksize, strides,
+    padding, options)
+  options = options or {}
+  return self:execute("AvgPool3DGrad", {
+    self:constant(orig_input_shape, "int32"), grad,
+  }, {
+    attrs = {
+      T = grad:dtype(),
+      ksize = { ints = eager_five_values(ksize, 1) },
+      strides = { ints = eager_five_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NDHWC") },
+    },
+  })[1]
+end
+
+function Context:max_pool3d_grad(orig_input, orig_output, grad, ksize, strides,
+    padding, options)
+  options = options or {}
+  return self:execute("MaxPool3DGrad", { orig_input, orig_output, grad }, {
+    attrs = {
+      T = grad:dtype(),
+      TInput = orig_input:dtype(),
+      ksize = { ints = eager_five_values(ksize, 1) },
+      strides = { ints = eager_five_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NDHWC") },
+    },
+  })[1]
+end
+
+function Context:avg_pool_grad(orig_input_shape, grad, ksize, strides, padding,
+    options)
+  options = options or {}
+  return self:execute("AvgPoolGrad", {
+    self:constant(orig_input_shape, "int32"), grad,
+  }, {
+    attrs = {
+      T = grad:dtype(),
+      ksize = { ints = eager_four_values(ksize, 1) },
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+    },
+  })[1]
+end
+
+function Context:max_pool_grad(orig_input, orig_output, grad, ksize, strides,
+    padding, options)
+  options = options or {}
+  return self:execute("MaxPoolGrad", { orig_input, orig_output, grad }, {
+    attrs = {
+      T = grad:dtype(),
+      ksize = { ints = eager_four_values(ksize, 1) },
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+    },
+  })[1]
+end
+
 function Context:conv1d(a, filter, stride, padding, options)
   local lifted = self:expand_dims(a, 1)
   local convolved = self:conv2d(lifted, filter, { 1, 1, stride or 1, 1 },
