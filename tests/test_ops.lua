@@ -3486,3 +3486,33 @@ test("computes fused batch normalization and gradients", function()
   assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,1")
   session:close()
 end)
+
+test("computes CTC and sampled softmax losses", function()
+  local graph = tf.Graph.new()
+  local ctc_inputs = tf.ones(graph, { 2, 1, 3 }, "ctc_inputs", "float32")
+  local indices = tf.constant(graph, { { 0, 0 } }, "ctc_indices", "int64")
+  local values = tf.constant(graph, { 1 }, "ctc_values", "int32")
+  local lengths = tf.constant(graph, { 2 }, "ctc_lengths", "int32")
+  local ctc = tf.nn.ctc_loss(graph, ctc_inputs, indices, values, lengths,
+    "ctc_op")
+  local greedy = tf.nn.ctc_greedy_decoder(graph, ctc_inputs, lengths,
+    "ctc_greedy")
+  local beam = tf.nn.ctc_beam_search_decoder(graph, ctc_inputs, lengths, 1, 1,
+    "ctc_beam")
+  local nce_inputs = tf.ones(graph, { 1, 2 }, "nce_inputs", "float32")
+  local nce_weights = tf.ones(graph, { 3, 2 }, "nce_weights", "float32")
+  local nce_biases = tf.zeros(graph, { 3 }, "nce_biases", "float32")
+  local nce_labels = tf.constant(graph, { { 0 } }, "nce_labels", "int32")
+  local nce = tf.nn.nce_loss(graph, nce_inputs, nce_weights, nce_biases,
+    nce_labels, 1, "nce_op")
+  local sampled = tf.nn.sampled_softmax_loss(graph, nce_inputs, nce_weights,
+    nce_biases, nce_labels, 1, "sampled_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { ctc[1], greedy[1], beam[1], nce, sampled })
+  assert_eq(table.concat(result[1]:shape(), ","), "1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2")
+  assert_eq(#result[3]:shape(), 2)
+  assert_eq(table.concat(result[4]:shape(), ","), "")
+  assert_eq(table.concat(result[5]:shape(), ","), "")
+  session:close()
+end)

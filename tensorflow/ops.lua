@@ -604,6 +604,159 @@ function Ops.batch_normalization(graph, input, mean, variance, offset, scale,
   return api.add(graph, scaled, offset, name, value_dtype)
 end
 
+function Ops.ctc_loss(graph, inputs, labels_indices, labels_values,
+    sequence_length, name, dtype, options)
+  name = name or "ctc_loss"
+  options = options or {}
+  local value_dtype = input_dtype(inputs, dtype)
+  local desc = graph:new_operation("CTCLoss", name)
+  desc:add_input(inputs)
+  desc:add_input(labels_indices)
+  desc:add_input(labels_values)
+  desc:add_input(sequence_length)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("preprocess_collapse_repeated",
+    options.preprocess_collapse_repeated == true)
+  desc:set_bool("ctc_merge_repeated", options.ctc_merge_repeated ~= false)
+  desc:set_bool("ignore_longer_outputs_than_inputs",
+    options.ignore_longer_outputs_than_inputs == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = value_dtype },
+  }
+end
+
+function Ops.ctc_greedy_decoder(graph, inputs, sequence_length, name, dtype,
+    options)
+  name = name or "ctc_greedy_decoder"
+  options = options or {}
+  local value_dtype = input_dtype(inputs, dtype)
+  local desc = graph:new_operation("CTCGreedyDecoder", name)
+  desc:add_input(inputs)
+  desc:add_input(sequence_length)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("merge_repeated", options.merge_repeated ~= false)
+  desc:set_int("blank_index", options.blank_index or -1)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "int64" },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
+    { oper = result.oper, index = 3, name = name .. ":3", dtype = value_dtype },
+  }
+end
+
+function Ops.ctc_beam_search_decoder(graph, inputs, sequence_length, beam_width,
+    top_paths, name, dtype, options)
+  name = name or "ctc_beam_search_decoder"
+  options = options or {}
+  if type(beam_width) ~= "number" or beam_width < 1 then
+    error("ctc_beam_search_decoder beam_width must be positive", 3)
+  end
+  if type(top_paths) ~= "number" or top_paths < 1 then
+    error("ctc_beam_search_decoder top_paths must be positive", 3)
+  end
+  local value_dtype = input_dtype(inputs, dtype)
+  local desc = graph:new_operation("CTCBeamSearchDecoder", name)
+  desc:add_input(inputs)
+  desc:add_input(sequence_length)
+  desc:set_type("T", value_dtype)
+  desc:set_int("beam_width", beam_width)
+  desc:set_int("top_paths", top_paths)
+  desc:set_bool("merge_repeated", options.merge_repeated ~= false)
+  local result = desc:finish()
+  local outputs = {}
+  for path = 0, top_paths - 1 do
+    for field = 0, 2 do
+      outputs[#outputs + 1] = { oper = result.oper,
+        index = path * 3 + field, name = name .. ":" .. (path * 3 + field),
+        dtype = "int64" }
+    end
+  end
+  outputs[#outputs + 1] = { oper = result.oper, index = top_paths * 3,
+    name = name .. ":" .. (top_paths * 3), dtype = value_dtype }
+  return outputs
+end
+
+function Ops.nce_loss(graph, inputs, weights, biases, labels, num_sampled,
+    name, dtype)
+  name = name or "nce_loss"
+  local value_dtype = input_dtype(inputs, dtype)
+  local api = require("tensorflow")
+  local classes = graph:shape(weights)[1]
+  local sampled = api.mul(graph, api.random_uniform(graph, { num_sampled },
+    name .. "/uniform", value_dtype), constant(graph, classes,
+    name .. "/classes", value_dtype), name .. "/scaled", value_dtype)
+  sampled = api.cast(graph, sampled, value_dtype, "int32",
+    name .. "/sampled")
+  local flat_labels = api.squeeze(graph, labels, 1, name .. "/labels",
+    "int32")
+  local true_weight = Ops.gather(graph, weights, flat_labels, 0,
+    name .. "/true_weight", value_dtype, "int32")
+  local true_bias = Ops.gather(graph, biases, flat_labels, 0,
+    name .. "/true_bias", value_dtype, "int32")
+  local sampled_weight = Ops.gather(graph, weights, sampled, 0,
+    name .. "/sampled_weight", value_dtype, "int32")
+  local sampled_bias = Ops.gather(graph, biases, sampled, 0,
+    name .. "/sampled_bias", value_dtype, "int32")
+  local true_logits = api.add(graph, api.reduce_sum(graph, api.mul(graph,
+    inputs, true_weight, name .. "/true_product", value_dtype), { 1 },
+    name .. "/true_sum", value_dtype, false), true_bias,
+    name .. "/true_logits", value_dtype)
+  local sampled_logits = api.add(graph, require("tensorflow").matmul(graph,
+    inputs, api.matrix_transpose(graph, sampled_weight,
+      name .. "/sampled_transpose", value_dtype), name .. "/sampled_product",
+    value_dtype), sampled_bias, name .. "/sampled_logits", value_dtype)
+  local true_loss = Ops.sigmoid_cross_entropy_with_logits(graph, true_logits,
+    constant(graph, 1, name .. "/true_label", value_dtype),
+    name .. "/true_loss", value_dtype)
+  local sampled_loss = Ops.sigmoid_cross_entropy_with_logits(graph,
+    sampled_logits, constant(graph, 0, name .. "/sampled_label", value_dtype),
+    name .. "/sampled_loss", value_dtype)
+  local total = api.add(graph, true_loss, sampled_loss,
+    name .. "/total", value_dtype)
+  return api.reduce_mean(graph, total, { 0, 1 }, name, value_dtype, false)
+end
+
+function Ops.sampled_softmax_loss(graph, inputs, weights, biases, labels,
+    num_sampled, name, dtype)
+  name = name or "sampled_softmax_loss"
+  local value_dtype = input_dtype(inputs, dtype)
+  local api = require("tensorflow")
+  local classes = graph:shape(weights)[1]
+  local sampled = api.mul(graph, api.random_uniform(graph, { num_sampled },
+    name .. "/uniform", value_dtype), constant(graph, classes,
+    name .. "/classes", value_dtype), name .. "/scaled", value_dtype)
+  sampled = api.cast(graph, sampled, value_dtype, "int32",
+    name .. "/sampled")
+  local flat_labels = api.squeeze(graph, labels, 1, name .. "/labels",
+    "int32")
+  local true_weight = Ops.gather(graph, weights, flat_labels, 0,
+    name .. "/true_weight", value_dtype, "int32")
+  local true_bias = Ops.gather(graph, biases, flat_labels, 0,
+    name .. "/true_bias", value_dtype, "int32")
+  local sampled_weight = Ops.gather(graph, weights, sampled, 0,
+    name .. "/sampled_weight", value_dtype, "int32")
+  local sampled_bias = Ops.gather(graph, biases, sampled, 0,
+    name .. "/sampled_bias", value_dtype, "int32")
+  local true_logits = api.add(graph, api.reduce_sum(graph, api.mul(graph,
+    inputs, true_weight, name .. "/true_product", value_dtype), { 1 },
+    name .. "/true_sum", value_dtype, true), true_bias,
+    name .. "/true_logits", value_dtype)
+  local sampled_logits = api.add(graph, require("tensorflow").matmul(graph,
+    inputs, api.matrix_transpose(graph, sampled_weight,
+      name .. "/sampled_transpose", value_dtype), name .. "/sampled_product",
+    value_dtype), sampled_bias, name .. "/sampled_logits", value_dtype)
+  local logits = require("tensorflow").concat(graph, { true_logits,
+    sampled_logits }, 1, name .. "/logits", value_dtype)
+  local logsumexp = api.reduce_logsumexp(graph, logits, { 1 },
+    name .. "/logsumexp", value_dtype, false)
+  local loss = api.sub(graph, logsumexp, api.squeeze(graph, true_logits, 1,
+    name .. "/true_squeeze", value_dtype), name .. "/loss", value_dtype)
+  return api.reduce_mean(graph, loss, { 0 }, name, value_dtype, false)
+end
+
 function Ops.moments(graph, input, axes, name, dtype, keep_dims)
   name = name or "moments"
   local value_dtype = input_dtype(input, dtype)
