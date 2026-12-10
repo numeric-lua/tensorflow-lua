@@ -1548,6 +1548,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.separable_conv2d(graph, input, depthwise, pointwise, strides, padding[, name[, dtype[, opts]]])` | depthwise + pointwise |
 | `tf.nn.avg_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | AvgPool |
 | `tf.nn.max_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | MaxPool |
+| `tf.nn.conv2d_backprop_input`, `conv2d_backprop_filter` | conv gradients |
+| `tf.nn.depthwise_conv2d_backprop_input`, `..._filter` | depthwise gradients |
+| `tf.nn.max_pool_with_argmax(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | pooled values and indices |
 | `tf.nn.conv1d(graph, input, filter, stride, padding[, name[, dtype]])` | Conv2D lift |
 | `tf.nn.conv3d(graph, input, filter, strides, padding[, name[, dtype[, opts]]])` | Conv3D |
 | `tf.nn.conv3d_transpose(graph, input, filter, output_shape, strides, padding[, name[, dtype[, opts]]])` | Conv3DBackpropInputV2 |

@@ -50,10 +50,13 @@
   `orthogonal_regularization`, and `total_variation`.
 - `tf.layers.relu`, `relu6`, `leaky_relu`, `elu`, and `selu`.
 - `tf.layers.softplus`, `swish`, `mish`, `hard_sigmoid`, and `hard_swish`.
+- `tf.nn.conv2d_backprop_input`, `conv2d_backprop_filter`,
+  `depthwise_conv2d_backprop_input`, `depthwise_conv2d_backprop_filter`, and
+  `max_pool_with_argmax`.
 
 ### Tests
 
-- 486 dependency-free tests.
+- 487 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
