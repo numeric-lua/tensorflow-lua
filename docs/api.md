@@ -1073,6 +1073,14 @@ Group normalization for NHWC inputs (`opts.groups`) and LRN (`opts.depth_radius`
 
 Activation layers over the last axis.
 
+### `tf.layers.l1_regularization`, `l2_regularization`, `elastic_net`
+
+Graph regularization losses over a weight tensor; return `{ loss }`.
+
+### `tf.layers.orthogonal_regularization`, `total_variation`
+
+Orthogonal weight penalty and image total-variation loss.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

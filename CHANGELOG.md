@@ -46,10 +46,12 @@
   `instance_normalization`.
 - `tf.layers.group_normalization`, `local_response_normalization`, `softmax`,
   `log_softmax`, and `gelu`.
+- `tf.layers.l1_regularization`, `l2_regularization`, `elastic_net`,
+  `orthogonal_regularization`, and `total_variation`.
 
 ### Tests
 
-- 483 dependency-free tests.
+- 484 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
