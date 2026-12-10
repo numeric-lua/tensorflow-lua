@@ -1574,6 +1574,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.batch_normalization(graph, input, mean, variance, offset, scale[, name[, dtype[, opts]]])` | normalization |
 | `tf.nn.fused_batch_norm`, `fused_batch_norm_v3` | fused batch norm outputs |
 | `tf.nn.fused_batch_norm_grad` | fused batch norm gradients |
+| `tf.nn.ctc_loss(graph, inputs, indices, values, lengths[, name[, dtype[, opts]]])` | CTCLoss |
+| `tf.nn.ctc_greedy_decoder`, `ctc_beam_search_decoder` | CTC decoders |
+| `tf.nn.nce_loss`, `sampled_softmax_loss` | sampled classification losses |
 | `tf.nn.sigmoid(graph, x, name[, dtype])` | Sigmoid |
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
