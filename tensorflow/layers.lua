@@ -2977,4 +2977,39 @@ function Layers.selu(graph, input, options)
     options.name or "selu", dtype), variables = {}, initializers = {} }
 end
 
+function Layers.softplus(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.softplus(graph, input,
+    options.name or "softplus", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.swish(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.swish(graph, input,
+    options.name or "swish", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.mish(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.mish(graph, input,
+    options.name or "mish", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.hard_sigmoid(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.hard_sigmoid(graph, input,
+    options.name or "hard_sigmoid", dtype), variables = {}, initializers = {} }
+end
+
+function Layers.hard_swish(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  return { output = require("tensorflow").nn.hard_swish(graph, input,
+    options.name or "hard_swish", dtype), variables = {}, initializers = {} }
+end
+
 return Layers
