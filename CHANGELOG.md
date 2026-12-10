@@ -48,10 +48,11 @@
   `log_softmax`, and `gelu`.
 - `tf.layers.l1_regularization`, `l2_regularization`, `elastic_net`,
   `orthogonal_regularization`, and `total_variation`.
+- `tf.layers.relu`, `relu6`, `leaky_relu`, `elu`, and `selu`.
 
 ### Tests
 
-- 484 dependency-free tests.
+- 485 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

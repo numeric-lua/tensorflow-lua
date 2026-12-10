@@ -1081,6 +1081,10 @@ Graph regularization losses over a weight tensor; return `{ loss }`.
 
 Orthogonal weight penalty and image total-variation loss.
 
+### `tf.layers.relu`, `relu6`, `leaky_relu`, `elu`, `selu`
+
+Activation layer wrappers returning `{ output, variables, initializers }`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
