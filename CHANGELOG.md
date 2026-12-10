@@ -49,10 +49,11 @@
 - `tf.layers.l1_regularization`, `l2_regularization`, `elastic_net`,
   `orthogonal_regularization`, and `total_variation`.
 - `tf.layers.relu`, `relu6`, `leaky_relu`, `elu`, and `selu`.
+- `tf.layers.softplus`, `swish`, `mish`, `hard_sigmoid`, and `hard_swish`.
 
 ### Tests
 
-- 485 dependency-free tests.
+- 486 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

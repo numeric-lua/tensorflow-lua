@@ -1083,6 +1083,8 @@ Orthogonal weight penalty and image total-variation loss.
 
 ### `tf.layers.relu`, `relu6`, `leaky_relu`, `elu`, `selu`
 
+### `tf.layers.softplus`, `swish`, `mish`, `hard_sigmoid`, `hard_swish`
+
 Activation layer wrappers returning `{ output, variables, initializers }`.
 
 ### `tf.layers.attention(graph, query, key, value[, opts])`
