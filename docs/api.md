@@ -1064,6 +1064,11 @@ Add a trainable bias or multiply by a trainable per-channel scale.
 
 Per-channel centering, RMS normalization, and per-instance normalization.
 
+### `tf.layers.weight_normalization`, `spectral_normalization`
+
+Normalize weights by row norm with a trainable gain, or by a power-iteration
+spectral estimate. `batch_norm`, `layer_norm`, and `group_norm` are aliases.
+
 ### `tf.layers.group_normalization`, `local_response_normalization`
 
 Group normalization for NHWC inputs (`opts.groups`) and LRN (`opts.depth_radius`,
