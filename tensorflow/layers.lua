@@ -3223,4 +3223,68 @@ function Layers.stack(graph, inputs, options)
   }
 end
 
+function Layers.tile(graph, input, options)
+  options = options or {}
+  if type(options.multiples) ~= "table" then
+    error("tile layer requires options.multiples", 3)
+  end
+  return {
+    output = require("tensorflow").tile(graph, input, options.multiples,
+      options.name or "tile_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.gather(graph, input, indices, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").gather(graph, input, indices,
+      options.axis or 0, options.name or "gather_layer", options.dtype,
+      options.indices_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.one_hot(graph, indices, options)
+  options = options or {}
+  if type(options.depth) ~= "number" then
+    error("one_hot layer requires options.depth", 3)
+  end
+  return {
+    output = require("tensorflow").one_hot(graph, indices, options.depth, {
+      dtype = options.dtype,
+      name = options.name or "one_hot_layer",
+      on_value = options.on_value,
+      off_value = options.off_value,
+      axis = options.axis,
+      indices_dtype = options.indices_dtype,
+    }),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.pad(graph, input, options)
+  options = options or {}
+  if type(options.paddings) ~= "table" then
+    error("pad layer requires options.paddings", 3)
+  end
+  return {
+    output = require("tensorflow").pad(graph, input, options.paddings,
+      options.mode or "CONSTANT", options.name or "pad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.reverse(graph, input, options)
+  options = options or {}
+  if type(options.axes) ~= "table" then
+    error("reverse layer requires options.axes", 3)
+  end
+  return {
+    output = require("tensorflow").reverse(graph, input, options.axes,
+      options.name or "reverse_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

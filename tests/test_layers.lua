@@ -892,3 +892,27 @@ test("builds shape manipulation layers", function()
   assert_eq(table.concat(result[6]:shape(), ","), "2,4")
   session:close()
 end)
+
+test("builds tile, gather, one-hot, pad, and reverse layers", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 1, 2 }, "data_x", "float32")
+  local tiled = tf.layers.tile(graph, values, { multiples = { 2 } })
+  local source = tf.constant(graph, { 10, 20, 30 }, "gather_x", "float32")
+  local gathered = tf.layers.gather(graph, source,
+    tf.constant(graph, { 2, 0 }, "gather_indices", "int32"))
+  local one_hot = tf.layers.one_hot(graph,
+    tf.constant(graph, { 0, 2 }, "one_hot_indices", "int32"), { depth = 3 })
+  local padded = tf.layers.pad(graph,
+    tf.constant(graph, { { 1, 2 } }, "pad_x", "float32"),
+    { paddings = { { 0, 0 }, { 1, 1 } } })
+  local reversed = tf.layers.reverse(graph, source, { axes = { 0 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { tiled.output, gathered.output,
+    one_hot.output, padded.output, reversed.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,2,1,2")
+  assert_eq(table.concat(result[2]:totable(), ","), "30,10")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,3")
+  assert_eq(table.concat(result[4]:totable()[1], ","), "0,1,2,0")
+  assert_eq(table.concat(result[5]:totable(), ","), "30,20,10")
+  session:close()
+end)
