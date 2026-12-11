@@ -3081,4 +3081,25 @@ Layers.batch_norm = Layers.batch_normalization
 Layers.layer_norm = Layers.layer_normalization
 Layers.group_norm = Layers.group_normalization
 
+local function reduction_layer(operation, label)
+  return function(graph, input, options)
+    options = options or {}
+    local dtype = options.dtype or "float32"
+    local axes = options.axes or { 0 }
+    local api = require("tensorflow")
+    return {
+      output = api[operation](graph, input, axes, options.name or label,
+        dtype, options.keep_dims),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.reduce_sum = reduction_layer("reduce_sum", "reduce_sum_layer")
+Layers.reduce_mean = reduction_layer("reduce_mean", "reduce_mean_layer")
+Layers.reduce_max = reduction_layer("reduce_max", "reduce_max_layer")
+Layers.reduce_min = reduction_layer("reduce_min", "reduce_min_layer")
+Layers.reduce_variance = reduction_layer("reduce_variance",
+  "reduce_variance_layer")
+
 return Layers
