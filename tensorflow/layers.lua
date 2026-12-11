@@ -3287,4 +3287,63 @@ function Layers.reverse(graph, input, options)
   }
 end
 
+function Layers.range(graph, options)
+  options = options or {}
+  if type(options.limit) ~= "number" then
+    error("range layer requires options.limit", 3)
+  end
+  return {
+    output = require("tensorflow").range(graph, options.start or 0,
+      options.limit, options.delta or 1, options.name or "range_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.linspace(graph, options)
+  options = options or {}
+  if type(options.stop) ~= "number" or type(options.num) ~= "number" then
+    error("linspace layer requires options.stop and options.num", 3)
+  end
+  return {
+    output = require("tensorflow").linspace(graph, options.start or 0,
+      options.stop, options.num, options.name or "linspace_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.eye(graph, options)
+  options = options or {}
+  if type(options.size) ~= "number" then
+    error("eye layer requires options.size", 3)
+  end
+  return {
+    output = require("tensorflow").eye(graph, options.size,
+      options.name or "eye_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fill(graph, options)
+  options = options or {}
+  if type(options.dims) ~= "table" or options.value == nil then
+    error("fill layer requires options.dims and options.value", 3)
+  end
+  return {
+    output = require("tensorflow").fill(graph, options.dims, options.value,
+      options.name or "fill_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.zeros_like(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").zeros_like(graph, input,
+      options.name or "zeros_like_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
