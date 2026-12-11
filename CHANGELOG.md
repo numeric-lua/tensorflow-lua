@@ -70,10 +70,12 @@
 - `tf.layers.ones_like`, `boolean_mask`, `where`, `unique`, and `in_top_k`.
 - `tf.layers.sequence_mask`, `pad_to_bounding_box`, `crop_to_bounding_box`,
   `resize_bilinear`, and `resize_nearest_neighbor`.
+- `tf.layers.random_crop`, `random_flip_left_right`, `random_flip_up_down`,
+  `adjust_brightness`, and `adjust_contrast`.
 
 ### Tests
 
-- 502 dependency-free tests.
+- 503 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

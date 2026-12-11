@@ -1130,6 +1130,12 @@ values and indices; `in_top_k` returns a boolean tensor.
 Sequence masking and image geometry layer wrappers. Require `opts.maxlen`,
 bounding-box fields, or `opts.size`.
 
+### `tf.layers.random_crop`, `random_flip_left_right`, `random_flip_up_down`,
+`adjust_brightness`, `adjust_contrast`
+
+Image augmentation layer wrappers. `random_crop` requires `opts.height` and
+`opts.width`; brightness/contrast require `opts.delta`/`opts.factor`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
