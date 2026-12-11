@@ -3102,4 +3102,70 @@ Layers.reduce_min = reduction_layer("reduce_min", "reduce_min_layer")
 Layers.reduce_variance = reduction_layer("reduce_variance",
   "reduce_variance_layer")
 
+function Layers.argmax(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local shape = graph:shape(input)
+  local axis = options.axis or ((shape and #shape - 1) or 0)
+  return {
+    output = require("tensorflow").argmax(graph, input, axis,
+      options.name or "argmax_layer", dtype, options.output_dtype or "int64"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.argmin(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local shape = graph:shape(input)
+  local axis = options.axis or ((shape and #shape - 1) or 0)
+  return {
+    output = require("tensorflow").argmin(graph, input, axis,
+      options.name or "argmin_layer", dtype, options.output_dtype or "int64"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.cumsum(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  if type(options.axis) ~= "number" then
+    error("cumsum layer requires options.axis", 3)
+  end
+  return {
+    output = require("tensorflow").cumsum(graph, input, options.axis,
+      options.name or "cumsum_layer", dtype, options.exclusive,
+      options.reverse),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.cumprod(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  if type(options.axis) ~= "number" then
+    error("cumprod layer requires options.axis", 3)
+  end
+  return {
+    output = require("tensorflow").cumprod(graph, input, options.axis,
+      options.name or "cumprod_layer", dtype, options.exclusive,
+      options.reverse),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sort(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local shape = graph:shape(input)
+  if shape == nil or #shape == 0 then
+    error("sort layer requires a static last dimension", 3)
+  end
+  return {
+    output = require("tensorflow").sort(graph, input, shape[#shape],
+      options.name or "sort_layer", dtype, options.descending),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
