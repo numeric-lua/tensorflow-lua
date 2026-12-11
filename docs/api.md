@@ -1104,6 +1104,11 @@ Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
 last axis; `cumsum`/`cumprod` require `opts.axis`; `sort` requires a static last
 dimension.
 
+### `tf.layers.expand_dims`, `squeeze`, `transpose`, `split`, `stack`
+
+Shape manipulation layer wrappers. `transpose` requires `opts.perm`, `split`
+requires `opts.num_or_size_splits`, and `stack` accepts a list of tensors.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

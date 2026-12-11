@@ -64,10 +64,11 @@
 - `tf.layers.reduce_sum`, `reduce_mean`, `reduce_max`, `reduce_min`, and
   `reduce_variance`.
 - `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, and `sort`.
+- `tf.layers.expand_dims`, `squeeze`, `transpose`, `split`, and `stack`.
 
 ### Tests
 
-- 497 dependency-free tests.
+- 498 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
