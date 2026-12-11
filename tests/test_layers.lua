@@ -990,3 +990,26 @@ test("builds sequence mask and image geometry layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,4,4,1")
   session:close()
 end)
+
+test("builds image augmentation layers", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 1, 4, 4, 1 }, "augment_x", "float32")
+  local crop = tf.layers.random_crop(graph,
+    tf.ones(graph, { 4, 4, 1 }, "augment_crop", "float32"),
+    { height = 2, width = 2, seed = 1 })
+  local flip_left = tf.layers.random_flip_left_right(graph, image,
+    { seed = 3 })
+  local flip_up = tf.layers.random_flip_up_down(graph, image,
+    { seed = 5 })
+  local brightness = tf.layers.adjust_brightness(graph, image, { delta = 0.5 })
+  local contrast = tf.layers.adjust_contrast(graph, image, { factor = 1.5 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { crop.output, flip_left.output,
+    flip_up.output, brightness.output, contrast.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,4,4,1")
+  session:close()
+end)

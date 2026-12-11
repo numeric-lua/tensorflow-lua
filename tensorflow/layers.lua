@@ -3453,4 +3453,61 @@ Layers.resize_bilinear = resize_layer("resize_bilinear", "resize_bilinear")
 Layers.resize_nearest_neighbor = resize_layer("resize_nearest_neighbor",
   "resize_nearest_neighbor")
 
+function Layers.random_crop(graph, image, options)
+  options = options or {}
+  if type(options.height) ~= "number" or type(options.width) ~= "number" then
+    error("random_crop layer requires options.height and options.width", 3)
+  end
+  return {
+    output = require("tensorflow").image.random_crop(graph, image,
+      options.height, options.width, options.name or "random_crop_layer",
+      options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_flip_left_right(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.random_flip_left_right(graph, image,
+      options.name or "random_flip_left_right_layer", options.dtype,
+      options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_flip_up_down(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.random_flip_up_down(graph, image,
+      options.name or "random_flip_up_down_layer", options.dtype,
+      options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.adjust_brightness(graph, image, options)
+  options = options or {}
+  if type(options.delta) ~= "number" then
+    error("adjust_brightness layer requires options.delta", 3)
+  end
+  return {
+    output = require("tensorflow").image.adjust_brightness(graph, image,
+      options.delta, options.name or "adjust_brightness_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.adjust_contrast(graph, image, options)
+  options = options or {}
+  if type(options.factor) ~= "number" then
+    error("adjust_contrast layer requires options.factor", 3)
+  end
+  return {
+    output = require("tensorflow").image.adjust_contrast(graph, image,
+      options.factor, options.name or "adjust_contrast_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
