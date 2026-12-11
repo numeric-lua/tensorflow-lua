@@ -67,10 +67,11 @@
 - `tf.layers.expand_dims`, `squeeze`, `transpose`, `split`, and `stack`.
 - `tf.layers.tile`, `gather`, `one_hot`, `pad`, and `reverse`.
 - `tf.layers.range`, `linspace`, `eye`, `fill`, and `zeros_like`.
+- `tf.layers.ones_like`, `boolean_mask`, `where`, `unique`, and `in_top_k`.
 
 ### Tests
 
-- 500 dependency-free tests.
+- 501 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

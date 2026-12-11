@@ -1119,6 +1119,11 @@ Data manipulation layer wrappers. Require `opts.multiples`, `opts.depth`,
 Sequence and constant generator layers. Require `opts.limit`, `opts.stop` and
 `opts.num`, `opts.size`, or `opts.dims` and `opts.value`.
 
+### `tf.layers.ones_like`, `boolean_mask`, `where`, `unique`, `in_top_k`
+
+Selection and comparison layer wrappers. `unique` returns `{ outputs }` with
+values and indices; `in_top_k` returns a boolean tensor.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
