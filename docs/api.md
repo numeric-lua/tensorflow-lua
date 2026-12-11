@@ -1109,6 +1109,11 @@ dimension.
 Shape manipulation layer wrappers. `transpose` requires `opts.perm`, `split`
 requires `opts.num_or_size_splits`, and `stack` accepts a list of tensors.
 
+### `tf.layers.tile`, `gather`, `one_hot`, `pad`, `reverse`
+
+Data manipulation layer wrappers. Require `opts.multiples`, `opts.depth`,
+`opts.paddings`, or `opts.axes` respectively; `gather` takes explicit indices.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

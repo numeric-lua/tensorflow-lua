@@ -65,10 +65,11 @@
   `reduce_variance`.
 - `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, and `sort`.
 - `tf.layers.expand_dims`, `squeeze`, `transpose`, `split`, and `stack`.
+- `tf.layers.tile`, `gather`, `one_hot`, `pad`, and `reverse`.
 
 ### Tests
 
-- 498 dependency-free tests.
+- 499 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
