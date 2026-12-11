@@ -1124,6 +1124,12 @@ Sequence and constant generator layers. Require `opts.limit`, `opts.stop` and
 Selection and comparison layer wrappers. `unique` returns `{ outputs }` with
 values and indices; `in_top_k` returns a boolean tensor.
 
+### `tf.layers.sequence_mask`, `pad_to_bounding_box`, `crop_to_bounding_box`,
+`resize_bilinear`, `resize_nearest_neighbor`
+
+Sequence masking and image geometry layer wrappers. Require `opts.maxlen`,
+bounding-box fields, or `opts.size`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
