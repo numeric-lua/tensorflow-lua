@@ -1092,6 +1092,12 @@ Orthogonal weight penalty and image total-variation loss.
 
 Activation layer wrappers returning `{ output, variables, initializers }`.
 
+### `tf.layers.reduce_sum`, `reduce_mean`, `reduce_max`, `reduce_min`,
+`reduce_variance`
+
+Reduction layer wrappers accepting `opts.axes` (default `{ 0 }`) and
+`opts.keep_dims`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

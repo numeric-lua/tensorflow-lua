@@ -61,10 +61,12 @@
   `batch_norm`/`layer_norm`/`group_norm` aliases.
 - `tf.nn.ctc_loss`, `ctc_greedy_decoder`, `ctc_beam_search_decoder`,
   `nce_loss`, and `sampled_softmax_loss`, plus eager equivalents.
+- `tf.layers.reduce_sum`, `reduce_mean`, `reduce_max`, `reduce_min`, and
+  `reduce_variance`.
 
 ### Tests
 
-- 495 dependency-free tests.
+- 496 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
