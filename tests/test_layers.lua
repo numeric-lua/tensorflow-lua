@@ -935,3 +935,30 @@ test("builds constant and sequence generator layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "0,0")
   session:close()
 end)
+
+test("builds selection and comparison layers", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 1, 2, 3 }, "selection_x", "float32")
+  local ones = tf.layers.ones_like(graph, values)
+  local masked = tf.layers.boolean_mask(graph, values,
+    tf.constant(graph, { true, false, true }, "selection_mask", "bool"))
+  local selected = tf.layers.where(graph,
+    tf.constant(graph, { true, false }, "selection_condition", "bool"),
+    tf.constant(graph, { 1, 2 }, "selection_a", "float32"),
+    tf.constant(graph, { 3, 4 }, "selection_b", "float32"))
+  local unique = tf.layers.unique(graph,
+    tf.constant(graph, { 1, 2, 1 }, "selection_unique", "int32"))
+  local top = tf.layers.in_top_k(graph,
+    tf.constant(graph, { { 0.1, 0.9 } }, "selection_logits", "float32"),
+    tf.constant(graph, { 1 }, "selection_targets", "int32"), 1)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { ones.output, masked.output, selected.output,
+    unique.outputs[1], unique.outputs[2], top.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,1,1")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[3]:totable(), ","), "1,4")
+  assert_eq(table.concat(result[4]:totable(), ","), "1,2")
+  assert_eq(table.concat(result[5]:totable(), ","), "0,1,0")
+  assert_eq(result[6]:totable()[1], true)
+  session:close()
+end)

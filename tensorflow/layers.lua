@@ -3346,4 +3346,49 @@ function Layers.zeros_like(graph, input, options)
   }
 end
 
+function Layers.ones_like(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").ones_like(graph, input,
+      options.name or "ones_like_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.boolean_mask(graph, input, mask, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").boolean_mask(graph, input, mask,
+      options.name or "boolean_mask_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.where(graph, condition, x, y, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").where(graph, condition, x, y,
+      options.name or "where_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unique(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").unique(graph, input,
+      options.name or "unique_layer", options.dtype, options.out_idx),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.in_top_k(graph, predictions, targets, k, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").in_top_k(graph, predictions, targets, k,
+      options.name or "in_top_k_layer", options.targets_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
