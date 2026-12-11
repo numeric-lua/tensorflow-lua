@@ -3168,4 +3168,59 @@ function Layers.sort(graph, input, options)
   }
 end
 
+function Layers.expand_dims(graph, input, options)
+  options = options or {}
+  if type(options.axis) ~= "number" then
+    error("expand_dims layer requires options.axis", 3)
+  end
+  return {
+    output = require("tensorflow").expand_dims(graph, input, options.axis,
+      options.name or "expand_dims_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.squeeze(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").squeeze(graph, input, options.axis,
+      options.name or "squeeze_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.transpose(graph, input, options)
+  options = options or {}
+  if type(options.perm) ~= "table" then
+    error("transpose layer requires options.perm", 3)
+  end
+  return {
+    output = require("tensorflow").transpose(graph, input, options.perm,
+      options.name or "transpose_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.split(graph, input, options)
+  options = options or {}
+  if options.num_or_size_splits == nil then
+    error("split layer requires options.num_or_size_splits", 3)
+  end
+  return {
+    outputs = require("tensorflow").split(graph, input,
+      options.num_or_size_splits, options.axis or 0,
+      options.name or "split_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stack(graph, inputs, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").stack(graph, inputs, options.axis or 0,
+      options.name or "stack_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
