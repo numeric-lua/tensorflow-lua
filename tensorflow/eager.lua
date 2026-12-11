@@ -1522,6 +1522,91 @@ function Context:compute_average_loss(loss, global_batch_size)
     self:constant(global_batch_size))
 end
 
+function Context:ctc_loss(inputs, labels_indices, labels_values, sequence_length,
+    options)
+  options = options or {}
+  return self:execute("CTCLoss", {
+    inputs, labels_indices, labels_values, sequence_length,
+  }, {
+    attrs = {
+      T = inputs:dtype(),
+      preprocess_collapse_repeated =
+        options.preprocess_collapse_repeated == true,
+      ctc_merge_repeated = options.ctc_merge_repeated ~= false,
+      ignore_longer_outputs_than_inputs =
+        options.ignore_longer_outputs_than_inputs == true,
+    },
+    num_outputs = 2,
+  })
+end
+
+function Context:ctc_greedy_decoder(inputs, sequence_length, options)
+  options = options or {}
+  return self:execute("CTCGreedyDecoder", { inputs, sequence_length }, {
+    attrs = {
+      T = inputs:dtype(),
+      merge_repeated = options.merge_repeated ~= false,
+      blank_index = { int = options.blank_index or -1 },
+    },
+    num_outputs = 4,
+  })
+end
+
+function Context:ctc_beam_search_decoder(inputs, sequence_length, beam_width,
+    top_paths, options)
+  options = options or {}
+  return self:execute("CTCBeamSearchDecoder", { inputs, sequence_length }, {
+    attrs = {
+      T = inputs:dtype(),
+      beam_width = { int = beam_width },
+      top_paths = { int = top_paths },
+      merge_repeated = options.merge_repeated ~= false,
+    },
+    num_outputs = top_paths * 3 + 1,
+  })
+end
+
+function Context:nce_loss(inputs, weights, biases, labels, num_sampled)
+  local classes = weights:shape()[1]
+  local sampled = self:cast(self:mul(self:random_uniform({ num_sampled },
+    "float32"), self:constant(classes)), "int32")
+  local flat_labels = self:squeeze(labels, 1)
+  local true_weight = self:gather(weights, flat_labels)
+  local true_bias = self:gather(biases, flat_labels)
+  local sampled_weight = self:gather(weights, sampled)
+  local sampled_bias = self:gather(biases, sampled)
+  local true_logits = self:add(self:reduce_sum(self:mul(inputs, true_weight),
+    { 1 }, false), true_bias)
+  local sampled_logits = self:add(self:matmul(inputs,
+    self:matrix_transpose(sampled_weight)), sampled_bias)
+  local true_loss = self:sigmoid_cross_entropy_with_logits(true_logits,
+    self:constant(1))
+  local sampled_loss = self:sigmoid_cross_entropy_with_logits(sampled_logits,
+    self:constant(0))
+  return self:mul(self:reduce_sum(self:add(true_loss, sampled_loss),
+    { 0, 1 }, false), self:constant(1 / 1))
+end
+
+function Context:sampled_softmax_loss(inputs, weights, biases, labels,
+    num_sampled)
+  local classes = weights:shape()[1]
+  local sampled = self:cast(self:mul(self:random_uniform({ num_sampled },
+    "float32"), self:constant(classes)), "int32")
+  local flat_labels = self:squeeze(labels, 1)
+  local true_weight = self:gather(weights, flat_labels)
+  local true_bias = self:gather(biases, flat_labels)
+  local sampled_weight = self:gather(weights, sampled)
+  local sampled_bias = self:gather(biases, sampled)
+  local true_logits = self:add(self:reduce_sum(self:mul(inputs, true_weight),
+    { 1 }, true), true_bias)
+  local sampled_logits = self:add(self:matmul(inputs,
+    self:matrix_transpose(sampled_weight)), sampled_bias)
+  local logits = self:concat({ true_logits, sampled_logits }, 1)
+  local logsumexp = self:reduce_logsumexp(logits, { 1 }, false)
+  return self:reduce_mean(self:sub(logsumexp, self:squeeze(true_logits, 1)),
+    { 0 }, false)
+end
+
 function Context:fused_batch_norm(a, scale, offset, mean, variance, options)
   options = options or {}
   return self:execute("FusedBatchNorm", { a, scale, offset, mean, variance }, {
