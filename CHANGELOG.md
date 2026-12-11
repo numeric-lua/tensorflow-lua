@@ -60,11 +60,11 @@
 - `tf.layers.weight_normalization`, `spectral_normalization`, and
   `batch_norm`/`layer_norm`/`group_norm` aliases.
 - `tf.nn.ctc_loss`, `ctc_greedy_decoder`, `ctc_beam_search_decoder`,
-  `nce_loss`, and `sampled_softmax_loss`.
+  `nce_loss`, and `sampled_softmax_loss`, plus eager equivalents.
 
 ### Tests
 
-- 494 dependency-free tests.
+- 495 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
