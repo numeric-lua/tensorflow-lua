@@ -3391,4 +3391,66 @@ function Layers.in_top_k(graph, predictions, targets, k, options)
   }
 end
 
+function Layers.sequence_mask(graph, lengths, options)
+  options = options or {}
+  if type(options.maxlen) ~= "number" then
+    error("sequence_mask layer requires options.maxlen", 3)
+  end
+  return {
+    output = require("tensorflow").sequence_mask(graph, lengths,
+      options.maxlen, options.name or "sequence_mask_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.pad_to_bounding_box(graph, images, options)
+  options = options or {}
+  for _, field in ipairs({ "top", "left", "target_height", "target_width" }) do
+    if type(options[field]) ~= "number" then
+      error("pad_to_bounding_box layer requires options." .. field, 3)
+    end
+  end
+  return {
+    output = require("tensorflow").image.pad_to_bounding_box(graph, images,
+      options.top, options.left, options.target_height, options.target_width,
+      options.name or "pad_to_bounding_box_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.crop_to_bounding_box(graph, images, options)
+  options = options or {}
+  for _, field in ipairs({ "offset_height", "offset_width", "target_height",
+    "target_width" }) do
+    if type(options[field]) ~= "number" then
+      error("crop_to_bounding_box layer requires options." .. field, 3)
+    end
+  end
+  return {
+    output = require("tensorflow").image.crop_to_bounding_box(graph, images,
+      options.offset_height, options.offset_width, options.target_height,
+      options.target_width, options.name or "crop_to_bounding_box_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+local function resize_layer(operation, label)
+  return function(graph, images, options)
+    options = options or {}
+    if type(options.size) ~= "table" then
+      error(label .. " layer requires options.size", 3)
+    end
+    return {
+      output = require("tensorflow").image[operation](graph, images, options.size,
+        options.name or label .. "_layer", options.dtype, options),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.resize_bilinear = resize_layer("resize_bilinear", "resize_bilinear")
+Layers.resize_nearest_neighbor = resize_layer("resize_nearest_neighbor",
+  "resize_nearest_neighbor")
+
 return Layers

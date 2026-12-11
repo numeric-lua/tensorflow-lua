@@ -962,3 +962,31 @@ test("builds selection and comparison layers", function()
   assert_eq(result[6]:totable()[1], true)
   session:close()
 end)
+
+test("builds sequence mask and image geometry layers", function()
+  local graph = tf.Graph.new()
+  local mask = tf.layers.sequence_mask(graph,
+    tf.constant(graph, { 2 }, "mask_lengths", "int32"), { maxlen = 3 })
+  local image = tf.ones(graph, { 1, 1, 1, 1 }, "geometry_image", "float32")
+  local padded = tf.layers.pad_to_bounding_box(graph, image, { top = 0,
+    left = 0, target_height = 2, target_width = 2 })
+  local cropped = tf.layers.crop_to_bounding_box(graph,
+    tf.ones(graph, { 1, 2, 2, 1 }, "geometry_crop", "float32"), {
+      offset_height = 0, offset_width = 0, target_height = 1, target_width = 1,
+    })
+  local bilinear = tf.layers.resize_bilinear(graph,
+    tf.ones(graph, { 1, 2, 2, 1 }, "geometry_resize", "float32"),
+    { size = { 4, 4 } })
+  local nearest = tf.layers.resize_nearest_neighbor(graph,
+    tf.ones(graph, { 1, 2, 2, 1 }, "geometry_nearest", "float32"),
+    { size = { 4, 4 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { mask.output, padded.output, cropped.output,
+    bilinear.output, nearest.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,3")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,4,4,1")
+  session:close()
+end)
