@@ -1098,6 +1098,12 @@ Activation layer wrappers returning `{ output, variables, initializers }`.
 Reduction layer wrappers accepting `opts.axes` (default `{ 0 }`) and
 `opts.keep_dims`.
 
+### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
+
+Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
+last axis; `cumsum`/`cumprod` require `opts.axis`; `sort` requires a static last
+dimension.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

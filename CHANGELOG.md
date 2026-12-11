@@ -63,10 +63,11 @@
   `nce_loss`, and `sampled_softmax_loss`, plus eager equivalents.
 - `tf.layers.reduce_sum`, `reduce_mean`, `reduce_max`, `reduce_min`, and
   `reduce_variance`.
+- `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, and `sort`.
 
 ### Tests
 
-- 496 dependency-free tests.
+- 497 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
