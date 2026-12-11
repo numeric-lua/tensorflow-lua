@@ -66,10 +66,11 @@
 - `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, and `sort`.
 - `tf.layers.expand_dims`, `squeeze`, `transpose`, `split`, and `stack`.
 - `tf.layers.tile`, `gather`, `one_hot`, `pad`, and `reverse`.
+- `tf.layers.range`, `linspace`, `eye`, `fill`, and `zeros_like`.
 
 ### Tests
 
-- 499 dependency-free tests.
+- 500 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

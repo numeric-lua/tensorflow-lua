@@ -1114,6 +1114,11 @@ requires `opts.num_or_size_splits`, and `stack` accepts a list of tensors.
 Data manipulation layer wrappers. Require `opts.multiples`, `opts.depth`,
 `opts.paddings`, or `opts.axes` respectively; `gather` takes explicit indices.
 
+### `tf.layers.range`, `linspace`, `eye`, `fill`, `zeros_like`
+
+Sequence and constant generator layers. Require `opts.limit`, `opts.stop` and
+`opts.num`, `opts.size`, or `opts.dims` and `opts.value`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
