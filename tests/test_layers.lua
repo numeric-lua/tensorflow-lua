@@ -1169,3 +1169,28 @@ test("builds tensor layout layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,4")
   session:close()
 end)
+
+test("builds spectral and audio layers", function()
+  local graph = tf.Graph.new()
+  local signal = tf.ones(graph, { 4 }, "audio_signal", "float32")
+  local rfft = tf.layers.rfft(graph, signal, { fft_length = { 4 } })
+  local rfft2d = tf.layers.rfft2d(graph,
+    tf.ones(graph, { 2, 2 }, "audio_signal2d", "float32"),
+    { fft_length = { 2, 2 } })
+  local shifted = tf.layers.fftshift(graph, signal, { axes = { 0 } })
+  local spectrogram = tf.ones(graph, { 1, 4, 8 }, "audio_spectrogram",
+    "float32")
+  local mfcc = tf.layers.mfccs(graph, spectrogram, { num_mel_bins = 4,
+    num_mfccs = 2, sample_rate = 8000, upper_edge_hertz = 4000 })
+  local log_mel = tf.layers.log_mel_spectrogram(graph, spectrogram,
+    { num_mel_bins = 4, sample_rate = 8000, upper_edge_hertz = 4000 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { rfft.output, rfft2d.output, shifted.output,
+    mfcc.output, log_mel.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "3")
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[3]:shape(), ","), "4")
+  assert_eq(table.concat(result[4]:shape(), ","), "4,2")
+  assert_eq(table.concat(result[5]:shape(), ","), "4,4")
+  session:close()
+end)

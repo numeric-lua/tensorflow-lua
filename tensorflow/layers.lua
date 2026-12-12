@@ -3912,4 +3912,63 @@ function Layers.extract_image_patches(graph, image, options)
   }
 end
 
+function Layers.rfft(graph, input, options)
+  options = options or {}
+  if type(options.fft_length) ~= "table" then
+    error("rfft layer requires options.fft_length", 3)
+  end
+  return {
+    output = require("tensorflow").rfft(graph, input, options.fft_length,
+      options.name or "rfft_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.rfft2d(graph, input, options)
+  options = options or {}
+  if type(options.fft_length) ~= "table" then
+    error("rfft2d layer requires options.fft_length", 3)
+  end
+  return {
+    output = require("tensorflow").rfft2d(graph, input, options.fft_length,
+      options.name or "rfft2d_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fftshift(graph, input, options)
+  options = options or {}
+  if type(options.axes) ~= "table" then
+    error("fftshift layer requires options.axes", 3)
+  end
+  return {
+    output = require("tensorflow").fftshift(graph, input, options.axes,
+      options.name or "fftshift_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.mfccs(graph, spectrogram, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").signal.mfccs(graph, spectrogram,
+      options.num_mel_bins or 40, options.num_mfccs or 13,
+      options.sample_rate or 16000, options.lower_edge_hertz or 0,
+      options.upper_edge_hertz or 8000, options.name or "mfccs_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.log_mel_spectrogram(graph, spectrogram, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").signal.log_mel_spectrogram(graph, spectrogram,
+      options.num_mel_bins or 40, options.sample_rate or 16000,
+      options.lower_edge_hertz or 0, options.upper_edge_hertz or 8000,
+      options.name or "log_mel_spectrogram_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
