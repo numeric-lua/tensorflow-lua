@@ -1148,6 +1148,13 @@ Image color layer wrappers. JPEG quality requires `opts.min_jpeg_quality` and
 Image adjustment and resize filter layer wrappers. Adjustments require
 `opts.gamma`, `opts.delta`, or `opts.factor`; resizes require `opts.size`.
 
+### `tf.layers.crop_and_resize`, `non_max_suppression`,
+`non_max_suppression_padded`, `non_max_suppression_with_scores`,
+`combined_non_max_suppression`
+
+Detection layer wrappers. NMS helpers return `{ outputs }`; crop requires
+`opts.boxes`, `opts.box_ind`, and `opts.crop_size`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

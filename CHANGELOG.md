@@ -76,10 +76,13 @@
   `rgb_to_grayscale`, and `grayscale_to_rgb`.
 - `tf.layers.adjust_gamma`, `adjust_hue`, `adjust_saturation`,
   `resize_bicubic`, and `resize_area`.
+- `tf.layers.crop_and_resize`, `non_max_suppression`,
+  `non_max_suppression_padded`, `non_max_suppression_with_scores`, and
+  `combined_non_max_suppression`.
 
 ### Tests
 
-- 505 dependency-free tests.
+- 506 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
