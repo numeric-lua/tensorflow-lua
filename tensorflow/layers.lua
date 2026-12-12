@@ -3562,4 +3562,59 @@ function Layers.grayscale_to_rgb(graph, image, options)
   }
 end
 
+function Layers.adjust_gamma(graph, image, options)
+  options = options or {}
+  if type(options.gamma) ~= "number" then
+    error("adjust_gamma layer requires options.gamma", 3)
+  end
+  return {
+    output = require("tensorflow").image.adjust_gamma(graph, image,
+      options.gamma, options.name or "adjust_gamma_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.adjust_hue(graph, image, options)
+  options = options or {}
+  if type(options.delta) ~= "number" then
+    error("adjust_hue layer requires options.delta", 3)
+  end
+  return {
+    output = require("tensorflow").image.adjust_hue(graph, image,
+      options.delta, options.name or "adjust_hue_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.adjust_saturation(graph, image, options)
+  options = options or {}
+  if type(options.factor) ~= "number" then
+    error("adjust_saturation layer requires options.factor", 3)
+  end
+  return {
+    output = require("tensorflow").image.adjust_saturation(graph, image,
+      options.factor, options.name or "adjust_saturation_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+local function resize_filter_layer(operation, label)
+  return function(graph, images, options)
+    options = options or {}
+    if type(options.size) ~= "table" then
+      error(label .. " layer requires options.size", 3)
+    end
+    return {
+      output = require("tensorflow").image[operation](graph, images,
+        options.size, options.name or label .. "_layer", options.dtype,
+        options),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.resize_bicubic = resize_filter_layer("resize_bicubic", "resize_bicubic")
+Layers.resize_area = resize_filter_layer("resize_area", "resize_area")
+
 return Layers
