@@ -1173,6 +1173,11 @@ and `opts.size`/`opts.end`; `scatter_nd` requires `opts.shape`.
 Tensor layout layer wrappers. Require `opts.block_size` or `opts.block_shape`;
 patches require `opts.ksizes` and `opts.strides`.
 
+### `tf.layers.rfft`, `rfft2d`, `fftshift`, `mfccs`, `log_mel_spectrogram`
+
+Spectral and audio layer wrappers. FFTs require `opts.fft_length`; MFCC/log-mel
+accept `opts.num_mel_bins`, `opts.sample_rate`, and frequency edges.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

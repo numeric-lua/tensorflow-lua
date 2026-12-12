@@ -85,10 +85,11 @@
   `scatter_nd`, and `tensor_scatter_nd_update`.
 - `tf.layers.depth_to_space`, `space_to_depth`, `batch_to_space`,
   `space_to_batch`, and `extract_image_patches`.
+- `tf.layers.rfft`, `rfft2d`, `fftshift`, `mfccs`, and `log_mel_spectrogram`.
 
 ### Tests
 
-- 509 dependency-free tests.
+- 510 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
