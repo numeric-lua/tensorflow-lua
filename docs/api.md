@@ -1142,6 +1142,12 @@ Image augmentation layer wrappers. `random_crop` requires `opts.height` and
 Image color layer wrappers. JPEG quality requires `opts.min_jpeg_quality` and
 `opts.max_jpeg_quality`.
 
+### `tf.layers.adjust_gamma`, `adjust_hue`, `adjust_saturation`,
+`resize_bicubic`, `resize_area`
+
+Image adjustment and resize filter layer wrappers. Adjustments require
+`opts.gamma`, `opts.delta`, or `opts.factor`; resizes require `opts.size`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

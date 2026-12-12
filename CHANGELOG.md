@@ -74,10 +74,12 @@
   `adjust_brightness`, and `adjust_contrast`.
 - `tf.layers.random_hue`, `random_saturation`, `random_jpeg_quality`,
   `rgb_to_grayscale`, and `grayscale_to_rgb`.
+- `tf.layers.adjust_gamma`, `adjust_hue`, `adjust_saturation`,
+  `resize_bicubic`, and `resize_area`.
 
 ### Tests
 
-- 504 dependency-free tests.
+- 505 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
