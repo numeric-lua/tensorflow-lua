@@ -3846,4 +3846,70 @@ function Layers.tensor_scatter_nd_update(graph, input, indices, updates,
   }
 end
 
+function Layers.depth_to_space(graph, input, options)
+  options = options or {}
+  if type(options.block_size) ~= "number" then
+    error("depth_to_space layer requires options.block_size", 3)
+  end
+  return {
+    output = require("tensorflow").depth_to_space(graph, input,
+      options.block_size, options.name or "depth_to_space_layer",
+      options.dtype, options.data_format),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.space_to_depth(graph, input, options)
+  options = options or {}
+  if type(options.block_size) ~= "number" then
+    error("space_to_depth layer requires options.block_size", 3)
+  end
+  return {
+    output = require("tensorflow").space_to_depth(graph, input,
+      options.block_size, options.name or "space_to_depth_layer",
+      options.dtype, options.data_format),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.batch_to_space(graph, input, options)
+  options = options or {}
+  if type(options.block_shape) ~= "table" then
+    error("batch_to_space layer requires options.block_shape", 3)
+  end
+  return {
+    output = require("tensorflow").batch_to_space_nd(graph, input,
+      options.block_shape, options.crops or { { 0, 0 }, { 0, 0 } },
+      options.name or "batch_to_space_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.space_to_batch(graph, input, options)
+  options = options or {}
+  if type(options.block_shape) ~= "table" then
+    error("space_to_batch layer requires options.block_shape", 3)
+  end
+  return {
+    output = require("tensorflow").space_to_batch_nd(graph, input,
+      options.block_shape, options.paddings or { { 0, 0 }, { 0, 0 } },
+      options.name or "space_to_batch_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.extract_image_patches(graph, image, options)
+  options = options or {}
+  if type(options.ksizes) ~= "table" or type(options.strides) ~= "table" then
+    error("extract_image_patches layer requires ksizes and strides", 3)
+  end
+  return {
+    output = require("tensorflow").image.extract_image_patches(graph, image,
+      options.ksizes, options.strides, options.rates or { 1, 1, 1, 1 },
+      options.name or "extract_image_patches_layer", options.dtype,
+      options.padding or "VALID"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

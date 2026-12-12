@@ -1141,3 +1141,31 @@ test("builds advanced indexing layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "1,9,3")
   session:close()
 end)
+
+test("builds tensor layout layers", function()
+  local graph = tf.Graph.new()
+  local depth = tf.layers.depth_to_space(graph,
+    tf.ones(graph, { 1, 2, 2, 4 }, "layout_depth", "float32"),
+    { block_size = 2 })
+  local space = tf.layers.space_to_depth(graph,
+    tf.ones(graph, { 1, 4, 4, 1 }, "layout_space", "float32"),
+    { block_size = 2 })
+  local batch_to_space = tf.layers.batch_to_space(graph,
+    tf.ones(graph, { 4, 2, 2, 1 }, "layout_batch", "float32"),
+    { block_shape = { 2, 2 } })
+  local space_to_batch = tf.layers.space_to_batch(graph,
+    tf.ones(graph, { 1, 4, 4, 1 }, "layout_space_batch", "float32"),
+    { block_shape = { 2, 2 } })
+  local patches = tf.layers.extract_image_patches(graph,
+    tf.ones(graph, { 1, 4, 4, 1 }, "layout_patches", "float32"),
+    { ksizes = { 1, 2, 2, 1 }, strides = { 1, 2, 2, 1 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { depth.output, space.output,
+    batch_to_space.output, space_to_batch.output, patches.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,4")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "4,2,2,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,4")
+  session:close()
+end)
