@@ -3680,4 +3680,112 @@ function Layers.combined_non_max_suppression(graph, boxes, scores, options)
   }
 end
 
+local function tensor_axes(graph, input)
+  local shape = graph:shape(input)
+  if shape == nil then return nil end
+  local axes = {}
+  for axis = 0, #shape - 1 do axes[#axes + 1] = axis end
+  return axes
+end
+
+function Layers.l2_normalize(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").l2_normalize(graph, input,
+      options.axis or 0, options.name or "l2_normalize_layer", options.dtype,
+      options.epsilon),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.clip_by_value(graph, input, options)
+  options = options or {}
+  if options.minimum == nil or options.maximum == nil then
+    error("clip_by_value layer requires options.minimum and options.maximum", 3)
+  end
+  return {
+    output = require("tensorflow").clip_by_value(graph, input,
+      options.minimum, options.maximum, options.name or "clip_by_value_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+local function clip_factor(graph, norm, limit, name, dtype)
+  local api = require("tensorflow")
+  local scale = api.minimum(graph, api.constant(graph, 1, name .. "/one",
+    dtype), api.div(graph, api.constant(graph, limit, name .. "/limit", dtype),
+    api.maximum(graph, norm, api.constant(graph, 1e-12, name .. "/epsilon",
+      dtype), name .. "/safe_norm", dtype), name .. "/ratio", dtype),
+    name .. "/factor", dtype)
+  return scale
+end
+
+function Layers.clip_by_norm(graph, input, options)
+  options = options or {}
+  if type(options.clip_norm) ~= "number" then
+    error("clip_by_norm layer requires options.clip_norm", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "clip_by_norm_layer"
+  local api = require("tensorflow")
+  local norm = api.norm(graph, input, tensor_axes(graph, input), "l2",
+    prefix .. "/norm", dtype, false)
+  local factor = clip_factor(graph, norm, options.clip_norm, prefix, dtype)
+  return { output = api.mul(graph, input, factor, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
+function Layers.clip_by_global_norm(graph, inputs, options)
+  options = options or {}
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error("clip_by_global_norm layer requires a non-empty input list", 3)
+  end
+  if type(options.clip_norm) ~= "number" then
+    error("clip_by_global_norm layer requires options.clip_norm", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "clip_by_global_norm_layer"
+  local api = require("tensorflow")
+  local squares = {}
+  for index, value in ipairs(inputs) do
+    squares[index] = api.reduce_sum(graph, api.square(graph, value,
+      prefix .. "/square_" .. index, dtype), tensor_axes(graph, value),
+      prefix .. "/sum_" .. index, dtype, false)
+  end
+  local total = squares[1]
+  for index = 2, #squares do
+    total = api.add(graph, total, squares[index], prefix .. "/total_" .. index,
+      dtype)
+  end
+  local norm = api.sqrt(graph, total, prefix .. "/norm", dtype)
+  local factor = clip_factor(graph, norm, options.clip_norm, prefix, dtype)
+  local outputs = {}
+  for index, value in ipairs(inputs) do
+    outputs[index] = api.mul(graph, value, factor,
+      prefix .. "/output_" .. index, dtype)
+  end
+  return { outputs = outputs, variables = {}, initializers = {} }
+end
+
+function Layers.clip_by_average_norm(graph, input, options)
+  options = options or {}
+  if type(options.clip_norm) ~= "number" then
+    error("clip_by_average_norm layer requires options.clip_norm", 3)
+  end
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "clip_by_average_norm_layer"
+  local api = require("tensorflow")
+  local shape = graph:shape(input)
+  local count = 1
+  for _, dimension in ipairs(shape or {}) do count = count * dimension end
+  local norm = api.norm(graph, input, tensor_axes(graph, input), "l2",
+    prefix .. "/norm", dtype, false)
+  local average = api.div(graph, norm, api.constant(graph, count,
+    prefix .. "/count", dtype), prefix .. "/average", dtype)
+  local factor = clip_factor(graph, average, options.clip_norm, prefix, dtype)
+  return { output = api.mul(graph, input, factor, prefix .. "/output", dtype),
+    variables = {}, initializers = {} }
+end
+
 return Layers

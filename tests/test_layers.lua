@@ -1090,3 +1090,25 @@ test("builds detection and crop layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,2,4")
   session:close()
 end)
+
+test("builds normalization and clipping layers", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 3, 4 }, "clip_x", "float32")
+  local normalized = tf.layers.l2_normalize(graph, values)
+  local clipped = tf.layers.clip_by_value(graph, values, { minimum = 0,
+    maximum = 3.5 })
+  local by_norm = tf.layers.clip_by_norm(graph, values, { clip_norm = 2 })
+  local global = tf.layers.clip_by_global_norm(graph, { values, values },
+    { clip_norm = 2 })
+  local by_average = tf.layers.clip_by_average_norm(graph, values,
+    { clip_norm = 2 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { normalized.output, clipped.output,
+    by_norm.output, global.outputs[1], by_average.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:totable(), ","), "3,3.5")
+  assert_true(math.abs(result[3]:totable()[1] - 1.2) < 1e-5)
+  assert_true(math.abs(result[4]:totable()[1] - 3 * 2 / math.sqrt(50)) < 1e-5)
+  assert_eq(table.concat(result[5]:shape(), ","), "2")
+  session:close()
+end)
