@@ -1136,6 +1136,12 @@ bounding-box fields, or `opts.size`.
 Image augmentation layer wrappers. `random_crop` requires `opts.height` and
 `opts.width`; brightness/contrast require `opts.delta`/`opts.factor`.
 
+### `tf.layers.random_hue`, `random_saturation`, `random_jpeg_quality`,
+`rgb_to_grayscale`, `grayscale_to_rgb`
+
+Image color layer wrappers. JPEG quality requires `opts.min_jpeg_quality` and
+`opts.max_jpeg_quality`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

@@ -72,10 +72,12 @@
   `resize_bilinear`, and `resize_nearest_neighbor`.
 - `tf.layers.random_crop`, `random_flip_left_right`, `random_flip_up_down`,
   `adjust_brightness`, and `adjust_contrast`.
+- `tf.layers.random_hue`, `random_saturation`, `random_jpeg_quality`,
+  `rgb_to_grayscale`, and `grayscale_to_rgb`.
 
 ### Tests
 
-- 503 dependency-free tests.
+- 504 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
