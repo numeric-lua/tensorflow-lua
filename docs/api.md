@@ -1155,6 +1155,12 @@ Image adjustment and resize filter layer wrappers. Adjustments require
 Detection layer wrappers. NMS helpers return `{ outputs }`; crop requires
 `opts.boxes`, `opts.box_ind`, and `opts.crop_size`.
 
+### `tf.layers.l2_normalize`, `clip_by_value`, `clip_by_norm`,
+`clip_by_global_norm`, `clip_by_average_norm`
+
+Normalization and gradient-clipping layer wrappers. Clip layers require
+`opts.clip_norm`; `clip_by_value` requires `opts.minimum` and `opts.maximum`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

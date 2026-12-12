@@ -79,10 +79,12 @@
 - `tf.layers.crop_and_resize`, `non_max_suppression`,
   `non_max_suppression_padded`, `non_max_suppression_with_scores`, and
   `combined_non_max_suppression`.
+- `tf.layers.l2_normalize`, `clip_by_value`, `clip_by_norm`,
+  `clip_by_global_norm`, and `clip_by_average_norm`.
 
 ### Tests
 
-- 506 dependency-free tests.
+- 507 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
