@@ -3617,4 +3617,67 @@ end
 Layers.resize_bicubic = resize_filter_layer("resize_bicubic", "resize_bicubic")
 Layers.resize_area = resize_filter_layer("resize_area", "resize_area")
 
+function Layers.crop_and_resize(graph, image, options)
+  options = options or {}
+  if options.boxes == nil or options.box_ind == nil or
+      type(options.crop_size) ~= "table" then
+    error("crop_and_resize layer requires boxes, box_ind, crop_size", 3)
+  end
+  return {
+    output = require("tensorflow").image.crop_and_resize(graph, image,
+      options.boxes, options.box_ind, options.crop_size,
+      options.name or "crop_and_resize_layer", options.dtype,
+      { method = options.method, extrapolation_value =
+        options.extrapolation_value }),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.non_max_suppression(graph, boxes, scores, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").image.non_max_suppression(graph, boxes,
+      scores, options.max_output_size or 10, options.iou_threshold or 0.5,
+      options.score_threshold or 0, options.name or "non_max_suppression_layer",
+      options.dtype, options.pad_to_max_output_size),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.non_max_suppression_padded(graph, boxes, scores, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").image.non_max_suppression_padded(graph,
+      boxes, scores, options.max_output_size or 10,
+      options.iou_threshold or 0.5, options.score_threshold or 0,
+      options.name or "non_max_suppression_padded_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.non_max_suppression_with_scores(graph, boxes, scores, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").image.non_max_suppression_with_scores(
+      graph, boxes, scores, options.max_output_size or 10,
+      options.iou_threshold or 0.5, options.score_threshold or 0,
+      options.soft_nms_sigma or 0.5,
+      options.name or "non_max_suppression_with_scores_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.combined_non_max_suppression(graph, boxes, scores, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").image.combined_non_max_suppression(graph,
+      boxes, scores, options.max_output_size_per_class or 10,
+      options.max_total_size or 10, options.iou_threshold or 0.5,
+      options.score_threshold or 0,
+      options.name or "combined_non_max_suppression_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

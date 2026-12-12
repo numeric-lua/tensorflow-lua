@@ -1054,3 +1054,39 @@ test("builds image adjustment and resize filter layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,3")
   session:close()
 end)
+
+test("builds detection and crop layers", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 1, 4, 4, 1 }, "detect_image", "float32")
+  local cropped = tf.layers.crop_and_resize(graph, image, {
+    boxes = tf.constant(graph, { { 0, 0, 1, 1 } }, "detect_boxes", "float32"),
+    box_ind = tf.constant(graph, { 0 }, "detect_indices", "int32"),
+    crop_size = { 2, 2 },
+  })
+  local boxes = tf.constant(graph,
+    { { 0, 0, 1, 1 }, { 0, 0, 0.9, 0.9 }, { 0.5, 0.5, 1, 1 } },
+    "detect_nms_boxes", "float32")
+  local scores = tf.constant(graph, { 0.9, 0.8, 0.7 }, "detect_scores",
+    "float32")
+  local nms = tf.layers.non_max_suppression(graph, boxes, scores, {
+    max_output_size = 2,
+  })
+  local padded = tf.layers.non_max_suppression_padded(graph, boxes, scores, {
+    max_output_size = 2,
+  })
+  local with_scores = tf.layers.non_max_suppression_with_scores(graph, boxes,
+    scores, { max_output_size = 2 })
+  local combined = tf.layers.combined_non_max_suppression(graph,
+    tf.reshape(graph, boxes, { 1, 3, 1, 4 }, "detect_batch_boxes", "float32"),
+    tf.reshape(graph, scores, { 1, 3, 1 }, "detect_batch_scores", "float32"),
+    { max_output_size_per_class = 2, max_total_size = 2 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { cropped.output, nms.outputs[1],
+    padded.outputs[1], with_scores.outputs[1], combined.outputs[1] })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_eq(table.concat(result[3]:shape(), ","), "2")
+  assert_eq(table.concat(result[4]:shape(), ","), "2")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,2,4")
+  session:close()
+end)
