@@ -1167,6 +1167,12 @@ Normalization and gradient-clipping layer wrappers. Clip layers require
 Advanced indexing layer wrappers. `slice`/`strided_slice` require `opts.begin`
 and `opts.size`/`opts.end`; `scatter_nd` requires `opts.shape`.
 
+### `tf.layers.depth_to_space`, `space_to_depth`, `batch_to_space`,
+`space_to_batch`, `extract_image_patches`
+
+Tensor layout layer wrappers. Require `opts.block_size` or `opts.block_shape`;
+patches require `opts.ksizes` and `opts.strides`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

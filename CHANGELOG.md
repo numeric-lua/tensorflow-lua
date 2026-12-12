@@ -83,10 +83,12 @@
   `clip_by_global_norm`, and `clip_by_average_norm`.
 - `tf.strided_slice` and `tf.layers.slice`, `strided_slice`, `gather_nd`,
   `scatter_nd`, and `tensor_scatter_nd_update`.
+- `tf.layers.depth_to_space`, `space_to_depth`, `batch_to_space`,
+  `space_to_batch`, and `extract_image_patches`.
 
 ### Tests
 
-- 508 dependency-free tests.
+- 509 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
