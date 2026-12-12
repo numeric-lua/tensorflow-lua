@@ -3788,4 +3788,62 @@ function Layers.clip_by_average_norm(graph, input, options)
     variables = {}, initializers = {} }
 end
 
+function Layers.slice(graph, input, options)
+  options = options or {}
+  if type(options.begin) ~= "table" or type(options.size) ~= "table" then
+    error("slice layer requires options.begin and options.size", 3)
+  end
+  return {
+    output = require("tensorflow").slice(graph, input, options.begin,
+      options.size, options.name or "slice_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.strided_slice(graph, input, options)
+  options = options or {}
+  if type(options.begin) ~= "table" or type(options["end"]) ~= "table" then
+    error("strided_slice layer requires options.begin and options.end", 3)
+  end
+  return {
+    output = require("tensorflow").strided_slice(graph, input, options.begin,
+      options["end"], options.strides or { 1 }, options.name or
+      "strided_slice_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.gather_nd(graph, input, indices, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").gather_nd(graph, input, indices,
+      options.name or "gather_nd_layer", options.dtype, options.indices_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.scatter_nd(graph, indices, updates, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("scatter_nd layer requires options.shape", 3)
+  end
+  return {
+    output = require("tensorflow").scatter_nd(graph, indices, updates,
+      options.shape, options.name or "scatter_nd_layer", options.dtype,
+      options.indices_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.tensor_scatter_nd_update(graph, input, indices, updates,
+    options)
+  options = options or {}
+  return {
+    output = require("tensorflow").tensor_scatter_nd_update(graph, input,
+      indices, updates, options.name or "tensor_scatter_nd_update_layer",
+      options.dtype, options.indices_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

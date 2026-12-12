@@ -4177,6 +4177,26 @@ function Ops.unstack(graph, input, num, axis, name, dtype)
   return outputs
 end
 
+function Ops.strided_slice(graph, input, begin, finish, strides, name, dtype,
+    options)
+  name = name or "strided_slice"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("StridedSlice", name)
+  desc:add_input(input)
+  desc:add_input(constant(graph, begin, name .. "/begin", "int32"))
+  desc:add_input(constant(graph, finish, name .. "/end", "int32"))
+  desc:add_input(constant(graph, strides, name .. "/strides", "int32"))
+  desc:set_type("T", value_dtype)
+  desc:set_type("Index", "int32")
+  desc:set_int("begin_mask", options.begin_mask or 0)
+  desc:set_int("end_mask", options.end_mask or 0)
+  desc:set_int("ellipsis_mask", options.ellipsis_mask or 0)
+  desc:set_int("new_axis_mask", options.new_axis_mask or 0)
+  desc:set_int("shrink_axis_mask", options.shrink_axis_mask or 0)
+  return desc:finish()
+end
+
 function Ops.slice(graph, input, begin, size, name, dtype)
   if type(begin) ~= "table" or #begin == 0 or type(size) ~= "table" or
       #size ~= #begin then

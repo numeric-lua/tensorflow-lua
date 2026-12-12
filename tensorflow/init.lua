@@ -393,6 +393,7 @@ tf.where = Ops.where
 tf.stack = Ops.stack
 tf.unstack = Ops.unstack
 tf.slice = Ops.slice
+tf.strided_slice = Ops.strided_slice
 tf.reverse = Ops.reverse
 tf.invert_permutation = Ops.invert_permutation
 tf.reverse_sequence = Ops.reverse_sequence

@@ -1112,3 +1112,32 @@ test("builds normalization and clipping layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "2")
   session:close()
 end)
+
+test("builds advanced indexing layers", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 10, 20, 30, 40 }, "index_x",
+    "float32")
+  local slice = tf.layers.slice(graph, values, { begin = { 1 }, size = { 2 } })
+  local strided = tf.layers.strided_slice(graph, values, { begin = { 0 },
+    ["end"] = { 4 }, strides = { 2 } })
+  local matrix = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "index_matrix",
+    "float32")
+  local gathered = tf.layers.gather_nd(graph, matrix,
+    tf.constant(graph, { { 0, 1 } }, "index_gather", "int32"))
+  local scattered = tf.layers.scatter_nd(graph,
+    tf.constant(graph, { { 0 } }, "index_scatter", "int32"),
+    tf.constant(graph, { 5 }, "index_updates", "float32"), { shape = { 3 } })
+  local updated = tf.layers.tensor_scatter_nd_update(graph,
+    tf.constant(graph, { 1, 2, 3 }, "index_base", "float32"),
+    tf.constant(graph, { { 1 } }, "index_update", "int32"),
+    tf.constant(graph, { 9 }, "index_values", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { slice.output, strided.output,
+    gathered.output, scattered.output, updated.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "20,30")
+  assert_eq(table.concat(result[2]:totable(), ","), "10,30")
+  assert_eq(result[3]:totable()[1], 2)
+  assert_eq(table.concat(result[4]:totable(), ","), "5,0,0")
+  assert_eq(table.concat(result[5]:totable(), ","), "1,9,3")
+  session:close()
+end)
