@@ -1013,3 +1013,25 @@ test("builds image augmentation layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,4,4,1")
   session:close()
 end)
+
+test("builds image color layers", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 1, 4, 4, 3 }, "color_x", "float32")
+  local hue = tf.layers.random_hue(graph, image, { seed = 1 })
+  local saturation = tf.layers.random_saturation(graph, image, { seed = 2 })
+  local jpeg = tf.layers.random_jpeg_quality(graph,
+    tf.ones(graph, { 4, 4, 3 }, "color_jpeg_x", "uint8"),
+    { min_jpeg_quality = 70, max_jpeg_quality = 90, seed = 3 })
+  local gray = tf.layers.rgb_to_grayscale(graph, image)
+  local rgb = tf.layers.grayscale_to_rgb(graph,
+    tf.ones(graph, { 1, 4, 4, 1 }, "color_gray_x", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { hue.output, saturation.output,
+    jpeg.output, gray.output, rgb.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,4,4,3")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,4,4,3")
+  assert_eq(table.concat(result[3]:shape(), ","), "4,4,3")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,4,4,3")
+  session:close()
+end)

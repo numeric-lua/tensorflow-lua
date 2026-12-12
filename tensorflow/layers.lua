@@ -3510,4 +3510,56 @@ function Layers.adjust_contrast(graph, image, options)
   }
 end
 
+function Layers.random_hue(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.random_hue(graph, image,
+      options.max_delta or 0.1, options.name or "random_hue_layer",
+      options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_saturation(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.random_saturation(graph, image,
+      options.lower or 0.5, options.upper or 1.5,
+      options.name or "random_saturation_layer", options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_jpeg_quality(graph, image, options)
+  options = options or {}
+  if type(options.min_jpeg_quality) ~= "number" or
+      type(options.max_jpeg_quality) ~= "number" then
+    error("random_jpeg_quality layer requires min/max quality", 3)
+  end
+  return {
+    output = require("tensorflow").image.random_jpeg_quality(graph, image,
+      options.min_jpeg_quality, options.max_jpeg_quality,
+      options.name or "random_jpeg_quality_layer", options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.rgb_to_grayscale(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.rgb_to_grayscale(graph, image,
+      options.name or "rgb_to_grayscale_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.grayscale_to_rgb(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.grayscale_to_rgb(graph, image,
+      options.name or "grayscale_to_rgb_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
