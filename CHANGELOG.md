@@ -81,10 +81,12 @@
   `combined_non_max_suppression`.
 - `tf.layers.l2_normalize`, `clip_by_value`, `clip_by_norm`,
   `clip_by_global_norm`, and `clip_by_average_norm`.
+- `tf.strided_slice` and `tf.layers.slice`, `strided_slice`, `gather_nd`,
+  `scatter_nd`, and `tensor_scatter_nd_update`.
 
 ### Tests
 
-- 507 dependency-free tests.
+- 508 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

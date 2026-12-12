@@ -1161,6 +1161,12 @@ Detection layer wrappers. NMS helpers return `{ outputs }`; crop requires
 Normalization and gradient-clipping layer wrappers. Clip layers require
 `opts.clip_norm`; `clip_by_value` requires `opts.minimum` and `opts.maximum`.
 
+### `tf.layers.slice`, `strided_slice`, `gather_nd`, `scatter_nd`,
+`tensor_scatter_nd_update`
+
+Advanced indexing layer wrappers. `slice`/`strided_slice` require `opts.begin`
+and `opts.size`/`opts.end`; `scatter_nd` requires `opts.shape`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
