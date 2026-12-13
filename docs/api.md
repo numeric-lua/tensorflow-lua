@@ -1189,6 +1189,11 @@ Audio processing layer wrappers. WAV encoding requires float32 audio;
 Complex FFT layer wrappers. Inputs must be complex tensors built with
 `tf.complex_tensor`.
 
+### `tf.layers.ifft3d`, `irfft`, `irfft2d`, `ifftshift`, `angle`
+
+Inverse spectral layer wrappers. `irfft`/`irfft2d` require `opts.fft_length`;
+`ifftshift` requires `opts.axes`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

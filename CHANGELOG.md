@@ -91,10 +91,11 @@
 - `tf.complex_tensor`, `tf.conj`, `tf.complex_abs`, and eager
   `Context:complex`/`conj`.
 - `tf.layers.fft`, `ifft`, `fft2d`, `ifft2d`, and `fft3d`.
+- `tf.layers.ifft3d`, `irfft`, `irfft2d`, `ifftshift`, and `angle`.
 
 ### Tests
 
-- 514 dependency-free tests.
+- 515 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
