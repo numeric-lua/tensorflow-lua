@@ -1520,7 +1520,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
-`cumulative_logsumexp`, `real`, `imag`, `fft`, `ifft`, `fft2d`, `ifft2d`,
+`cumulative_logsumexp`, `complex`, `conj`, `real`, `imag`, `fft`, `ifft`,
+`fft2d`, `ifft2d`,
 `fft3d`, `ifft3d`, `rfft`, `irfft`, `rfft2d`, `irfft2d`, `fftshift`,
 `ifftshift`, `audio_spectrogram`, `spectrogram`, `power_to_db`,
 `amplitude_to_db`, `log_mel_spectrogram`, `mfccs`,
@@ -1812,6 +1813,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.cumsum(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumsum |
 | `tf.cumprod(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumprod |
 | `tf.cumulative_logsumexp(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | CumulativeLogsumexp |
+| `tf.complex_tensor(graph, real, imag[, name[, out_dtype]])` | Complex |
+| `tf.conj(graph, x[, name])` | Conj |
+| `tf.complex_abs(graph, x[, name[, out_dtype]])` | ComplexAbs |
 | `tf.real(graph, x[, name[, out_dtype]])` | Real |
 | `tf.imag(graph, x[, name[, out_dtype]])` | Imag |
 | `tf.fft(graph, x[, name[, dtype]])` | FFT |

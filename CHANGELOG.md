@@ -88,10 +88,12 @@
 - `tf.layers.rfft`, `rfft2d`, `fftshift`, `mfccs`, and `log_mel_spectrogram`.
 - `tf.layers.audio_spectrogram`, `linear_to_mel_weight_matrix`,
   `mfccs_from_log_mel_spectrograms`, `encode_wav`, and `decode_wav`.
+- `tf.complex_tensor`, `tf.conj`, `tf.complex_abs`, and eager
+  `Context:complex`/`conj`.
 
 ### Tests
 
-- 511 dependency-free tests.
+- 513 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
