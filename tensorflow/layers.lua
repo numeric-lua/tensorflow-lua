@@ -4176,4 +4176,10 @@ Layers.bessel_j0 = unary_math_layer("bessel_j0", "bessel_j0")
 Layers.bessel_j1 = unary_math_layer("bessel_j1", "bessel_j1")
 Layers.bessel_y0 = unary_math_layer("bessel_y0", "bessel_y0")
 
+Layers.bessel_y1 = unary_math_layer("bessel_y1", "bessel_y1")
+Layers.bessel_k0 = unary_math_layer("bessel_k0", "bessel_k0")
+Layers.bessel_k1 = unary_math_layer("bessel_k1", "bessel_k1")
+Layers.bessel_i0e = unary_math_layer("bessel_i0e", "bessel_i0e")
+Layers.bessel_i1e = unary_math_layer("bessel_i1e", "bessel_i1e")
+
 return Layers
