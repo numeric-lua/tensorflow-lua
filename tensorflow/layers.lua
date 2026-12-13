@@ -4182,4 +4182,49 @@ Layers.bessel_k1 = unary_math_layer("bessel_k1", "bessel_k1")
 Layers.bessel_i0e = unary_math_layer("bessel_i0e", "bessel_i0e")
 Layers.bessel_i1e = unary_math_layer("bessel_i1e", "bessel_i1e")
 
+function Layers.sigmoid(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.sigmoid(graph, input,
+      options.name or "sigmoid_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.tanh(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.tanh(graph, input,
+      options.name or "tanh_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.softsign(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.softsign(graph, input,
+      options.name or "softsign_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.erf(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").erf(graph, input,
+      options.name or "erf_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.erfc(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").erfc(graph, input,
+      options.name or "erfc_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
