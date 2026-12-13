@@ -1178,6 +1178,12 @@ patches require `opts.ksizes` and `opts.strides`.
 Spectral and audio layer wrappers. FFTs require `opts.fft_length`; MFCC/log-mel
 accept `opts.num_mel_bins`, `opts.sample_rate`, and frequency edges.
 
+### `tf.layers.audio_spectrogram`, `linear_to_mel_weight_matrix`,
+`mfccs_from_log_mel_spectrograms`, `encode_wav`, `decode_wav`
+
+Audio processing layer wrappers. WAV encoding requires float32 audio;
+`decode_wav` returns `{ outputs }` with audio and sample rate.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
