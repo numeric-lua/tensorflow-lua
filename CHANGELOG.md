@@ -90,10 +90,11 @@
   `mfccs_from_log_mel_spectrograms`, `encode_wav`, and `decode_wav`.
 - `tf.complex_tensor`, `tf.conj`, `tf.complex_abs`, and eager
   `Context:complex`/`conj`.
+- `tf.layers.fft`, `ifft`, `fft2d`, `ifft2d`, and `fft3d`.
 
 ### Tests
 
-- 513 dependency-free tests.
+- 514 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

@@ -1184,6 +1184,11 @@ accept `opts.num_mel_bins`, `opts.sample_rate`, and frequency edges.
 Audio processing layer wrappers. WAV encoding requires float32 audio;
 `decode_wav` returns `{ outputs }` with audio and sample rate.
 
+### `tf.layers.fft`, `ifft`, `fft2d`, `ifft2d`, `fft3d`
+
+Complex FFT layer wrappers. Inputs must be complex tensors built with
+`tf.complex_tensor`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
