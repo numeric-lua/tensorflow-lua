@@ -4025,4 +4025,21 @@ function Layers.decode_wav(graph, contents, options)
   }
 end
 
+local function complex_layer(operation, label)
+  return function(graph, input, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, input,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.fft = complex_layer("fft", "fft")
+Layers.ifft = complex_layer("ifft", "ifft")
+Layers.fft2d = complex_layer("fft2d", "fft2d")
+Layers.ifft2d = complex_layer("ifft2d", "ifft2d")
+Layers.fft3d = complex_layer("fft3d", "fft3d")
+
 return Layers

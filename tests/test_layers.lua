@@ -1220,3 +1220,30 @@ test("builds audio processing layers", function()
   assert_eq(#result[5]:shape(), 2)
   session:close()
 end)
+
+test("builds complex FFT layers", function()
+  local graph = tf.Graph.new()
+  local real = tf.constant(graph, { 1, 2 }, "fft_real", "float32")
+  local imaginary = tf.constant(graph, { 0, 0 }, "fft_imag", "float32")
+  local complex = tf.complex_tensor(graph, real, imaginary, "fft_complex")
+  local fft = tf.layers.fft(graph, complex)
+  local ifft = tf.layers.ifft(graph, complex)
+  local matrix = tf.complex_tensor(graph,
+    tf.ones(graph, { 2, 2 }, "fft_real2d", "float32"),
+    tf.zeros(graph, { 2, 2 }, "fft_imag2d", "float32"), "fft_complex2d")
+  local fft2d = tf.layers.fft2d(graph, matrix)
+  local ifft2d = tf.layers.ifft2d(graph, matrix)
+  local volume = tf.complex_tensor(graph,
+    tf.ones(graph, { 2, 2, 2 }, "fft_real3d", "float32"),
+    tf.zeros(graph, { 2, 2, 2 }, "fft_imag3d", "float32"), "fft_complex3d")
+  local fft3d = tf.layers.fft3d(graph, volume)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { fft.output, ifft.output, fft2d.output,
+    ifft2d.output, fft3d.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[4]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[5]:shape(), ","), "2,2,2")
+  session:close()
+end)
