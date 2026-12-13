@@ -4159,4 +4159,21 @@ function Layers.betainc(graph, a, b, x, options)
   }
 end
 
+local function unary_math_layer(operation, label)
+  return function(graph, input, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, input,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.bessel_i0 = unary_math_layer("bessel_i0", "bessel_i0")
+Layers.bessel_i1 = unary_math_layer("bessel_i1", "bessel_i1")
+Layers.bessel_j0 = unary_math_layer("bessel_j0", "bessel_j0")
+Layers.bessel_j1 = unary_math_layer("bessel_j1", "bessel_j1")
+Layers.bessel_y0 = unary_math_layer("bessel_y0", "bessel_y0")
+
 return Layers
