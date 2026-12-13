@@ -98,10 +98,11 @@
   `bessel_y0`.
 - `tf.layers.bessel_y1`, `bessel_k0`, `bessel_k1`, `bessel_i0e`, and
   `bessel_i1e`.
+- `tf.layers.sigmoid`, `tanh`, `softsign`, `erf`, and `erfc`.
 
 ### Tests
 
-- 519 dependency-free tests.
+- 520 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

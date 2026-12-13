@@ -1092,6 +1092,10 @@ Orthogonal weight penalty and image total-variation loss.
 
 Activation layer wrappers returning `{ output, variables, initializers }`.
 
+### `tf.layers.sigmoid`, `tanh`, `softsign`, `erf`, `erfc`
+
+Additional activation layer wrappers without trainable variables.
+
 ### `tf.layers.reduce_sum`, `reduce_mean`, `reduce_max`, `reduce_min`,
 `reduce_variance`
 
