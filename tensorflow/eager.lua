@@ -1750,6 +1750,23 @@ local function complex_part(context, op_type, a, out_dtype)
     { attrs = { T = a:dtype(), Tout = dtype } })[1]
 end
 
+function Context:complex(real, imaginary, out_dtype)
+  local component_dtype = real:dtype()
+  return self:execute("Complex", { real, imaginary }, {
+    attrs = {
+      T = component_dtype,
+      Tout = out_dtype or (component_dtype == "float64" and "complex128" or
+        "complex64"),
+    },
+  })[1]
+end
+
+function Context:conj(a)
+  return self:execute("Conj", { a }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
 function Context:real(a, out_dtype)
   return complex_part(self, "Real", a, out_dtype)
 end
