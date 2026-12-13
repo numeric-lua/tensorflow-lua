@@ -1202,6 +1202,10 @@ Special math layer wrappers over the corresponding TensorFlow ops.
 
 Binary special math layer wrappers over the corresponding TensorFlow ops.
 
+### `tf.layers.bessel_i0`, `bessel_i1`, `bessel_j0`, `bessel_j1`, `bessel_y0`
+
+Bessel function layer wrappers over the corresponding TensorFlow ops.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

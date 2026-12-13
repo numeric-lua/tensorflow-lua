@@ -94,10 +94,12 @@
 - `tf.layers.ifft3d`, `irfft`, `irfft2d`, `ifftshift`, and `angle`.
 - `tf.layers.lbeta`, `lgamma`, `digamma`, `erfinv`, and `ndtri`.
 - `tf.layers.zeta`, `igamma`, `igammac`, `polygamma`, and `betainc`.
+- `tf.layers.bessel_i0`, `bessel_i1`, `bessel_j0`, `bessel_j1`, and
+  `bessel_y0`.
 
 ### Tests
 
-- 517 dependency-free tests.
+- 518 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
