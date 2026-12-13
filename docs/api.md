@@ -1194,6 +1194,10 @@ Complex FFT layer wrappers. Inputs must be complex tensors built with
 Inverse spectral layer wrappers. `irfft`/`irfft2d` require `opts.fft_length`;
 `ifftshift` requires `opts.axes`.
 
+### `tf.layers.lbeta`, `lgamma`, `digamma`, `erfinv`, `ndtri`
+
+Special math layer wrappers over the corresponding TensorFlow ops.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
