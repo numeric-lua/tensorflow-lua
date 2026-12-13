@@ -4042,4 +4042,51 @@ Layers.fft2d = complex_layer("fft2d", "fft2d")
 Layers.ifft2d = complex_layer("ifft2d", "ifft2d")
 Layers.fft3d = complex_layer("fft3d", "fft3d")
 
+Layers.ifft3d = complex_layer("ifft3d", "ifft3d")
+
+function Layers.irfft(graph, input, options)
+  options = options or {}
+  if type(options.fft_length) ~= "table" then
+    error("irfft layer requires options.fft_length", 3)
+  end
+  return {
+    output = require("tensorflow").irfft(graph, input, options.fft_length,
+      options.name or "irfft_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.irfft2d(graph, input, options)
+  options = options or {}
+  if type(options.fft_length) ~= "table" then
+    error("irfft2d layer requires options.fft_length", 3)
+  end
+  return {
+    output = require("tensorflow").irfft2d(graph, input, options.fft_length,
+      options.name or "irfft2d_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.ifftshift(graph, input, options)
+  options = options or {}
+  if type(options.axes) ~= "table" then
+    error("ifftshift layer requires options.axes", 3)
+  end
+  return {
+    output = require("tensorflow").ifftshift(graph, input, options.axes,
+      options.name or "ifftshift_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.angle(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").angle(graph, input,
+      options.name or "angle_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

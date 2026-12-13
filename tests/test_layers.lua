@@ -1247,3 +1247,30 @@ test("builds complex FFT layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "2,2,2")
   session:close()
 end)
+
+test("builds inverse spectral layers", function()
+  local graph = tf.Graph.new()
+  local volume = tf.complex_tensor(graph,
+    tf.ones(graph, { 2, 2, 2 }, "ispec_real3d", "float32"),
+    tf.zeros(graph, { 2, 2, 2 }, "ispec_imag3d", "float32"), "ispec_3d")
+  local ifft3d = tf.layers.ifft3d(graph, volume)
+  local vector = tf.complex_tensor(graph,
+    tf.ones(graph, { 3 }, "ispec_real", "float32"),
+    tf.zeros(graph, { 3 }, "ispec_imag", "float32"), "ispec_vec")
+  local irfft = tf.layers.irfft(graph, vector, { fft_length = { 4 } })
+  local matrix = tf.complex_tensor(graph,
+    tf.ones(graph, { 2, 2 }, "ispec_real2d", "float32"),
+    tf.zeros(graph, { 2, 2 }, "ispec_imag2d", "float32"), "ispec_2d")
+  local irfft2d = tf.layers.irfft2d(graph, matrix, { fft_length = { 2, 2 } })
+  local shifted = tf.layers.ifftshift(graph, vector, { axes = { 0 } })
+  local angle = tf.layers.angle(graph, vector)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { ifft3d.output, irfft.output,
+    irfft2d.output, shifted.output, angle.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2,2")
+  assert_eq(table.concat(result[2]:shape(), ","), "4")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[4]:shape(), ","), "3")
+  assert_eq(table.concat(result[5]:shape(), ","), "3")
+  session:close()
+end)
