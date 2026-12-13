@@ -4134,4 +4134,29 @@ function Layers.ndtri(graph, input, options)
   }
 end
 
+local function binary_special_layer(operation, label)
+  return function(graph, a, b, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, a, b,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.zeta = binary_special_layer("zeta", "zeta")
+Layers.igamma = binary_special_layer("igamma", "igamma")
+Layers.igammac = binary_special_layer("igammac", "igammac")
+Layers.polygamma = binary_special_layer("polygamma", "polygamma")
+
+function Layers.betainc(graph, a, b, x, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").betainc(graph, a, b, x,
+      options.name or "betainc_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
