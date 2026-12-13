@@ -96,10 +96,12 @@
 - `tf.layers.zeta`, `igamma`, `igammac`, `polygamma`, and `betainc`.
 - `tf.layers.bessel_i0`, `bessel_i1`, `bessel_j0`, `bessel_j1`, and
   `bessel_y0`.
+- `tf.layers.bessel_y1`, `bessel_k0`, `bessel_k1`, `bessel_i0e`, and
+  `bessel_i1e`.
 
 ### Tests
 
-- 518 dependency-free tests.
+- 519 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
