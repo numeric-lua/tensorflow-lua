@@ -2948,6 +2948,58 @@ local function complex_part(graph, op_type, input, name, out_dtype)
   return output
 end
 
+function Ops.complex(graph, real, imaginary, name, out_dtype)
+  name = name or "complex"
+  local real_dtype = input_dtype(real, nil)
+  if real_dtype ~= "float32" and real_dtype ~= "float64" then
+    error("complex expects float32 or float64 components", 3)
+  end
+  local result_dtype = dtype_name(out_dtype or (real_dtype == "float64" and
+    "complex128" or "complex64"))
+  if result_dtype ~= "complex64" and result_dtype ~= "complex128" then
+    error("complex out_dtype must be complex64 or complex128", 3)
+  end
+  local desc = graph:new_operation("Complex", name)
+  desc:add_input(real)
+  desc:add_input(imaginary)
+  desc:set_type("T", real_dtype)
+  desc:set_type("Tout", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
+function Ops.conj(graph, input, name)
+  name = name or "conj"
+  local value_dtype = input_dtype(input, nil)
+  if value_dtype ~= "complex64" and value_dtype ~= "complex128" then
+    error("conj expects a complex input", 3)
+  end
+  local desc = graph:new_operation("Conj", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.complex_abs(graph, input, name, out_dtype)
+  name = name or "complex_abs"
+  local value_dtype = input_dtype(input, nil)
+  if value_dtype ~= "complex64" and value_dtype ~= "complex128" then
+    error("complex_abs expects a complex input", 3)
+  end
+  local result_dtype = dtype_name(out_dtype or (value_dtype == "complex128" and
+    "float64" or "float32"))
+  local desc = graph:new_operation("ComplexAbs", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tout", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
 function Ops.real(graph, input, name, out_dtype)
   return complex_part(graph, "Real", input, name, out_dtype)
 end
