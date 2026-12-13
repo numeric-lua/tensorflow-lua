@@ -1194,3 +1194,29 @@ test("builds spectral and audio layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "4,4")
   session:close()
 end)
+
+test("builds audio processing layers", function()
+  local graph = tf.Graph.new()
+  local spectrogram = tf.layers.audio_spectrogram(graph,
+    tf.ones(graph, { 1, 16 }, "signal_audio", "float32"))
+  local mel = tf.layers.linear_to_mel_weight_matrix(graph, {
+    num_mel_bins = 4, num_spectrogram_bins = 5, sample_rate = 8000,
+    upper_edge_hertz = 4000,
+  })
+  local mfcc = tf.layers.mfccs_from_log_mel_spectrograms(graph,
+    tf.ones(graph, { 1, 4, 5 }, "signal_log_mel", "float32"),
+    { num_mfccs = 2 })
+  local wav = tf.layers.encode_wav(graph,
+    tf.ones(graph, { 1, 100 }, "signal_wav", "float32"),
+    { sample_rate = 8000 })
+  local decoded = tf.layers.decode_wav(graph, wav.output)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { spectrogram.output, mel.output,
+    mfcc.output, wav.output, decoded.outputs[1] })
+  assert_eq(#result[1]:shape(), 3)
+  assert_eq(table.concat(result[2]:shape(), ","), "5,4")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,4,2")
+  assert_eq(#result[4]:shape(), 0)
+  assert_eq(#result[5]:shape(), 2)
+  session:close()
+end)

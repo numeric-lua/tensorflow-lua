@@ -3971,4 +3971,58 @@ function Layers.log_mel_spectrogram(graph, spectrogram, options)
   }
 end
 
+function Layers.audio_spectrogram(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").signal.audio_spectrogram(graph, input,
+      options.window_size or 8, options.stride or 4,
+      options.name or "audio_spectrogram_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.linear_to_mel_weight_matrix(graph, options)
+  options = options or {}
+  if type(options.num_mel_bins) ~= "number" or
+      type(options.num_spectrogram_bins) ~= "number" then
+    error("linear_to_mel_weight_matrix layer requires mel/spectrogram bins", 3)
+  end
+  return {
+    output = require("tensorflow").signal.linear_to_mel_weight_matrix(graph,
+      options.num_mel_bins, options.num_spectrogram_bins,
+      options.sample_rate or 16000, options.lower_edge_hertz or 0,
+      options.upper_edge_hertz or 8000,
+      options.name or "linear_to_mel_weight_matrix_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.mfccs_from_log_mel_spectrograms(graph, log_mel, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").signal.mfccs_from_log_mel_spectrograms(
+      graph, log_mel, options.num_mfccs or 13,
+      options.name or "mfccs_from_log_mel_spectrograms_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.encode_wav(graph, audio, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").signal.encode_wav(graph, audio,
+      options.sample_rate or 16000, options.name or "encode_wav_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.decode_wav(graph, contents, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").signal.decode_wav(graph, contents,
+      options.name or "decode_wav_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
