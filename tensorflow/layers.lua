@@ -4089,4 +4089,49 @@ function Layers.angle(graph, input, options)
   }
 end
 
+function Layers.lbeta(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").lbeta(graph, a, b,
+      options.name or "lbeta_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.lgamma(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").lgamma(graph, input,
+      options.name or "lgamma_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.digamma(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").digamma(graph, input,
+      options.name or "digamma_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.erfinv(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").erfinv(graph, input,
+      options.name or "erfinv_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.ndtri(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").ndtri(graph, input,
+      options.name or "ndtri_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
