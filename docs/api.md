@@ -1198,6 +1198,10 @@ Inverse spectral layer wrappers. `irfft`/`irfft2d` require `opts.fft_length`;
 
 Special math layer wrappers over the corresponding TensorFlow ops.
 
+### `tf.layers.zeta`, `igamma`, `igammac`, `polygamma`, `betainc`
+
+Binary special math layer wrappers over the corresponding TensorFlow ops.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
