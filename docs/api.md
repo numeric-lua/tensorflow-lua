@@ -1345,6 +1345,10 @@ Elementwise maximum/minimum and pairwise dot/cosine merge layers.
 
 Arithmetic layer wrappers over division, floor-mod, power, and negation.
 
+### `tf.layers.exp`, `log`, `sqrt`, `abs`, `sign`
+
+Elementwise math layer wrappers without trainable variables.
+
 ### `tf.layers.cropping3d(graph, input, cropping[, opts])`
 
 Crops an NDHWC volume by a number or six values

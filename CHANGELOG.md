@@ -104,10 +104,11 @@
 - `tf.layers.greater_equal`, `less_equal`, `logical_or`, `logical_not`, and
   `logical_xor`.
 - `tf.layers.divide`, `floor_divide`, `mod`, `pow`, and `negative`.
+- `tf.layers.exp`, `log`, `sqrt`, `abs`, and `sign`.
 
 ### Tests
 
-- 524 dependency-free tests.
+- 525 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
