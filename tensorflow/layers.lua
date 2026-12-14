@@ -4404,4 +4404,10 @@ Layers.tan = elementwise_math_layer("tan", "tan")
 Layers.floor = elementwise_math_layer("floor", "floor")
 Layers.ceil = elementwise_math_layer("ceil", "ceil")
 
+Layers.round = elementwise_math_layer("round", "round")
+Layers.rsqrt = elementwise_math_layer("rsqrt", "rsqrt")
+Layers.reciprocal = elementwise_math_layer("reciprocal", "reciprocal")
+Layers.square = elementwise_math_layer("square", "square")
+Layers.log1p = elementwise_math_layer("log1p", "log1p")
+
 return Layers
