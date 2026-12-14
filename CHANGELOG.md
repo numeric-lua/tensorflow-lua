@@ -105,10 +105,12 @@
   `logical_xor`.
 - `tf.layers.divide`, `floor_divide`, `mod`, `pow`, and `negative`.
 - `tf.layers.exp`, `log`, `sqrt`, `abs`, and `sign`.
+- `tf.sin`, `tf.cos`, `tf.tan`, and `tf.layers.sin`, `cos`, `tan`, `floor`,
+  `ceil`.
 
 ### Tests
 
-- 525 dependency-free tests.
+- 526 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
