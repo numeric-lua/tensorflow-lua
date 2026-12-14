@@ -1356,6 +1356,10 @@ Elementwise math layer wrappers without trainable variables.
 Inverse trigonometric and hyperbolic layer wrappers without trainable
 variables.
 
+### `tf.layers.asinh`, `acosh`, `atanh`, `expm1`, `shape`
+
+Inverse hyperbolic and tensor shape layer wrappers without trainable variables.
+
 ### `tf.layers.round`, `rsqrt`, `reciprocal`, `square`, `log1p`
 
 Additional elementary math layer wrappers without trainable variables.

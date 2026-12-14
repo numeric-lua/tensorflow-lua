@@ -110,10 +110,11 @@
 - `tf.layers.round`, `rsqrt`, `reciprocal`, `square`, and `log1p`.
 - `tf.acos`, `tf.asin`, `tf.atan`, and `tf.layers.acos`, `asin`, `atan`,
   `sinh`, `cosh`.
+- `tf.layers.asinh`, `acosh`, `atanh`, `expm1`, and `shape`.
 
 ### Tests
 
-- 528 dependency-free tests.
+- 529 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
