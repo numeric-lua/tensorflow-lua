@@ -1341,6 +1341,10 @@ Merge layers over an input list. `concatenate` accepts `opts.axis` (default
 
 Elementwise maximum/minimum and pairwise dot/cosine merge layers.
 
+### `tf.layers.divide`, `floor_divide`, `mod`, `pow`, `negative`
+
+Arithmetic layer wrappers over division, floor-mod, power, and negation.
+
 ### `tf.layers.cropping3d(graph, input, cropping[, opts])`
 
 Crops an NDHWC volume by a number or six values
