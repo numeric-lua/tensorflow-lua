@@ -4416,4 +4416,18 @@ Layers.atan = elementwise_math_layer("atan", "atan")
 Layers.sinh = elementwise_math_layer("sinh", "sinh")
 Layers.cosh = elementwise_math_layer("cosh", "cosh")
 
+Layers.asinh = elementwise_math_layer("asinh", "asinh")
+Layers.acosh = elementwise_math_layer("acosh", "acosh")
+Layers.atanh = elementwise_math_layer("atanh", "atanh")
+Layers.expm1 = elementwise_math_layer("expm1", "expm1")
+
+function Layers.shape(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").shape(graph, input,
+      options.name or "shape_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
