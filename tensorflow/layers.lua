@@ -4410,4 +4410,10 @@ Layers.reciprocal = elementwise_math_layer("reciprocal", "reciprocal")
 Layers.square = elementwise_math_layer("square", "square")
 Layers.log1p = elementwise_math_layer("log1p", "log1p")
 
+Layers.acos = elementwise_math_layer("acos", "acos")
+Layers.asin = elementwise_math_layer("asin", "asin")
+Layers.atan = elementwise_math_layer("atan", "atan")
+Layers.sinh = elementwise_math_layer("sinh", "sinh")
+Layers.cosh = elementwise_math_layer("cosh", "cosh")
+
 return Layers

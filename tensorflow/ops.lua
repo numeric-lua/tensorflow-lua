@@ -3182,6 +3182,18 @@ function Ops.tan(graph, input, name, dtype)
   return unary(graph, "Tan", input, name, dtype)
 end
 
+function Ops.acos(graph, input, name, dtype)
+  return unary(graph, "Acos", input, name, dtype)
+end
+
+function Ops.asin(graph, input, name, dtype)
+  return unary(graph, "Asin", input, name, dtype)
+end
+
+function Ops.atan(graph, input, name, dtype)
+  return unary(graph, "Atan", input, name, dtype)
+end
+
 function Ops.sinh(graph, input, name, dtype)
   return unary(graph, "Sinh", input, name, dtype)
 end
