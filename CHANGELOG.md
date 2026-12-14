@@ -107,10 +107,11 @@
 - `tf.layers.exp`, `log`, `sqrt`, `abs`, and `sign`.
 - `tf.sin`, `tf.cos`, `tf.tan`, and `tf.layers.sin`, `cos`, `tan`, `floor`,
   `ceil`.
+- `tf.layers.round`, `rsqrt`, `reciprocal`, `square`, and `log1p`.
 
 ### Tests
 
-- 526 dependency-free tests.
+- 527 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
