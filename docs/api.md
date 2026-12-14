@@ -1360,6 +1360,10 @@ variables.
 
 Inverse hyperbolic and tensor shape layer wrappers without trainable variables.
 
+### `tf.layers.rank`, `size`
+
+Rank and total-element count layer wrappers returning `int32` scalars.
+
 ### `tf.layers.round`, `rsqrt`, `reciprocal`, `square`, `log1p`
 
 Additional elementary math layer wrappers without trainable variables.
@@ -1993,6 +1997,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.cast(graph, x, src_dtype, dst_dtype, name)` | Cast |
 | `tf.clip_by_value(graph, x, min, max[, name[, dtype]])` | ClipByValue |
 | `tf.shape(graph, x[, name[, dtype]])` | Shape |
+| `tf.rank(graph, x[, name[, out_dtype]])` | Rank |
+| `tf.size(graph, x[, name[, out_dtype]])` | Size |
+| `tf.ensure_shape(graph, x, shape[, name[, dtype]])` | EnsureShape |
 | `tf.div(graph, a, b[, name[, dtype]])` | RealDiv |
 | `tf.pow(graph, a, b[, name[, dtype]])` | Pow |
 | `tf.concat(graph, {a, b}, axis[, name[, dtype]])` | ConcatV2 |

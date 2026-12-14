@@ -111,10 +111,11 @@
 - `tf.acos`, `tf.asin`, `tf.atan`, and `tf.layers.acos`, `asin`, `atan`,
   `sinh`, `cosh`.
 - `tf.layers.asinh`, `acosh`, `atanh`, `expm1`, and `shape`.
+- `tf.rank`, `tf.size`, `tf.ensure_shape`, and `tf.layers.rank`/`size`.
 
 ### Tests
 
-- 529 dependency-free tests.
+- 530 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
