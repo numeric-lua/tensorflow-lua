@@ -4227,4 +4227,52 @@ function Layers.erfc(graph, input, options)
   }
 end
 
+function Layers.cast(graph, input, options)
+  options = options or {}
+  if options.dtype == nil then
+    error("cast layer requires options.dtype", 3)
+  end
+  return {
+    output = require("tensorflow").cast(graph, input, input.dtype,
+      options.dtype, options.name or "cast_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stop_gradient(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").stop_gradient(graph, input,
+      options.name or "stop_gradient_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.is_nan(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").is_nan(graph, input,
+      options.name or "is_nan_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.is_inf(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").is_inf(graph, input,
+      options.name or "is_inf_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.is_finite(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").is_finite(graph, input,
+      options.name or "is_finite_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
