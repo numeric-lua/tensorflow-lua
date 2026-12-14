@@ -4398,4 +4398,10 @@ Layers.sqrt = elementwise_math_layer("sqrt", "sqrt")
 Layers.abs = elementwise_math_layer("abs", "abs")
 Layers.sign = elementwise_math_layer("sign", "sign")
 
+Layers.sin = elementwise_math_layer("sin", "sin")
+Layers.cos = elementwise_math_layer("cos", "cos")
+Layers.tan = elementwise_math_layer("tan", "tan")
+Layers.floor = elementwise_math_layer("floor", "floor")
+Layers.ceil = elementwise_math_layer("ceil", "ceil")
+
 return Layers

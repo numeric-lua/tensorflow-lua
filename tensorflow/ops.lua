@@ -3170,6 +3170,18 @@ function Ops.tanh(graph, input, name, dtype)
   return unary(graph, "Tanh", input, name, dtype)
 end
 
+function Ops.sin(graph, input, name, dtype)
+  return unary(graph, "Sin", input, name, dtype)
+end
+
+function Ops.cos(graph, input, name, dtype)
+  return unary(graph, "Cos", input, name, dtype)
+end
+
+function Ops.tan(graph, input, name, dtype)
+  return unary(graph, "Tan", input, name, dtype)
+end
+
 function Ops.sinh(graph, input, name, dtype)
   return unary(graph, "Sinh", input, name, dtype)
 end
