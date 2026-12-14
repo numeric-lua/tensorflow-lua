@@ -4300,4 +4300,34 @@ function Layers.logical_and(graph, a, b, options)
   }
 end
 
+Layers.greater_equal = comparison_layer("greater_equal", "greater_equal")
+Layers.less_equal = comparison_layer("less_equal", "less_equal")
+
+function Layers.logical_or(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").logical_or(graph, a, b,
+      options.name or "logical_or_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.logical_not(graph, a, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").logical_not(graph, a,
+      options.name or "logical_not_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.logical_xor(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").logical_xor(graph, a, b,
+      options.name or "logical_xor_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
