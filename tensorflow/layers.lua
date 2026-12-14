@@ -4381,4 +4381,21 @@ function Layers.negative(graph, input, options)
   }
 end
 
+local function elementwise_math_layer(operation, label)
+  return function(graph, input, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, input,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.exp = elementwise_math_layer("exp", "exp")
+Layers.log = elementwise_math_layer("log", "log")
+Layers.sqrt = elementwise_math_layer("sqrt", "sqrt")
+Layers.abs = elementwise_math_layer("abs", "abs")
+Layers.sign = elementwise_math_layer("sign", "sign")
+
 return Layers
