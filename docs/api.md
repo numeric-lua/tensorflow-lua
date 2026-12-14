@@ -1096,6 +1096,11 @@ Activation layer wrappers returning `{ output, variables, initializers }`.
 
 Additional activation layer wrappers without trainable variables.
 
+### `tf.layers.cast`, `stop_gradient`, `is_nan`, `is_inf`, `is_finite`
+
+Type conversion and tensor inspection layer wrappers. `cast` requires
+`opts.dtype`.
+
 ### `tf.layers.reduce_sum`, `reduce_mean`, `reduce_max`, `reduce_min`,
 `reduce_variance`
 
