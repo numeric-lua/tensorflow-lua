@@ -1101,6 +1101,10 @@ Additional activation layer wrappers without trainable variables.
 Type conversion and tensor inspection layer wrappers. `cast` requires
 `opts.dtype`.
 
+### `tf.layers.equal`, `not_equal`, `greater`, `less`, `logical_and`
+
+Comparison and boolean logic layer wrappers returning boolean tensors.
+
 ### `tf.layers.reduce_sum`, `reduce_mean`, `reduce_max`, `reduce_min`,
 `reduce_variance`
 

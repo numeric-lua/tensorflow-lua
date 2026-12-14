@@ -100,10 +100,11 @@
   `bessel_i1e`.
 - `tf.layers.sigmoid`, `tanh`, `softsign`, `erf`, and `erfc`.
 - `tf.layers.cast`, `stop_gradient`, `is_nan`, `is_inf`, and `is_finite`.
+- `tf.layers.equal`, `not_equal`, `greater`, `less`, and `logical_and`.
 
 ### Tests
 
-- 521 dependency-free tests.
+- 522 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
