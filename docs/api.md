@@ -1103,6 +1103,9 @@ Type conversion and tensor inspection layer wrappers. `cast` requires
 
 ### `tf.layers.equal`, `not_equal`, `greater`, `less`, `logical_and`
 
+### `tf.layers.greater_equal`, `less_equal`, `logical_or`, `logical_not`,
+`logical_xor`
+
 Comparison and boolean logic layer wrappers returning boolean tensors.
 
 ### `tf.layers.reduce_sum`, `reduce_mean`, `reduce_max`, `reduce_min`,
