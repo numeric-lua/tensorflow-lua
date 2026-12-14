@@ -4330,4 +4330,55 @@ function Layers.logical_xor(graph, a, b, options)
   }
 end
 
+function Layers.divide(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").div(graph, a, b,
+      options.name or "divide_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.floor_divide(graph, a, b, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "floor_divide_layer"
+  local api = require("tensorflow")
+  local quotient = api.div(graph, a, b, prefix .. "/quotient", dtype)
+  return {
+    output = api.floor(graph, quotient, prefix, dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.mod(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").floor_mod(graph, a, b,
+      options.name or "mod_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.pow(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").pow(graph, a, b,
+      options.name or "pow_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.negative(graph, input, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "negative_layer"
+  local api = require("tensorflow")
+  return {
+    output = api.mul(graph, input, api.constant(graph, -1,
+      prefix .. "/minus_one", dtype), prefix, dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
