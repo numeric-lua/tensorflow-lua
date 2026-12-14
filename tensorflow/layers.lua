@@ -4430,4 +4430,22 @@ function Layers.shape(graph, input, options)
   }
 end
 
+function Layers.rank(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").rank(graph, input,
+      options.name or "rank_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.size(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").size(graph, input,
+      options.name or "size_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

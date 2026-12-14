@@ -4099,6 +4099,47 @@ function Ops.tile(graph, input, multiples, name, dtype)
   return output
 end
 
+function Ops.rank(graph, input, name, out_dtype)
+  name = name or "rank"
+  local value_dtype = input_dtype(input, nil)
+  local result_dtype = dtype_name(out_dtype or "int32")
+  local desc = graph:new_operation("Rank", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_type("out_type", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
+function Ops.size(graph, input, name, out_dtype)
+  name = name or "size"
+  local value_dtype = input_dtype(input, nil)
+  local result_dtype = dtype_name(out_dtype or "int32")
+  local desc = graph:new_operation("Size", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_type("out_type", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
+function Ops.ensure_shape(graph, input, shape, name, dtype)
+  name = name or "ensure_shape"
+  if type(shape) ~= "table" then
+    error("ensure_shape expects a shape table", 3)
+  end
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("EnsureShape", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_shape("shape", shape)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.broadcast_to(graph, input, shape, name, dtype)
   if type(shape) ~= "table" or #shape == 0 then
     error("broadcast_to expects a non-empty shape table", 3)
