@@ -4275,4 +4275,29 @@ function Layers.is_finite(graph, input, options)
   }
 end
 
+local function comparison_layer(operation, label)
+  return function(graph, a, b, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, a, b,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.equal = comparison_layer("equal", "equal")
+Layers.not_equal = comparison_layer("not_equal", "not_equal")
+Layers.greater = comparison_layer("greater", "greater")
+Layers.less = comparison_layer("less", "less")
+
+function Layers.logical_and(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").logical_and(graph, a, b,
+      options.name or "logical_and_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
