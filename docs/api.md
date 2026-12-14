@@ -1351,6 +1351,11 @@ Arithmetic layer wrappers over division, floor-mod, power, and negation.
 
 Elementwise math layer wrappers without trainable variables.
 
+### `tf.layers.acos`, `asin`, `atan`, `sinh`, `cosh`
+
+Inverse trigonometric and hyperbolic layer wrappers without trainable
+variables.
+
 ### `tf.layers.round`, `rsqrt`, `reciprocal`, `square`, `log1p`
 
 Additional elementary math layer wrappers without trainable variables.
@@ -1735,7 +1740,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.erf`, `tf.erfc` | elementwise error functions |
 | `tf.lgamma`, `tf.digamma`, `tf.erfinv`, `tf.ndtri` | elementwise log-gamma, digamma, inverse error/normal |
 | `tf.rint`, `tf.angle` | nearest integer and complex phase |
-| `tf.sin`, `tf.cos`, `tf.tan` | trigonometric functions |
+| `tf.sin`, `tf.cos`, `tf.tan`, `tf.acos`, `tf.asin`, `tf.atan` | trigonometric functions |
 | `tf.sinh`, `tf.cosh`, `tf.asinh`, `tf.acosh`, `tf.atanh`, `tf.log1p`, `tf.expm1` | hyperbolic and stable elementary functions |
 | `tf.bessel_i0`, `tf.bessel_i1`, `tf.bessel_j0`, `tf.bessel_y0`, `tf.bessel_k0`, `tf.bessel_j1`, `tf.bessel_y1`, `tf.bessel_k1` | elementwise Bessel functions |
 | `tf.bessel_i0e`, `tf.bessel_i1e`, `tf.bessel_k0e`, `tf.bessel_k1e` | exponentially scaled Bessel functions |
