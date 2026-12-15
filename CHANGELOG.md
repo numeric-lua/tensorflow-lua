@@ -123,10 +123,12 @@
   `as_string`.
 - `tf.layers.string_lower`, `string_upper`, `string_strip`, `reduce_join`, and
   `ngrams`.
+- `tf.layers.string_format`, `string_to_number`,
+  `string_to_hash_bucket_fast`, `unicode_encode`, and `unicode_decode`.
 
 ### Tests
 
-- 540 dependency-free tests.
+- 541 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

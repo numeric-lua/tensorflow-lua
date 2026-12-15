@@ -1238,6 +1238,12 @@ String processing layer wrappers. `substr` requires `opts.pos`/`opts.len`;
 String transform layer wrappers. `reduce_join` requires `opts.axis`; `ngrams`
 requires `opts.data_splits`/`opts.ngram_widths` and returns `{ outputs }`.
 
+### `tf.layers.string_format`, `string_to_number`,
+`string_to_hash_bucket_fast`, `unicode_encode`, `unicode_decode`
+
+String conversion and Unicode layer wrappers. `unicode_decode` returns
+`{ outputs }`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
