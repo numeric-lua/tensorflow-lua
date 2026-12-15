@@ -4464,4 +4464,7 @@ end
 
 Layers.right_shift = comparison_layer("right_shift", "right_shift")
 
+Layers.bessel_k0e = unary_math_layer("bessel_k0e", "bessel_k0e")
+Layers.bessel_k1e = unary_math_layer("bessel_k1e", "bessel_k1e")
+
 return Layers

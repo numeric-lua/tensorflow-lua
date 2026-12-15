@@ -3144,6 +3144,24 @@ function Context:bessel_i0e(a)
   return unary(self, "BesselI0e", a)
 end
 
+function Context:bessel_k0e(a)
+  return self:execute("BesselK0e", { a }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:bessel_k1e(a)
+  return self:execute("BesselK1e", { a }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:encode_jpeg_variable_quality(image, quality)
+  return self:execute("EncodeJpegVariableQuality", {
+    image, self:constant(quality, "int32"),
+  }, { attrs = {} })[1]
+end
+
 function Context:bessel_i1e(a)
   return unary(self, "BesselI1e", a)
 end
