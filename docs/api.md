@@ -1364,6 +1364,11 @@ Inverse hyperbolic and tensor shape layer wrappers without trainable variables.
 
 Rank and total-element count layer wrappers returning `int32` scalars.
 
+### `tf.layers.bitwise_and`, `bitwise_or`, `bitwise_xor`, `left_shift`,
+`invert`
+
+Integer bitwise layer wrappers without trainable variables.
+
 ### `tf.layers.round`, `rsqrt`, `reciprocal`, `square`, `log1p`
 
 Additional elementary math layer wrappers without trainable variables.
