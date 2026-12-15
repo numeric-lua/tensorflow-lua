@@ -434,6 +434,7 @@ tf.bitwise_and = Ops.bitwise_and
 tf.bitwise_or = Ops.bitwise_or
 tf.bitwise_xor = Ops.bitwise_xor
 tf.left_shift = Ops.left_shift
+tf.right_shift = Ops.right_shift
 tf.invert = Ops.invert
 tf.concat = Ops.concat
 tf.abs = Ops.abs

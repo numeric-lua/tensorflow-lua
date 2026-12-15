@@ -1603,3 +1603,14 @@ test("builds bitwise layers", function()
   assert_eq(result[5]:totable()[1], -1)
   session:close()
 end)
+
+test("builds right shift layer", function()
+  local graph = tf.Graph.new()
+  local shift = tf.layers.right_shift(graph,
+    tf.constant(graph, { 8 }, "rshift_value", "int32"),
+    tf.constant(graph, { 1 }, "rshift_amount", "int32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { shift.output })
+  assert_eq(result[1]:totable()[1], 4)
+  session:close()
+end)

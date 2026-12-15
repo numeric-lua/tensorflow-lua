@@ -743,6 +743,39 @@ function Context:invert(a)
   })[1]
 end
 
+function Context:right_shift(a, b)
+  return eager_bitwise_binary(self, "RightShift", a, b)
+end
+
+function Context:strided_slice(a, begin_values, end_values, strides, options)
+  options = options or {}
+  return self:execute("StridedSlice", {
+    a, self:constant(begin_values, "int32"),
+    self:constant(end_values, "int32"),
+    self:constant(strides or { 1 }, "int32"),
+  }, {
+    attrs = {
+      T = a:dtype(),
+      Index = "int32",
+      begin_mask = { int = options.begin_mask or 0 },
+      end_mask = { int = options.end_mask or 0 },
+      ellipsis_mask = { int = options.ellipsis_mask or 0 },
+      new_axis_mask = { int = options.new_axis_mask or 0 },
+      shrink_axis_mask = { int = options.shrink_axis_mask or 0 },
+    },
+  })[1]
+end
+
+function Context:complex_abs(a, out_dtype)
+  return self:execute("ComplexAbs", { a }, {
+    attrs = {
+      T = a:dtype(),
+      Tout = out_dtype or (a:dtype() == "complex128" and "float64" or
+        "float32"),
+    },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

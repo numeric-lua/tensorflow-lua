@@ -4462,4 +4462,6 @@ function Layers.invert(graph, input, options)
   }
 end
 
+Layers.right_shift = comparison_layer("right_shift", "right_shift")
+
 return Layers

@@ -2021,3 +2021,17 @@ test("executes eager bitwise operations", function()
   assert_eq(invert:totable()[1], -1)
   context:close()
 end)
+
+test("executes eager shift, slice, and complex abs", function()
+  local context = tf.eager.Context.new()
+  local shifted = context:right_shift(context:constant({ 8 }, "int32"),
+    context:constant({ 1 }, "int32"))
+  assert_eq(shifted:totable()[1], 4)
+  local sliced = context:strided_slice(context:constant({ 1, 2, 3, 4 }),
+    { 0 }, { 4 }, { 2 })
+  assert_eq(table.concat(sliced:totable(), ","), "1,3")
+  local complex = context:complex(context:constant({ 3 }), context:constant({ 4 }))
+  local magnitude = context:complex_abs(complex)
+  assert_true(math.abs(magnitude:totable()[1] - 5) < 1e-5)
+  context:close()
+end)

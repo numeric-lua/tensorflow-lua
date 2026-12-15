@@ -1972,6 +1972,10 @@ function Ops.left_shift(graph, a, b, name, dtype)
   return bitwise_binary(graph, "LeftShift", a, b, name, dtype)
 end
 
+function Ops.right_shift(graph, a, b, name, dtype)
+  return bitwise_binary(graph, "RightShift", a, b, name, dtype)
+end
+
 function Ops.invert(graph, input, name, dtype)
   name = name or "invert"
   local value_dtype = input_dtype(input, dtype)
