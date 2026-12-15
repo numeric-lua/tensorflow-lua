@@ -4523,4 +4523,63 @@ function Layers.as_string(graph, input, options)
   }
 end
 
+function Layers.string_lower(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").string_lower(graph, input,
+      options.name or "string_lower_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.string_upper(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").string_upper(graph, input,
+      options.name or "string_upper_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.string_strip(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").string_strip(graph, input,
+      options.name or "string_strip_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.reduce_join(graph, input, options)
+  options = options or {}
+  if type(options.axis) ~= "number" then
+    error("reduce_join layer requires options.axis", 3)
+  end
+  return {
+    output = require("tensorflow").reduce_join(graph, input, options.axis,
+      options.name or "reduce_join_layer", options.separator,
+      options.keep_dims),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.ngrams(graph, data, options)
+  options = options or {}
+  if type(options.data_splits) ~= "table" or
+      type(options.ngram_widths) ~= "table" then
+    error("ngrams layer requires data_splits and ngram_widths", 3)
+  end
+  local api = require("tensorflow")
+  local splits = options.data_splits
+  if type(splits) == "table" then
+    splits = api.constant(graph, splits,
+      (options.name or "ngrams_layer") .. "/splits", "int32")
+  end
+  return {
+    outputs = api.ngrams(graph, data, splits,
+      options.ngram_widths, options.name or "ngrams_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

@@ -1651,3 +1651,28 @@ test("builds string layer wrappers", function()
   assert_eq(result[5]:totable()[1], "1.000000")
   session:close()
 end)
+
+test("builds additional string layers", function()
+  local graph = tf.Graph.new()
+  local lower = tf.layers.string_lower(graph,
+    tf.constant(graph, { "ABC" }, "string_upper_in", "string"))
+  local upper = tf.layers.string_upper(graph,
+    tf.constant(graph, { "abc" }, "string_lower_in", "string"))
+  local stripped = tf.layers.string_strip(graph,
+    tf.constant(graph, { " abc " }, "string_strip_in", "string"))
+  local joined = tf.layers.reduce_join(graph,
+    tf.constant(graph, { "a", "b" }, "string_join_in", "string"),
+    { axis = 0, separator = "-" })
+  local ngrams = tf.layers.ngrams(graph,
+    tf.constant(graph, { "a", "b", "c" }, "string_ngrams_in", "string"),
+    { data_splits = { 0, 3 }, ngram_widths = { 2 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { lower.output, upper.output,
+    stripped.output, joined.output, ngrams.outputs[1] })
+  assert_eq(result[1]:totable()[1], "abc")
+  assert_eq(result[2]:totable()[1], "ABC")
+  assert_eq(result[3]:totable()[1], "abc")
+  assert_eq(result[4]:totable(), "a-b")
+  assert_eq(table.concat(result[5]:totable(), ","), "a b,b c")
+  session:close()
+end)
