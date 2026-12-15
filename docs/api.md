@@ -2003,6 +2003,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.ensure_shape(graph, x, shape[, name[, dtype]])` | EnsureShape |
 | `tf.div(graph, a, b[, name[, dtype]])` | RealDiv |
 | `tf.pow(graph, a, b[, name[, dtype]])` | Pow |
+| `tf.bitwise_and`, `bitwise_or`, `bitwise_xor`, `left_shift` | integer bitwise ops |
+| `tf.invert(graph, x[, name[, dtype]])` | Invert |
 | `tf.concat(graph, {a, b}, axis[, name[, dtype]])` | ConcatV2 |
 | `tf.split(graph, x, count_or_sizes[, axis[, name[, dtype]]])` | Split/SplitV |
 | `tf.pad(graph, x, paddings[, mode[, name[, dtype]]])` | Pad/MirrorPad |
