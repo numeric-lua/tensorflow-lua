@@ -121,10 +121,12 @@
   and `Context:encode_jpeg_variable_quality`.
 - `tf.layers.string_length`, `substr`, `string_join`, `regex_replace`, and
   `as_string`.
+- `tf.layers.string_lower`, `string_upper`, `string_strip`, `reduce_join`, and
+  `ngrams`.
 
 ### Tests
 
-- 539 dependency-free tests.
+- 540 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

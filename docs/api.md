@@ -1232,6 +1232,12 @@ String processing layer wrappers. `substr` requires `opts.pos`/`opts.len`;
 `string_join` requires `opts.inputs`; `regex_replace` requires
 `opts.pattern`/`opts.rewrite`.
 
+### `tf.layers.string_lower`, `string_upper`, `string_strip`, `reduce_join`,
+`ngrams`
+
+String transform layer wrappers. `reduce_join` requires `opts.axis`; `ngrams`
+requires `opts.data_splits`/`opts.ngram_widths` and returns `{ outputs }`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
