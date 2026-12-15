@@ -1944,6 +1944,45 @@ function Ops.adjust_contrast(graph, images, factor, name, dtype)
   return output
 end
 
+local function bitwise_binary(graph, op_type, a, b, name, dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(a, dtype)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(a)
+  desc:add_input(b)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.bitwise_and(graph, a, b, name, dtype)
+  return bitwise_binary(graph, "BitwiseAnd", a, b, name, dtype)
+end
+
+function Ops.bitwise_or(graph, a, b, name, dtype)
+  return bitwise_binary(graph, "BitwiseOr", a, b, name, dtype)
+end
+
+function Ops.bitwise_xor(graph, a, b, name, dtype)
+  return bitwise_binary(graph, "BitwiseXor", a, b, name, dtype)
+end
+
+function Ops.left_shift(graph, a, b, name, dtype)
+  return bitwise_binary(graph, "LeftShift", a, b, name, dtype)
+end
+
+function Ops.invert(graph, input, name, dtype)
+  name = name or "invert"
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("Invert", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.pow(graph, input, exponent, name, dtype)
   name = name or "pow"
   local value_dtype = input_dtype(input, dtype)
