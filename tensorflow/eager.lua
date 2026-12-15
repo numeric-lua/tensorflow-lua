@@ -1731,6 +1731,42 @@ function Context:reciprocal(a)
   return unary(self, "Reciprocal", a)
 end
 
+function Context:shape(a, out_dtype)
+  return self:execute("Shape", { a }, {
+    attrs = { T = a:dtype(), out_type = out_dtype or "int32" },
+  })[1]
+end
+
+function Context:rank(a, out_dtype)
+  return self:execute("Rank", { a }, {
+    attrs = { T = a:dtype(), out_type = out_dtype or "int32" },
+  })[1]
+end
+
+function Context:size(a, out_dtype)
+  return self:execute("Size", { a }, {
+    attrs = { T = a:dtype(), out_type = out_dtype or "int32" },
+  })[1]
+end
+
+function Context:ensure_shape(a, shape)
+  return self:execute("EnsureShape", { a }, {
+    attrs = { T = a:dtype(), shape = { shape = shape } },
+  })[1]
+end
+
+function Context:shape_n(inputs, out_dtype)
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error("shape_n expects a non-empty input list", 2)
+  end
+  return self:execute("ShapeN", {}, {
+    input_lists = { inputs },
+    attrs = { N = #inputs, T = inputs[1]:dtype(),
+      out_type = out_dtype or "int32" },
+    num_outputs = #inputs,
+  })
+end
+
 function Context:zeros_like(a)
   return unary(self, "ZerosLike", a)
 end
