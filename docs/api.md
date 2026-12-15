@@ -1563,7 +1563,8 @@ or typed tables such as `{ int = 0 }`, `{ ints = { 0, 2 } }`,
 `{ string = "CONSTANT" }`, and `{ shape = { 2, 3 } }`. Multi-output ops accept
 `{ num_outputs = N }`; `Context:split` uses it automatically. Convenience
 methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
-`clip_by_value`, `transpose`, `expand_dims`, `squeeze`, `stack`, `unstack`,
+`clip_by_value`, `transpose`, `expand_dims`, `squeeze`, `shape`, `shape_n`,
+`rank`, `size`, `ensure_shape`, `stack`, `unstack`,
 `concat`, `gather`, `boolean_mask`, `eye`, `top_k`, `in_top_k`, `depth_to_space`,
 `space_to_depth`, `space_to_batch_nd`, `batch_to_space_nd`, `gather_nd`,
 `scatter_nd`, `tensor_scatter_nd_update`,

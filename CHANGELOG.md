@@ -112,10 +112,11 @@
   `sinh`, `cosh`.
 - `tf.layers.asinh`, `acosh`, `atanh`, `expm1`, and `shape`.
 - `tf.rank`, `tf.size`, `tf.ensure_shape`, and `tf.layers.rank`/`size`.
+- eager `Context:shape`, `rank`, `size`, `ensure_shape`, and `shape_n`.
 
 ### Tests
 
-- 530 dependency-free tests.
+- 531 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
