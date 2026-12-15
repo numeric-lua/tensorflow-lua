@@ -1244,6 +1244,12 @@ requires `opts.data_splits`/`opts.ngram_widths` and returns `{ outputs }`.
 String conversion and Unicode layer wrappers. `unicode_decode` returns
 `{ outputs }`.
 
+### `tf.layers.unicode_script`, `unicode_decode_with_offsets`,
+`unsorted_segment_join`, `regex_full_match`, `string_to_hash_bucket_strong`
+
+Unicode, segment join, regex, and strong hash layer wrappers.
+`unicode_decode_with_offsets` returns `{ outputs }`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

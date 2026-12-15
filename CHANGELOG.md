@@ -125,10 +125,13 @@
   `ngrams`.
 - `tf.layers.string_format`, `string_to_number`,
   `string_to_hash_bucket_fast`, `unicode_encode`, and `unicode_decode`.
+- `tf.layers.unicode_script`, `unicode_decode_with_offsets`,
+  `unsorted_segment_join`, `regex_full_match`, and
+  `string_to_hash_bucket_strong`.
 
 ### Tests
 
-- 541 dependency-free tests.
+- 542 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
