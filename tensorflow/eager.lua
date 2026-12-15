@@ -715,6 +715,34 @@ function Context:div(a, b)
   return self:execute("RealDiv", { a, b }, { attrs = { T = a:dtype() } })[1]
 end
 
+local function eager_bitwise_binary(context, op_type, a, b)
+  return context:execute(op_type, { a, b }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:bitwise_and(a, b)
+  return eager_bitwise_binary(self, "BitwiseAnd", a, b)
+end
+
+function Context:bitwise_or(a, b)
+  return eager_bitwise_binary(self, "BitwiseOr", a, b)
+end
+
+function Context:bitwise_xor(a, b)
+  return eager_bitwise_binary(self, "BitwiseXor", a, b)
+end
+
+function Context:left_shift(a, b)
+  return eager_bitwise_binary(self, "LeftShift", a, b)
+end
+
+function Context:invert(a)
+  return self:execute("Invert", { a }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent
