@@ -1220,7 +1220,8 @@ Binary special math layer wrappers over the corresponding TensorFlow ops.
 
 ### `tf.layers.bessel_i0`, `bessel_i1`, `bessel_j0`, `bessel_j1`, `bessel_y0`
 
-### `tf.layers.bessel_y1`, `bessel_k0`, `bessel_k1`, `bessel_i0e`, `bessel_i1e`
+### `tf.layers.bessel_y1`, `bessel_k0`, `bessel_k1`, `bessel_i0e`, `bessel_i1e`,
+`bessel_k0e`, `bessel_k1e`
 
 Bessel function layer wrappers over the corresponding TensorFlow ops.
 
@@ -1612,7 +1613,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`,
 `resize_with_crop_or_pad`, `resize_with_pad`, `rot90`, `image_transform`,
 `image_translate`, `image_scale`, `image_rotate`, `scale_and_translate`,
-`encode_png`, `decode_png`, `encode_jpeg`,
+`encode_png`, `decode_png`, `encode_jpeg`, `encode_jpeg_variable_quality`,
 `decode_jpeg`, `decode_image`, `crop_and_resize`, `central_crop`,
 `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,

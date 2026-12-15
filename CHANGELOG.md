@@ -117,10 +117,12 @@
   plus eager equivalents and `tf.layers` wrappers.
 - `tf.right_shift`, `tf.layers.right_shift`, eager `Context:right_shift`,
   `Context:strided_slice`, and `Context:complex_abs`.
+- `tf.layers.bessel_k0e`/`bessel_k1e`, eager `Context:bessel_k0e`/`bessel_k1e`,
+  and `Context:encode_jpeg_variable_quality`.
 
 ### Tests
 
-- 536 dependency-free tests.
+- 538 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
