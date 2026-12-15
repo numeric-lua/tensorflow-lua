@@ -4448,4 +4448,18 @@ function Layers.size(graph, input, options)
   }
 end
 
+Layers.bitwise_and = comparison_layer("bitwise_and", "bitwise_and")
+Layers.bitwise_or = comparison_layer("bitwise_or", "bitwise_or")
+Layers.bitwise_xor = comparison_layer("bitwise_xor", "bitwise_xor")
+Layers.left_shift = comparison_layer("left_shift", "left_shift")
+
+function Layers.invert(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").invert(graph, input,
+      options.name or "invert_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
