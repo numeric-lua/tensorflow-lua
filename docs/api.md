@@ -1225,6 +1225,13 @@ Binary special math layer wrappers over the corresponding TensorFlow ops.
 
 Bessel function layer wrappers over the corresponding TensorFlow ops.
 
+### `tf.layers.string_length`, `substr`, `string_join`, `regex_replace`,
+`as_string`
+
+String processing layer wrappers. `substr` requires `opts.pos`/`opts.len`;
+`string_join` requires `opts.inputs`; `regex_replace` requires
+`opts.pattern`/`opts.rewrite`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

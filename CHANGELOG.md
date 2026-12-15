@@ -119,10 +119,12 @@
   `Context:strided_slice`, and `Context:complex_abs`.
 - `tf.layers.bessel_k0e`/`bessel_k1e`, eager `Context:bessel_k0e`/`bessel_k1e`,
   and `Context:encode_jpeg_variable_quality`.
+- `tf.layers.string_length`, `substr`, `string_join`, `regex_replace`, and
+  `as_string`.
 
 ### Tests
 
-- 538 dependency-free tests.
+- 539 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 
