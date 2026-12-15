@@ -4582,4 +4582,60 @@ function Layers.ngrams(graph, data, options)
   }
 end
 
+function Layers.string_format(graph, options)
+  options = options or {}
+  if type(options.template) ~= "string" or type(options.inputs) ~= "table" then
+    error("string_format layer requires template and inputs", 3)
+  end
+  return {
+    output = require("tensorflow").string_format(graph, options.template,
+      options.inputs, options.name or "string_format_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.string_to_number(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").string_to_number(graph, input,
+      options.name or "string_to_number_layer", options.out_dtype or
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.string_to_hash_bucket_fast(graph, input, options)
+  options = options or {}
+  if type(options.num_buckets) ~= "number" then
+    error("string_to_hash_bucket_fast layer requires options.num_buckets", 3)
+  end
+  return {
+    output = require("tensorflow").string_to_hash_bucket_fast(graph,
+      input, options.num_buckets, options.name or
+      "string_to_hash_bucket_fast_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unicode_encode(graph, input, options)
+  options = options or {}
+  if options.splits == nil then
+    error("unicode_encode layer requires options.splits", 3)
+  end
+  return {
+    output = require("tensorflow").unicode_encode(graph, input,
+      options.splits, options.name or "unicode_encode_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unicode_decode(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").unicode_decode(graph, input,
+      options.name or "unicode_decode_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

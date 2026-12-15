@@ -1676,3 +1676,30 @@ test("builds additional string layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "a b,b c")
   session:close()
 end)
+
+test("builds string conversion and Unicode layers", function()
+  local graph = tf.Graph.new()
+  local formatted = tf.layers.string_format(graph, {
+    template = "%d", inputs = { tf.constant(graph, { 7 }, "strfmt_x",
+      "int32") },
+  })
+  local number = tf.layers.string_to_number(graph,
+    tf.constant(graph, { "42" }, "strnum_x", "string"), { out_dtype = "int32" })
+  local hashed = tf.layers.string_to_hash_bucket_fast(graph,
+    tf.constant(graph, { "value" }, "strhash_x", "string"),
+    { num_buckets = 10 })
+  local encoded = tf.layers.unicode_encode(graph,
+    tf.constant(graph, { 97, 98 }, "unicode_values", "int32"),
+    { splits = tf.constant(graph, { 0, 2 }, "unicode_splits", "int32") })
+  local decoded = tf.layers.unicode_decode(graph,
+    tf.constant(graph, { "ab" }, "unicode_text", "string"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { formatted.output, number.output,
+    hashed.output, encoded.output, decoded.outputs[2] })
+  assert_eq(result[1]:totable(), "[7]")
+  assert_eq(result[2]:totable()[1], 42)
+  assert_eq(result[3]:dtype(), "int64")
+  assert_eq(result[4]:totable()[1], "ab")
+  assert_eq(table.concat(result[5]:totable(), ","), "97,98")
+  session:close()
+end)
