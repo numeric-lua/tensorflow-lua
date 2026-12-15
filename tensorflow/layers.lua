@@ -4467,4 +4467,60 @@ Layers.right_shift = comparison_layer("right_shift", "right_shift")
 Layers.bessel_k0e = unary_math_layer("bessel_k0e", "bessel_k0e")
 Layers.bessel_k1e = unary_math_layer("bessel_k1e", "bessel_k1e")
 
+function Layers.string_length(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").string_length(graph, input,
+      options.name or "string_length_layer", options.unit),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.substr(graph, input, options)
+  options = options or {}
+  if type(options.pos) ~= "number" or type(options.len) ~= "number" then
+    error("substr layer requires options.pos and options.len", 3)
+  end
+  return {
+    output = require("tensorflow").substr(graph, input, options.pos,
+      options.len, options.name or "substr_layer", options.unit),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.string_join(graph, options)
+  options = options or {}
+  if type(options.inputs) ~= "table" then
+    error("string_join layer requires options.inputs", 3)
+  end
+  return {
+    output = require("tensorflow").string_join(graph, options.inputs,
+      options.separator or "", options.name or "string_join_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.regex_replace(graph, input, options)
+  options = options or {}
+  if type(options.pattern) ~= "string" or type(options.rewrite) ~= "string" then
+    error("regex_replace layer requires options.pattern and options.rewrite",
+      3)
+  end
+  return {
+    output = require("tensorflow").regex_replace(graph, input,
+      options.pattern, options.rewrite, options.replace_global == true,
+      options.name or "regex_replace_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.as_string(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").as_string(graph, input,
+      options.name or "as_string_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

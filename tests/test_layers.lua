@@ -1626,3 +1626,28 @@ test("builds scaled Bessel K layers", function()
   assert_true(math.abs(result[2]:totable()[1] - 1.6361531) < 1e-5)
   session:close()
 end)
+
+test("builds string layer wrappers", function()
+  local graph = tf.Graph.new()
+  local text = tf.constant(graph, { "abcdef" }, "string_x", "string")
+  local length = tf.layers.string_length(graph, text)
+  local sub = tf.layers.substr(graph, text, { pos = 1, len = 3 })
+  local joined = tf.layers.string_join(graph, {
+    inputs = { tf.constant(graph, { "a" }, "string_a", "string"),
+      tf.constant(graph, { "b" }, "string_b", "string") },
+    separator = "-",
+  })
+  local replaced = tf.layers.regex_replace(graph, text,
+    { pattern = "b", rewrite = "X" })
+  local formatted = tf.layers.as_string(graph,
+    tf.constant(graph, { 1 }, "string_number", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { length.output, sub.output, joined.output,
+    replaced.output, formatted.output })
+  assert_eq(result[1]:totable()[1], 6)
+  assert_eq(result[2]:totable()[1], "bcd")
+  assert_eq(result[3]:totable()[1], "a-b")
+  assert_eq(result[4]:totable()[1], "aXcdef")
+  assert_eq(result[5]:totable()[1], "1.000000")
+  session:close()
+end)
