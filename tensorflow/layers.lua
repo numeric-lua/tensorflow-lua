@@ -4638,4 +4638,59 @@ function Layers.unicode_decode(graph, input, options)
   }
 end
 
+function Layers.unicode_script(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").unicode_script(graph, input,
+      options.name or "unicode_script_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unicode_decode_with_offsets(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").unicode_decode_with_offsets(graph, input,
+      options.name or "unicode_decode_with_offsets_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unsorted_segment_join(graph, inputs, segment_ids, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").unsorted_segment_join(graph, inputs,
+      segment_ids, options.num_segments,
+      options.separator or "", options.name or "unsorted_segment_join_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.regex_full_match(graph, input, options)
+  options = options or {}
+  if type(options.pattern) ~= "string" then
+    error("regex_full_match layer requires options.pattern", 3)
+  end
+  return {
+    output = require("tensorflow").regex_full_match(graph, input,
+      options.pattern, options.name or "regex_full_match_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.string_to_hash_bucket_strong(graph, input, options)
+  options = options or {}
+  if type(options.num_buckets) ~= "number" or
+      type(options.key) ~= "table" then
+    error("string_to_hash_bucket_strong layer requires num_buckets and key", 3)
+  end
+  return {
+    output = require("tensorflow").string_to_hash_bucket_strong(graph, input,
+      options.num_buckets, options.key,
+      options.name or "string_to_hash_bucket_strong_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

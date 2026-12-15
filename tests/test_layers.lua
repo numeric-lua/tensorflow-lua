@@ -1703,3 +1703,27 @@ test("builds string conversion and Unicode layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "97,98")
   session:close()
 end)
+
+test("builds Unicode, regex, and hash layers", function()
+  local graph = tf.Graph.new()
+  local text = tf.constant(graph, { "ab" }, "unicode_layer_text", "string")
+  local script = tf.layers.unicode_script(graph,
+    tf.constant(graph, { 97, 98 }, "unicode_layer_codes", "int32"))
+  local offsets = tf.layers.unicode_decode_with_offsets(graph, text)
+  local joined = tf.layers.unsorted_segment_join(graph,
+    tf.constant(graph, { "a", "b", "c" }, "unicode_layer_join", "string"),
+    tf.constant(graph, { 0, 1, 0 }, "unicode_layer_ids", "int32"),
+    { num_segments = 2, separator = "-" })
+  local matched = tf.layers.regex_full_match(graph, text, { pattern = "a." })
+  local hashed = tf.layers.string_to_hash_bucket_strong(graph, text,
+    { num_buckets = 10, key = { 1, 2 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { script.output, offsets.outputs[2],
+    joined.output, matched.output, hashed.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:totable(), ","), "97,98")
+  assert_eq(table.concat(result[3]:totable(), ","), "a-c,b")
+  assert_eq(result[4]:totable()[1], true)
+  assert_eq(result[5]:dtype(), "int64")
+  session:close()
+end)
