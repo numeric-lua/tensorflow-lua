@@ -115,10 +115,12 @@
 - eager `Context:shape`, `rank`, `size`, `ensure_shape`, and `shape_n`.
 - `tf.bitwise_and`, `bitwise_or`, `bitwise_xor`, `left_shift`, and `invert`,
   plus eager equivalents and `tf.layers` wrappers.
+- `tf.right_shift`, `tf.layers.right_shift`, eager `Context:right_shift`,
+  `Context:strided_slice`, and `Context:complex_abs`.
 
 ### Tests
 
-- 534 dependency-free tests.
+- 536 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

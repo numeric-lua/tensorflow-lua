@@ -1365,7 +1365,7 @@ Inverse hyperbolic and tensor shape layer wrappers without trainable variables.
 Rank and total-element count layer wrappers returning `int32` scalars.
 
 ### `tf.layers.bitwise_and`, `bitwise_or`, `bitwise_xor`, `left_shift`,
-`invert`
+`right_shift`, `invert`
 
 Integer bitwise layer wrappers without trainable variables.
 
@@ -1606,7 +1606,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `hsv_to_rgb`, `extract_image_patches`,
 `extract_glimpse`, `draw_bounding_boxes`, `crop_to_bounding_box`,
 `rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `bitwise_and`, `bitwise_or`,
-`bitwise_xor`, `left_shift`, `invert`, `per_image_standardization`,
+`bitwise_xor`, `left_shift`, `right_shift`, `strided_slice`, `complex_abs`,
+`invert`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`,
 `resize_with_crop_or_pad`, `resize_with_pad`, `rot90`, `image_transform`,
@@ -2009,7 +2010,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.ensure_shape(graph, x, shape[, name[, dtype]])` | EnsureShape |
 | `tf.div(graph, a, b[, name[, dtype]])` | RealDiv |
 | `tf.pow(graph, a, b[, name[, dtype]])` | Pow |
-| `tf.bitwise_and`, `bitwise_or`, `bitwise_xor`, `left_shift` | integer bitwise ops |
+| `tf.bitwise_and`, `bitwise_or`, `bitwise_xor`, `left_shift`, `right_shift` | integer bitwise ops |
 | `tf.invert(graph, x[, name[, dtype]])` | Invert |
 | `tf.concat(graph, {a, b}, axis[, name[, dtype]])` | ConcatV2 |
 | `tf.split(graph, x, count_or_sizes[, axis[, name[, dtype]]])` | Split/SplitV |
