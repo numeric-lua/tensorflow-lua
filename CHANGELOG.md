@@ -11,10 +11,11 @@
 - `tf.layers.matrix_solve`, `matrix_solve_ls`, `cholesky_solve`,
   `matrix_triangular_solve`, and `matrix_power`.
 - `tf.layers.svd`, `lu`, `eig`, `eigvals`, and `self_adjoint_eig`.
+- `tf.layers.matrix_rank`, `pinv`, `logdet`, `slogdet`, and `global_norm`.
 
 ### Tests
 
-- 547 dependency-free tests.
+- 548 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

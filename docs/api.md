@@ -1272,6 +1272,11 @@ Matrix solve and power layer wrappers. `matrix_power` requires `opts.power`.
 
 Eigen decomposition layer wrappers; multi-output variants return `{ outputs }`.
 
+### `tf.layers.matrix_rank`, `pinv`, `logdet`, `slogdet`, `global_norm`
+
+Matrix rank, pseudoinverse, log-determinant, and global norm layer wrappers.
+`slogdet` returns `{ outputs }`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
