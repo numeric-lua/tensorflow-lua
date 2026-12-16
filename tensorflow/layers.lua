@@ -4943,4 +4943,62 @@ function Layers.global_norm(graph, inputs, options)
   }
 end
 
+function Layers.matrix_diag_part(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_diag_part(graph, input,
+      options.name or "matrix_diag_part_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_set_diag(graph, input, options)
+  options = options or {}
+  if options.diagonal == nil then
+    error("matrix_set_diag layer requires options.diagonal", 3)
+  end
+  return {
+    output = require("tensorflow").matrix_set_diag(graph, input,
+      options.diagonal, options.name or "matrix_set_diag_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_band_part(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_band_part(graph, input,
+      options.lower or -1, options.upper or -1,
+      options.name or "matrix_band_part_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.tridiagonal_solve(graph, options)
+  options = options or {}
+  if options.diagonals == nil or options.rhs == nil then
+    error("tridiagonal_solve layer requires diagonals and rhs", 3)
+  end
+  return {
+    output = require("tensorflow").tridiagonal_solve(graph,
+      options.diagonals, options.rhs, options.name or "tridiagonal_solve_layer",
+      options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.tridiagonal_matmul(graph, options)
+  options = options or {}
+  if options.superdiag == nil or options.diag == nil or
+      options.subdiag == nil or options.rhs == nil then
+    error("tridiagonal_matmul layer requires diagonals and rhs", 3)
+  end
+  return {
+    output = require("tensorflow").tridiagonal_matmul(graph,
+      options.superdiag, options.diag, options.subdiag, options.rhs,
+      options.name or "tridiagonal_matmul_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

@@ -1856,3 +1856,38 @@ test("builds matrix rank and determinant layers", function()
   assert_true(math.abs(result[5]:totable() - 5) < 1e-5)
   session:close()
 end)
+
+test("builds diagonal and tridiagonal layers", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "diag_matrix",
+    "float32")
+  local diagonal = tf.layers.matrix_diag_part(graph, matrix)
+  local set_diag = tf.layers.matrix_set_diag(graph, matrix,
+    { diagonal = tf.constant(graph, { 5, 6 }, "diag_values", "float32") })
+  local band = tf.layers.matrix_band_part(graph, matrix, { lower = 0,
+    upper = 0 })
+  local rhs = tf.constant(graph, { { 1 }, { 2 }, { 3 } }, "tridiag_rhs",
+    "float32")
+  local solve = tf.layers.tridiagonal_solve(graph, {
+    diagonals = tf.constant(graph, {
+      { 0, 0, 1 }, { 1, 1, 1 }, { 1, 0, 0 },
+    }, "tridiag_diagonals", "float32"),
+    rhs = rhs,
+  })
+  local product = tf.layers.tridiagonal_matmul(graph, {
+    superdiag = tf.constant(graph, { { 0, 0, 0 } }, "tridiag_super", "float32"),
+    diag = tf.constant(graph, { { 1, 1, 1 } }, "tridiag_diag", "float32"),
+    subdiag = tf.constant(graph, { { 0, 0, 0 } }, "tridiag_sub", "float32"),
+    rhs = rhs,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { diagonal.output, set_diag.output,
+    band.output, solve.output, product.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,4")
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[3]:totable()[1], ","), "1,0")
+  assert_eq(table.concat(result[4]:shape(), ","), "3,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "3,1")
+  assert_true(math.abs(result[4]:totable()[2][1] - 2) < 1e-5)
+  session:close()
+end)
