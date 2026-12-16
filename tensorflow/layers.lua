@@ -4755,4 +4755,51 @@ function Layers.diag(graph, input, options)
   }
 end
 
+function Layers.matrix_transpose(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_transpose(graph, input,
+      options.name or "matrix_transpose_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_determinant(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_determinant(graph, input,
+      options.name or "matrix_determinant_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_inverse(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_inverse(graph, input,
+      options.name or "matrix_inverse_layer", options.dtype,
+      options.adjoint),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.cholesky(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").cholesky(graph, input,
+      options.name or "cholesky_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.qr(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").qr(graph, input,
+      options.full_matrices ~= false, options.name or "qr_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
