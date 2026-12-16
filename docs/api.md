@@ -1283,6 +1283,11 @@ Matrix rank, pseudoinverse, log-determinant, and global norm layer wrappers.
 Diagonal, band, and tridiagonal linear algebra layer wrappers.
 `tridiagonal_solve`/`tridiagonal_matmul` take their operands through `opts`.
 
+### `tf.layers.segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
+`segment_prod`
+
+Segment reduction layer wrappers over contiguous integer segment IDs.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

@@ -14,10 +14,12 @@
 - `tf.layers.matrix_rank`, `pinv`, `logdet`, `slogdet`, and `global_norm`.
 - `tf.layers.matrix_diag_part`, `matrix_set_diag`, `matrix_band_part`,
   `tridiagonal_solve`, and `tridiagonal_matmul`.
+- `tf.layers.segment_sum`, `segment_mean`, `segment_min`, `segment_max`, and
+  `segment_prod`.
 
 ### Tests
 
-- 549 dependency-free tests.
+- 550 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
