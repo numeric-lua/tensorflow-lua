@@ -1263,6 +1263,11 @@ Linear algebra layer wrappers. `tensordot` requires `opts.axes`.
 
 Matrix decomposition layer wrappers. `qr` returns `{ outputs }`.
 
+### `tf.layers.matrix_solve`, `matrix_solve_ls`, `cholesky_solve`,
+`matrix_triangular_solve`, `matrix_power`
+
+Matrix solve and power layer wrappers. `matrix_power` requires `opts.power`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

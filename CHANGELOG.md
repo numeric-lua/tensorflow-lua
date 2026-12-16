@@ -8,10 +8,12 @@
 - `tf.layers.matmul`, `tensordot`, `outer`, `trace`, and `diag`.
 - `tf.layers.matrix_transpose`, `matrix_determinant`, `matrix_inverse`,
   `cholesky`, and `qr`.
+- `tf.layers.matrix_solve`, `matrix_solve_ls`, `cholesky_solve`,
+  `matrix_triangular_solve`, and `matrix_power`.
 
 ### Tests
 
-- 545 dependency-free tests.
+- 546 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
