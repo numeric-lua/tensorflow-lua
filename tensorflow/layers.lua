@@ -4693,4 +4693,18 @@ function Layers.string_to_hash_bucket_strong(graph, input, options)
   }
 end
 
+Layers.xlogy = binary_special_layer("xlogy", "xlogy")
+Layers.xdivy = binary_special_layer("xdivy", "xdivy")
+Layers.xlog1py = binary_special_layer("xlog1py", "xlog1py")
+Layers.next_after = binary_special_layer("next_after", "next_after")
+
+function Layers.divide_no_nan(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").divide_no_nan(graph, a, b,
+      options.name or "divide_no_nan_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
