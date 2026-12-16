@@ -1254,6 +1254,10 @@ Unicode, segment join, regex, and strong hash layer wrappers.
 
 Numerically stable binary math layer wrappers.
 
+### `tf.layers.matmul`, `tensordot`, `outer`, `trace`, `diag`
+
+Linear algebra layer wrappers. `tensordot` requires `opts.axes`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

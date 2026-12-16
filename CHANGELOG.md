@@ -5,10 +5,11 @@
 ### Added
 
 - `tf.layers.xlogy`, `xdivy`, `xlog1py`, `next_after`, and `divide_no_nan`.
+- `tf.layers.matmul`, `tensordot`, `outer`, `trace`, and `diag`.
 
 ### Tests
 
-- 543 dependency-free tests.
+- 544 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
