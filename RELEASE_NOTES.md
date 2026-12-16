@@ -1,3 +1,66 @@
+# tensorflow-lua 3.2.0
+
+Native LuaJIT bindings for the TensorFlow C API.
+
+3.2.0 is an additive feature release over 3.1.0:
+
+- **Signal processing.** `tf.signal.spectrogram`, `power_to_db`,
+  `amplitude_to_db`, `log_mel_spectrogram`, and `mfccs`, plus eager
+  `Context` equivalents.
+- **Datasets.** `Dataset:filter_map`, `map_batches`, `split_at`, `head`, and
+  `tail`; `TensorDataset:repeat_times`, `skip`, `head`, `tail`, and `split`.
+- **Metrics and losses.** `tf.metrics.cosine_similarity`,
+  `mean_pairwise_squared_error`, `logcosh`, `sigmoid_focal_cross_entropy`, and
+  `contrastive_loss`; `tf.losses.categorical_cross_entropy`,
+  `binary_focal_cross_entropy`, `sparse_categorical_cross_entropy`,
+  `sigmoid_cross_entropy`, and `kl_divergence`.
+- **Quantization.** `tf.quantize`, `dequantize`, `fake_quant_with_min_max_args`,
+  `fake_quant_with_min_max_vars`, and the per-channel variant, with eager
+  equivalents.
+- **IO.** `tf.io.read_file`, `write_file`, `matching_files`, `encode_base64`,
+  and `decode_base64`, plus eager file and image helpers.
+- **Debugging.** `tf.debugging.assert_equal`, `assert_near`, `assert_positive`,
+  `assert_non_negative`, `assert_less`, `assert_greater`, `assert_less_equal`,
+  `assert_rank`, `assert_shapes`, and `assert_integer`, plus eager forms.
+- **Convolutions, pooling, and training ops.** `tf.nn.conv1d`, `conv3d`,
+  `conv3d_transpose`, `max_pool3d`, and `avg_pool3d`, plus 2-D/3-D gradient
+  ops, `fused_batch_norm`/`_v3`/`_grad`, `ctc_loss`/`ctc_greedy_decoder`/
+  `ctc_beam_search_decoder`, and `nce_loss`/`sampled_softmax_loss`.
+- **String and shape helpers.** `tf.unicode_script`,
+  `unicode_decode_with_offsets`, `unsorted_segment_join`, `tf.rank`,
+  `tf.size`, and `tf.ensure_shape`, plus `tf.layers.string_length`, `substr`,
+  `string_join`, `regex_replace`, `as_string`, `string_lower`, `string_upper`,
+  `string_strip`, `reduce_join`, `ngrams`, `string_format`, `string_to_number`,
+  `string_to_hash_bucket_fast`, `unicode_encode`, `unicode_decode`, and
+  `regex_full_match`/`string_to_hash_bucket_strong`.
+- **Stateless random.** `tf.stateless_random_binomial`,
+  `stateless_truncated_normal`, and `stateless_shuffle`.
+- **`tf.layers` building blocks.** Activations (`relu`, `relu6`, `leaky_relu`,
+  `elu`, `selu`, `softplus`, `swish`, `mish`, `hard_sigmoid`, `hard_swish`),
+  normalization (`group_normalization`, `instance_normalization`,
+  `local_response_normalization`, `rms_normalization`,
+  `weight_normalization`, `spectral_normalization`), regularizers, and
+  parameter helpers (`bias`, `scale_parameter`, `center`).
+- **`tf.layers` tensor ops.** Reductions, indexing (`argmax`, `argmin`,
+  `cumsum`, `cumprod`, `sort`), shape ops (`expand_dims`, `squeeze`,
+  `transpose`, `split`, `stack`, `tile`, `gather`, `one_hot`, `pad`,
+  `reverse`, `rank`, `size`), constructors (`range`, `linspace`, `eye`,
+  `fill`, `zeros_like`, `ones_like`), masking, image geometry (crops, flips,
+  adjustments, resizes, non-max suppression), slicing/scatter, and FFT ops.
+- **Complex and FFT ops.** `tf.complex_tensor`, `tf.conj`, `tf.complex_abs`,
+  eager `Context:complex`/`conj`, and `tf.layers.fft`, `ifft`, `fft2d`,
+  `ifft2d`, `fft3d`, `ifft3d`, `irfft`, `irfft2d`, `ifftshift`, and `angle`.
+- **Bitwise ops.** `tf.bitwise_and`, `bitwise_or`, `bitwise_xor`,
+  `left_shift`, `right_shift`, and `invert`, with eager and `tf.layers`
+  equivalents.
+- **Math and special functions.** Hyperbolic and inverse-trig wrappers
+  (`sinh`, `cosh`, `asinh`, `acosh`, `atanh`), additional trig/rounding
+  helpers (`sin`, `cos`, `tan`, `acos`, `asin`, `atan`, `round`, `rsqrt`,
+  `reciprocal`, `square`, `log1p`, `expm1`), and special functions (`lbeta`,
+  `lgamma`, `digamma`, `erfinv`, `ndtri`, `zeta`, `igamma`, `igammac`,
+  `polygamma`, `betainc`, Bessel family).
+- 542 dependency-free tests.
+
 # tensorflow-lua 3.1.0
 
 Native LuaJIT bindings for the TensorFlow C API.
