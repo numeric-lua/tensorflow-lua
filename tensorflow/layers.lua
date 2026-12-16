@@ -4898,4 +4898,49 @@ function Layers.self_adjoint_eig(graph, input, options)
   }
 end
 
+function Layers.matrix_rank(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_rank(graph, input,
+      options.name or "matrix_rank_layer", options.dtype, options.tol),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.pinv(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").pinv(graph, input,
+      options.name or "pinv_layer", options.dtype, options.tol),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.logdet(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").logdet(graph, input,
+      options.name or "logdet_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.slogdet(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").slogdet(graph, input,
+      options.name or "slogdet_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.global_norm(graph, inputs, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").global_norm(graph, inputs,
+      options.name or "global_norm_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

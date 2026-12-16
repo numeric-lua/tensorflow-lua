@@ -1834,3 +1834,25 @@ test("builds matrix decomposition layers", function()
   end
   session:close()
 end)
+
+test("builds matrix rank and determinant layers", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 0 }, { 0, 3 } }, "rank_matrix",
+    "float32")
+  local rank = tf.layers.matrix_rank(graph, matrix)
+  local pseudoinverse = tf.layers.pinv(graph, matrix)
+  local logdet = tf.layers.logdet(graph, matrix)
+  local slogdet = tf.layers.slogdet(graph, matrix)
+  local norm = tf.layers.global_norm(graph, {
+    tf.constant(graph, { 3, 4 }, "rank_vector", "float32"),
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { rank.output, pseudoinverse.output,
+    logdet.output, slogdet.outputs[2], norm.output })
+  assert_eq(result[1]:totable(), 2)
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2")
+  assert_true(math.abs(result[3]:totable() - math.log(6)) < 1e-5)
+  assert_true(math.abs(result[4]:totable() - math.log(6)) < 1e-5)
+  assert_true(math.abs(result[5]:totable() - 5) < 1e-5)
+  session:close()
+end)
