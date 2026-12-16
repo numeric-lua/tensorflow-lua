@@ -1258,6 +1258,11 @@ Numerically stable binary math layer wrappers.
 
 Linear algebra layer wrappers. `tensordot` requires `opts.axes`.
 
+### `tf.layers.matrix_transpose`, `matrix_determinant`, `matrix_inverse`,
+`cholesky`, `qr`
+
+Matrix decomposition layer wrappers. `qr` returns `{ outputs }`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

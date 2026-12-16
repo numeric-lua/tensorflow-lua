@@ -6,10 +6,12 @@
 
 - `tf.layers.xlogy`, `xdivy`, `xlog1py`, `next_after`, and `divide_no_nan`.
 - `tf.layers.matmul`, `tensordot`, `outer`, `trace`, and `diag`.
+- `tf.layers.matrix_transpose`, `matrix_determinant`, `matrix_inverse`,
+  `cholesky`, and `qr`.
 
 ### Tests
 
-- 544 dependency-free tests.
+- 545 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
