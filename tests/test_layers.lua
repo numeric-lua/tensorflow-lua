@@ -1816,3 +1816,21 @@ test("builds matrix solve layers", function()
   assert_true(math.abs(result[1]:totable()[2][1] - 2) < 1e-6)
   session:close()
 end)
+
+test("builds matrix decomposition layers", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 0 }, { 0, 3 } }, "decomp_matrix",
+    "float32")
+  local svd = tf.layers.svd(graph, matrix)
+  local lu = tf.layers.lu(graph, matrix)
+  local eig = tf.layers.eig(graph, matrix)
+  local eigvals = tf.layers.eigvals(graph, matrix)
+  local symmetric = tf.layers.self_adjoint_eig(graph, matrix)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { svd.outputs[1], lu.outputs[1],
+    eig.outputs[1], eigvals.output, symmetric.outputs[1] })
+  for i = 1, 5 do
+    assert_eq(#result[i]:shape() >= 1, true)
+  end
+  session:close()
+end)

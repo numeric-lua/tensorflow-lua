@@ -4852,4 +4852,50 @@ function Layers.matrix_power(graph, input, options)
   }
 end
 
+function Layers.svd(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").svd(graph, input,
+      options.compute_uv ~= false, options.full_matrices == true,
+      options.name or "svd_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.lu(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").lu(graph, input,
+      options.name or "lu_layer", options.dtype, options.output_idx_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.eig(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").eig(graph, input,
+      options.name or "eig_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.eigvals(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").eigvals(graph, input,
+      options.name or "eigvals_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.self_adjoint_eig(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").self_adjoint_eig(graph, input,
+      options.name or "self_adjoint_eig_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
