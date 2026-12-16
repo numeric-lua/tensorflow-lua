@@ -1268,6 +1268,10 @@ Matrix decomposition layer wrappers. `qr` returns `{ outputs }`.
 
 Matrix solve and power layer wrappers. `matrix_power` requires `opts.power`.
 
+### `tf.layers.svd`, `lu`, `eig`, `eigvals`, `self_adjoint_eig`
+
+Eigen decomposition layer wrappers; multi-output variants return `{ outputs }`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
