@@ -1277,6 +1277,12 @@ Eigen decomposition layer wrappers; multi-output variants return `{ outputs }`.
 Matrix rank, pseudoinverse, log-determinant, and global norm layer wrappers.
 `slogdet` returns `{ outputs }`.
 
+### `tf.layers.matrix_diag_part`, `matrix_set_diag`, `matrix_band_part`,
+`tridiagonal_solve`, `tridiagonal_matmul`
+
+Diagonal, band, and tridiagonal linear algebra layer wrappers.
+`tridiagonal_solve`/`tridiagonal_matmul` take their operands through `opts`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

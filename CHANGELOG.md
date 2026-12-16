@@ -12,10 +12,12 @@
   `matrix_triangular_solve`, and `matrix_power`.
 - `tf.layers.svd`, `lu`, `eig`, `eigvals`, and `self_adjoint_eig`.
 - `tf.layers.matrix_rank`, `pinv`, `logdet`, `slogdet`, and `global_norm`.
+- `tf.layers.matrix_diag_part`, `matrix_set_diag`, `matrix_band_part`,
+  `tridiagonal_solve`, and `tridiagonal_matmul`.
 
 ### Tests
 
-- 548 dependency-free tests.
+- 549 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
