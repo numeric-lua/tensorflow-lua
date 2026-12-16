@@ -1911,3 +1911,38 @@ test("builds segment reduction layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "2,3")
   session:close()
 end)
+
+test("builds sparse and unsorted segment layers", function()
+  local graph = tf.Graph.new()
+  local data = tf.constant(graph, { 1, 2, 3 }, "sparse_data", "float32")
+  local indices = tf.constant(graph, { 0, 2 }, "sparse_indices", "int32")
+  local segment_ids = tf.constant(graph, { 0, 1 }, "sparse_segment_ids",
+    "int32")
+  local sparse_sum = tf.layers.sparse_segment_sum(graph, data, {
+    indices = indices, segment_ids = segment_ids,
+  })
+  local sparse_mean = tf.layers.sparse_segment_mean(graph, data, {
+    indices = indices, segment_ids = segment_ids,
+  })
+  local sparse_sqrt = tf.layers.sparse_segment_sqrt_n(graph, data, {
+    indices = indices, segment_ids = segment_ids,
+  })
+  local unsorted_sum = tf.layers.unsorted_segment_sum(graph, data, {
+    segment_ids = tf.constant(graph, { 0, 0, 1 }, "unsorted_ids", "int32"),
+    num_segments = 2,
+  })
+  local unsorted_prod = tf.layers.unsorted_segment_prod(graph, data, {
+    segment_ids = tf.constant(graph, { 0, 0, 1 }, "unsorted_prod_ids",
+      "int32"),
+    num_segments = 2,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sparse_sum.output, sparse_mean.output,
+    sparse_sqrt.output, unsorted_sum.output, unsorted_prod.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[3]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[4]:totable(), ","), "3,3")
+  assert_eq(table.concat(result[5]:totable(), ","), "2,3")
+  session:close()
+end)

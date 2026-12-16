@@ -5019,4 +5019,46 @@ Layers.segment_min = segment_layer("segment_min", "segment_min")
 Layers.segment_max = segment_layer("segment_max", "segment_max")
 Layers.segment_prod = segment_layer("segment_prod", "segment_prod")
 
+local function sparse_segment_layer(operation, label)
+  return function(graph, data, options)
+    options = options or {}
+    if options.indices == nil or options.segment_ids == nil then
+      error(label .. " layer requires indices and segment_ids", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, data,
+        options.indices, options.segment_ids,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.sparse_segment_sum = sparse_segment_layer("sparse_segment_sum",
+  "sparse_segment_sum")
+Layers.sparse_segment_mean = sparse_segment_layer("sparse_segment_mean",
+  "sparse_segment_mean")
+Layers.sparse_segment_sqrt_n = sparse_segment_layer("sparse_segment_sqrt_n",
+  "sparse_segment_sqrt_n")
+
+local function unsorted_segment_layer(operation, label)
+  return function(graph, data, options)
+    options = options or {}
+    if options.segment_ids == nil or type(options.num_segments) ~= "number" then
+      error(label .. " layer requires segment_ids and num_segments", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, data,
+        options.segment_ids, options.num_segments,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.unsorted_segment_sum = unsorted_segment_layer("unsorted_segment_sum",
+  "unsorted_segment_sum")
+Layers.unsorted_segment_prod = unsorted_segment_layer("unsorted_segment_prod",
+  "unsorted_segment_prod")
+
 return Layers
