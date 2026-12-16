@@ -5001,4 +5001,22 @@ function Layers.tridiagonal_matmul(graph, options)
   }
 end
 
+local function segment_layer(operation, label)
+  return function(graph, data, segment_ids, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, data, segment_ids,
+        options.name or label .. "_layer", options.dtype,
+        options.indices_dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.segment_sum = segment_layer("segment_sum", "segment_sum")
+Layers.segment_mean = segment_layer("segment_mean", "segment_mean")
+Layers.segment_min = segment_layer("segment_min", "segment_min")
+Layers.segment_max = segment_layer("segment_max", "segment_max")
+Layers.segment_prod = segment_layer("segment_prod", "segment_prod")
+
 return Layers
