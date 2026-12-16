@@ -1748,3 +1748,28 @@ test("builds stable math binary layers", function()
   assert_true(math.abs(result[5]:totable()[1]) < 1e-6)
   session:close()
 end)
+
+test("builds linear algebra layers", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "linalg_matrix",
+    "float32")
+  local identity = tf.eye(graph, 2, "linalg_identity", "float32")
+  local product = tf.layers.matmul(graph, matrix, identity)
+  local trace = tf.layers.trace(graph, matrix)
+  local diagonal = tf.layers.diag(graph,
+    tf.constant(graph, { 1, 2 }, "linalg_vector", "float32"))
+  local outer = tf.layers.outer(graph,
+    tf.constant(graph, { 1, 2 }, "linalg_a", "float32"),
+    tf.constant(graph, { 3, 4 }, "linalg_b", "float32"))
+  local contracted = tf.layers.tensordot(graph, matrix, identity,
+    { axes = { { 1 }, { 0 } } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { product.output, trace.output,
+    diagonal.output, outer.output, contracted.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2")
+  assert_true(math.abs(result[2]:totable() - 5) < 1e-6)
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[4]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[5]:shape(), ","), "2,2")
+  session:close()
+end)

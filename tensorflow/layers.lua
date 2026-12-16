@@ -4707,4 +4707,52 @@ function Layers.divide_no_nan(graph, a, b, options)
   }
 end
 
+function Layers.matmul(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matmul(graph, a, b,
+      options.name or "matmul_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.tensordot(graph, a, b, options)
+  options = options or {}
+  if type(options.axes) ~= "table" and type(options.axes) ~= "number" then
+    error("tensordot layer requires options.axes", 3)
+  end
+  return {
+    output = require("tensorflow").tensordot(graph, a, b, options.axes,
+      options.name or "tensordot_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.outer(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").outer(graph, a, b,
+      options.name or "outer_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.trace(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").trace(graph, input,
+      options.name or "trace_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.diag(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").diag(graph, input,
+      options.name or "diag_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
