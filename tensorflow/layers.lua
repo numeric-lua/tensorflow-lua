@@ -4802,4 +4802,54 @@ function Layers.qr(graph, input, options)
   }
 end
 
+function Layers.matrix_solve(graph, matrix, rhs, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_solve(graph, matrix, rhs,
+      options.name or "matrix_solve_layer", options.dtype, options.adjoint),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_solve_ls(graph, matrix, rhs, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_solve_ls(graph, matrix, rhs,
+      options.l2_regularizer or 0, options.name or "matrix_solve_ls_layer",
+      options.dtype, options.fast),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.cholesky_solve(graph, cholesky, rhs, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").cholesky_solve(graph, cholesky, rhs,
+      options.name or "cholesky_solve_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_triangular_solve(graph, matrix, rhs, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_triangular_solve(graph, matrix,
+      rhs, options.lower ~= false, options.adjoint == true,
+      options.name or "matrix_triangular_solve_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_power(graph, input, options)
+  options = options or {}
+  if type(options.power) ~= "number" then
+    error("matrix_power layer requires options.power", 3)
+  end
+  return {
+    output = require("tensorflow").matrix_power(graph, input, options.power,
+      options.name or "matrix_power_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

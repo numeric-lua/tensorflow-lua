@@ -1794,3 +1794,25 @@ test("builds matrix decomposition layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "2,2")
   session:close()
 end)
+
+test("builds matrix solve layers", function()
+  local graph = tf.Graph.new()
+  local identity = tf.constant(graph, { { 1, 0 }, { 0, 1 } }, "solve_matrix",
+    "float32")
+  local rhs = tf.constant(graph, { { 1 }, { 2 } }, "solve_rhs", "float32")
+  local solved = tf.layers.matrix_solve(graph, identity, rhs)
+  local least_squares = tf.layers.matrix_solve_ls(graph, identity, rhs)
+  local cholesky = tf.layers.cholesky_solve(graph, identity, rhs)
+  local triangular = tf.layers.matrix_triangular_solve(graph, identity, rhs)
+  local power = tf.layers.matrix_power(graph, identity, { power = 2 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { solved.output, least_squares.output,
+    cholesky.output, triangular.output, power.output })
+  for i = 1, 4 do
+    assert_eq(table.concat(result[i]:shape(), ","), "2,1")
+  end
+  assert_eq(table.concat(result[5]:shape(), ","), "2,2")
+  assert_true(math.abs(result[1]:totable()[1][1] - 1) < 1e-6)
+  assert_true(math.abs(result[1]:totable()[2][1] - 2) < 1e-6)
+  session:close()
+end)
