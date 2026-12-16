@@ -1288,6 +1288,12 @@ Diagonal, band, and tridiagonal linear algebra layer wrappers.
 
 Segment reduction layer wrappers over contiguous integer segment IDs.
 
+### `tf.layers.sparse_segment_sum`, `sparse_segment_mean`,
+`sparse_segment_sqrt_n`, `unsorted_segment_sum`, `unsorted_segment_prod`
+
+Sparse and unsorted segment reduction layer wrappers; operands are passed via
+`opts` (`indices`/`segment_ids`, `num_segments`).
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

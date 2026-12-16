@@ -16,10 +16,13 @@
   `tridiagonal_solve`, and `tridiagonal_matmul`.
 - `tf.layers.segment_sum`, `segment_mean`, `segment_min`, `segment_max`, and
   `segment_prod`.
+- `tf.layers.sparse_segment_sum`, `sparse_segment_mean`,
+  `sparse_segment_sqrt_n`, `unsorted_segment_sum`, and
+  `unsorted_segment_prod`.
 
 ### Tests
 
-- 550 dependency-free tests.
+- 551 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
