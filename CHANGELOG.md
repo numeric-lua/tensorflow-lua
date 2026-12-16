@@ -128,10 +128,11 @@
 - `tf.layers.unicode_script`, `unicode_decode_with_offsets`,
   `unsorted_segment_join`, `regex_full_match`, and
   `string_to_hash_bucket_strong`.
+- `tf.layers.xlogy`, `xdivy`, `xlog1py`, `next_after`, and `divide_no_nan`.
 
 ### Tests
 
-- 542 dependency-free tests.
+- 543 dependency-free tests.
 
 ## [3.1.0] — 2026-12-07
 

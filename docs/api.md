@@ -1250,6 +1250,10 @@ String conversion and Unicode layer wrappers. `unicode_decode` returns
 Unicode, segment join, regex, and strong hash layer wrappers.
 `unicode_decode_with_offsets` returns `{ outputs }`.
 
+### `tf.layers.xlogy`, `xdivy`, `xlog1py`, `next_after`, `divide_no_nan`
+
+Numerically stable binary math layer wrappers.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.
