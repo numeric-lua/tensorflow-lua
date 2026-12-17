@@ -2034,3 +2034,25 @@ test("builds quantization layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "2,1")
   session:close()
 end)
+
+test("builds random sampling layers", function()
+  local graph = tf.Graph.new()
+  local uniform = tf.layers.random_uniform(graph, { shape = { 2 }, seed = 1 })
+  local normal = tf.layers.random_normal(graph, { shape = { 2 }, seed = 2 })
+  local shuffled = tf.layers.random_shuffle(graph,
+    tf.constant(graph, { 1, 2, 3 }, "random_shuffle_x", "float32"),
+    { seed = 3 })
+  local gamma = tf.layers.random_gamma(graph, { shape = { 2 },
+    alpha = 1, seed = 4 })
+  local poisson = tf.layers.random_poisson(graph, { shape = { 2 },
+    rate = 1, seed = 5 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { uniform.output, normal.output,
+    shuffled.output, gamma.output, poisson.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_eq(table.concat(result[3]:shape(), ","), "3")
+  assert_eq(table.concat(result[4]:shape(), ","), "2")
+  assert_eq(table.concat(result[5]:shape(), ","), "2")
+  session:close()
+end)

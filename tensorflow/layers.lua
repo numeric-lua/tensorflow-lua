@@ -5161,4 +5161,63 @@ function Layers.fake_quant_with_min_max_vars_per_channel(graph, input, options)
   }
 end
 
+function Layers.random_uniform(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("random_uniform layer requires options.shape", 3)
+  end
+  return {
+    output = require("tensorflow").random_uniform(graph, options.shape,
+      options.name or "random_uniform_layer", options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_normal(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("random_normal layer requires options.shape", 3)
+  end
+  return {
+    output = require("tensorflow").random_normal(graph, options.shape,
+      options.name or "random_normal_layer", options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_shuffle(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").random_shuffle(graph, input,
+      options.name or "random_shuffle_layer", options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_gamma(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or options.alpha == nil then
+    error("random_gamma layer requires shape and alpha", 3)
+  end
+  return {
+    output = require("tensorflow").random_gamma(graph, options.shape,
+      options.alpha, options.name or "random_gamma_layer", options.dtype,
+      options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_poisson(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or options.rate == nil then
+    error("random_poisson layer requires shape and rate", 3)
+  end
+  return {
+    output = require("tensorflow").random_poisson(graph, options.shape,
+      options.rate, options.name or "random_poisson_layer", options.dtype,
+      options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
