@@ -35,10 +35,13 @@
   `stateless_random_poisson`.
 - `tf.layers.image_transform`, `image_translate`, `image_scale`,
   `image_rotate`, and `scale_and_translate`.
+- `tf.layers.extract_glimpse`, `draw_bounding_boxes`,
+  `sample_distorted_bounding_box`, `non_max_suppression_overlaps`, and
+  `resize_with_pad`.
 
 ### Tests
 
-- 557 dependency-free tests.
+- 558 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

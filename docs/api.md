@@ -1145,6 +1145,14 @@ Image transform layer wrappers. Transforms require `opts.output_shape` and the
 corresponding transform parameters; `scale_and_translate` requires
 `opts.size`/`opts.scale`/`opts.translation`.
 
+### `tf.layers.extract_glimpse`, `draw_bounding_boxes`,
+`sample_distorted_bounding_box`, `non_max_suppression_overlaps`,
+`resize_with_pad`
+
+Glimpse, bounding-box, overlap suppression, and padded resize layer wrappers.
+Operands are passed through `opts`; `sample_distorted_bounding_box` returns
+`{ outputs }`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
