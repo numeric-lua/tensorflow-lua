@@ -1114,6 +1114,11 @@ Comparison and boolean logic layer wrappers returning boolean tensors.
 Reduction layer wrappers accepting `opts.axes` (default `{ 0 }`) and
 `opts.keep_dims`.
 
+### `tf.layers.reduce_prod`, `reduce_stddev`, `reduce_logsumexp`, `reduce_all`,
+`reduce_any`
+
+Additional reduction layer wrappers with `opts.axes` and `opts.keep_dims`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

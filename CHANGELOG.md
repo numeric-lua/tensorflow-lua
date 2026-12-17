@@ -23,10 +23,12 @@
   `sparse_segment_sum_with_num_segments`,
   `sparse_segment_mean_with_num_segments`, and
   `sparse_segment_sqrt_n_with_num_segments`.
+- `tf.layers.reduce_prod`, `reduce_stddev`, `reduce_logsumexp`, `reduce_all`,
+  and `reduce_any`.
 
 ### Tests
 
-- 552 dependency-free tests.
+- 553 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
