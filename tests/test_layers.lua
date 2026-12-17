@@ -2056,3 +2056,25 @@ test("builds random sampling layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "2")
   session:close()
 end)
+
+test("builds stateless random layers", function()
+  local graph = tf.Graph.new()
+  local uniform = tf.layers.stateless_uniform(graph, { shape = { 2 },
+    seed = { 1, 2 } })
+  local normal = tf.layers.stateless_normal(graph, { shape = { 2 },
+    seed = { 3, 4 } })
+  local full_int = tf.layers.stateless_random_uniform_full_int(graph, {
+    shape = { 2 }, seed = { 5, 6 }, dtype = "int32",
+  })
+  local gamma = tf.layers.stateless_random_gamma(graph, { shape = { 2 },
+    seed = { 7, 8 }, alpha = 1 })
+  local poisson = tf.layers.stateless_random_poisson(graph, { shape = { 2 },
+    seed = { 9, 10 }, lam = 1 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { uniform.output, normal.output,
+    full_int.output, gamma.output, poisson.output })
+  for i = 1, 5 do
+    assert_eq(table.concat(result[i]:shape(), ","), "2")
+  end
+  session:close()
+end)

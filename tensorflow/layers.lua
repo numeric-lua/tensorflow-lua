@@ -5220,4 +5220,83 @@ function Layers.random_poisson(graph, options)
   }
 end
 
+function Layers.stateless_uniform(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or type(options.seed) ~= "table" then
+    error("stateless_uniform layer requires shape and seed", 3)
+  end
+  return {
+    output = require("tensorflow").stateless_uniform(graph, options.shape,
+      options.seed, options.name or "stateless_uniform_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_normal(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or type(options.seed) ~= "table" then
+    error("stateless_normal layer requires shape and seed", 3)
+  end
+  return {
+    output = require("tensorflow").stateless_normal(graph, options.shape,
+      options.seed, options.name or "stateless_normal_layer", options.dtype,
+      options.mean, options.stddev),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_random_uniform_full_int(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or type(options.seed) ~= "table" then
+    error("stateless_random_uniform_full_int layer requires shape and seed", 3)
+  end
+  return {
+    output = require("tensorflow").stateless_random_uniform_full_int(graph,
+      options.shape, options.seed,
+      options.name or "stateless_random_uniform_full_int_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_random_gamma(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or type(options.seed) ~= "table" or
+      options.alpha == nil then
+    error("stateless_random_gamma layer requires shape, seed, alpha", 3)
+  end
+  local api = require("tensorflow")
+  local alpha = options.alpha
+  if type(alpha) == "number" then
+    alpha = api.constant(graph, alpha,
+      (options.name or "stateless_random_gamma_layer") .. "/alpha", "float32")
+  end
+  return {
+    output = api.stateless_random_gamma(graph,
+      options.shape, options.seed, alpha,
+      options.name or "stateless_random_gamma_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_random_poisson(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or type(options.seed) ~= "table" or
+      options.lam == nil then
+    error("stateless_random_poisson layer requires shape, seed, lam", 3)
+  end
+  local api = require("tensorflow")
+  local lam = options.lam
+  if type(lam) == "number" then
+    lam = api.constant(graph, lam,
+      (options.name or "stateless_random_poisson_layer") .. "/lam", "float32")
+  end
+  return {
+    output = api.stateless_random_poisson(graph,
+      options.shape, options.seed, lam,
+      options.name or "stateless_random_poisson_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
