@@ -1131,6 +1131,13 @@ are passed by tensor through `opts.min_range`/`opts.max_range`.
 Random sampling layer wrappers. Shape-based samplers require `opts.shape`;
 `random_gamma` requires `opts.alpha`; `random_poisson` requires `opts.rate`.
 
+### `tf.layers.stateless_uniform`, `stateless_normal`,
+`stateless_random_uniform_full_int`, `stateless_random_gamma`,
+`stateless_random_poisson`
+
+Stateless random sampling layer wrappers. Require `opts.shape` and `opts.seed`;
+gamma/Poisson accept numeric or tensor `opts.alpha`/`opts.lam`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

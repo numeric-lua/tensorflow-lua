@@ -30,10 +30,13 @@
   `fake_quant_with_min_max_vars_per_channel`.
 - `tf.layers.random_uniform`, `random_normal`, `random_shuffle`,
   `random_gamma`, and `random_poisson`.
+- `tf.layers.stateless_uniform`, `stateless_normal`,
+  `stateless_random_uniform_full_int`, `stateless_random_gamma`, and
+  `stateless_random_poisson`.
 
 ### Tests
 
-- 555 dependency-free tests.
+- 556 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
