@@ -5437,4 +5437,52 @@ function Layers.resize_with_pad(graph, image, options)
   }
 end
 
+function Layers.rot90(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.rot90(graph, image,
+      options.k or 1, options.name or "rot90_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.central_crop(graph, image, options)
+  options = options or {}
+  if type(options.fraction) ~= "number" then
+    error("central_crop layer requires options.fraction", 3)
+  end
+  return {
+    output = require("tensorflow").image.central_crop(graph, image,
+      options.fraction, options.name or "central_crop_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.flip_left_right(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.flip_left_right(graph, image,
+      options.name or "flip_left_right_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.flip_up_down(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.flip_up_down(graph, image,
+      options.name or "flip_up_down_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.transpose_image(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.transpose_image(graph, image,
+      options.name or "transpose_image_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
