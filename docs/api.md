@@ -1294,6 +1294,14 @@ Segment reduction layer wrappers over contiguous integer segment IDs.
 Sparse and unsorted segment reduction layer wrappers; operands are passed via
 `opts` (`indices`/`segment_ids`, `num_segments`).
 
+### `tf.layers.unsorted_segment_min`, `unsorted_segment_max`,
+`sparse_segment_sum_with_num_segments`,
+`sparse_segment_mean_with_num_segments`,
+`sparse_segment_sqrt_n_with_num_segments`
+
+Additional unsorted and sparse segment layer wrappers; operands are passed
+through `opts`.
+
 ### `tf.layers.attention(graph, query, key, value[, opts])`
 
 Scaled dot-product attention over rank-3 `[batch, time, features]` tensors.

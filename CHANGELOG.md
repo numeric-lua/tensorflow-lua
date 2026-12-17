@@ -19,10 +19,14 @@
 - `tf.layers.sparse_segment_sum`, `sparse_segment_mean`,
   `sparse_segment_sqrt_n`, `unsorted_segment_sum`, and
   `unsorted_segment_prod`.
+- `tf.layers.unsorted_segment_min`, `unsorted_segment_max`,
+  `sparse_segment_sum_with_num_segments`,
+  `sparse_segment_mean_with_num_segments`, and
+  `sparse_segment_sqrt_n_with_num_segments`.
 
 ### Tests
 
-- 551 dependency-free tests.
+- 552 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
