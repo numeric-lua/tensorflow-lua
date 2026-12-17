@@ -2156,3 +2156,27 @@ test("builds image flip, crop, and rotation layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,4,4,1")
   session:close()
 end)
+
+test("builds image color conversion and quality layers", function()
+  local graph = tf.Graph.new()
+  local color = tf.ones(graph, { 1, 2, 2, 3 }, "hsv_x", "float32")
+  local hsv = tf.layers.rgb_to_hsv(graph, color)
+  local rgb = tf.layers.hsv_to_rgb(graph, color)
+  local jpeg_input = tf.ones(graph, { 2, 2, 3 }, "jpeg_x", "uint8")
+  local adjusted = tf.layers.adjust_jpeg_quality(graph, jpeg_input, {
+    quality = 80,
+  })
+  local standardized = tf.layers.per_image_standardization(graph, color)
+  local encoded = tf.layers.encode_jpeg_variable_quality(graph, jpeg_input, {
+    quality = 80,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { hsv.output, rgb.output, adjusted.output,
+    standardized.output, encoded.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,3")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,3")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2,3")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,2,2,3")
+  assert_eq(#result[5]:shape(), 0)
+  session:close()
+end)

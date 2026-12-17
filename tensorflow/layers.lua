@@ -5485,4 +5485,63 @@ function Layers.transpose_image(graph, image, options)
   }
 end
 
+function Layers.rgb_to_hsv(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.rgb_to_hsv(graph, image,
+      options.name or "rgb_to_hsv_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.hsv_to_rgb(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.hsv_to_rgb(graph, image,
+      options.name or "hsv_to_rgb_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.adjust_jpeg_quality(graph, image, options)
+  options = options or {}
+  if type(options.quality) ~= "number" then
+    error("adjust_jpeg_quality layer requires options.quality", 3)
+  end
+  return {
+    output = require("tensorflow").image.adjust_jpeg_quality(graph, image,
+      options.quality, options.name or "adjust_jpeg_quality_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.per_image_standardization(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.per_image_standardization(graph,
+      image, options.name or "per_image_standardization_layer", options.dtype,
+      options.epsilon),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.encode_jpeg_variable_quality(graph, image, options)
+  options = options or {}
+  if type(options.quality) ~= "number" then
+    error("encode_jpeg_variable_quality layer requires options.quality", 3)
+  end
+  local api = require("tensorflow")
+  local quality = options.quality
+  if type(quality) == "number" then
+    quality = api.constant(graph, quality,
+      (options.name or "encode_jpeg_variable_quality_layer") .. "/quality",
+      "int32")
+  end
+  return {
+    output = api.image.encode_jpeg_variable_quality(graph, image, quality,
+      options.name or "encode_jpeg_variable_quality_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
