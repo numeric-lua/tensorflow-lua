@@ -5544,4 +5544,53 @@ function Layers.encode_jpeg_variable_quality(graph, image, options)
   }
 end
 
+function Layers.is_non_decreasing(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").is_non_decreasing(graph, input,
+      options.name or "is_non_decreasing_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.is_strictly_increasing(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").is_strictly_increasing(graph, input,
+      options.name or "is_strictly_increasing_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.floor_mod(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").floor_mod(graph, a, b,
+      options.name or "floor_mod_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.reciprocal_no_nan(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").reciprocal_no_nan(graph, input,
+      options.name or "reciprocal_no_nan_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.cumulative_logsumexp(graph, input, options)
+  options = options or {}
+  if type(options.axis) ~= "number" then
+    error("cumulative_logsumexp layer requires options.axis", 3)
+  end
+  return {
+    output = require("tensorflow").cumulative_logsumexp(graph, input,
+      options.axis, options.name or "cumulative_logsumexp_layer",
+      options.dtype, options.exclusive, options.reverse),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
