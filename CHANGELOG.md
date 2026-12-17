@@ -33,10 +33,12 @@
 - `tf.layers.stateless_uniform`, `stateless_normal`,
   `stateless_random_uniform_full_int`, `stateless_random_gamma`, and
   `stateless_random_poisson`.
+- `tf.layers.image_transform`, `image_translate`, `image_scale`,
+  `image_rotate`, and `scale_and_translate`.
 
 ### Tests
 
-- 556 dependency-free tests.
+- 557 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

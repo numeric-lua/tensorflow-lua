@@ -1138,6 +1138,13 @@ Random sampling layer wrappers. Shape-based samplers require `opts.shape`;
 Stateless random sampling layer wrappers. Require `opts.shape` and `opts.seed`;
 gamma/Poisson accept numeric or tensor `opts.alpha`/`opts.lam`.
 
+### `tf.layers.image_transform`, `image_translate`, `image_scale`,
+`image_rotate`, `scale_and_translate`
+
+Image transform layer wrappers. Transforms require `opts.output_shape` and the
+corresponding transform parameters; `scale_and_translate` requires
+`opts.size`/`opts.scale`/`opts.translation`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
