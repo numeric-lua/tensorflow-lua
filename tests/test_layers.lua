@@ -2078,3 +2078,29 @@ test("builds stateless random layers", function()
   end
   session:close()
 end)
+
+test("builds image transform layers", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 1, 4, 4, 1 }, "transform_x", "float32")
+  local transform = tf.layers.image_transform(graph, image, {
+    transforms = tf.constant(graph, { { 1, 0, 0, 0, 1, 0, 0, 0 } },
+      "transform_matrix", "float32"),
+    output_shape = { 2, 2 },
+  })
+  local translated = tf.layers.image_translate(graph, image, { dx = 0, dy = 0,
+    output_shape = { 2, 2 } })
+  local scaled = tf.layers.image_scale(graph, image, { sx = 1, sy = 1,
+    output_shape = { 2, 2 } })
+  local rotated = tf.layers.image_rotate(graph, image, { angle = 0,
+    output_shape = { 2, 2 } })
+  local sampled = tf.layers.scale_and_translate(graph, image, {
+    size = { 2, 2 }, scale = { 1, 1 }, translation = { 0, 0 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { transform.output, translated.output,
+    scaled.output, rotated.output, sampled.output })
+  for i = 1, 5 do
+    assert_eq(table.concat(result[i]:shape(), ","), "1,2,2,1")
+  end
+  session:close()
+end)

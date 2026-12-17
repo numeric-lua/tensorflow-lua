@@ -5299,4 +5299,73 @@ function Layers.stateless_random_poisson(graph, options)
   }
 end
 
+function Layers.image_transform(graph, image, options)
+  options = options or {}
+  if options.transforms == nil or type(options.output_shape) ~= "table" then
+    error("image_transform layer requires transforms and output_shape", 3)
+  end
+  return {
+    output = require("tensorflow").image.image_transform(graph, image,
+      options.transforms, options.output_shape,
+      options.name or "image_transform_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.image_translate(graph, image, options)
+  options = options or {}
+  if type(options.dx) ~= "number" or type(options.dy) ~= "number" or
+      type(options.output_shape) ~= "table" then
+    error("image_translate layer requires dx, dy, output_shape", 3)
+  end
+  return {
+    output = require("tensorflow").image.image_translate(graph, image,
+      options.dx, options.dy, options.output_shape,
+      options.name or "image_translate_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.image_scale(graph, image, options)
+  options = options or {}
+  if type(options.sx) ~= "number" or type(options.sy) ~= "number" or
+      type(options.output_shape) ~= "table" then
+    error("image_scale layer requires sx, sy, output_shape", 3)
+  end
+  return {
+    output = require("tensorflow").image.image_scale(graph, image,
+      options.sx, options.sy, options.output_shape,
+      options.name or "image_scale_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.image_rotate(graph, image, options)
+  options = options or {}
+  if type(options.angle) ~= "number" or
+      type(options.output_shape) ~= "table" then
+    error("image_rotate layer requires angle and output_shape", 3)
+  end
+  return {
+    output = require("tensorflow").image.image_rotate(graph, image,
+      options.angle, options.output_shape,
+      options.name or "image_rotate_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.scale_and_translate(graph, image, options)
+  options = options or {}
+  if type(options.size) ~= "table" or type(options.scale) ~= "table" or
+      type(options.translation) ~= "table" then
+    error("scale_and_translate layer requires size, scale, translation", 3)
+  end
+  return {
+    output = require("tensorflow").image.scale_and_translate(graph, image,
+      options.size, options.scale, options.translation,
+      options.name or "scale_and_translate_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
