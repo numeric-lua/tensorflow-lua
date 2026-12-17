@@ -1159,6 +1159,12 @@ Operands are passed through `opts`; `sample_distorted_bounding_box` returns
 Image rotation, crop, flip, and channel-transpose layer wrappers.
 `central_crop` requires `opts.fraction`; `rot90` accepts `opts.k`.
 
+### `tf.layers.rgb_to_hsv`, `hsv_to_rgb`, `adjust_jpeg_quality`,
+`per_image_standardization`, `encode_jpeg_variable_quality`
+
+Color conversion, JPEG round-trip/encode, and standardization layer wrappers.
+JPEG helpers require `opts.quality`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

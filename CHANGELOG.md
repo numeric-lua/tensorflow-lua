@@ -40,10 +40,12 @@
   `resize_with_pad`.
 - `tf.layers.rot90`, `central_crop`, `flip_left_right`, `flip_up_down`, and
   `transpose_image`.
+- `tf.layers.rgb_to_hsv`, `hsv_to_rgb`, `adjust_jpeg_quality`,
+  `per_image_standardization`, and `encode_jpeg_variable_quality`.
 
 ### Tests
 
-- 559 dependency-free tests.
+- 560 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
