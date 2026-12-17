@@ -2002,3 +2002,35 @@ test("builds additional reduction layers", function()
   assert_eq(result[5]:totable(), true)
   session:close()
 end)
+
+test("builds quantization layers", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { { 0.5 }, { -0.5 } }, "quant_x", "float32")
+  local min_range = tf.constant(graph, -1, "quant_min", "float32")
+  local max_range = tf.constant(graph, 1, "quant_max", "float32")
+  local quantized = tf.layers.quantize(graph, input, {
+    min_range = min_range, max_range = max_range,
+  })
+  local restored = tf.layers.dequantize(graph, quantized.outputs[1], {
+    min_range = quantized.outputs[2], max_range = quantized.outputs[3],
+  })
+  local fake_args = tf.layers.fake_quant_with_min_max_args(graph, input)
+  local fake_vars = tf.layers.fake_quant_with_min_max_vars(graph, input, {
+    min_range = min_range, max_range = max_range,
+  })
+  local fake_channel = tf.layers.fake_quant_with_min_max_vars_per_channel(
+    graph, tf.constant(graph, { { 0.5 }, { -0.5 } }, "quant_channel_x",
+      "float32"), {
+      min_range = tf.constant(graph, { -1 }, "quant_channel_min", "float32"),
+      max_range = tf.constant(graph, { 1 }, "quant_channel_max", "float32"),
+    })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { quantized.outputs[1], restored.output,
+    fake_args.output, fake_vars.output, fake_channel.output })
+  assert_eq(result[1]:dtype(), "qint8")
+  assert_eq(table.concat(result[2]:shape(), ","), "2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "2,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "2,1")
+  session:close()
+end)

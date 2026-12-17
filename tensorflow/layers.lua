@@ -5099,4 +5099,66 @@ Layers.reduce_logsumexp = reduction_layer("reduce_logsumexp",
 Layers.reduce_all = reduction_layer("reduce_all", "reduce_all_layer")
 Layers.reduce_any = reduction_layer("reduce_any", "reduce_any_layer")
 
+function Layers.quantize(graph, input, options)
+  options = options or {}
+  if options.min_range == nil or options.max_range == nil then
+    error("quantize layer requires min_range and max_range", 3)
+  end
+  return {
+    outputs = require("tensorflow").quantize(graph, input,
+      options.min_range, options.max_range, options.name or "quantize_layer",
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.dequantize(graph, input, options)
+  options = options or {}
+  if options.min_range == nil or options.max_range == nil then
+    error("dequantize layer requires min_range and max_range", 3)
+  end
+  return {
+    output = require("tensorflow").dequantize(graph, input,
+      options.min_range, options.max_range, options.name or "dequantize_layer",
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fake_quant_with_min_max_args(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").fake_quant_with_min_max_args(graph, input,
+      options.name or "fake_quant_with_min_max_args_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fake_quant_with_min_max_vars(graph, input, options)
+  options = options or {}
+  if options.min_range == nil or options.max_range == nil then
+    error("fake_quant_with_min_max_vars layer requires min/max ranges", 3)
+  end
+  return {
+    output = require("tensorflow").fake_quant_with_min_max_vars(graph, input,
+      options.min_range, options.max_range,
+      options.name or "fake_quant_with_min_max_vars_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fake_quant_with_min_max_vars_per_channel(graph, input, options)
+  options = options or {}
+  if options.min_range == nil or options.max_range == nil then
+    error("fake_quant_with_min_max_vars_per_channel layer requires ranges", 3)
+  end
+  return {
+    output = require("tensorflow").fake_quant_with_min_max_vars_per_channel(
+      graph, input, options.min_range, options.max_range,
+      options.name or "fake_quant_with_min_max_vars_per_channel_layer",
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
