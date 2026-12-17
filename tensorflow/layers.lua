@@ -5092,4 +5092,11 @@ Layers.sparse_segment_sqrt_n_with_num_segments = sparse_segment_num_layer(
   "sparse_segment_sqrt_n_with_num_segments",
   "sparse_segment_sqrt_n_with_num_segments")
 
+Layers.reduce_prod = reduction_layer("reduce_prod", "reduce_prod_layer")
+Layers.reduce_stddev = reduction_layer("reduce_stddev", "reduce_stddev_layer")
+Layers.reduce_logsumexp = reduction_layer("reduce_logsumexp",
+  "reduce_logsumexp_layer")
+Layers.reduce_all = reduction_layer("reduce_all", "reduce_all_layer")
+Layers.reduce_any = reduction_layer("reduce_any", "reduce_any_layer")
+
 return Layers
