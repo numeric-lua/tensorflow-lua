@@ -28,10 +28,12 @@
 - `tf.layers.quantize`, `dequantize`, `fake_quant_with_min_max_args`,
   `fake_quant_with_min_max_vars`, and
   `fake_quant_with_min_max_vars_per_channel`.
+- `tf.layers.random_uniform`, `random_normal`, `random_shuffle`,
+  `random_gamma`, and `random_poisson`.
 
 ### Tests
 
-- 554 dependency-free tests.
+- 555 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

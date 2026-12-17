@@ -1125,6 +1125,12 @@ Additional reduction layer wrappers with `opts.axes` and `opts.keep_dims`.
 Quantization layer wrappers. `quantize` returns `{ outputs }`; range arguments
 are passed by tensor through `opts.min_range`/`opts.max_range`.
 
+### `tf.layers.random_uniform`, `random_normal`, `random_shuffle`,
+`random_gamma`, `random_poisson`
+
+Random sampling layer wrappers. Shape-based samplers require `opts.shape`;
+`random_gamma` requires `opts.alpha`; `random_poisson` requires `opts.rate`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
