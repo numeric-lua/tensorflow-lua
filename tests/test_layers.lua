@@ -1946,3 +1946,37 @@ test("builds sparse and unsorted segment layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "2,3")
   session:close()
 end)
+
+test("builds unsorted min/max and sparse num-segment layers", function()
+  local graph = tf.Graph.new()
+  local data = tf.constant(graph, { 1, 2, 3 }, "segment_num_data", "float32")
+  local ids = tf.constant(graph, { 0, 0, 1 }, "segment_num_ids", "int32")
+  local minimum = tf.layers.unsorted_segment_min(graph, data, {
+    segment_ids = ids, num_segments = 2,
+  })
+  local maximum = tf.layers.unsorted_segment_max(graph, data, {
+    segment_ids = ids, num_segments = 2,
+  })
+  local sparse_data = tf.constant(graph, { 1, 2, 3 }, "sparse_num_data",
+    "float32")
+  local indices = tf.constant(graph, { 0, 2 }, "sparse_num_indices", "int32")
+  local sparse_ids = tf.constant(graph, { 0, 2 }, "sparse_num_ids", "int32")
+  local sparse_sum = tf.layers.sparse_segment_sum_with_num_segments(graph,
+    sparse_data, { indices = indices, segment_ids = sparse_ids,
+      num_segments = 3 })
+  local sparse_mean = tf.layers.sparse_segment_mean_with_num_segments(graph,
+    sparse_data, { indices = indices, segment_ids = sparse_ids,
+      num_segments = 3 })
+  local sparse_sqrt = tf.layers.sparse_segment_sqrt_n_with_num_segments(graph,
+    sparse_data, { indices = indices, segment_ids = sparse_ids,
+      num_segments = 3 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { minimum.output, maximum.output,
+    sparse_sum.output, sparse_mean.output, sparse_sqrt.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[2]:totable(), ","), "2,3")
+  assert_eq(table.concat(result[3]:totable(), ","), "1,0,3")
+  assert_eq(table.concat(result[4]:totable(), ","), "1,0,3")
+  assert_eq(table.concat(result[5]:totable(), ","), "1,0,3")
+  session:close()
+end)

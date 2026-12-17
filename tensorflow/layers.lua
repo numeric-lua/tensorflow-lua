@@ -5061,4 +5061,35 @@ Layers.unsorted_segment_sum = unsorted_segment_layer("unsorted_segment_sum",
 Layers.unsorted_segment_prod = unsorted_segment_layer("unsorted_segment_prod",
   "unsorted_segment_prod")
 
+Layers.unsorted_segment_min = unsorted_segment_layer("unsorted_segment_min",
+  "unsorted_segment_min")
+Layers.unsorted_segment_max = unsorted_segment_layer("unsorted_segment_max",
+  "unsorted_segment_max")
+
+local function sparse_segment_num_layer(operation, label)
+  return function(graph, data, options)
+    options = options or {}
+    if options.indices == nil or options.segment_ids == nil or
+        type(options.num_segments) ~= "number" then
+      error(label .. " layer requires indices, segment_ids, num_segments", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, data,
+        options.indices, options.segment_ids, options.num_segments,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.sparse_segment_sum_with_num_segments = sparse_segment_num_layer(
+  "sparse_segment_sum_with_num_segments",
+  "sparse_segment_sum_with_num_segments")
+Layers.sparse_segment_mean_with_num_segments = sparse_segment_num_layer(
+  "sparse_segment_mean_with_num_segments",
+  "sparse_segment_mean_with_num_segments")
+Layers.sparse_segment_sqrt_n_with_num_segments = sparse_segment_num_layer(
+  "sparse_segment_sqrt_n_with_num_segments",
+  "sparse_segment_sqrt_n_with_num_segments")
+
 return Layers
