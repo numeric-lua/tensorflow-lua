@@ -38,10 +38,12 @@
 - `tf.layers.extract_glimpse`, `draw_bounding_boxes`,
   `sample_distorted_bounding_box`, `non_max_suppression_overlaps`, and
   `resize_with_pad`.
+- `tf.layers.rot90`, `central_crop`, `flip_left_right`, `flip_up_down`, and
+  `transpose_image`.
 
 ### Tests
 
-- 558 dependency-free tests.
+- 559 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

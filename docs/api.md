@@ -1153,6 +1153,12 @@ Glimpse, bounding-box, overlap suppression, and padded resize layer wrappers.
 Operands are passed through `opts`; `sample_distorted_bounding_box` returns
 `{ outputs }`.
 
+### `tf.layers.rot90`, `central_crop`, `flip_left_right`, `flip_up_down`,
+`transpose_image`
+
+Image rotation, crop, flip, and channel-transpose layer wrappers.
+`central_crop` requires `opts.fraction`; `rot90` accepts `opts.k`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
