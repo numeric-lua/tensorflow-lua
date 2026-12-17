@@ -1165,6 +1165,12 @@ Image rotation, crop, flip, and channel-transpose layer wrappers.
 Color conversion, JPEG round-trip/encode, and standardization layer wrappers.
 JPEG helpers require `opts.quality`.
 
+### `tf.layers.is_non_decreasing`, `is_strictly_increasing`, `floor_mod`,
+`reciprocal_no_nan`, `cumulative_logsumexp`
+
+Monotonicity checks and numerically stable math layer wrappers.
+`cumulative_logsumexp` requires `opts.axis`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

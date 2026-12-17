@@ -42,10 +42,12 @@
   `transpose_image`.
 - `tf.layers.rgb_to_hsv`, `hsv_to_rgb`, `adjust_jpeg_quality`,
   `per_image_standardization`, and `encode_jpeg_variable_quality`.
+- `tf.layers.is_non_decreasing`, `is_strictly_increasing`, `floor_mod`,
+  `reciprocal_no_nan`, and `cumulative_logsumexp`.
 
 ### Tests
 
-- 560 dependency-free tests.
+- 561 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
