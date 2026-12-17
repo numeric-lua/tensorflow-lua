@@ -2104,3 +2104,36 @@ test("builds image transform layers", function()
   end
   session:close()
 end)
+
+test("builds glimpse, bounding box, and pad layers", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 1, 4, 4, 1 }, "glimpse_image", "float32")
+  local glimpse = tf.layers.extract_glimpse(graph, image, {
+    size = { 2, 2 },
+    offsets = tf.constant(graph, { { 0, 0 } }, "glimpse_offsets", "float32"),
+  })
+  local boxes = tf.constant(graph, { { { 0, 0, 1, 1 } } }, "draw_boxes",
+    "float32")
+  local drawn = tf.layers.draw_bounding_boxes(graph, image, { boxes = boxes })
+  local distorted = tf.layers.sample_distorted_bounding_box(graph, {
+    image_size = { 4, 4, 1 }, bounding_boxes = boxes,
+    min_object_covered = 0.1,
+  })
+  local overlaps = tf.layers.non_max_suppression_overlaps(graph, {
+    overlaps = tf.constant(graph, { { 1 } }, "nms_overlaps", "float32"),
+    scores = tf.constant(graph, { 0.9 }, "nms_scores", "float32"),
+    max_output_size = 1,
+  })
+  local padded = tf.layers.resize_with_pad(graph, image, {
+    target_height = 3, target_width = 3,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { glimpse.output, drawn.output,
+    distorted.outputs[1], overlaps.output, padded.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "3")
+  assert_eq(table.concat(result[4]:shape(), ","), "1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,3,3,1")
+  session:close()
+end)

@@ -5368,4 +5368,73 @@ function Layers.scale_and_translate(graph, image, options)
   }
 end
 
+function Layers.extract_glimpse(graph, image, options)
+  options = options or {}
+  if options.size == nil or options.offsets == nil then
+    error("extract_glimpse layer requires size and offsets", 3)
+  end
+  return {
+    output = require("tensorflow").image.extract_glimpse(graph, image,
+      options.size, options.offsets, options.name or "extract_glimpse_layer",
+      options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.draw_bounding_boxes(graph, image, options)
+  options = options or {}
+  if options.boxes == nil then
+    error("draw_bounding_boxes layer requires options.boxes", 3)
+  end
+  return {
+    output = require("tensorflow").image.draw_bounding_boxes(graph, image,
+      options.boxes, options.name or "draw_bounding_boxes_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sample_distorted_bounding_box(graph, options)
+  options = options or {}
+  if type(options.image_size) ~= "table" or options.bounding_boxes == nil then
+    error("sample_distorted_bounding_box layer requires image_size and boxes",
+      3)
+  end
+  return {
+    outputs = require("tensorflow").image.sample_distorted_bounding_box(graph,
+      options.image_size, options.bounding_boxes,
+      options.min_object_covered or 0.1,
+      options.name or "sample_distorted_bounding_box_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.non_max_suppression_overlaps(graph, options)
+  options = options or {}
+  if options.overlaps == nil or options.scores == nil then
+    error("non_max_suppression_overlaps layer requires overlaps and scores", 3)
+  end
+  return {
+    output = require("tensorflow").image.non_max_suppression_overlaps(graph,
+      options.overlaps, options.scores, options.max_output_size or 10,
+      options.overlap_threshold or 0.5, options.score_threshold or 0,
+      options.name or "non_max_suppression_overlaps_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.resize_with_pad(graph, image, options)
+  options = options or {}
+  if type(options.target_height) ~= "number" or
+      type(options.target_width) ~= "number" then
+    error("resize_with_pad layer requires target dimensions", 3)
+  end
+  return {
+    output = require("tensorflow").image.resize_with_pad(graph, image,
+      options.target_height, options.target_width,
+      options.name or "resize_with_pad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
