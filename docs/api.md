@@ -1119,6 +1119,12 @@ Reduction layer wrappers accepting `opts.axes` (default `{ 0 }`) and
 
 Additional reduction layer wrappers with `opts.axes` and `opts.keep_dims`.
 
+### `tf.layers.quantize`, `dequantize`, `fake_quant_with_min_max_args`,
+`fake_quant_with_min_max_vars`, `fake_quant_with_min_max_vars_per_channel`
+
+Quantization layer wrappers. `quantize` returns `{ outputs }`; range arguments
+are passed by tensor through `opts.min_range`/`opts.max_range`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

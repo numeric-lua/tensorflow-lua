@@ -25,10 +25,13 @@
   `sparse_segment_sqrt_n_with_num_segments`.
 - `tf.layers.reduce_prod`, `reduce_stddev`, `reduce_logsumexp`, `reduce_all`,
   and `reduce_any`.
+- `tf.layers.quantize`, `dequantize`, `fake_quant_with_min_max_args`,
+  `fake_quant_with_min_max_vars`, and
+  `fake_quant_with_min_max_vars_per_channel`.
 
 ### Tests
 
-- 553 dependency-free tests.
+- 554 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
