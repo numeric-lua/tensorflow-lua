@@ -2355,3 +2355,30 @@ test("builds image encode and decode layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "2,2,3")
   session:close()
 end)
+
+test("builds cross entropy and Poisson loss layers", function()
+  local graph = tf.Graph.new()
+  local zero = tf.constant(graph, { 0 }, "loss_zero", "float32")
+  local one = tf.constant(graph, { 1 }, "loss_one", "float32")
+  local logits = tf.constant(graph, { { 0, 0 } }, "loss_logits", "float32")
+  local one_hot = tf.constant(graph, { { 1, 0 } }, "loss_one_hot",
+    "float32")
+  local sparse_labels = tf.constant(graph, { 0 }, "loss_sparse", "int32")
+  local sigmoid = tf.layers.sigmoid_cross_entropy_with_logits(graph, zero, one)
+  local softmax = tf.layers.softmax_cross_entropy_with_logits(graph, logits,
+    one_hot)
+  local sparse = tf.layers.sparse_softmax_cross_entropy_with_logits(graph,
+    logits, sparse_labels)
+  local poisson = tf.layers.log_poisson_loss(graph, zero, one)
+  local weighted = tf.layers.weighted_cross_entropy_with_logits(graph, zero,
+    one, { pos_weight = 1 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sigmoid.output, softmax.output,
+    sparse.output, poisson.output, weighted.output })
+  assert_true(math.abs(result[1]:totable()[1] - math.log(2)) < 1e-5)
+  assert_true(math.abs(result[2]:totable()[1] - math.log(2)) < 1e-5)
+  assert_true(math.abs(result[3]:totable()[1] - math.log(2)) < 1e-5)
+  assert_true(math.abs(result[4]:totable()[1] - 1) < 1e-5)
+  assert_true(math.abs(result[5]:totable()[1] - math.log(2)) < 1e-5)
+  session:close()
+end)

@@ -5905,4 +5905,58 @@ function Layers.decode_image(graph, options)
   }
 end
 
+function Layers.sigmoid_cross_entropy_with_logits(graph, logits, labels, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.sigmoid_cross_entropy_with_logits(graph,
+      logits, labels, options.name or "sigmoid_cross_entropy_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.softmax_cross_entropy_with_logits(graph, logits, labels, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.softmax_cross_entropy_with_logits(graph,
+      logits, labels, options.name or "softmax_cross_entropy_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_softmax_cross_entropy_with_logits(graph, logits, labels,
+    options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.sparse_softmax_cross_entropy_with_logits(
+      graph, logits, labels, options.name or
+      "sparse_softmax_cross_entropy_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.log_poisson_loss(graph, logits, labels, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.log_poisson_loss(graph, logits, labels,
+      options.name or "log_poisson_loss_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.weighted_cross_entropy_with_logits(graph, logits, labels,
+    options)
+  options = options or {}
+  if options.pos_weight == nil then
+    error("weighted_cross_entropy_with_logits layer requires pos_weight", 3)
+  end
+  return {
+    output = require("tensorflow").nn.weighted_cross_entropy_with_logits(graph,
+      logits, labels, options.pos_weight,
+      options.name or "weighted_cross_entropy_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
