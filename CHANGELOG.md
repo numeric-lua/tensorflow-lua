@@ -48,10 +48,12 @@
   `stateless_shuffle`, `bincount`, and `unique_with_counts`.
 - `tf.layers.matrix_diag`, `matrix_logarithm`, `matrix_square_root`,
   `matrix_exponential`, and `log_matrix_determinant`.
+- `tf.layers.hann_window`, `hamming_window`, `kaiser_window`,
+  `bartlett_window`, and `blackman_window`.
 
 ### Tests
 
-- 563 dependency-free tests.
+- 564 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

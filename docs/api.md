@@ -1183,6 +1183,12 @@ Stateless distribution and counting layer wrappers. `bincount` requires
 Matrix function layer wrappers. `matrix_logarithm` expects a complex input;
 `log_matrix_determinant` returns `{ outputs }`.
 
+### `tf.layers.hann_window`, `hamming_window`, `kaiser_window`,
+`bartlett_window`, `blackman_window`
+
+Spectral window layer wrappers. Require `opts.length`; `kaiser_window` also
+requires `opts.beta`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
