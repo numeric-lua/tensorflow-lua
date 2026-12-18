@@ -430,6 +430,7 @@ tf.size = Ops.size
 tf.ensure_shape = Ops.ensure_shape
 tf.div = Ops.div
 tf.pow = Ops.pow
+tf.atan2 = Ops.atan2
 tf.bitwise_and = Ops.bitwise_and
 tf.bitwise_or = Ops.bitwise_or
 tf.bitwise_xor = Ops.bitwise_xor

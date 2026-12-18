@@ -776,6 +776,12 @@ function Context:complex_abs(a, out_dtype)
   })[1]
 end
 
+function Context:atan2(y, x)
+  return self:execute("Atan2", { y, x }, {
+    attrs = { T = y:dtype() },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

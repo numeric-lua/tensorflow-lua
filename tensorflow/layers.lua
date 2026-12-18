@@ -5824,4 +5824,31 @@ function Layers.matching_files(graph, options)
   }
 end
 
+function Layers.rint(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").rint(graph, input,
+      options.name or "rint_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.squared_difference(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").squared_difference(graph, a, b,
+      options.name or "squared_difference_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.atan2(graph, y, x, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").atan2(graph, y, x,
+      options.name or "atan2_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

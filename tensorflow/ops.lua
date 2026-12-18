@@ -3309,6 +3309,18 @@ function Ops.ndtri(graph, input, name, dtype)
   return typed_unary(graph, "Ndtri", input, name, dtype)
 end
 
+function Ops.atan2(graph, y, x, name, dtype)
+  name = name or "atan2"
+  local value_dtype = input_dtype(y, dtype)
+  local desc = graph:new_operation("Atan2", name)
+  desc:add_input(y)
+  desc:add_input(x)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.rint(graph, input, name, dtype)
   return typed_unary(graph, "Rint", input, name, dtype)
 end
