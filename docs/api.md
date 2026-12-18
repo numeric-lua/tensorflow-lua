@@ -1177,6 +1177,12 @@ Monotonicity checks and numerically stable math layer wrappers.
 Stateless distribution and counting layer wrappers. `bincount` requires
 `opts.size`; `unique_with_counts` returns `{ outputs }`.
 
+### `tf.layers.matrix_diag`, `matrix_logarithm`, `matrix_square_root`,
+`matrix_exponential`, `log_matrix_determinant`
+
+Matrix function layer wrappers. `matrix_logarithm` expects a complex input;
+`log_matrix_determinant` returns `{ outputs }`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

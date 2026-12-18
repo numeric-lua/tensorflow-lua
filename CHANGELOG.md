@@ -46,10 +46,12 @@
   `reciprocal_no_nan`, and `cumulative_logsumexp`.
 - `tf.layers.stateless_random_binomial`, `stateless_truncated_normal`,
   `stateless_shuffle`, `bincount`, and `unique_with_counts`.
+- `tf.layers.matrix_diag`, `matrix_logarithm`, `matrix_square_root`,
+  `matrix_exponential`, and `log_matrix_determinant`.
 
 ### Tests
 
-- 562 dependency-free tests.
+- 563 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
