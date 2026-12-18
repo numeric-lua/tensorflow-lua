@@ -5699,4 +5699,36 @@ function Layers.log_matrix_determinant(graph, input, options)
   }
 end
 
+local function window_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if type(options.length) ~= "number" then
+      error(label .. " layer requires options.length", 3)
+    end
+    return {
+      output = require("tensorflow").signal[operation](graph, options.length,
+        options.periodic ~= false, options.name or label .. "_layer"),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.hann_window = window_layer("hann_window", "hann_window")
+Layers.hamming_window = window_layer("hamming_window", "hamming_window")
+Layers.bartlett_window = window_layer("bartlett_window", "bartlett_window")
+Layers.blackman_window = window_layer("blackman_window", "blackman_window")
+
+function Layers.kaiser_window(graph, options)
+  options = options or {}
+  if type(options.length) ~= "number" or type(options.beta) ~= "number" then
+    error("kaiser_window layer requires options.length and options.beta", 3)
+  end
+  return {
+    output = require("tensorflow").signal.kaiser_window(graph,
+      options.length, options.beta, options.periodic ~= false,
+      options.name or "kaiser_window_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

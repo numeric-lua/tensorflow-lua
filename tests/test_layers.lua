@@ -2261,3 +2261,20 @@ test("builds matrix function layers", function()
   assert_true(math.abs(result[5]:totable() - math.log(6)) < 1e-5)
   session:close()
 end)
+
+test("builds spectral window layers", function()
+  local graph = tf.Graph.new()
+  local hann = tf.layers.hann_window(graph, { length = 4 })
+  local hamming = tf.layers.hamming_window(graph, { length = 4 })
+  local kaiser = tf.layers.kaiser_window(graph, { length = 4, beta = 5 })
+  local bartlett = tf.layers.bartlett_window(graph, { length = 4 })
+  local blackman = tf.layers.blackman_window(graph, { length = 4 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { hann.output, hamming.output,
+    kaiser.output, bartlett.output, blackman.output })
+  for i = 1, 5 do
+    assert_eq(table.concat(result[i]:shape(), ","), "4")
+  end
+  assert_true(math.abs(result[1]:totable()[1]) < 1e-6)
+  session:close()
+end)
