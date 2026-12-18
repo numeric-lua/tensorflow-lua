@@ -5851,4 +5851,58 @@ function Layers.atan2(graph, y, x, options)
   }
 end
 
+function Layers.encode_png(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.encode_png(graph, image,
+      options.name or "encode_png_layer", options.compression),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.decode_png(graph, options)
+  options = options or {}
+  if options.contents == nil then
+    error("decode_png layer requires options.contents", 3)
+  end
+  return {
+    output = require("tensorflow").image.decode_png(graph, options.contents,
+      options.name or "decode_png_layer", options.channels, options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.encode_jpeg(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.encode_jpeg(graph, image,
+      options.name or "encode_jpeg_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.decode_jpeg(graph, options)
+  options = options or {}
+  if options.contents == nil then
+    error("decode_jpeg layer requires options.contents", 3)
+  end
+  return {
+    output = require("tensorflow").image.decode_jpeg(graph, options.contents,
+      options.name or "decode_jpeg_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.decode_image(graph, options)
+  options = options or {}
+  if options.contents == nil then
+    error("decode_image layer requires options.contents", 3)
+  end
+  return {
+    output = require("tensorflow").image.decode_image(graph, options.contents,
+      options.name or "decode_image_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

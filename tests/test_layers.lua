@@ -2333,3 +2333,25 @@ test("builds atan2, rint, and squared difference layers", function()
   assert_true(math.abs(result[3]:totable()[1] - 4) < 1e-6)
   session:close()
 end)
+
+test("builds image encode and decode layers", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 2, 2, 3 }, "image_io_x", "uint8")
+  local png = tf.layers.encode_png(graph, image)
+  local decoded_png = tf.layers.decode_png(graph,
+    { contents = png.output, channels = 3 })
+  local jpeg = tf.layers.encode_jpeg(graph, image)
+  local decoded_jpeg = tf.layers.decode_jpeg(graph,
+    { contents = jpeg.output, channels = 3 })
+  local decoded_image = tf.layers.decode_image(graph,
+    { contents = jpeg.output, channels = 3 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { png.output, decoded_png.output,
+    jpeg.output, decoded_jpeg.output, decoded_image.output })
+  assert_eq(#result[1]:shape(), 0)
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2,3")
+  assert_eq(#result[3]:shape(), 0)
+  assert_eq(table.concat(result[4]:shape(), ","), "2,2,3")
+  assert_eq(table.concat(result[5]:shape(), ","), "2,2,3")
+  session:close()
+end)
