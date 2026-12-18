@@ -2382,3 +2382,26 @@ test("builds cross entropy and Poisson loss layers", function()
   assert_true(math.abs(result[5]:totable()[1] - math.log(2)) < 1e-5)
   session:close()
 end)
+
+test("builds spectrogram and string split layers", function()
+  local graph = tf.Graph.new()
+  local signal = tf.ones(graph, { 1, 16 }, "spec_signal", "float32")
+  local spectrogram = tf.layers.spectrogram(graph, signal)
+  local power = tf.layers.power_to_db(graph, spectrogram.output)
+  local amplitude = tf.layers.amplitude_to_db(graph, spectrogram.output)
+  local vorbis = tf.layers.vorbis_window(graph, { length = 4 })
+  local split = tf.layers.string_split(graph,
+    tf.constant(graph, { "a,b" }, "split_text", "string"),
+    { separator = "," })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { spectrogram.output, power.output,
+    amplitude.output, vorbis.output, split.outputs[2] })
+  assert_eq(#result[1]:shape(), 3)
+  assert_eq(table.concat(result[2]:shape(), ","),
+    table.concat(result[1]:shape(), ","))
+  assert_eq(table.concat(result[3]:shape(), ","),
+    table.concat(result[1]:shape(), ","))
+  assert_eq(table.concat(result[4]:shape(), ","), "4")
+  assert_eq(table.concat(result[5]:totable(), ","), "a,b")
+  session:close()
+end)

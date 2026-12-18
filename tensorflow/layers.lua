@@ -5959,4 +5959,59 @@ function Layers.weighted_cross_entropy_with_logits(graph, logits, labels,
   }
 end
 
+function Layers.spectrogram(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").signal.spectrogram(graph, input,
+      options.window_size or 8, options.stride or 4,
+      options.name or "spectrogram_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.power_to_db(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").signal.power_to_db(graph, input,
+      options.ref, options.amin, options.top_db,
+      options.name or "power_to_db_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.amplitude_to_db(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").signal.amplitude_to_db(graph, input,
+      options.ref, options.amin, options.top_db,
+      options.name or "amplitude_to_db_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.vorbis_window(graph, options)
+  options = options or {}
+  if type(options.length) ~= "number" then
+    error("vorbis_window layer requires options.length", 3)
+  end
+  return {
+    output = require("tensorflow").signal.vorbis_window(graph,
+      options.length, options.name or "vorbis_window_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.string_split(graph, input, options)
+  options = options or {}
+  if type(options.separator) ~= "string" then
+    error("string_split layer requires options.separator", 3)
+  end
+  return {
+    outputs = require("tensorflow").string_split(graph, input,
+      options.separator, options.skip_empty,
+      options.name or "string_split_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
