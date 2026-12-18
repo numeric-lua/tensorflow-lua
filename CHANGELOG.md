@@ -56,10 +56,12 @@
   `matching_files`.
 - `tf.atan2`, eager `Context:atan2`, and `tf.layers.rint`, `squared_difference`,
   `atan2`.
+- `tf.layers.encode_png`, `decode_png`, `encode_jpeg`, `decode_jpeg`, and
+  `decode_image`.
 
 ### Tests
 
-- 568 dependency-free tests.
+- 569 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

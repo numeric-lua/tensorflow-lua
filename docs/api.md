@@ -1199,6 +1199,12 @@ window also requires `opts.stddev`.
 
 Rounding, squared-difference, and two-argument arctangent layer wrappers.
 
+### `tf.layers.encode_png`, `decode_png`, `encode_jpeg`, `decode_jpeg`,
+`decode_image`
+
+Image encode/decode layer wrappers. Decoders require `opts.contents`;
+`encode_*` accept `uint8` images and return scalar strings.
+
 ### `tf.layers.encode_base64`, `decode_base64`, `read_file`, `write_file`,
 `matching_files`
 
