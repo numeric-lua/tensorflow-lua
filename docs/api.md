@@ -1189,6 +1189,12 @@ Matrix function layer wrappers. `matrix_logarithm` expects a complex input;
 Spectral window layer wrappers. Require `opts.length`; `kaiser_window` also
 requires `opts.beta`.
 
+### `tf.layers.gaussian_window`, `bartlett_hann_window`, `bohman_window`,
+`nuttall_window`, `flat_top_window`
+
+Additional spectral window layer wrappers. Require `opts.length`; the Gaussian
+window also requires `opts.stddev`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

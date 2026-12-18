@@ -50,10 +50,12 @@
   `matrix_exponential`, and `log_matrix_determinant`.
 - `tf.layers.hann_window`, `hamming_window`, `kaiser_window`,
   `bartlett_window`, and `blackman_window`.
+- `tf.layers.gaussian_window`, `bartlett_hann_window`, `bohman_window`,
+  `nuttall_window`, and `flat_top_window`.
 
 ### Tests
 
-- 564 dependency-free tests.
+- 565 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
