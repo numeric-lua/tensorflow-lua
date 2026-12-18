@@ -1195,6 +1195,12 @@ requires `opts.beta`.
 Additional spectral window layer wrappers. Require `opts.length`; the Gaussian
 window also requires `opts.stddev`.
 
+### `tf.layers.encode_base64`, `decode_base64`, `read_file`, `write_file`,
+`matching_files`
+
+Base64 and filesystem layer wrappers. File paths/patterns may be strings or
+string tensors; `write_file` requires `opts.filename` and `opts.contents`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

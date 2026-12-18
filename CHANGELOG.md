@@ -52,10 +52,12 @@
   `bartlett_window`, and `blackman_window`.
 - `tf.layers.gaussian_window`, `bartlett_hann_window`, `bohman_window`,
   `nuttall_window`, and `flat_top_window`.
+- `tf.layers.encode_base64`, `decode_base64`, `read_file`, `write_file`, and
+  `matching_files`.
 
 ### Tests
 
-- 565 dependency-free tests.
+- 566 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
