@@ -1205,6 +1205,14 @@ Rounding, squared-difference, and two-argument arctangent layer wrappers.
 Image encode/decode layer wrappers. Decoders require `opts.contents`;
 `encode_*` accept `uint8` images and return scalar strings.
 
+### `tf.layers.sigmoid_cross_entropy_with_logits`,
+`softmax_cross_entropy_with_logits`,
+`sparse_softmax_cross_entropy_with_logits`, `log_poisson_loss`,
+`weighted_cross_entropy_with_logits`
+
+Loss layer wrappers. `weighted_cross_entropy_with_logits` requires
+`opts.pos_weight`.
+
 ### `tf.layers.encode_base64`, `decode_base64`, `read_file`, `write_file`,
 `matching_files`
 

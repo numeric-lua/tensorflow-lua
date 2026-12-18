@@ -58,10 +58,14 @@
   `atan2`.
 - `tf.layers.encode_png`, `decode_png`, `encode_jpeg`, `decode_jpeg`, and
   `decode_image`.
+- `tf.layers.sigmoid_cross_entropy_with_logits`,
+  `softmax_cross_entropy_with_logits`,
+  `sparse_softmax_cross_entropy_with_logits`, `log_poisson_loss`, and
+  `weighted_cross_entropy_with_logits`.
 
 ### Tests
 
-- 569 dependency-free tests.
+- 570 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
