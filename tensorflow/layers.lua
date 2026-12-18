@@ -5731,4 +5731,22 @@ function Layers.kaiser_window(graph, options)
   }
 end
 
+function Layers.gaussian_window(graph, options)
+  options = options or {}
+  if type(options.length) ~= "number" or type(options.stddev) ~= "number" then
+    error("gaussian_window layer requires options.length and options.stddev", 3)
+  end
+  return {
+    output = require("tensorflow").signal.gaussian_window(graph,
+      options.length, options.stddev, options.name or "gaussian_window_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+Layers.bartlett_hann_window = window_layer("bartlett_hann_window",
+  "bartlett_hann_window")
+Layers.bohman_window = window_layer("bohman_window", "bohman_window")
+Layers.nuttall_window = window_layer("nuttall_window", "nuttall_window")
+Layers.flat_top_window = window_layer("flat_top_window", "flat_top_window")
+
 return Layers

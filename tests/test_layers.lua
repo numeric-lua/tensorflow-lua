@@ -2278,3 +2278,20 @@ test("builds spectral window layers", function()
   assert_true(math.abs(result[1]:totable()[1]) < 1e-6)
   session:close()
 end)
+
+test("builds additional spectral window layers", function()
+  local graph = tf.Graph.new()
+  local gaussian = tf.layers.gaussian_window(graph, { length = 4,
+    stddev = 1 })
+  local bartlett_hann = tf.layers.bartlett_hann_window(graph, { length = 4 })
+  local bohman = tf.layers.bohman_window(graph, { length = 4 })
+  local nuttall = tf.layers.nuttall_window(graph, { length = 4 })
+  local flat_top = tf.layers.flat_top_window(graph, { length = 4 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { gaussian.output, bartlett_hann.output,
+    bohman.output, nuttall.output, flat_top.output })
+  for i = 1, 5 do
+    assert_eq(table.concat(result[i]:shape(), ","), "4")
+  end
+  session:close()
+end)
