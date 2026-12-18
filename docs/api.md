@@ -1195,6 +1195,10 @@ requires `opts.beta`.
 Additional spectral window layer wrappers. Require `opts.length`; the Gaussian
 window also requires `opts.stddev`.
 
+### `tf.layers.rint`, `squared_difference`, `atan2`
+
+Rounding, squared-difference, and two-argument arctangent layer wrappers.
+
 ### `tf.layers.encode_base64`, `decode_base64`, `read_file`, `write_file`,
 `matching_files`
 
@@ -1770,7 +1774,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `vorbis_window`, `adjust_gamma`, `adjust_brightness`, `rgb_to_hsv`,
 `hsv_to_rgb`, `extract_image_patches`,
 `extract_glimpse`, `draw_bounding_boxes`, `crop_to_bounding_box`,
-`rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `bitwise_and`, `bitwise_or`,
+`rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `atan2`, `bitwise_and`, `bitwise_or`,
 `bitwise_xor`, `left_shift`, `right_shift`, `strided_slice`, `complex_abs`,
 `invert`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`,
@@ -1921,7 +1925,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.erf`, `tf.erfc` | elementwise error functions |
 | `tf.lgamma`, `tf.digamma`, `tf.erfinv`, `tf.ndtri` | elementwise log-gamma, digamma, inverse error/normal |
 | `tf.rint`, `tf.angle` | nearest integer and complex phase |
-| `tf.sin`, `tf.cos`, `tf.tan`, `tf.acos`, `tf.asin`, `tf.atan` | trigonometric functions |
+| `tf.sin`, `tf.cos`, `tf.tan`, `tf.acos`, `tf.asin`, `tf.atan`, `tf.atan2` | trigonometric functions |
 | `tf.sinh`, `tf.cosh`, `tf.asinh`, `tf.acosh`, `tf.atanh`, `tf.log1p`, `tf.expm1` | hyperbolic and stable elementary functions |
 | `tf.bessel_i0`, `tf.bessel_i1`, `tf.bessel_j0`, `tf.bessel_y0`, `tf.bessel_k0`, `tf.bessel_j1`, `tf.bessel_y1`, `tf.bessel_k1` | elementwise Bessel functions |
 | `tf.bessel_i0e`, `tf.bessel_i1e`, `tf.bessel_k0e`, `tf.bessel_k1e` | exponentially scaled Bessel functions |

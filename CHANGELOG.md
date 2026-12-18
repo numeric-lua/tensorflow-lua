@@ -54,10 +54,12 @@
   `nuttall_window`, and `flat_top_window`.
 - `tf.layers.encode_base64`, `decode_base64`, `read_file`, `write_file`, and
   `matching_files`.
+- `tf.atan2`, eager `Context:atan2`, and `tf.layers.rint`, `squared_difference`,
+  `atan2`.
 
 ### Tests
 
-- 566 dependency-free tests.
+- 568 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
