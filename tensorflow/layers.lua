@@ -5749,4 +5749,79 @@ Layers.bohman_window = window_layer("bohman_window", "bohman_window")
 Layers.nuttall_window = window_layer("nuttall_window", "nuttall_window")
 Layers.flat_top_window = window_layer("flat_top_window", "flat_top_window")
 
+function Layers.encode_base64(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").encode_base64(graph, input,
+      options.name or "encode_base64_layer", options.pad),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.decode_base64(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").decode_base64(graph, input,
+      options.name or "decode_base64_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.read_file(graph, options)
+  options = options or {}
+  if options.filename == nil then
+    error("read_file layer requires options.filename", 3)
+  end
+  local api = require("tensorflow")
+  local filename = options.filename
+  if type(filename) == "string" then
+    filename = api.constant(graph, filename,
+      (options.name or "read_file_layer") .. "/filename", "string")
+  end
+  return {
+    output = api.io.read_file(graph, filename,
+      options.name or "read_file_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.write_file(graph, options)
+  options = options or {}
+  if options.filename == nil or options.contents == nil then
+    error("write_file layer requires filename and contents", 3)
+  end
+  local api = require("tensorflow")
+  local prefix = options.name or "write_file_layer"
+  local filename = options.filename
+  local contents = options.contents
+  if type(filename) == "string" then
+    filename = api.constant(graph, filename, prefix .. "/filename", "string")
+  end
+  if type(contents) == "string" then
+    contents = api.constant(graph, contents, prefix .. "/contents", "string")
+  end
+  return {
+    output = api.io.write_file(graph, filename, contents, prefix),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matching_files(graph, options)
+  options = options or {}
+  if options.pattern == nil then
+    error("matching_files layer requires options.pattern", 3)
+  end
+  local api = require("tensorflow")
+  local pattern = options.pattern
+  if type(pattern) == "string" then
+    pattern = api.constant(graph, pattern,
+      (options.name or "matching_files_layer") .. "/pattern", "string")
+  end
+  return {
+    output = api.io.matching_files(graph, pattern,
+      options.name or "matching_files_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

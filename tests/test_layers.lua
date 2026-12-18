@@ -2295,3 +2295,24 @@ test("builds additional spectral window layers", function()
   end
   session:close()
 end)
+
+test("builds IO and base64 layers", function()
+  local graph = tf.Graph.new()
+  local text = tf.constant(graph, { "abc" }, "io_text", "string")
+  local encoded = tf.layers.encode_base64(graph, text)
+  local decoded = tf.layers.decode_base64(graph, encoded.output)
+  local path = (os.getenv("TMPDIR") or "/tmp") .. "/tf_layers_io_test.txt"
+  local written = tf.layers.write_file(graph, {
+    filename = path, contents = "YWJj",
+  })
+  local read = tf.layers.read_file(graph, { filename = path })
+  local matched = tf.layers.matching_files(graph, { pattern = path })
+  local session = tf.Session.new(graph)
+  session:run({}, {}, { written.output })
+  local result = session:run({}, { decoded.output, read.output,
+    matched.output })
+  assert_eq(result[1]:totable()[1], "abc")
+  assert_eq(result[2]:totable(), "YWJj")
+  assert_eq(result[3]:totable()[1], path)
+  session:close()
+end)
