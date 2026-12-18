@@ -1171,6 +1171,12 @@ JPEG helpers require `opts.quality`.
 Monotonicity checks and numerically stable math layer wrappers.
 `cumulative_logsumexp` requires `opts.axis`.
 
+### `tf.layers.stateless_random_binomial`, `stateless_truncated_normal`,
+`stateless_shuffle`, `bincount`, `unique_with_counts`
+
+Stateless distribution and counting layer wrappers. `bincount` requires
+`opts.size`; `unique_with_counts` returns `{ outputs }`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

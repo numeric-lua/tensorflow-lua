@@ -44,10 +44,12 @@
   `per_image_standardization`, and `encode_jpeg_variable_quality`.
 - `tf.layers.is_non_decreasing`, `is_strictly_increasing`, `floor_mod`,
   `reciprocal_no_nan`, and `cumulative_logsumexp`.
+- `tf.layers.stateless_random_binomial`, `stateless_truncated_normal`,
+  `stateless_shuffle`, `bincount`, and `unique_with_counts`.
 
 ### Tests
 
-- 561 dependency-free tests.
+- 562 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
