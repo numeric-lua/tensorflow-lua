@@ -5593,4 +5593,65 @@ function Layers.cumulative_logsumexp(graph, input, options)
   }
 end
 
+function Layers.stateless_random_binomial(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or type(options.seed) ~= "table" or
+      options.counts == nil or options.probs == nil then
+    error("stateless_random_binomial layer requires shape, seed, counts, probs",
+      3)
+  end
+  return {
+    output = require("tensorflow").stateless_random_binomial(graph,
+      options.shape, options.seed, options.counts, options.probs,
+      options.name or "stateless_random_binomial_layer", options.dtype,
+      options.out_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_truncated_normal(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or type(options.seed) ~= "table" then
+    error("stateless_truncated_normal layer requires shape and seed", 3)
+  end
+  return {
+    output = require("tensorflow").stateless_truncated_normal(graph,
+      options.shape, options.seed,
+      options.name or "stateless_truncated_normal_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_shuffle(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").stateless_shuffle(graph, input,
+      options.key or 0, options.counter or 0,
+      options.name or "stateless_shuffle_layer", options.alg),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.bincount(graph, input, options)
+  options = options or {}
+  if type(options.size) ~= "number" then
+    error("bincount layer requires options.size", 3)
+  end
+  return {
+    output = require("tensorflow").bincount(graph, input, options.size,
+      options.weights, options.name or "bincount_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unique_with_counts(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").unique_with_counts(graph, input,
+      options.name or "unique_with_counts_layer", options.dtype,
+      options.out_idx),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

@@ -2204,3 +2204,33 @@ test("builds monotonic and stable math layers", function()
   assert_true(math.abs(result[5]:totable()[2] - math.log(2)) < 1e-5)
   session:close()
 end)
+
+test("builds stateless distribution and counting layers", function()
+  local graph = tf.Graph.new()
+  local binomial = tf.layers.stateless_random_binomial(graph, {
+    shape = { 2 }, seed = { 1, 2 },
+    counts = tf.constant(graph, 10, "layer_counts", "float32"),
+    probs = tf.constant(graph, 0.5, "layer_probs", "float32"),
+  })
+  local truncated = tf.layers.stateless_truncated_normal(graph, {
+    shape = { 2 }, seed = { 3, 4 },
+  })
+  local shuffled = tf.layers.stateless_shuffle(graph,
+    tf.constant(graph, { 1, 2 }, "layer_shuffle_x", "float32"),
+    { key = 1, counter = 2 })
+  local counts = tf.layers.bincount(graph,
+    tf.constant(graph, { 0, 1, 1 }, "layer_bincount_x", "int32"),
+    { size = 3, weights = tf.constant(graph, { 1, 1, 1 },
+      "layer_bincount_w", "int32") })
+  local unique = tf.layers.unique_with_counts(graph,
+    tf.constant(graph, { 1, 2, 1 }, "layer_unique_x", "int32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { binomial.output, truncated.output,
+    shuffled.output, counts.output, unique.outputs[3] })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_eq(table.concat(result[3]:shape(), ","), "2")
+  assert_eq(table.concat(result[4]:totable(), ","), "1,2,0")
+  assert_eq(table.concat(result[5]:totable(), ","), "2,1")
+  session:close()
+end)
