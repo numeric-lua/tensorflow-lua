@@ -2234,3 +2234,30 @@ test("builds stateless distribution and counting layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "2,1")
   session:close()
 end)
+
+test("builds matrix function layers", function()
+  local graph = tf.Graph.new()
+  local vector = tf.constant(graph, { 1, 2 }, "matrix_func_vector",
+    "float32")
+  local identity = tf.constant(graph, { { 1, 0 }, { 0, 1 } },
+    "matrix_func_identity", "float32")
+  local matrix = tf.constant(graph, { { 2, 0 }, { 0, 3 } },
+    "matrix_func_matrix", "float32")
+  local diag = tf.layers.matrix_diag(graph, vector)
+  local complex_identity = tf.complex_tensor(graph, identity,
+    tf.zeros(graph, { 2, 2 }, "matrix_func_zeros", "float32"),
+    "matrix_func_complex")
+  local logarithm = tf.layers.matrix_logarithm(graph, complex_identity)
+  local square_root = tf.layers.matrix_square_root(graph, identity)
+  local exponential = tf.layers.matrix_exponential(graph, identity)
+  local logdet = tf.layers.log_matrix_determinant(graph, matrix)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { diag.output, logarithm.output,
+    square_root.output, exponential.output, logdet.outputs[2] })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[4]:shape(), ","), "2,2")
+  assert_true(math.abs(result[5]:totable() - math.log(6)) < 1e-5)
+  session:close()
+end)

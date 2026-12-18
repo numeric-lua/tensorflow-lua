@@ -5654,4 +5654,49 @@ function Layers.unique_with_counts(graph, input, options)
   }
 end
 
+function Layers.matrix_diag(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_diag(graph, input,
+      options.name or "matrix_diag_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_logarithm(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_logarithm(graph, input,
+      options.name or "matrix_logarithm_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_square_root(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_square_root(graph, input,
+      options.name or "matrix_square_root_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matrix_exponential(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matrix_exponential(graph, input,
+      options.name or "matrix_exponential_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.log_matrix_determinant(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").log_matrix_determinant(graph, input,
+      options.name or "log_matrix_determinant_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
