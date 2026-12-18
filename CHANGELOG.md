@@ -62,10 +62,12 @@
   `softmax_cross_entropy_with_logits`,
   `sparse_softmax_cross_entropy_with_logits`, `log_poisson_loss`, and
   `weighted_cross_entropy_with_logits`.
+- `tf.layers.spectrogram`, `power_to_db`, `amplitude_to_db`, `vorbis_window`,
+  and `string_split`.
 
 ### Tests
 
-- 570 dependency-free tests.
+- 571 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
