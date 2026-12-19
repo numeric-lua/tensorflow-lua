@@ -2551,3 +2551,36 @@ test("builds pooling gradient layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,1,1,1")
   session:close()
 end)
+
+test("builds convolution gradient layers", function()
+  local graph = tf.Graph.new()
+  local gradient = tf.ones(graph, { 1, 2, 2, 1 }, "conv_grad_g", "float32")
+  local filter = tf.ones(graph, { 1, 1, 1, 1 }, "conv_grad_filter", "float32")
+  local input = tf.ones(graph, { 1, 2, 2, 1 }, "conv_grad_input", "float32")
+  local input_grad = tf.layers.conv2d_backprop_input(graph, {
+    output_shape = { 1, 2, 2, 1 }, filter = filter, out_backprop = gradient,
+  })
+  local filter_grad = tf.layers.conv2d_backprop_filter(graph, {
+    input = input, filter_sizes = { 1, 1, 1, 1 }, out_backprop = gradient,
+  })
+  local depthwise_grad = tf.layers.depthwise_conv2d_backprop_input(graph, {
+    input_sizes = { 1, 2, 2, 1 }, filter = filter, out_backprop = gradient,
+  })
+  local depthwise_filter = tf.layers.depthwise_conv2d_backprop_filter(graph, {
+    input = input, filter_sizes = { 1, 1, 1, 1 }, out_backprop = gradient,
+  })
+  local volume = tf.ones(graph, { 1, 2, 2, 2, 1 }, "conv_grad_volume",
+    "float32")
+  local conv3_filter = tf.layers.conv3d_backprop_filter(graph, {
+    input = volume, filter_sizes = { 1, 1, 1, 1, 1 }, out_backprop = volume,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { input_grad.output, filter_grad.output,
+    depthwise_grad.output, depthwise_filter.output, conv3_filter.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,1,1,1,1")
+  session:close()
+end)

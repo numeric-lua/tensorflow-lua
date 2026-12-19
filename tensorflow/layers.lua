@@ -6237,4 +6237,84 @@ function Layers.max_pool_with_argmax(graph, input, options)
   }
 end
 
+function Layers.conv2d_backprop_input(graph, options)
+  options = options or {}
+  if options.output_shape == nil or options.filter == nil or
+      options.out_backprop == nil then
+    error("conv2d_backprop_input layer requires shape/filter/gradient", 3)
+  end
+  return {
+    output = require("tensorflow").nn.conv2d_backprop_input(graph,
+      options.output_shape, options.filter, options.out_backprop,
+      options.strides or 1, options.padding or "SAME",
+      options.name or "conv2d_backprop_input_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.conv2d_backprop_filter(graph, options)
+  options = options or {}
+  if options.input == nil or options.filter_sizes == nil or
+      options.out_backprop == nil then
+    error("conv2d_backprop_filter layer requires input/filter_sizes/gradient",
+      3)
+  end
+  return {
+    output = require("tensorflow").nn.conv2d_backprop_filter(graph,
+      options.input, options.filter_sizes, options.out_backprop,
+      options.strides or 1, options.padding or "SAME",
+      options.name or "conv2d_backprop_filter_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.depthwise_conv2d_backprop_input(graph, options)
+  options = options or {}
+  if options.input_sizes == nil or options.filter == nil or
+      options.out_backprop == nil then
+    error("depthwise_conv2d_backprop_input layer requires sizes/filter/grad",
+      3)
+  end
+  return {
+    output = require("tensorflow").nn.depthwise_conv2d_backprop_input(graph,
+      options.input_sizes, options.filter, options.out_backprop,
+      options.strides or 1, options.padding or "SAME",
+      options.name or "depthwise_conv2d_backprop_input_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.depthwise_conv2d_backprop_filter(graph, options)
+  options = options or {}
+  if options.input == nil or options.filter_sizes == nil or
+      options.out_backprop == nil then
+    error("depthwise_conv2d_backprop_filter layer requires input/sizes/grad",
+      3)
+  end
+  return {
+    output = require("tensorflow").nn.depthwise_conv2d_backprop_filter(graph,
+      options.input, options.filter_sizes, options.out_backprop,
+      options.strides or 1, options.padding or "SAME",
+      options.name or "depthwise_conv2d_backprop_filter_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.conv3d_backprop_filter(graph, options)
+  options = options or {}
+  if options.input == nil or options.filter_sizes == nil or
+      options.out_backprop == nil then
+    error("conv3d_backprop_filter layer requires input/sizes/grad", 3)
+  end
+  return {
+    output = require("tensorflow").nn.conv3d_backprop_filter(graph,
+      options.input, options.filter_sizes, options.out_backprop,
+      options.strides or 1, options.padding or "SAME",
+      options.name or "conv3d_backprop_filter_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
