@@ -2584,3 +2584,44 @@ test("builds convolution gradient layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,1,1,1,1")
   session:close()
 end)
+
+test("builds fused batch norm, conv3d transpose, and CTC layers", function()
+  local graph = tf.Graph.new()
+  local input = tf.ones(graph, { 1, 2, 2, 1 }, "layer_fused_x", "float32")
+  local scale = tf.ones(graph, { 1 }, "layer_fused_scale", "float32")
+  local offset = tf.zeros(graph, { 1 }, "layer_fused_offset", "float32")
+  local mean = tf.zeros(graph, { 1 }, "layer_fused_mean", "float32")
+  local variance = tf.ones(graph, { 1 }, "layer_fused_var", "float32")
+  local fused = tf.layers.fused_batch_norm(graph, input, {
+    scale = scale, offset = offset, mean = mean, variance = variance,
+  })
+  local fused3 = tf.layers.fused_batch_norm_v3(graph, input, {
+    scale = scale, offset = offset, mean = mean, variance = variance,
+  })
+  local grad = tf.layers.fused_batch_norm_grad(graph, {
+    y_backprop = input, x = input, scale = scale, mean = mean,
+    variance = variance,
+  })
+  local volume = tf.ones(graph, { 1, 2, 2, 2, 1 }, "layer_conv3d_x", "float32")
+  local filter = tf.ones(graph, { 1, 1, 1, 1, 1 }, "layer_conv3d_filter",
+    "float32")
+  local transposed = tf.layers.conv3d_transpose(graph, volume, filter, {
+    output_shape = { 1, 2, 2, 2, 1 },
+  })
+  local ctc = tf.layers.ctc_loss(graph, {
+    inputs = tf.ones(graph, { 2, 1, 3 }, "layer_ctc_inputs", "float32"),
+    labels_indices = tf.constant(graph, { { 0, 0 } }, "layer_ctc_indices",
+      "int64"),
+    labels_values = tf.constant(graph, { 1 }, "layer_ctc_values", "int32"),
+    sequence_length = tf.constant(graph, { 1 }, "layer_ctc_lengths", "int32"),
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { fused.outputs[1], fused3.outputs[1],
+    grad.outputs[1], transposed.output, ctc.outputs[1] })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,2,2,2,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1")
+  session:close()
+end)

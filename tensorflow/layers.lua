@@ -6317,4 +6317,76 @@ function Layers.conv3d_backprop_filter(graph, options)
   }
 end
 
+function Layers.fused_batch_norm(graph, input, options)
+  options = options or {}
+  if options.scale == nil or options.offset == nil or options.mean == nil or
+      options.variance == nil then
+    error("fused_batch_norm layer requires scale, offset, mean, variance", 3)
+  end
+  return {
+    outputs = require("tensorflow").nn.fused_batch_norm(graph, input,
+      options.scale, options.offset, options.mean, options.variance,
+      options.name or "fused_batch_norm_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fused_batch_norm_v3(graph, input, options)
+  options = options or {}
+  if options.scale == nil or options.offset == nil or options.mean == nil or
+      options.variance == nil then
+    error("fused_batch_norm_v3 layer requires scale, offset, mean, variance", 3)
+  end
+  return {
+    outputs = require("tensorflow").nn.fused_batch_norm_v3(graph, input,
+      options.scale, options.offset, options.mean, options.variance,
+      options.name or "fused_batch_norm_v3_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fused_batch_norm_grad(graph, options)
+  options = options or {}
+  if options.y_backprop == nil or options.x == nil or options.scale == nil or
+      options.mean == nil or options.variance == nil then
+    error("fused_batch_norm_grad layer requires y_backprop/x/scale/mean/var",
+      3)
+  end
+  return {
+    outputs = require("tensorflow").nn.fused_batch_norm_grad(graph,
+      options.y_backprop, options.x, options.scale, options.mean,
+      options.variance, options.name or "fused_batch_norm_grad_layer",
+      options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.conv3d_transpose(graph, input, filter, options)
+  options = options or {}
+  if options.output_shape == nil then
+    error("conv3d_transpose layer requires options.output_shape", 3)
+  end
+  return {
+    output = require("tensorflow").nn.conv3d_transpose(graph, input, filter,
+      options.output_shape, options.strides or 1, options.padding or "SAME",
+      options.name or "conv3d_transpose_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.ctc_loss(graph, options)
+  options = options or {}
+  if options.inputs == nil or options.labels_indices == nil or
+      options.labels_values == nil or options.sequence_length == nil then
+    error("ctc_loss layer requires inputs, labels, sequence_length", 3)
+  end
+  return {
+    outputs = require("tensorflow").nn.ctc_loss(graph, options.inputs,
+      options.labels_indices, options.labels_values,
+      options.sequence_length, options.name or "ctc_loss_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
