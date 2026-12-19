@@ -6014,4 +6014,55 @@ function Layers.string_split(graph, input, options)
   }
 end
 
+function Layers.moments(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").nn.moments(graph, input,
+      options.axes or { 0 }, options.name or "moments_layer", options.dtype,
+      options.keep_dims),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.embedding_lookup(graph, params, ids, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.embedding_lookup(graph, params, ids,
+      options.name or "embedding_lookup_layer", options.dtype,
+      options.ids_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.l2_loss(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.l2_loss(graph, input,
+      options.name or "l2_loss_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.compute_average_loss(graph, loss, options)
+  options = options or {}
+  if options.global_batch_size == nil then
+    error("compute_average_loss layer requires global_batch_size", 3)
+  end
+  return {
+    output = require("tensorflow").nn.compute_average_loss(graph, loss,
+      options.global_batch_size, options.name or "compute_average_loss_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.lrn(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.lrn(graph, input,
+      options.name or "lrn_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

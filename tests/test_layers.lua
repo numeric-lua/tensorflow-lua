@@ -2405,3 +2405,28 @@ test("builds spectrogram and string split layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "a,b")
   session:close()
 end)
+
+test("builds normalization and embedding layers", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 1, 2, 3 }, "nn_x", "float32")
+  local moments = tf.layers.moments(graph, values, { axes = { 0 } })
+  local embedding = tf.layers.embedding_lookup(graph,
+    tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "nn_embedding", "float32"),
+    tf.constant(graph, { 0 }, "nn_ids", "int32"))
+  local l2 = tf.layers.l2_loss(graph, tf.constant(graph, { 3, 4 }, "nn_l2",
+    "float32"))
+  local average = tf.layers.compute_average_loss(graph,
+    tf.constant(graph, { 1, 3 }, "nn_losses", "float32"),
+    { global_batch_size = 2 })
+  local lrn = tf.layers.lrn(graph,
+    tf.ones(graph, { 1, 2, 2, 1 }, "nn_lrn_x", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { moments.outputs[1], embedding.output,
+    l2.output, average.output, lrn.output })
+  assert_true(math.abs(result[1]:totable() - 2) < 1e-6)
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2")
+  assert_true(math.abs(result[3]:totable() - 12.5) < 1e-6)
+  assert_true(math.abs(result[4]:totable() - 2) < 1e-6)
+  assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,1")
+  session:close()
+end)
