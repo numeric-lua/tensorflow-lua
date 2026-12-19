@@ -1226,6 +1226,13 @@ Spectrogram and string-splitting layer wrappers. `vorbis_window` requires
 Normalization, embedding, loss, and LRN layer wrappers. `compute_average_loss`
 requires `opts.global_batch_size`; `moments` returns `{ outputs }`.
 
+### `tf.layers.bytes_split`, `unicode_split`, `random_brightness`,
+`random_contrast`, `bucketize`
+
+String splitting, random color adjustment, and bucketization layer wrappers.
+`unicode_split` returns `{ outputs }`; `random_brightness` requires
+`opts.max_delta`; `bucketize` requires `opts.boundaries`.
+
 ### `tf.layers.encode_base64`, `decode_base64`, `read_file`, `write_file`,
 `matching_files`
 
@@ -2040,6 +2047,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.substr(graph, x, pos, len[, name[, unit]])` | Substr |
 | `tf.string_to_number(graph, x[, name[, out_dtype]])` | StringToNumber |
 | `tf.encode_base64(graph, x[, name[, pad]])` | EncodeBase64 |
+| `tf.bucketize(graph, x, boundaries[, name[, dtype]])` | Bucketize |
 | `tf.decode_base64(graph, x[, name])` | DecodeBase64 |
 | `tf.io.encode_base64`, `tf.io.decode_base64` | base64 helpers |
 | `tf.io.read_file(graph, filename[, name])` | ReadFile |

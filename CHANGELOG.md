@@ -66,10 +66,12 @@
   and `string_split`.
 - `tf.layers.moments`, `embedding_lookup`, `l2_loss`,
   `compute_average_loss`, and `lrn`.
+- `tf.bucketize` and `tf.layers.bytes_split`, `unicode_split`,
+  `random_brightness`, `random_contrast`, and `bucketize`.
 
 ### Tests
 
-- 572 dependency-free tests.
+- 573 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
