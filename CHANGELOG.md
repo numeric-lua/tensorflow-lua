@@ -70,10 +70,12 @@
   `random_brightness`, `random_contrast`, and `bucketize`.
 - `tf.floor_div`, `tf.truncate_div`, `tf.truncate_mod`, and eager
   `Context:floor_div`/`truncate_div`/`truncate_mod`.
+- `tf.layers.floor_div`, `truncate_div`, `truncate_mod`, `crelu`, and eager
+  `Context:squared_difference`.
 
 ### Tests
 
-- 575 dependency-free tests.
+- 577 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
