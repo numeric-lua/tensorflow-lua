@@ -79,10 +79,13 @@
   `tf.reciprocal_grad`, and `tf.layers` counterparts.
 - `tf.layers.avg_pool_grad`, `max_pool_grad`, `avg_pool3d_grad`,
   `max_pool3d_grad`, and `max_pool_with_argmax`.
+- `tf.layers.conv2d_backprop_input`, `conv2d_backprop_filter`,
+  `depthwise_conv2d_backprop_input`, `depthwise_conv2d_backprop_filter`, and
+  `conv3d_backprop_filter`.
 
 ### Tests
 
-- 580 dependency-free tests.
+- 581 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

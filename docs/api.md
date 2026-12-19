@@ -1564,6 +1564,12 @@ Activation gradient layer wrappers taking gradients and forward features/outputs
 Pooling gradient layer wrappers. Operands are passed via `opts`; the argmax
 variant returns `{ outputs }`.
 
+### `tf.layers.conv2d_backprop_input`, `conv2d_backprop_filter`,
+`depthwise_conv2d_backprop_input`, `depthwise_conv2d_backprop_filter`,
+`conv3d_backprop_filter`
+
+Convolution gradient layer wrappers; operands are passed via `opts`.
+
 ### `tf.layers.exp`, `log`, `sqrt`, `abs`, `sign`
 
 ### `tf.layers.sin`, `cos`, `tan`, `floor`, `ceil`
