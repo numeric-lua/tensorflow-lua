@@ -6160,4 +6160,12 @@ Layers.softplus_grad = activation_gradient_layer("softplus_grad",
   "softplus_grad")
 Layers.tanh_grad = activation_gradient_layer("tanh_grad", "tanh_grad")
 
+Layers.sigmoid_grad = activation_gradient_layer("sigmoid_grad", "sigmoid_grad")
+Layers.softsign_grad = activation_gradient_layer("softsign_grad",
+  "softsign_grad")
+Layers.rsqrt_grad = activation_gradient_layer("rsqrt_grad", "rsqrt_grad")
+Layers.sqrt_grad = activation_gradient_layer("sqrt_grad", "sqrt_grad")
+Layers.reciprocal_grad = activation_gradient_layer("reciprocal_grad",
+  "reciprocal_grad")
+
 return Layers

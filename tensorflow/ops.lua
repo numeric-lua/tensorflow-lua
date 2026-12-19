@@ -891,6 +891,31 @@ function Ops.tanh_grad(graph, gradients, features, name, dtype)
     dtype)
 end
 
+function Ops.sigmoid_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "SigmoidGrad", features, gradients,
+    name or "sigmoid_grad", dtype)
+end
+
+function Ops.softsign_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "SoftsignGrad", gradients, features,
+    name or "softsign_grad", dtype)
+end
+
+function Ops.rsqrt_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "RsqrtGrad", features, gradients,
+    name or "rsqrt_grad", dtype)
+end
+
+function Ops.sqrt_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "SqrtGrad", features, gradients,
+    name or "sqrt_grad", dtype)
+end
+
+function Ops.reciprocal_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "ReciprocalGrad", features, gradients,
+    name or "reciprocal_grad", dtype)
+end
+
 function Ops.crelu(graph, input, name, dtype)
   name = name or "crelu"
   local value_dtype = input_dtype(input, dtype)
