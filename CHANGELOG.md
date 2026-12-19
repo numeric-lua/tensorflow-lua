@@ -68,10 +68,12 @@
   `compute_average_loss`, and `lrn`.
 - `tf.bucketize` and `tf.layers.bytes_split`, `unicode_split`,
   `random_brightness`, `random_contrast`, and `bucketize`.
+- `tf.floor_div`, `tf.truncate_div`, `tf.truncate_mod`, and eager
+  `Context:floor_div`/`truncate_div`/`truncate_mod`.
 
 ### Tests
 
-- 573 dependency-free tests.
+- 575 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

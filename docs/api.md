@@ -1808,7 +1808,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `vorbis_window`, `adjust_gamma`, `adjust_brightness`, `rgb_to_hsv`,
 `hsv_to_rgb`, `extract_image_patches`,
 `extract_glimpse`, `draw_bounding_boxes`, `crop_to_bounding_box`,
-`rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `atan2`, `bitwise_and`, `bitwise_or`,
+`rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `floor_div`, `truncate_div`,
+`truncate_mod`, `atan2`, `bitwise_and`, `bitwise_or`,
 `bitwise_xor`, `left_shift`, `right_shift`, `strided_slice`, `complex_abs`,
 `invert`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`,
@@ -2213,6 +2214,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.size(graph, x[, name[, out_dtype]])` | Size |
 | `tf.ensure_shape(graph, x, shape[, name[, dtype]])` | EnsureShape |
 | `tf.div(graph, a, b[, name[, dtype]])` | RealDiv |
+| `tf.floor_div`, `tf.truncate_div`, `tf.truncate_mod` | integer division variants |
 | `tf.pow(graph, a, b[, name[, dtype]])` | Pow |
 | `tf.bitwise_and`, `bitwise_or`, `bitwise_xor`, `left_shift`, `right_shift` | integer bitwise ops |
 | `tf.invert(graph, x[, name[, dtype]])` | Invert |
