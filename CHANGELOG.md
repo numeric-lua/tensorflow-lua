@@ -72,10 +72,13 @@
   `Context:floor_div`/`truncate_div`/`truncate_mod`.
 - `tf.layers.floor_div`, `truncate_div`, `truncate_mod`, `crelu`, and eager
   `Context:squared_difference`.
+- activation gradient ops/layers: `tf.relu_grad`, `tf.relu6_grad`,
+  `tf.elu_grad`, `tf.softplus_grad`, `tf.tanh_grad`, and `tf.layers`
+  counterparts.
 
 ### Tests
 
-- 577 dependency-free tests.
+- 578 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
