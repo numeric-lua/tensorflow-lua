@@ -82,10 +82,12 @@
 - `tf.layers.conv2d_backprop_input`, `conv2d_backprop_filter`,
   `depthwise_conv2d_backprop_input`, `depthwise_conv2d_backprop_filter`, and
   `conv3d_backprop_filter`.
+- `tf.layers.fused_batch_norm`, `fused_batch_norm_v3`, `fused_batch_norm_grad`,
+  `conv3d_transpose`, and `ctc_loss`.
 
 ### Tests
 
-- 581 dependency-free tests.
+- 582 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

@@ -1570,6 +1570,12 @@ variant returns `{ outputs }`.
 
 Convolution gradient layer wrappers; operands are passed via `opts`.
 
+### `tf.layers.fused_batch_norm`, `fused_batch_norm_v3`,
+`fused_batch_norm_grad`, `conv3d_transpose`, `ctc_loss`
+
+Fused batch normalization, 3-D transposed convolution, and CTC loss layer
+wrappers. Multi-output variants return `{ outputs }`.
+
 ### `tf.layers.exp`, `log`, `sqrt`, `abs`, `sign`
 
 ### `tf.layers.sin`, `cos`, `tan`, `floor`, `ceil`
