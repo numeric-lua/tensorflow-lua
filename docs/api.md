@@ -1220,6 +1220,12 @@ Spectrogram and string-splitting layer wrappers. `vorbis_window` requires
 `opts.length`; `string_split` requires `opts.separator` and returns
 `{ outputs }`.
 
+### `tf.layers.moments`, `embedding_lookup`, `l2_loss`,
+`compute_average_loss`, `lrn`
+
+Normalization, embedding, loss, and LRN layer wrappers. `compute_average_loss`
+requires `opts.global_batch_size`; `moments` returns `{ outputs }`.
+
 ### `tf.layers.encode_base64`, `decode_base64`, `read_file`, `write_file`,
 `matching_files`
 

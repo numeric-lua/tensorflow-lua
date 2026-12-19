@@ -64,10 +64,12 @@
   `weighted_cross_entropy_with_logits`.
 - `tf.layers.spectrogram`, `power_to_db`, `amplitude_to_db`, `vorbis_window`,
   and `string_split`.
+- `tf.layers.moments`, `embedding_lookup`, `l2_loss`,
+  `compute_average_loss`, and `lrn`.
 
 ### Tests
 
-- 571 dependency-free tests.
+- 572 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
