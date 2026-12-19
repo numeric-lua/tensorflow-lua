@@ -6065,4 +6065,57 @@ function Layers.lrn(graph, input, options)
   }
 end
 
+function Layers.bytes_split(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").bytes_split(graph, input,
+      options.name or "bytes_split_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unicode_split(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").unicode_split(graph, input,
+      options.name or "unicode_split_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_brightness(graph, image, options)
+  options = options or {}
+  if type(options.max_delta) ~= "number" then
+    error("random_brightness layer requires options.max_delta", 3)
+  end
+  return {
+    output = require("tensorflow").image.random_brightness(graph, image,
+      options.max_delta, options.name or "random_brightness_layer",
+      options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.random_contrast(graph, image, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").image.random_contrast(graph, image,
+      options.lower or 0.5, options.upper or 1.5,
+      options.name or "random_contrast_layer", options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.bucketize(graph, input, options)
+  options = options or {}
+  if type(options.boundaries) ~= "table" then
+    error("bucketize layer requires options.boundaries", 3)
+  end
+  return {
+    output = require("tensorflow").bucketize(graph, input,
+      options.boundaries, options.name or "bucketize_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

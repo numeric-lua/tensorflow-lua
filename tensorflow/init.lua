@@ -565,6 +565,7 @@ tf.string_length = Ops.string_length
 tf.substr = Ops.substr
 tf.string_to_number = Ops.string_to_number
 tf.encode_base64 = Ops.encode_base64
+tf.bucketize = Ops.bucketize
 tf.decode_base64 = Ops.decode_base64
 tf.string_lower = Ops.string_lower
 tf.string_upper = Ops.string_upper

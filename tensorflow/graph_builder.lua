@@ -86,6 +86,13 @@ function Description:set_int_list(name, values)
   return self
 end
 
+function Description:set_float_list(name, values)
+  local array = ffi.new("float[?]", #values)
+  for i, value in ipairs(values) do array[i - 1] = value end
+  capi.load().TF_SetAttrFloatList(self._desc, name, array, #values)
+  return self
+end
+
 function Description:set_int(name, value)
   capi.load().TF_SetAttrInt(self._desc, name, value)
   return self

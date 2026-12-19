@@ -5594,6 +5594,18 @@ function Ops.string_format(graph, template, inputs, name, options)
   return output
 end
 
+function Ops.bucketize(graph, input, boundaries, name, dtype)
+  name = name or "bucketize"
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("Bucketize", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_float_list("boundaries", boundaries)
+  local output = desc:finish()
+  output.dtype = "int32"
+  return output
+end
+
 function Ops.string_split(graph, input, separator, skip_empty, name)
   if string_dtype(input) ~= "string" then
     error("string_split expects a string input", 3)

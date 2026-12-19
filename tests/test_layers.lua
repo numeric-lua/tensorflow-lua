@@ -2430,3 +2430,28 @@ test("builds normalization and embedding layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,1")
   session:close()
 end)
+
+test("builds split, random color, and bucketize layers", function()
+  local graph = tf.Graph.new()
+  local text = tf.constant(graph, { "a,b" }, "layer_split_text", "string")
+  local bytes = tf.layers.bytes_split(graph,
+    tf.constant(graph, { "ab" }, "layer_bytes_text", "string"))
+  local unicode = tf.layers.unicode_split(graph, text)
+  local image = tf.ones(graph, { 1, 2, 2, 3 }, "layer_random_x", "float32")
+  local brightness = tf.layers.random_brightness(graph, image, {
+    max_delta = 0.1, seed = 1,
+  })
+  local contrast = tf.layers.random_contrast(graph, image, { seed = 2 })
+  local bucket = tf.layers.bucketize(graph,
+    tf.constant(graph, { 0.5 }, "layer_bucket_x", "float32"),
+    { boundaries = { 0, 1 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bytes.output, unicode.outputs[1],
+    brightness.output, contrast.output, bucket.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:shape(), ","), "3")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,3")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,2,2,3")
+  assert_eq(result[5]:totable()[1], 1)
+  session:close()
+end)
