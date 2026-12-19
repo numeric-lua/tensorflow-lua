@@ -1553,7 +1553,8 @@ Arithmetic layer wrappers over division, floor-mod, power, and negation.
 Integer division variants and concatenated ReLU layer wrappers.
 
 ### `tf.layers.relu_grad`, `relu6_grad`, `elu_grad`, `softplus_grad`,
-`tanh_grad`
+`tanh_grad`, `sigmoid_grad`, `softsign_grad`, `rsqrt_grad`, `sqrt_grad`,
+`reciprocal_grad`
 
 Activation gradient layer wrappers taking gradients and forward features/outputs.
 
@@ -1930,6 +1931,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.l2_loss(graph, x, name[, dtype])` | sum(x^2) / 2 |
 | `tf.nn.crelu(graph, x, name[, dtype])` | concatenated ReLU pair |
 | `tf.relu_grad`, `relu6_grad`, `elu_grad`, `softplus_grad`, `tanh_grad` | activation gradients |
+| `tf.sigmoid_grad`, `softsign_grad`, `rsqrt_grad`, `sqrt_grad`, `reciprocal_grad` | additional activation gradients |
 | `tf.nn.dropout(graph, x, rate[, name[, opts]])` | scaled random mask |
 | `tf.nn.weighted_cross_entropy_with_logits(graph, logits, targets, pos_weight[, name[, dtype]])` | weighted sigmoid CE |
 | `tf.nn.l2_normalize(graph, x, axes[, name[, dtype[, epsilon]]])` | L2 normalization |

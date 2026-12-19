@@ -75,10 +75,12 @@
 - activation gradient ops/layers: `tf.relu_grad`, `tf.relu6_grad`,
   `tf.elu_grad`, `tf.softplus_grad`, `tf.tanh_grad`, and `tf.layers`
   counterparts.
+- `tf.sigmoid_grad`, `tf.softsign_grad`, `tf.rsqrt_grad`, `tf.sqrt_grad`,
+  `tf.reciprocal_grad`, and `tf.layers` counterparts.
 
 ### Tests
 
-- 578 dependency-free tests.
+- 579 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
