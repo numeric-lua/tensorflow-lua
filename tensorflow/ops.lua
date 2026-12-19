@@ -853,6 +853,44 @@ function Ops.l2_loss(graph, input, name, dtype)
     constant(graph, 0.5, name .. "/half", value_dtype), name, value_dtype)
 end
 
+local function activation_gradient(graph, op_type, gradients, features, name,
+    dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(gradients, dtype)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(gradients)
+  desc:add_input(features)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.relu_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "ReluGrad", gradients, features, name,
+    dtype)
+end
+
+function Ops.relu6_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "Relu6Grad", gradients, features, name,
+    dtype)
+end
+
+function Ops.elu_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "EluGrad", gradients, features, name,
+    dtype)
+end
+
+function Ops.softplus_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "SoftplusGrad", gradients, features, name,
+    dtype)
+end
+
+function Ops.tanh_grad(graph, gradients, features, name, dtype)
+  return activation_gradient(graph, "TanhGrad", features, gradients, name,
+    dtype)
+end
+
 function Ops.crelu(graph, input, name, dtype)
   name = name or "crelu"
   local value_dtype = input_dtype(input, dtype)

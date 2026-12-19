@@ -6142,4 +6142,22 @@ function Layers.crelu(graph, input, options)
   }
 end
 
+local function activation_gradient_layer(operation, label)
+  return function(graph, gradients, features, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, gradients, features,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.relu_grad = activation_gradient_layer("relu_grad", "relu_grad")
+Layers.relu6_grad = activation_gradient_layer("relu6_grad", "relu6_grad")
+Layers.elu_grad = activation_gradient_layer("elu_grad", "elu_grad")
+Layers.softplus_grad = activation_gradient_layer("softplus_grad",
+  "softplus_grad")
+Layers.tanh_grad = activation_gradient_layer("tanh_grad", "tanh_grad")
+
 return Layers
