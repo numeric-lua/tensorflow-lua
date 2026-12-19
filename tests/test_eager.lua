@@ -2069,3 +2069,11 @@ test("executes eager floor and truncate division", function()
   assert_eq(truncate_mod:totable()[1], -1)
   context:close()
 end)
+
+test("executes eager squared difference", function()
+  local context = tf.eager.Context.new()
+  local result = context:squared_difference(context:constant({ 3 }),
+    context:constant({ 1 }))
+  assert_true(math.abs(result:totable()[1] - 4) < 1e-6)
+  context:close()
+end)

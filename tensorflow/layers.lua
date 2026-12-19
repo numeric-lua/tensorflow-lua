@@ -6118,4 +6118,28 @@ function Layers.bucketize(graph, input, options)
   }
 end
 
+local function division_variant_layer(operation, label)
+  return function(graph, a, b, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, a, b,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.floor_div = division_variant_layer("floor_div", "floor_div")
+Layers.truncate_div = division_variant_layer("truncate_div", "truncate_div")
+Layers.truncate_mod = division_variant_layer("truncate_mod", "truncate_mod")
+
+function Layers.crelu(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.crelu(graph, input,
+      options.name or "crelu_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
