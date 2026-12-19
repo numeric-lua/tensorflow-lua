@@ -77,10 +77,12 @@
   counterparts.
 - `tf.sigmoid_grad`, `tf.softsign_grad`, `tf.rsqrt_grad`, `tf.sqrt_grad`,
   `tf.reciprocal_grad`, and `tf.layers` counterparts.
+- `tf.layers.avg_pool_grad`, `max_pool_grad`, `avg_pool3d_grad`,
+  `max_pool3d_grad`, and `max_pool_with_argmax`.
 
 ### Tests
 
-- 579 dependency-free tests.
+- 580 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

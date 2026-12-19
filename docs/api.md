@@ -1558,6 +1558,12 @@ Integer division variants and concatenated ReLU layer wrappers.
 
 Activation gradient layer wrappers taking gradients and forward features/outputs.
 
+### `tf.layers.avg_pool_grad`, `max_pool_grad`, `avg_pool3d_grad`,
+`max_pool3d_grad`, `max_pool_with_argmax`
+
+Pooling gradient layer wrappers. Operands are passed via `opts`; the argmax
+variant returns `{ outputs }`.
+
 ### `tf.layers.exp`, `log`, `sqrt`, `abs`, `sign`
 
 ### `tf.layers.sin`, `cos`, `tan`, `floor`, `ceil`
