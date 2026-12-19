@@ -3436,6 +3436,18 @@ function Ops.next_after(graph, a, b, name, dtype)
   return binary_special(graph, "NextAfter", a, b, name, dtype)
 end
 
+function Ops.floor_div(graph, a, b, name, dtype)
+  return bitwise_binary(graph, "FloorDiv", a, b, name, dtype)
+end
+
+function Ops.truncate_div(graph, a, b, name, dtype)
+  return bitwise_binary(graph, "TruncateDiv", a, b, name, dtype)
+end
+
+function Ops.truncate_mod(graph, a, b, name, dtype)
+  return bitwise_binary(graph, "TruncateMod", a, b, name, dtype)
+end
+
 function Ops.floor_mod(graph, a, b, name, dtype)
   return binary_special(graph, "FloorMod", a, b, name, dtype)
 end

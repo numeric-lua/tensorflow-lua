@@ -3253,6 +3253,18 @@ function Context:next_after(a, b)
   return binary_special(self, "NextAfter", a, b)
 end
 
+function Context:floor_div(a, b)
+  return eager_bitwise_binary(self, "FloorDiv", a, b)
+end
+
+function Context:truncate_div(a, b)
+  return eager_bitwise_binary(self, "TruncateDiv", a, b)
+end
+
+function Context:truncate_mod(a, b)
+  return eager_bitwise_binary(self, "TruncateMod", a, b)
+end
+
 function Context:floor_mod(a, b)
   return binary_special(self, "FloorMod", a, b)
 end
