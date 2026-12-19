@@ -6168,4 +6168,73 @@ Layers.sqrt_grad = activation_gradient_layer("sqrt_grad", "sqrt_grad")
 Layers.reciprocal_grad = activation_gradient_layer("reciprocal_grad",
   "reciprocal_grad")
 
+function Layers.avg_pool_grad(graph, options)
+  options = options or {}
+  if options.orig_input_shape == nil or options.grad == nil then
+    error("avg_pool_grad layer requires orig_input_shape and grad", 3)
+  end
+  return {
+    output = require("tensorflow").nn.avg_pool_grad(graph,
+      options.orig_input_shape, options.grad, options.ksize or 2,
+      options.strides or 2, options.padding or "VALID",
+      options.name or "avg_pool_grad_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.max_pool_grad(graph, options)
+  options = options or {}
+  if options.orig_input == nil or options.orig_output == nil or
+      options.grad == nil then
+    error("max_pool_grad layer requires orig_input, orig_output, grad", 3)
+  end
+  return {
+    output = require("tensorflow").nn.max_pool_grad(graph,
+      options.orig_input, options.orig_output, options.grad,
+      options.ksize or 2, options.strides or 2, options.padding or "VALID",
+      options.name or "max_pool_grad_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.avg_pool3d_grad(graph, options)
+  options = options or {}
+  if options.orig_input_shape == nil or options.grad == nil then
+    error("avg_pool3d_grad layer requires orig_input_shape and grad", 3)
+  end
+  return {
+    output = require("tensorflow").nn.avg_pool3d_grad(graph,
+      options.orig_input_shape, options.grad, options.ksize or 2,
+      options.strides or 2, options.padding or "VALID",
+      options.name or "avg_pool3d_grad_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.max_pool3d_grad(graph, options)
+  options = options or {}
+  if options.orig_input == nil or options.orig_output == nil or
+      options.grad == nil then
+    error("max_pool3d_grad layer requires orig_input, orig_output, grad", 3)
+  end
+  return {
+    output = require("tensorflow").nn.max_pool3d_grad(graph,
+      options.orig_input, options.orig_output, options.grad,
+      options.ksize or 2, options.strides or 2, options.padding or "VALID",
+      options.name or "max_pool3d_grad_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.max_pool_with_argmax(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").nn.max_pool_with_argmax(graph, input,
+      options.ksize or 2, options.strides or 2,
+      options.padding or "VALID",
+      options.name or "max_pool_with_argmax_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

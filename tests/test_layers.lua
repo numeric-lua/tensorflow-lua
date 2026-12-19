@@ -2519,3 +2519,35 @@ test("builds additional activation gradient layers", function()
   assert_true(math.abs(result[5]:totable()[1] + 1) < 1e-6)
   session:close()
 end)
+
+test("builds pooling gradient layers", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 1, 2, 2, 1 }, "pool_grad_x", "float32")
+  local small = tf.ones(graph, { 1, 1, 1, 1 }, "pool_grad_small", "float32")
+  local avg2 = tf.layers.avg_pool_grad(graph, {
+    orig_input_shape = { 1, 2, 2, 1 }, grad = small,
+  })
+  local max2 = tf.layers.max_pool_grad(graph, {
+    orig_input = image, orig_output = small, grad = small,
+  })
+  local volume = tf.ones(graph, { 1, 2, 2, 2, 1 }, "pool_grad_volume",
+    "float32")
+  local small_volume = tf.ones(graph, { 1, 1, 1, 1, 1 }, "pool_grad_sv",
+    "float32")
+  local avg3 = tf.layers.avg_pool3d_grad(graph, {
+    orig_input_shape = { 1, 2, 2, 2, 1 }, grad = small_volume,
+  })
+  local max3 = tf.layers.max_pool3d_grad(graph, {
+    orig_input = volume, orig_output = small_volume, grad = small_volume,
+  })
+  local pooled = tf.layers.max_pool_with_argmax(graph, image)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { avg2.output, max2.output, avg3.output,
+    max3.output, pooled.outputs[1] })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,2,2,2,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,1,1,1")
+  session:close()
+end)
