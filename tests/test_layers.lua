@@ -2625,3 +2625,33 @@ test("builds fused batch norm, conv3d transpose, and CTC layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1")
   session:close()
 end)
+
+test("builds top-k, sampled loss, and CTC decoder layers", function()
+  local graph = tf.Graph.new()
+  local top = tf.layers.top_k(graph,
+    tf.constant(graph, { 1, 3, 2 }, "layer_top_x", "float32"), { k = 2 })
+  local inputs = tf.ones(graph, { 1, 2 }, "layer_sampled_x", "float32")
+  local weights = tf.ones(graph, { 3, 2 }, "layer_sampled_w", "float32")
+  local biases = tf.zeros(graph, { 3 }, "layer_sampled_b", "float32")
+  local labels = tf.constant(graph, { { 0 } }, "layer_sampled_l", "int32")
+  local nce = tf.layers.nce_loss(graph, { inputs = inputs, weights = weights,
+    biases = biases, labels = labels, num_sampled = 1 })
+  local sampled = tf.layers.sampled_softmax_loss(graph, { inputs = inputs,
+    weights = weights, biases = biases, labels = labels, num_sampled = 1 })
+  local ctc_inputs = tf.ones(graph, { 2, 1, 3 }, "layer_decoder_x",
+    "float32")
+  local lengths = tf.constant(graph, { 1 }, "layer_decoder_l", "int32")
+  local greedy = tf.layers.ctc_greedy_decoder(graph, { inputs = ctc_inputs,
+    sequence_length = lengths })
+  local beam = tf.layers.ctc_beam_search_decoder(graph, { inputs = ctc_inputs,
+    sequence_length = lengths, beam_width = 1, top_paths = 1 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { top.outputs[1], nce.output, sampled.output,
+    greedy.outputs[1], beam.outputs[1] })
+  assert_eq(table.concat(result[1]:totable(), ","), "3,2")
+  assert_eq(#result[2]:shape(), 0)
+  assert_eq(#result[3]:shape(), 0)
+  assert_eq(#result[4]:shape(), 2)
+  assert_eq(#result[5]:shape(), 2)
+  session:close()
+end)

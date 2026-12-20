@@ -6389,4 +6389,75 @@ function Layers.ctc_loss(graph, options)
   }
 end
 
+function Layers.top_k(graph, input, options)
+  options = options or {}
+  if type(options.k) ~= "number" then
+    error("top_k layer requires options.k", 3)
+  end
+  return {
+    outputs = require("tensorflow").top_k(graph, input, options.k,
+      options.name or "top_k_layer", options.dtype, options.sorted),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.nce_loss(graph, options)
+  options = options or {}
+  if options.inputs == nil or options.weights == nil or
+      options.biases == nil or options.labels == nil or
+      type(options.num_sampled) ~= "number" then
+    error("nce_loss layer requires inputs/weights/biases/labels/num_sampled", 3)
+  end
+  return {
+    output = require("tensorflow").nn.nce_loss(graph, options.inputs,
+      options.weights, options.biases, options.labels, options.num_sampled,
+      options.name or "nce_loss_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sampled_softmax_loss(graph, options)
+  options = options or {}
+  if options.inputs == nil or options.weights == nil or
+      options.biases == nil or options.labels == nil or
+      type(options.num_sampled) ~= "number" then
+    error("sampled_softmax_loss layer requires operands and num_sampled", 3)
+  end
+  return {
+    output = require("tensorflow").nn.sampled_softmax_loss(graph,
+      options.inputs, options.weights, options.biases, options.labels,
+      options.num_sampled, options.name or "sampled_softmax_loss_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.ctc_greedy_decoder(graph, options)
+  options = options or {}
+  if options.inputs == nil or options.sequence_length == nil then
+    error("ctc_greedy_decoder layer requires inputs and sequence_length", 3)
+  end
+  return {
+    outputs = require("tensorflow").nn.ctc_greedy_decoder(graph,
+      options.inputs, options.sequence_length,
+      options.name or "ctc_greedy_decoder_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.ctc_beam_search_decoder(graph, options)
+  options = options or {}
+  if options.inputs == nil or options.sequence_length == nil then
+    error("ctc_beam_search_decoder layer requires inputs and sequence_length",
+      3)
+  end
+  return {
+    outputs = require("tensorflow").nn.ctc_beam_search_decoder(graph,
+      options.inputs, options.sequence_length, options.beam_width or 100,
+      options.top_paths or 1,
+      options.name or "ctc_beam_search_decoder_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
