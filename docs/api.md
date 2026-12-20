@@ -1239,6 +1239,11 @@ String splitting, random color adjustment, and bucketization layer wrappers.
 Base64 and filesystem layer wrappers. File paths/patterns may be strings or
 string tensors; `write_file` requires `opts.filename` and `opts.contents`.
 
+### `tf.layers.add_n`, `complex_abs`, `conj`, `real`, `imag`
+
+Tensor addition and complex-number layer wrappers. `complex_*` expect complex
+inputs except `add_n`, which sums a list of tensors.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

@@ -99,10 +99,11 @@
   `Context:decode_gif`/`extract_jpeg_shape`, and `tf.layers.decode_gif`.
 - `tf.image.decode_bmp`, `tf.image.decode_and_crop_jpeg`, eager
   `Context:decode_bmp`, and `tf.layers.decode_bmp`/`extract_jpeg_shape`.
+- `tf.layers.add_n`, `complex_abs`, `conj`, `real`, and `imag`.
 
 ### Tests
 
-- 596 dependency-free tests.
+- 597 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
