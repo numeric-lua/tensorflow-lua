@@ -90,10 +90,12 @@
   `tanh_grad`.
 - eager `Context:sigmoid_grad`, `softsign_grad`, `rsqrt_grad`, `sqrt_grad`,
   and `reciprocal_grad`.
+- `tf.bias_add_grad`, `tf.leaky_relu_grad`, `tf.selu_grad`, and eager
+  `Context:bias_add_grad`/`leaky_relu_grad`/`selu_grad`.
 
 ### Tests
 
-- 585 dependency-free tests.
+- 587 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

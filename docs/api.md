@@ -1892,7 +1892,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `log_softmax`, `softplus`, `gelu`, `swish`, `mish`, `hard_sigmoid`,
 `hard_swish`, `bias_add`, `l2_loss`, `crelu`, `relu_grad`, `relu6_grad`,
 `elu_grad`, `softplus_grad`, `tanh_grad`, `sigmoid_grad`, `softsign_grad`,
-`rsqrt_grad`, `sqrt_grad`, `reciprocal_grad`, `dropout`,
+`rsqrt_grad`, `sqrt_grad`, `reciprocal_grad`, `bias_add_grad`,
+`leaky_relu_grad`, `selu_grad`, `dropout`,
 `weighted_cross_entropy_with_logits`, `conv2d`, `depthwise_conv2d`,
 `separable_conv2d`, `depthwise_conv1d`, `separable_conv1d`, `conv1d`, `conv3d`,
 `conv3d_transpose`, `max_pool3d`, `avg_pool3d`, `avg_pool`, `max_pool`,
@@ -1958,6 +1959,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.crelu(graph, x, name[, dtype])` | concatenated ReLU pair |
 | `tf.relu_grad`, `relu6_grad`, `elu_grad`, `softplus_grad`, `tanh_grad` | activation gradients |
 | `tf.sigmoid_grad`, `softsign_grad`, `rsqrt_grad`, `sqrt_grad`, `reciprocal_grad` | additional activation gradients |
+| `tf.bias_add_grad`, `leaky_relu_grad`, `selu_grad` | bias and activation gradients |
 | `tf.nn.dropout(graph, x, rate[, name[, opts]])` | scaled random mask |
 | `tf.nn.weighted_cross_entropy_with_logits(graph, logits, targets, pos_weight[, name[, dtype]])` | weighted sigmoid CE |
 | `tf.nn.l2_normalize(graph, x, axes[, name[, dtype[, epsilon]]])` | L2 normalization |
