@@ -1750,6 +1750,32 @@ function Ops.decode_jpeg(graph, contents, name, options)
   return output
 end
 
+function Ops.decode_gif(graph, contents, name)
+  name = name or "decode_gif"
+  if input_dtype(contents, nil) ~= "string" then
+    error("decode_gif expects string contents", 3)
+  end
+  local desc = graph:new_operation("DecodeGif", name)
+  desc:add_input(contents)
+  local output = desc:finish()
+  output.dtype = "uint8"
+  return output
+end
+
+function Ops.extract_jpeg_shape(graph, contents, name, out_dtype)
+  name = name or "extract_jpeg_shape"
+  if input_dtype(contents, nil) ~= "string" then
+    error("extract_jpeg_shape expects string contents", 3)
+  end
+  local result_dtype = dtype_name(out_dtype or "int32")
+  local desc = graph:new_operation("ExtractJpegShape", name)
+  desc:add_input(contents)
+  desc:set_type("output_type", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
 function Ops.decode_image(graph, contents, name, options)
   if input_dtype(contents, nil) ~= "string" then
     error("decode_image expects string contents", 3)

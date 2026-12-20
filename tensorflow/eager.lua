@@ -918,6 +918,16 @@ function Context:bucketize(a, boundaries)
   })[1]
 end
 
+function Context:decode_gif(contents)
+  return self:execute("DecodeGif", { contents }, {})[1]
+end
+
+function Context:extract_jpeg_shape(contents, out_dtype)
+  return self:execute("ExtractJpegShape", { contents }, {
+    attrs = { output_type = out_dtype or "int32" },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

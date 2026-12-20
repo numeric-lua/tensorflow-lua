@@ -2671,3 +2671,18 @@ test("builds bias and leaky relu gradient layers", function()
   assert_true(math.abs(result[2]:totable()[1] - 0.1) < 1e-6)
   session:close()
 end)
+
+test("builds GIF decode layer", function()
+  local graph = tf.Graph.new()
+  local hex = "47494638396101000100800000ffffff00000021f90401000000002c" ..
+    "00000000010001000002024401003b"
+  local gif = hex:gsub("%x%x", function(h)
+    return string.char(tonumber(h, 16))
+  end)
+  local contents = tf.constant(graph, gif, "layer_gif_bytes", "string")
+  local decoded = tf.layers.decode_gif(graph, { contents = contents })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { decoded.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,1,1,3")
+  session:close()
+end)

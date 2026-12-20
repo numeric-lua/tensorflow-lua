@@ -6479,4 +6479,16 @@ function Layers.leaky_relu_grad(graph, gradients, features, options)
   }
 end
 
+function Layers.decode_gif(graph, options)
+  options = options or {}
+  if options.contents == nil then
+    error("decode_gif layer requires options.contents", 3)
+  end
+  return {
+    output = require("tensorflow").image.decode_gif(graph, options.contents,
+      options.name or "decode_gif_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
