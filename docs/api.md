@@ -1200,7 +1200,7 @@ window also requires `opts.stddev`.
 Rounding, squared-difference, and two-argument arctangent layer wrappers.
 
 ### `tf.layers.encode_png`, `decode_png`, `encode_jpeg`, `decode_jpeg`,
-`decode_image`, `decode_gif`
+`decode_image`, `decode_gif`, `decode_bmp`, `extract_jpeg_shape`
 
 Image encode/decode layer wrappers. Decoders require `opts.contents`;
 `encode_*` accept `uint8` images and return scalar strings.
@@ -1856,7 +1856,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `resize_with_crop_or_pad`, `resize_with_pad`, `rot90`, `image_transform`,
 `image_translate`, `image_scale`, `image_rotate`, `scale_and_translate`,
 `encode_png`, `decode_png`, `encode_jpeg`, `encode_jpeg_variable_quality`,
-`decode_jpeg`, `decode_image`, `decode_gif`, `extract_jpeg_shape`,
+`decode_jpeg`, `decode_image`, `decode_gif`, `decode_bmp`,
+`decode_and_crop_jpeg`, `extract_jpeg_shape`,
 `crop_and_resize`, `central_crop`,
 `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
@@ -2194,6 +2195,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.encode_jpeg`, `tf.image.decode_jpeg` | JPEG encoding pair |
 | `tf.image.decode_image(graph, contents[, name[, opts]])` | DecodeImage |
 | `tf.image.decode_gif(graph, contents[, name])` | DecodeGif |
+| `tf.image.decode_bmp(graph, contents[, name[, channels]])` | DecodeBmp |
+| `tf.image.decode_and_crop_jpeg(graph, contents, crop_window[, name[, opts]])` | DecodeAndCropJpeg |
 | `tf.image.extract_jpeg_shape(graph, contents[, name[, out_dtype]])` | ExtractJpegShape |
 | `tf.image.crop_and_resize(graph, images, boxes, box_ind, crop_size[, name[, dtype[, opts]]])` | CropAndResize |
 | `tf.image.central_crop(graph, images, fraction[, name[, dtype]])` | central Slice |
