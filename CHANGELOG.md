@@ -95,10 +95,12 @@
 - eager `Context:sin`, `cos`, `acos`, `asin`, and `atan`.
 - eager `Context:tan`, `stateless_shuffle`, `bucketize`, and
   `tf.layers.bias_add_grad`/`leaky_relu_grad`.
+- `tf.image.decode_gif`, `tf.image.extract_jpeg_shape`, eager
+  `Context:decode_gif`/`extract_jpeg_shape`, and `tf.layers.decode_gif`.
 
 ### Tests
 
-- 590 dependency-free tests.
+- 593 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
