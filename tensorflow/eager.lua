@@ -848,6 +848,25 @@ function Context:tanh_grad(gradients, features)
   })[1]
 end
 
+function Context:bias_add_grad(a, data_format)
+  return self:execute("BiasAddGrad", { a }, {
+    attrs = { T = a:dtype(), data_format = { string = string.upper(
+      data_format or "NHWC") } },
+  })[1]
+end
+
+function Context:leaky_relu_grad(gradients, features, alpha)
+  return self:execute("LeakyReluGrad", { gradients, features }, {
+    attrs = { T = gradients:dtype(), alpha = { float = alpha or 0.2 } },
+  })[1]
+end
+
+function Context:selu_grad(gradients, features)
+  return self:execute("SeluGrad", { gradients, features }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

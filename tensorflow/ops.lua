@@ -916,6 +916,43 @@ function Ops.reciprocal_grad(graph, gradients, features, name, dtype)
     name or "reciprocal_grad", dtype)
 end
 
+function Ops.bias_add_grad(graph, input, name, dtype, data_format)
+  name = name or "bias_add_grad"
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("BiasAddGrad", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_string("data_format", string.upper(data_format or "NHWC"))
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.leaky_relu_grad(graph, gradients, features, name, dtype, alpha)
+  name = name or "leaky_relu_grad"
+  local value_dtype = input_dtype(gradients, dtype)
+  local desc = graph:new_operation("LeakyReluGrad", name)
+  desc:add_input(gradients)
+  desc:add_input(features)
+  desc:set_type("T", value_dtype)
+  desc:set_float("alpha", alpha or 0.2)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.selu_grad(graph, gradients, features, name, dtype)
+  name = name or "selu_grad"
+  local value_dtype = input_dtype(gradients, dtype)
+  local desc = graph:new_operation("SeluGrad", name)
+  desc:add_input(gradients)
+  desc:add_input(features)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.crelu(graph, input, name, dtype)
   name = name or "crelu"
   local value_dtype = input_dtype(input, dtype)
