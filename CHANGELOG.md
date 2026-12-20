@@ -86,10 +86,12 @@
   `conv3d_transpose`, and `ctc_loss`.
 - `tf.layers.top_k`, `nce_loss`, `sampled_softmax_loss`,
   `ctc_greedy_decoder`, and `ctc_beam_search_decoder`.
+- eager `Context:relu_grad`, `relu6_grad`, `elu_grad`, `softplus_grad`, and
+  `tanh_grad`.
 
 ### Tests
 
-- 583 dependency-free tests.
+- 584 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
