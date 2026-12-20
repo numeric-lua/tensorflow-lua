@@ -867,6 +867,32 @@ function Context:selu_grad(gradients, features)
   })[1]
 end
 
+local function eager_unary(context, op_type, a)
+  return context:execute(op_type, { a }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:sin(a)
+  return eager_unary(self, "Sin", a)
+end
+
+function Context:cos(a)
+  return eager_unary(self, "Cos", a)
+end
+
+function Context:acos(a)
+  return eager_unary(self, "Acos", a)
+end
+
+function Context:asin(a)
+  return eager_unary(self, "Asin", a)
+end
+
+function Context:atan(a)
+  return eager_unary(self, "Atan", a)
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent
