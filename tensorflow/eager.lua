@@ -192,6 +192,10 @@ function Context:execute(op_type, inputs, options)
           lib.TFE_OpSetAttrFloat(op, name, value.float)
         elseif value.bool ~= nil then
           lib.TFE_OpSetAttrBool(op, name, value.bool and 1 or 0)
+        elseif value.floats ~= nil then
+          local floats = ffi.new("float[?]", #value.floats)
+          for i, number in ipairs(value.floats) do floats[i - 1] = number end
+          lib.TFE_OpSetAttrFloatList(op, name, floats, #value.floats)
         elseif value.types ~= nil then
           local types = ffi.new("TF_DataType[?]", #value.types)
           for i, dtype in ipairs(value.types) do
@@ -891,6 +895,27 @@ end
 
 function Context:atan(a)
   return eager_unary(self, "Atan", a)
+end
+
+function Context:tan(a)
+  return eager_unary(self, "Tan", a)
+end
+
+function Context:stateless_shuffle(a, key, counter, alg)
+  return self:execute("StatelessShuffle", {
+    a,
+    self:constant({ key or 0 }, "uint64"),
+    self:constant({ counter or 0 }, "uint64"),
+    self:constant(alg or 1, "int32"),
+  }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:bucketize(a, boundaries)
+  return self:execute("Bucketize", { a }, {
+    attrs = { T = a:dtype(), boundaries = { floats = boundaries } },
+  })[1]
 end
 
 function Context:pow(a, exponent)

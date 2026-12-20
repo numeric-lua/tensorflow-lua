@@ -6460,4 +6460,23 @@ function Layers.ctc_beam_search_decoder(graph, options)
   }
 end
 
+function Layers.bias_add_grad(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").bias_add_grad(graph, input,
+      options.name or "bias_add_grad_layer", options.dtype,
+      options.data_format),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.leaky_relu_grad(graph, gradients, features, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").leaky_relu_grad(graph, gradients, features,
+      options.name or "leaky_relu_grad_layer", options.dtype, options.alpha),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

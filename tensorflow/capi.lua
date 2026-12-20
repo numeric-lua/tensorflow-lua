@@ -228,6 +228,7 @@ void TFE_OpSetAttrBool(TFE_Op*, const char*, unsigned char);
 void TFE_OpSetAttrType(TFE_Op*, const char*, TF_DataType);
 void TFE_OpSetAttrTypeList(TFE_Op*, const char*, const TF_DataType*, int);
 void TFE_OpSetAttrIntList(TFE_Op*, const char*, const int64_t*, int);
+void TFE_OpSetAttrFloatList(TFE_Op*, const char*, const float*, int);
 void TFE_OpSetAttrShape(TFE_Op*, const char*, const int64_t*, int, TF_Status*);
 void TFE_Execute(TFE_Op*, TFE_TensorHandle**, int*, TF_Status*);
 
