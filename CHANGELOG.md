@@ -84,10 +84,12 @@
   `conv3d_backprop_filter`.
 - `tf.layers.fused_batch_norm`, `fused_batch_norm_v3`, `fused_batch_norm_grad`,
   `conv3d_transpose`, and `ctc_loss`.
+- `tf.layers.top_k`, `nce_loss`, `sampled_softmax_loss`,
+  `ctc_greedy_decoder`, and `ctc_beam_search_decoder`.
 
 ### Tests
 
-- 582 dependency-free tests.
+- 583 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

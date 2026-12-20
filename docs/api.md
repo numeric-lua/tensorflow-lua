@@ -1576,6 +1576,12 @@ Convolution gradient layer wrappers; operands are passed via `opts`.
 Fused batch normalization, 3-D transposed convolution, and CTC loss layer
 wrappers. Multi-output variants return `{ outputs }`.
 
+### `tf.layers.top_k`, `nce_loss`, `sampled_softmax_loss`,
+`ctc_greedy_decoder`, `ctc_beam_search_decoder`
+
+Top-k selection, sampled classification losses, and CTC decoder layer wrappers.
+Operands are passed via `opts`; multi-output variants return `{ outputs }`.
+
 ### `tf.layers.exp`, `log`, `sqrt`, `abs`, `sign`
 
 ### `tf.layers.sin`, `cos`, `tan`, `floor`, `ceil`
