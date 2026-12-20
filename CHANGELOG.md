@@ -93,10 +93,12 @@
 - `tf.bias_add_grad`, `tf.leaky_relu_grad`, `tf.selu_grad`, and eager
   `Context:bias_add_grad`/`leaky_relu_grad`/`selu_grad`.
 - eager `Context:sin`, `cos`, `acos`, `asin`, and `atan`.
+- eager `Context:tan`, `stateless_shuffle`, `bucketize`, and
+  `tf.layers.bias_add_grad`/`leaky_relu_grad`.
 
 ### Tests
 
-- 588 dependency-free tests.
+- 590 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

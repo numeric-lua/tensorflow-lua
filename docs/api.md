@@ -1552,6 +1552,10 @@ Arithmetic layer wrappers over division, floor-mod, power, and negation.
 
 Integer division variants and concatenated ReLU layer wrappers.
 
+### `tf.layers.bias_add_grad`, `leaky_relu_grad`
+
+Bias and leaky ReLU gradient layer wrappers.
+
 ### `tf.layers.relu_grad`, `relu6_grad`, `elu_grad`, `softplus_grad`,
 `tanh_grad`, `sigmoid_grad`, `softsign_grad`, `rsqrt_grad`, `sqrt_grad`,
 `reciprocal_grad`
@@ -1842,8 +1846,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `vorbis_window`, `adjust_gamma`, `adjust_brightness`, `rgb_to_hsv`,
 `hsv_to_rgb`, `extract_image_patches`,
 `extract_glimpse`, `draw_bounding_boxes`, `crop_to_bounding_box`,
-`rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `sin`, `cos`, `acos`, `asin`,
-`atan`, `squared_difference`, `floor_div`, `truncate_div`,
+`rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `sin`, `cos`, `tan`, `acos`,
+`asin`, `atan`, `bucketize`, `squared_difference`, `floor_div`, `truncate_div`,
 `truncate_mod`, `atan2`, `bitwise_and`, `bitwise_or`,
 `bitwise_xor`, `left_shift`, `right_shift`, `strided_slice`, `complex_abs`,
 `invert`, `per_image_standardization`,
@@ -1859,7 +1863,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `non_max_suppression_overlaps`, `non_max_suppression_padded`,
 `combined_non_max_suppression`, `stateless_uniform`, `stateless_normal`,
 `stateless_random_uniform_full_int`, `stateless_random_gamma`,
-`stateless_random_poisson`, `stateless_random_binomial`,
+`stateless_random_poisson`, `stateless_random_binomial`, `stateless_shuffle`,
 `stateless_truncated_normal`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `read_file`, `write_file`, `matching_files`, `random_hue`,
