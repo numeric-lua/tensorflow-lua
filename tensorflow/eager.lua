@@ -788,6 +788,36 @@ function Context:squared_difference(a, b)
   })[1]
 end
 
+function Context:relu_grad(gradients, features)
+  return self:execute("ReluGrad", { gradients, features }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
+function Context:relu6_grad(gradients, features)
+  return self:execute("Relu6Grad", { gradients, features }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
+function Context:elu_grad(gradients, features)
+  return self:execute("EluGrad", { gradients, features }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
+function Context:softplus_grad(gradients, features)
+  return self:execute("SoftplusGrad", { gradients, features }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
+function Context:tanh_grad(gradients, features)
+  return self:execute("TanhGrad", { features, gradients }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent
