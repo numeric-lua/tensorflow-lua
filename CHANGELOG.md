@@ -88,10 +88,12 @@
   `ctc_greedy_decoder`, and `ctc_beam_search_decoder`.
 - eager `Context:relu_grad`, `relu6_grad`, `elu_grad`, `softplus_grad`, and
   `tanh_grad`.
+- eager `Context:sigmoid_grad`, `softsign_grad`, `rsqrt_grad`, `sqrt_grad`,
+  and `reciprocal_grad`.
 
 ### Tests
 
-- 584 dependency-free tests.
+- 585 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
