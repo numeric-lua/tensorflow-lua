@@ -6516,4 +6516,49 @@ function Layers.extract_jpeg_shape(graph, options)
   }
 end
 
+function Layers.add_n(graph, inputs, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").add_n(graph, inputs,
+      options.name or "add_n_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.complex_abs(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").complex_abs(graph, input,
+      options.name or "complex_abs_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.conj(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").conj(graph, input,
+      options.name or "conj_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.real(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").real(graph, input,
+      options.name or "real_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.imag(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").imag(graph, input,
+      options.name or "imag_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
