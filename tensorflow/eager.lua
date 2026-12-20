@@ -812,6 +812,36 @@ function Context:softplus_grad(gradients, features)
   })[1]
 end
 
+function Context:sigmoid_grad(gradients, features)
+  return self:execute("SigmoidGrad", { features, gradients }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
+function Context:softsign_grad(gradients, features)
+  return self:execute("SoftsignGrad", { gradients, features }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
+function Context:rsqrt_grad(gradients, features)
+  return self:execute("RsqrtGrad", { features, gradients }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
+function Context:sqrt_grad(gradients, features)
+  return self:execute("SqrtGrad", { features, gradients }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
+function Context:reciprocal_grad(gradients, features)
+  return self:execute("ReciprocalGrad", { features, gradients }, {
+    attrs = { T = gradients:dtype() },
+  })[1]
+end
+
 function Context:tanh_grad(gradients, features)
   return self:execute("TanhGrad", { features, gradients }, {
     attrs = { T = gradients:dtype() },
