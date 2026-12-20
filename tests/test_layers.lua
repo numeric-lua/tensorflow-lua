@@ -2686,3 +2686,24 @@ test("builds GIF decode layer", function()
   assert_eq(table.concat(result[1]:shape(), ","), "1,1,1,3")
   session:close()
 end)
+
+test("builds BMP decode and JPEG shape layers", function()
+  local graph = tf.Graph.new()
+  local bmp_hex = "424d3a000000000000003600000028000000010000000100000001" ..
+    "0018000000000004000000000000000000000000000000000000000000ff00"
+  local bmp = bmp_hex:gsub("%x%x", function(h)
+    return string.char(tonumber(h, 16))
+  end)
+  local decoded = tf.layers.decode_bmp(graph, {
+    contents = tf.constant(graph, bmp, "layer_bmp_bytes", "string"),
+    channels = 3,
+  })
+  local image = tf.ones(graph, { 2, 2, 3 }, "layer_jpeg_shape_x", "uint8")
+  local encoded = tf.image.encode_jpeg(graph, image, "layer_jpeg_shape_enc")
+  local shape = tf.layers.extract_jpeg_shape(graph, { contents = encoded })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { decoded.output, shape.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,1,3")
+  assert_eq(table.concat(result[2]:totable(), ","), "2,2,3")
+  session:close()
+end)

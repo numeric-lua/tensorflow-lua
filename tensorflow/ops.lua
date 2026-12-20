@@ -1750,6 +1750,38 @@ function Ops.decode_jpeg(graph, contents, name, options)
   return output
 end
 
+function Ops.decode_bmp(graph, contents, name, channels)
+  name = name or "decode_bmp"
+  if input_dtype(contents, nil) ~= "string" then
+    error("decode_bmp expects string contents", 3)
+  end
+  local desc = graph:new_operation("DecodeBmp", name)
+  desc:add_input(contents)
+  desc:set_int("channels", channels or 0)
+  local output = desc:finish()
+  output.dtype = "uint8"
+  return output
+end
+
+function Ops.decode_and_crop_jpeg(graph, contents, crop_window, name, options)
+  name = name or "decode_and_crop_jpeg"
+  if input_dtype(contents, nil) ~= "string" then
+    error("decode_and_crop_jpeg expects string contents", 3)
+  end
+  options = options or {}
+  local crop = crop_window
+  if type(crop_window) == "table" then
+    crop = constant(graph, crop_window, name .. "/crop_window", "int32")
+  end
+  local desc = graph:new_operation("DecodeAndCropJpeg", name)
+  desc:add_input(contents)
+  desc:add_input(crop)
+  desc:set_int("channels", options.channels or 0)
+  local output = desc:finish()
+  output.dtype = "uint8"
+  return output
+end
+
 function Ops.decode_gif(graph, contents, name)
   name = name or "decode_gif"
   if input_dtype(contents, nil) ~= "string" then

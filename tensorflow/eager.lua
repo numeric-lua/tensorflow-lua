@@ -918,6 +918,12 @@ function Context:bucketize(a, boundaries)
   })[1]
 end
 
+function Context:decode_bmp(contents, channels)
+  return self:execute("DecodeBmp", { contents }, {
+    attrs = { channels = { int = channels or 0 } },
+  })[1]
+end
+
 function Context:decode_gif(contents)
   return self:execute("DecodeGif", { contents }, {})[1]
 end

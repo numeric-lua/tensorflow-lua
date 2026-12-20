@@ -2172,3 +2172,15 @@ test("executes eager GIF decode and JPEG shape", function()
   assert_eq(table.concat(shape:totable(), ","), "2,2,3")
   context:close()
 end)
+
+test("executes eager BMP decode", function()
+  local context = tf.eager.Context.new()
+  local hex = "424d3a000000000000003600000028000000010000000100000001" ..
+    "0018000000000004000000000000000000000000000000000000000000ff00"
+  local bmp = hex:gsub("%x%x", function(h)
+    return string.char(tonumber(h, 16))
+  end)
+  local decoded = context:decode_bmp(context:constant(bmp, "string"), 3)
+  assert_eq(table.concat(decoded:shape(), ","), "1,1,3")
+  context:close()
+end)

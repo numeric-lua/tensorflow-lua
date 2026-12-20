@@ -6491,4 +6491,29 @@ function Layers.decode_gif(graph, options)
   }
 end
 
+function Layers.decode_bmp(graph, options)
+  options = options or {}
+  if options.contents == nil then
+    error("decode_bmp layer requires options.contents", 3)
+  end
+  return {
+    output = require("tensorflow").image.decode_bmp(graph, options.contents,
+      options.name or "decode_bmp_layer", options.channels),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.extract_jpeg_shape(graph, options)
+  options = options or {}
+  if options.contents == nil then
+    error("extract_jpeg_shape layer requires options.contents", 3)
+  end
+  return {
+    output = require("tensorflow").image.extract_jpeg_shape(graph,
+      options.contents, options.name or "extract_jpeg_shape_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
