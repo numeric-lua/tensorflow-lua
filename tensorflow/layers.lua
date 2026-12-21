@@ -6770,4 +6770,61 @@ Layers.tensor_scatter_nd_min = scatter_layer("tensor_scatter_nd_min",
 Layers.tensor_scatter_nd_max = scatter_layer("tensor_scatter_nd_max",
   "tensor_scatter_nd_max")
 
+function Layers.concat(graph, inputs, options)
+  options = options or {}
+  if options.axis == nil then
+    error("concat layer requires options.axis", 3)
+  end
+  return {
+    output = require("tensorflow").concat(graph, inputs, options.axis,
+      options.name or "concat_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.einsum(graph, options)
+  options = options or {}
+  if type(options.equation) ~= "string" or type(options.inputs) ~= "table" then
+    error("einsum layer requires equation and inputs", 3)
+  end
+  return {
+    output = require("tensorflow").einsum(graph, options.equation,
+      options.inputs, options.name or "einsum_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unicode_transcode(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").unicode_transcode(graph, input,
+      options.name or "unicode_transcode_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.zeros(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("zeros layer requires options.shape", 3)
+  end
+  return {
+    output = require("tensorflow").zeros(graph, options.shape,
+      options.name or "zeros_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.ones(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("ones layer requires options.shape", 3)
+  end
+  return {
+    output = require("tensorflow").ones(graph, options.shape,
+      options.name or "ones_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

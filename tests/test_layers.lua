@@ -2846,3 +2846,32 @@ test("builds space/batch transforms and scatter reduction layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "1,9,3")
   session:close()
 end)
+
+test("builds concat, einsum, transcode, and constant layers", function()
+  local graph = tf.Graph.new()
+  local concatenated = tf.layers.concat(graph, {
+    tf.constant(graph, { 1 }, "join_layer_a", "float32"),
+    tf.constant(graph, { 2 }, "join_layer_b", "float32"),
+  }, { axis = 0 })
+  local contracted = tf.layers.einsum(graph, {
+    equation = "i,i->",
+    inputs = {
+      tf.constant(graph, { 1, 2 }, "join_layer_x", "float32"),
+      tf.constant(graph, { 3, 4 }, "join_layer_y", "float32"),
+    },
+  })
+  local transcoded = tf.layers.unicode_transcode(graph,
+    tf.constant(graph, { "A" }, "join_layer_text", "string"),
+    { output_encoding = "UTF-16-BE" })
+  local zeros = tf.layers.zeros(graph, { shape = { 2 } })
+  local ones = tf.layers.ones(graph, { shape = { 2 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { concatenated.output, contracted.output,
+    transcoded.output, zeros.output, ones.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,2")
+  assert_true(math.abs(result[2]:totable() - 11) < 1e-6)
+  assert_eq(#result[3]:totable()[1], 2)
+  assert_eq(table.concat(result[4]:totable(), ","), "0,0")
+  assert_eq(table.concat(result[5]:totable(), ","), "1,1")
+  session:close()
+end)
