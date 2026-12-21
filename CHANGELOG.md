@@ -112,10 +112,12 @@
   `Context:string_to_hash_bucket`/`decode_and_crop_jpeg`/`complex_tensor`.
 - `tf.io.serialize_tensor`, `tf.io.parse_tensor`, eager
   `Context:serialize_tensor`/`parse_tensor`, and `tf.layers.serialize_tensor`.
+- `tf.bitcast`, `tf.approximate_equal`, `tf.identity_n`,
+  `tf.prevent_gradient`, and `tf.layers.parse_tensor`.
 
 ### Tests
 
-- 609 dependency-free tests.
+- 611 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

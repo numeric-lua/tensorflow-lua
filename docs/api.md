@@ -1274,7 +1274,10 @@ Concatenation, contraction, Unicode transcoding, and constant-creation layer
 wrappers. `concat` requires `opts.axis`; `einsum` requires `opts.equation` and
 `opts.inputs`; `zeros`/`ones` require `opts.shape`.
 
-### `tf.layers.serialize_tensor`
+### `tf.layers.serialize_tensor`, `parse_tensor`
+
+Tensor serialization and parsing layer wrappers. `parse_tensor` requires
+`opts.serialized`.
 
 Tensor serialization layer wrapper.
 
@@ -2080,6 +2083,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.ones_like(graph, x[, name[, dtype]])` | OnesLike |
 | `tf.identity(graph, x[, name[, dtype]])` | Identity |
 | `tf.stop_gradient(graph, x[, name[, dtype]])` | StopGradient |
+| `tf.prevent_gradient(graph, x[, message[, name[, dtype]]])` | PreventGradient |
+| `tf.approximate_equal(graph, a, b[, name[, tolerance[, dtype]]])` | ApproximateEqual |
+| `tf.identity_n(graph, inputs[, name[, dtype]])` | IdentityN (output list) |
 | `tf.reshape(graph, x, shape, name[, dtype])` | Reshape |
 | `tf.transpose(graph, x, perm[, name[, dtype]])` | Transpose |
 | `tf.expand_dims(graph, x, axis[, name[, dtype]])` | ExpandDims |
@@ -2321,6 +2327,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.floor_div`, `tf.truncate_div`, `tf.truncate_mod` | integer division variants |
 | `tf.pow(graph, a, b[, name[, dtype]])` | Pow |
 | `tf.bitwise_and`, `bitwise_or`, `bitwise_xor`, `left_shift`, `right_shift` | integer bitwise ops |
+| `tf.bitcast(graph, x, out_dtype[, name[, dtype]])` | Bitcast |
 | `tf.invert(graph, x[, name[, dtype]])` | Invert |
 | `tf.concat(graph, {a, b}, axis[, name[, dtype]])` | ConcatV2 |
 | `tf.split(graph, x, count_or_sizes[, axis[, name[, dtype]]])` | Split/SplitV |
