@@ -6561,4 +6561,58 @@ function Layers.imag(graph, input, options)
   }
 end
 
+function Layers.roll(graph, input, options)
+  options = options or {}
+  if options.shift == nil or options.axis == nil then
+    error("roll layer requires options.shift and options.axis", 3)
+  end
+  return {
+    output = require("tensorflow").roll(graph, input, options.shift,
+      options.axis, options.name or "roll_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unstack(graph, input, options)
+  options = options or {}
+  if type(options.num) ~= "number" then
+    error("unstack layer requires options.num", 3)
+  end
+  return {
+    outputs = require("tensorflow").unstack(graph, input, options.num,
+      options.axis, options.name or "unstack_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.ensure_shape(graph, input, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("ensure_shape layer requires options.shape", 3)
+  end
+  return {
+    output = require("tensorflow").ensure_shape(graph, input,
+      options.shape, options.name or "ensure_shape_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.nextafter(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").next_after(graph, a, b,
+      options.name or "nextafter_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.cross(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").cross(graph, a, b,
+      options.name or "cross_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
