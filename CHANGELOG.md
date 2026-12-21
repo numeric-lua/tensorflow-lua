@@ -104,10 +104,12 @@
 - `tf.layers.argsort`, `invert_permutation`, `norm`, `diag_part`, and `vecmat`.
 - `tf.layers.batch_matmul`, `matvec`, `broadcast_to`, `reverse_sequence`, and
   `tensor_scatter_nd_add`.
+- `tf.layers.batch_to_space_nd`, `space_to_batch_nd`, `tensor_scatter_nd_sub`,
+  `tensor_scatter_nd_min`, and `tensor_scatter_nd_max`.
 
 ### Tests
 
-- 600 dependency-free tests.
+- 601 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

@@ -1261,6 +1261,13 @@ Matrix, broadcast, sequence reversal, and scatter-add layer wrappers.
 `broadcast_to` requires `opts.shape`; `reverse_sequence` requires `opts.lengths`;
 `tensor_scatter_nd_add` requires `opts.tensor`, `opts.indices`, `opts.updates`.
 
+### `tf.layers.batch_to_space_nd`, `space_to_batch_nd`,
+`tensor_scatter_nd_sub`, `tensor_scatter_nd_min`, `tensor_scatter_nd_max`
+
+Space/batch transform and scatter reduction layer wrappers. Transform layers
+require `opts.block_shape` plus `opts.crops`/`opts.paddings`; scatter layers
+require `opts.tensor`, `opts.indices`, `opts.updates`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
