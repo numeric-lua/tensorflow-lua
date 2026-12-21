@@ -5565,6 +5565,69 @@ function Ops.string_to_number(graph, input, name, out_dtype)
   return output
 end
 
+function Ops.bitcast(graph, input, out_dtype, name, dtype)
+  name = name or "bitcast"
+  local value_dtype = input_dtype(input, dtype)
+  local result_dtype = dtype_name(out_dtype)
+  local desc = graph:new_operation("Bitcast", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_type("type", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
+function Ops.approximate_equal(graph, a, b, name, tolerance, dtype)
+  name = name or "approximate_equal"
+  local value_dtype = input_dtype(a, dtype)
+  local desc = graph:new_operation("ApproximateEqual", name)
+  desc:add_input(a)
+  desc:add_input(b)
+  desc:set_type("T", value_dtype)
+  desc:set_float("tolerance", tolerance or 1e-5)
+  local output = desc:finish()
+  output.dtype = "bool"
+  return output
+end
+
+function Ops.identity_n(graph, inputs, name, dtype)
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error("identity_n expects a non-empty input list", 3)
+  end
+  name = name or "identity_n"
+  local types = {}
+  for i, input in ipairs(inputs) do
+    types[i] = input_dtype(input, i == 1 and dtype or nil)
+  end
+  local desc = graph:new_operation("IdentityN", name)
+  desc:add_inputs(inputs)
+  desc:set_type_list("T", types)
+  local result = desc:finish()
+  local outputs = {}
+  for i = 1, #inputs do
+    outputs[i] = {
+      oper = result.oper,
+      index = i - 1,
+      name = name .. ":" .. (i - 1),
+      dtype = types[i],
+    }
+  end
+  return outputs
+end
+
+function Ops.prevent_gradient(graph, input, message, name, dtype)
+  name = name or "prevent_gradient"
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("PreventGradient", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_string("message", message or "prevent gradient")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.serialize_tensor(graph, tensor, name)
   name = name or "serialize_tensor"
   local value_dtype = input_dtype(tensor, nil)

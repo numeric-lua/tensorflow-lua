@@ -2926,3 +2926,16 @@ test("builds serialize tensor layer", function()
   assert_true(math.abs(result[1]:totable()[1] - 5) < 1e-6)
   session:close()
 end)
+
+test("builds parse tensor layer", function()
+  local graph = tf.Graph.new()
+  local value = tf.constant(graph, { 7 }, "layer_parse_x", "float32")
+  local serialized = tf.io.serialize_tensor(graph, value, "layer_parse_ser")
+  local parsed = tf.layers.parse_tensor(graph, {
+    serialized = serialized, dtype = "float32",
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { parsed.output })
+  assert_true(math.abs(result[1]:totable()[1] - 7) < 1e-6)
+  session:close()
+end)

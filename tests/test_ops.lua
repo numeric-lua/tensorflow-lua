@@ -3640,3 +3640,24 @@ test("serializes and parses tensors", function()
   assert_eq(table.concat(result[1]:totable(), ","), "1,2")
   session:close()
 end)
+
+test("supports bitcast, approximate equality, identity_n, and prevent_gradient", function()
+  local graph = tf.Graph.new()
+  local one = tf.constant(graph, { 1 }, "utility_one", "float32")
+  local bits = tf.bitcast(graph, one, "int32", "utility_bitcast")
+  local near = tf.approximate_equal(graph, one,
+    tf.constant(graph, { 1.000001 }, "utility_near", "float32"),
+    "utility_equal", 1e-4)
+  local identity = tf.identity_n(graph, { one,
+    tf.constant(graph, { 2 }, "utility_two", "float32") }, "utility_identity")
+  local prevented = tf.prevent_gradient(graph, one, "stop", "utility_prevent")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bits, near, identity[1], identity[2],
+    prevented })
+  assert_eq(result[1]:totable()[1], 1065353216)
+  assert_eq(result[2]:totable()[1], true)
+  assert_true(math.abs(result[3]:totable()[1] - 1) < 1e-6)
+  assert_true(math.abs(result[4]:totable()[1] - 2) < 1e-6)
+  assert_true(math.abs(result[5]:totable()[1] - 1) < 1e-6)
+  session:close()
+end)

@@ -6893,4 +6893,16 @@ function Layers.serialize_tensor(graph, input, options)
   }
 end
 
+function Layers.parse_tensor(graph, options)
+  options = options or {}
+  if options.serialized == nil then
+    error("parse_tensor layer requires options.serialized", 3)
+  end
+  return {
+    output = require("tensorflow").io.parse_tensor(graph,
+      options.serialized, options.name or "parse_tensor_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
