@@ -6905,4 +6905,24 @@ function Layers.parse_tensor(graph, options)
   }
 end
 
+function Layers.avg_pool(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.avg_pool(graph, input,
+      options.ksize or 2, options.strides or 2, options.padding or "VALID",
+      options.name or "avg_pool_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.max_pool(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.max_pool(graph, input,
+      options.ksize or 2, options.strides or 2, options.padding or "VALID",
+      options.name or "max_pool_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

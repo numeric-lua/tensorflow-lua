@@ -965,6 +965,32 @@ function Context:parse_tensor(a, dtype)
   })[1]
 end
 
+function Context:bitcast(a, out_dtype)
+  return self:execute("Bitcast", { a }, {
+    attrs = { T = a:dtype(), type = out_dtype },
+  })[1]
+end
+
+function Context:approximate_equal(a, b, tolerance)
+  return self:execute("ApproximateEqual", { a, b }, {
+    attrs = { T = a:dtype(), tolerance = { float = tolerance or 1e-5 } },
+  })[1]
+end
+
+function Context:identity_n(inputs)
+  local types = {}
+  for i, input in ipairs(inputs) do types[i] = input:dtype() end
+  return self:execute("IdentityN", inputs, {
+    attrs = { T = { types = types } },
+  })
+end
+
+function Context:prevent_gradient(a, message)
+  return self:execute("PreventGradient", { a }, {
+    attrs = { T = a:dtype(), message = { string = message or "prevent" } },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent
