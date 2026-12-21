@@ -108,10 +108,12 @@
   `tensor_scatter_nd_min`, and `tensor_scatter_nd_max`.
 - `tf.layers.concat`, `einsum`, `unicode_transcode`, `zeros`, and `ones`.
 - `tf.layers.bias_add`, `log_sigmoid`, `selu_grad`, `div`, and `complex_tensor`.
+- `tf.string_to_hash_bucket`, `tf.layers.string_to_hash_bucket`, eager
+  `Context:string_to_hash_bucket`/`decode_and_crop_jpeg`/`complex_tensor`.
 
 ### Tests
 
-- 603 dependency-free tests.
+- 606 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

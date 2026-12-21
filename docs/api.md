@@ -1274,6 +1274,10 @@ Concatenation, contraction, Unicode transcoding, and constant-creation layer
 wrappers. `concat` requires `opts.axis`; `einsum` requires `opts.equation` and
 `opts.inputs`; `zeros`/`ones` require `opts.shape`.
 
+### `tf.layers.string_to_hash_bucket`
+
+String bucket-hashing layer wrapper requiring `opts.num_buckets`.
+
 ### `tf.layers.bias_add`, `log_sigmoid`, `selu_grad`, `div`, `complex_tensor`
 
 Bias, log-sigmoid, SELU gradient, division, and complex-construction layer
@@ -1897,7 +1901,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `image_translate`, `image_scale`, `image_rotate`, `scale_and_translate`,
 `encode_png`, `decode_png`, `encode_jpeg`, `encode_jpeg_variable_quality`,
 `decode_jpeg`, `decode_image`, `decode_gif`, `decode_bmp`,
-`decode_and_crop_jpeg`, `extract_jpeg_shape`,
+`decode_and_crop_jpeg`, `extract_jpeg_shape`, `string_to_hash_bucket`,
+`complex_tensor`,
 `crop_and_resize`, `central_crop`,
 `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
 `transpose_image`, `adjust_saturation`, `adjust_hue`, `adjust_contrast`,
@@ -2150,6 +2155,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.ngrams(graph, data, splits, widths[, name[, opts]])` | StringNGrams |
 | `tf.as_string(graph, x[, name[, opts]])` | AsString |
 | `tf.string_strip(graph, x[, name])` | StringStrip |
+| `tf.string_to_hash_bucket(graph, x, num_buckets[, name])` | StringToHashBucket |
 | `tf.string_to_hash_bucket_fast(graph, x, num_buckets[, name])` | StringToHashBucketFast |
 | `tf.string_to_hash_bucket_strong(graph, x, num_buckets, key[, name])` | StringToHashBucketStrong |
 | `tf.string_format(graph, template, inputs[, name[, opts]])` | StringFormat |
