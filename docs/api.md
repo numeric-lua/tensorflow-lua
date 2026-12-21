@@ -1244,6 +1244,11 @@ string tensors; `write_file` requires `opts.filename` and `opts.contents`.
 Tensor addition and complex-number layer wrappers. `complex_*` expect complex
 inputs except `add_n`, which sums a list of tensors.
 
+### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
+
+Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
+`roll`/`ensure_shape` require `opts.shift`/`opts.axis` and `opts.shape`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

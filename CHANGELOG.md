@@ -100,10 +100,11 @@
 - `tf.image.decode_bmp`, `tf.image.decode_and_crop_jpeg`, eager
   `Context:decode_bmp`, and `tf.layers.decode_bmp`/`extract_jpeg_shape`.
 - `tf.layers.add_n`, `complex_abs`, `conj`, `real`, and `imag`.
+- `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, and `cross`.
 
 ### Tests
 
-- 597 dependency-free tests.
+- 598 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
