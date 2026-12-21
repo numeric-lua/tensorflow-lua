@@ -1268,6 +1268,12 @@ Space/batch transform and scatter reduction layer wrappers. Transform layers
 require `opts.block_shape` plus `opts.crops`/`opts.paddings`; scatter layers
 require `opts.tensor`, `opts.indices`, `opts.updates`.
 
+### `tf.layers.concat`, `einsum`, `unicode_transcode`, `zeros`, `ones`
+
+Concatenation, contraction, Unicode transcoding, and constant-creation layer
+wrappers. `concat` requires `opts.axis`; `einsum` requires `opts.equation` and
+`opts.inputs`; `zeros`/`ones` require `opts.shape`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

@@ -106,10 +106,11 @@
   `tensor_scatter_nd_add`.
 - `tf.layers.batch_to_space_nd`, `space_to_batch_nd`, `tensor_scatter_nd_sub`,
   `tensor_scatter_nd_min`, and `tensor_scatter_nd_max`.
+- `tf.layers.concat`, `einsum`, `unicode_transcode`, `zeros`, and `ones`.
 
 ### Tests
 
-- 601 dependency-free tests.
+- 602 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
