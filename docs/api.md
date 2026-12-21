@@ -1274,6 +1274,10 @@ Concatenation, contraction, Unicode transcoding, and constant-creation layer
 wrappers. `concat` requires `opts.axis`; `einsum` requires `opts.equation` and
 `opts.inputs`; `zeros`/`ones` require `opts.shape`.
 
+### `tf.layers.serialize_tensor`
+
+Tensor serialization layer wrapper.
+
 ### `tf.layers.string_to_hash_bucket`
 
 String bucket-hashing layer wrapper requiring `opts.num_buckets`.
@@ -1902,6 +1906,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `encode_png`, `decode_png`, `encode_jpeg`, `encode_jpeg_variable_quality`,
 `decode_jpeg`, `decode_image`, `decode_gif`, `decode_bmp`,
 `decode_and_crop_jpeg`, `extract_jpeg_shape`, `string_to_hash_bucket`,
+`serialize_tensor`, `parse_tensor`,
 `complex_tensor`,
 `crop_and_resize`, `central_crop`,
 `pad_to_bounding_box`, `flip_left_right`, `flip_up_down`,
@@ -2140,6 +2145,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.substr(graph, x, pos, len[, name[, unit]])` | Substr |
 | `tf.string_to_number(graph, x[, name[, out_dtype]])` | StringToNumber |
 | `tf.encode_base64(graph, x[, name[, pad]])` | EncodeBase64 |
+| `tf.io.serialize_tensor(graph, x[, name])` | SerializeTensor |
+| `tf.io.parse_tensor(graph, serialized[, name[, dtype]])` | ParseTensor |
 | `tf.bucketize(graph, x, boundaries[, name[, dtype]])` | Bucketize |
 | `tf.decode_base64(graph, x[, name])` | DecodeBase64 |
 | `tf.io.encode_base64`, `tf.io.decode_base64` | base64 helpers |

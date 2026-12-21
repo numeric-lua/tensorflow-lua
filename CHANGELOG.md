@@ -110,10 +110,12 @@
 - `tf.layers.bias_add`, `log_sigmoid`, `selu_grad`, `div`, and `complex_tensor`.
 - `tf.string_to_hash_bucket`, `tf.layers.string_to_hash_bucket`, eager
   `Context:string_to_hash_bucket`/`decode_and_crop_jpeg`/`complex_tensor`.
+- `tf.io.serialize_tensor`, `tf.io.parse_tensor`, eager
+  `Context:serialize_tensor`/`parse_tensor`, and `tf.layers.serialize_tensor`.
 
 ### Tests
 
-- 606 dependency-free tests.
+- 609 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
