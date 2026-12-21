@@ -1249,6 +1249,11 @@ inputs except `add_n`, which sums a list of tensors.
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
 `roll`/`ensure_shape` require `opts.shift`/`opts.axis` and `opts.shape`.
 
+### `tf.layers.argsort`, `invert_permutation`, `norm`, `diag_part`, `vecmat`
+
+Sorting, permutation, norm, diagonal, and vector-matrix layer wrappers.
+`argsort` requires `opts.length`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
