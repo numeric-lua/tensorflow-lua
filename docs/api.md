@@ -1274,6 +1274,11 @@ Concatenation, contraction, Unicode transcoding, and constant-creation layer
 wrappers. `concat` requires `opts.axis`; `einsum` requires `opts.equation` and
 `opts.inputs`; `zeros`/`ones` require `opts.shape`.
 
+### `tf.layers.bias_add`, `log_sigmoid`, `selu_grad`, `div`, `complex_tensor`
+
+Bias, log-sigmoid, SELU gradient, division, and complex-construction layer
+wrappers.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the
