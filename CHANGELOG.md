@@ -114,10 +114,12 @@
   `Context:serialize_tensor`/`parse_tensor`, and `tf.layers.serialize_tensor`.
 - `tf.bitcast`, `tf.approximate_equal`, `tf.identity_n`,
   `tf.prevent_gradient`, and `tf.layers.parse_tensor`.
+- eager `Context:bitcast`, `approximate_equal`, `identity_n`,
+  `prevent_gradient`, and `tf.layers.avg_pool`/`max_pool`.
 
 ### Tests
 
-- 611 dependency-free tests.
+- 613 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

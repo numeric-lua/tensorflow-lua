@@ -970,6 +970,11 @@ normalization. Options: `training` (boolean or boolean graph output), `axes`
 moving statistics update only while training is true. Returns
 `{ output, gamma, beta, moving_mean, moving_variance, variables, initializers }`.
 
+### `tf.layers.avg_pool`, `max_pool`
+
+Generic pooling layer aliases taking `ksize`, `strides`, and `padding` via
+`opts`.
+
 ### `tf.layers.avg_pool2d(graph, input, kernel_size[, opts])`
 
 Builds an `AvgPool` operation. Options: `stride`, `padding` (`VALID` by
@@ -1898,7 +1903,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `hsv_to_rgb`, `extract_image_patches`,
 `extract_glimpse`, `draw_bounding_boxes`, `crop_to_bounding_box`,
 `rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `sin`, `cos`, `tan`, `acos`,
-`asin`, `atan`, `bucketize`, `squared_difference`, `floor_div`, `truncate_div`,
+`asin`, `atan`, `bucketize`, `bitcast`, `approximate_equal`, `identity_n`,
+`prevent_gradient`, `squared_difference`, `floor_div`, `truncate_div`,
 `truncate_mod`, `atan2`, `bitwise_and`, `bitwise_or`,
 `bitwise_xor`, `left_shift`, `right_shift`, `strided_slice`, `complex_abs`,
 `invert`, `per_image_standardization`,
