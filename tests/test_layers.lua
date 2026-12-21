@@ -2753,3 +2753,27 @@ test("builds roll, unstack, ensure shape, nextafter, and cross layers", function
   assert_eq(table.concat(result[5]:totable(), ","), "0,0,1")
   session:close()
 end)
+
+test("builds argsort, permutation, norm, and vector-matrix layers", function()
+  local graph = tf.Graph.new()
+  local vector = tf.constant(graph, { 3, 1, 2 }, "perm_vector", "float32")
+  local sorted = tf.layers.argsort(graph, vector,
+    { length = 3, descending = true })
+  local permutation = tf.layers.invert_permutation(graph,
+    tf.constant(graph, { 2, 0, 1 }, "perm_values", "int32"))
+  local norm = tf.layers.norm(graph, vector, { axes = { 0 }, ord = "l1" })
+  local matrix = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "perm_matrix",
+    "float32")
+  local diagonal = tf.layers.diag_part(graph, matrix)
+  local product = tf.layers.vecmat(graph,
+    tf.constant(graph, { 1, 2 }, "perm_row", "float32"), matrix)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sorted.output, permutation.output,
+    norm.output, diagonal.output, product.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "0,2,1")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,2,0")
+  assert_true(math.abs(result[3]:totable() - 6) < 1e-6)
+  assert_eq(table.concat(result[4]:totable(), ","), "1,4")
+  assert_eq(table.concat(result[5]:totable(), ","), "7,10")
+  session:close()
+end)

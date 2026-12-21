@@ -6615,4 +6615,53 @@ function Layers.cross(graph, a, b, options)
   }
 end
 
+function Layers.argsort(graph, input, options)
+  options = options or {}
+  if type(options.length) ~= "number" then
+    error("argsort layer requires options.length", 3)
+  end
+  return {
+    output = require("tensorflow").argsort(graph, input, options.length,
+      options.name or "argsort_layer", options.dtype, options.descending),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.invert_permutation(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").invert_permutation(graph, input,
+      options.name or "invert_permutation_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.norm(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").norm(graph, input, options.axes,
+      options.ord, options.name or "norm_layer", options.dtype,
+      options.keep_dims),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.diag_part(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").diag_part(graph, input,
+      options.name or "diag_part_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.vecmat(graph, vector, matrix, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").vecmat(graph, vector, matrix,
+      options.name or "vecmat_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
