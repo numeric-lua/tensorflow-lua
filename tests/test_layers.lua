@@ -2777,3 +2777,33 @@ test("builds argsort, permutation, norm, and vector-matrix layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "7,10")
   session:close()
 end)
+
+test("builds batch matmul, broadcast, reverse, and scatter layers", function()
+  local graph = tf.Graph.new()
+  local batch = tf.ones(graph, { 2, 2, 2 }, "misc_batch", "float32")
+  local batch_product = tf.layers.batch_matmul(graph, batch, batch)
+  local matvec = tf.layers.matvec(graph,
+    tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "misc_matvec_m", "float32"),
+    tf.constant(graph, { 1, 1 }, "misc_matvec_v", "float32"))
+  local broadcast = tf.layers.broadcast_to(graph,
+    tf.constant(graph, { 1, 2 }, "misc_broadcast_x", "float32"),
+    { shape = { 2, 2 } })
+  local reversed = tf.layers.reverse_sequence(graph,
+    tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "misc_reverse_x", "float32"),
+    { lengths = tf.constant(graph, { 2, 2 }, "misc_reverse_len", "int32"),
+      seq_dim = 1, batch_dim = 0 })
+  local scattered = tf.layers.tensor_scatter_nd_add(graph, {
+    tensor = tf.constant(graph, { 1, 2, 3 }, "misc_scatter_x", "float32"),
+    indices = tf.constant(graph, { { 1 } }, "misc_scatter_i", "int32"),
+    updates = tf.constant(graph, { 5 }, "misc_scatter_u", "float32"),
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { batch_product.output, matvec.output,
+    broadcast.output, reversed.output, scattered.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2,2")
+  assert_eq(table.concat(result[2]:totable(), ","), "3,7")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2")
+  assert_eq(result[4]:totable()[1][1], 2)
+  assert_eq(table.concat(result[5]:totable(), ","), "1,7,3")
+  session:close()
+end)

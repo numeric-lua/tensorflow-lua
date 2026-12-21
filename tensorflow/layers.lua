@@ -6664,4 +6664,61 @@ function Layers.vecmat(graph, vector, matrix, options)
   }
 end
 
+function Layers.batch_matmul(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").batch_matmul(graph, a, b,
+      options.name or "batch_matmul_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.matvec(graph, matrix, vector, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").matvec(graph, matrix, vector,
+      options.name or "matvec_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.broadcast_to(graph, input, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("broadcast_to layer requires options.shape", 3)
+  end
+  return {
+    output = require("tensorflow").broadcast_to(graph, input, options.shape,
+      options.name or "broadcast_to_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.reverse_sequence(graph, input, options)
+  options = options or {}
+  if options.lengths == nil then
+    error("reverse_sequence layer requires options.lengths", 3)
+  end
+  return {
+    output = require("tensorflow").reverse_sequence(graph, input,
+      options.lengths, options.seq_dim or 0, options.batch_dim or 0,
+      options.name or "reverse_sequence_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.tensor_scatter_nd_add(graph, options)
+  options = options or {}
+  if options.tensor == nil or options.indices == nil or
+      options.updates == nil then
+    error("tensor_scatter_nd_add layer requires tensor/indices/updates", 3)
+  end
+  return {
+    output = require("tensorflow").tensor_scatter_nd_add(graph,
+      options.tensor, options.indices, options.updates,
+      options.name or "tensor_scatter_nd_add_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
