@@ -6827,4 +6827,49 @@ function Layers.ones(graph, options)
   }
 end
 
+function Layers.bias_add(graph, input, bias, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.bias_add(graph, input, bias,
+      options.name or "bias_add_layer", options.data_format, options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.log_sigmoid(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").nn.log_sigmoid(graph, input,
+      options.name or "log_sigmoid_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.selu_grad(graph, gradients, features, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").selu_grad(graph, gradients, features,
+      options.name or "selu_grad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.div(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").div(graph, a, b,
+      options.name or "div_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.complex_tensor(graph, real, imag, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").complex_tensor(graph, real, imag,
+      options.name or "complex_tensor_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

@@ -2875,3 +2875,30 @@ test("builds concat, einsum, transcode, and constant layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "1,1")
   session:close()
 end)
+
+test("builds bias add, log sigmoid, selu grad, div, and complex layers", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.ones(graph, { 2, 2 }, "misc_nn_x", "float32")
+  local bias = tf.constant(graph, { 1, 2 }, "misc_nn_bias", "float32")
+  local added = tf.layers.bias_add(graph, matrix, bias)
+  local log_sigmoid = tf.layers.log_sigmoid(graph,
+    tf.constant(graph, { 0 }, "misc_nn_zero", "float32"))
+  local selu = tf.layers.selu_grad(graph,
+    tf.constant(graph, { 1 }, "misc_nn_one", "float32"),
+    tf.constant(graph, { 1 }, "misc_nn_feature", "float32"))
+  local quotient = tf.layers.div(graph,
+    tf.constant(graph, { 6 }, "misc_nn_six", "float32"),
+    tf.constant(graph, { 2 }, "misc_nn_two", "float32"))
+  local complex = tf.layers.complex_tensor(graph,
+    tf.constant(graph, { 3 }, "misc_nn_real", "float32"),
+    tf.constant(graph, { 4 }, "misc_nn_imag", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { added.output, log_sigmoid.output,
+    selu.output, quotient.output, complex.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,2")
+  assert_true(math.abs(result[2]:totable()[1] + math.log(2)) < 1e-5)
+  assert_true(math.abs(result[3]:totable()[1] - 1.0507009) < 1e-5)
+  assert_true(math.abs(result[4]:totable()[1] - 3) < 1e-6)
+  assert_true(math.abs(result[5]:totable()[1].imag - 4) < 1e-6)
+  session:close()
+end)
