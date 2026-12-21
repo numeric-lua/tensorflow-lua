@@ -6884,4 +6884,13 @@ function Layers.string_to_hash_bucket(graph, input, options)
   }
 end
 
+function Layers.serialize_tensor(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").io.serialize_tensor(graph, input,
+      options.name or "serialize_tensor_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

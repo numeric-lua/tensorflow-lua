@@ -953,6 +953,18 @@ function Context:complex_tensor(real, imaginary, out_dtype)
   return self:complex(real, imaginary, out_dtype)
 end
 
+function Context:serialize_tensor(a)
+  return self:execute("SerializeTensor", { a }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:parse_tensor(a, dtype)
+  return self:execute("ParseTensor", { a }, {
+    attrs = { out_type = dtype or "float32" },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

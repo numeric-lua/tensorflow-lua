@@ -374,6 +374,8 @@ tf.io = {
   read_file = Ops.read_file,
   write_file = Ops.write_file,
   matching_files = Ops.matching_files,
+  serialize_tensor = Ops.serialize_tensor,
+  parse_tensor = Ops.parse_tensor,
   encode_base64 = Ops.encode_base64,
   decode_base64 = Ops.decode_base64,
 }

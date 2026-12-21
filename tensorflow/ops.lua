@@ -5565,6 +5565,31 @@ function Ops.string_to_number(graph, input, name, out_dtype)
   return output
 end
 
+function Ops.serialize_tensor(graph, tensor, name)
+  name = name or "serialize_tensor"
+  local value_dtype = input_dtype(tensor, nil)
+  local desc = graph:new_operation("SerializeTensor", name)
+  desc:add_input(tensor)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.parse_tensor(graph, serialized, name, dtype)
+  name = name or "parse_tensor"
+  if input_dtype(serialized, nil) ~= "string" then
+    error("parse_tensor expects a serialized string tensor", 3)
+  end
+  local value_dtype = dtype_name(dtype or "float32")
+  local desc = graph:new_operation("ParseTensor", name)
+  desc:add_input(serialized)
+  desc:set_type("out_type", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.encode_base64(graph, input, name, pad)
   if string_dtype(input) ~= "string" then
     error("encode_base64 expects a string input", 3)
