@@ -2184,3 +2184,18 @@ test("executes eager BMP decode", function()
   assert_eq(table.concat(decoded:shape(), ","), "1,1,3")
   context:close()
 end)
+
+test("executes eager string hash, JPEG crop, and complex alias", function()
+  local context = tf.eager.Context.new()
+  local hashed = context:string_to_hash_bucket(
+    context:constant({ "a" }, "string"), 10)
+  assert_eq(table.concat(hashed:shape(), ","), "1")
+  local image = context:ones({ 2, 2, 3 }, "uint8")
+  local encoded = context:encode_jpeg(image)
+  local cropped = context:decode_and_crop_jpeg(encoded, { 0, 0, 1, 1 }, 3)
+  assert_eq(table.concat(cropped:shape(), ","), "1,1,3")
+  local complex = context:complex_tensor(context:constant({ 3 }),
+    context:constant({ 4 }))
+  assert_true(math.abs(complex:totable()[1].imag - 4) < 1e-6)
+  context:close()
+end)

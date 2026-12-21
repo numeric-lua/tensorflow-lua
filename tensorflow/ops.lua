@@ -6026,6 +6026,23 @@ function Ops.string_strip(graph, input, name)
   return output
 end
 
+function Ops.string_to_hash_bucket(graph, input, num_buckets, name)
+  name = name or "string_to_hash_bucket"
+  if input_dtype(input, nil) ~= "string" then
+    error("string_to_hash_bucket expects a string input", 3)
+  end
+  if type(num_buckets) ~= "number" or num_buckets % 1 ~= 0 or
+      num_buckets < 1 then
+    error("string_to_hash_bucket num_buckets must be a positive integer", 3)
+  end
+  local desc = graph:new_operation("StringToHashBucket", name)
+  desc:add_input(input)
+  desc:set_int("num_buckets", num_buckets)
+  local output = desc:finish()
+  output.dtype = "int64"
+  return output
+end
+
 function Ops.string_to_hash_bucket_fast(graph, input, num_buckets, name)
   if string_dtype(input) ~= "string" then
     error("string_to_hash_bucket_fast expects a string input", 3)

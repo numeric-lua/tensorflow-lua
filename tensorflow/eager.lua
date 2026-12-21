@@ -934,6 +934,25 @@ function Context:extract_jpeg_shape(contents, out_dtype)
   })[1]
 end
 
+function Context:string_to_hash_bucket(a, num_buckets)
+  return self:execute("StringToHashBucket", { a }, {
+    attrs = { num_buckets = { int = num_buckets } },
+  })[1]
+end
+
+function Context:decode_and_crop_jpeg(contents, crop_window, channels)
+  return self:execute("DecodeAndCropJpeg", {
+    contents,
+    self:constant(crop_window, "int32"),
+  }, {
+    attrs = { channels = { int = channels or 0 } },
+  })[1]
+end
+
+function Context:complex_tensor(real, imaginary, out_dtype)
+  return self:complex(real, imaginary, out_dtype)
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

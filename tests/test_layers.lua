@@ -2902,3 +2902,15 @@ test("builds bias add, log sigmoid, selu grad, div, and complex layers", functio
   assert_true(math.abs(result[5]:totable()[1].imag - 4) < 1e-6)
   session:close()
 end)
+
+test("builds string hash bucket layer", function()
+  local graph = tf.Graph.new()
+  local text = tf.constant(graph, { "a" }, "layer_hash_text", "string")
+  local hashed = tf.layers.string_to_hash_bucket(graph, text,
+    { num_buckets = 10 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { hashed.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1")
+  assert_true(result[1]:totable()[1] >= 0 and result[1]:totable()[1] < 10)
+  session:close()
+end)

@@ -6872,4 +6872,16 @@ function Layers.complex_tensor(graph, real, imag, options)
   }
 end
 
+function Layers.string_to_hash_bucket(graph, input, options)
+  options = options or {}
+  if type(options.num_buckets) ~= "number" then
+    error("string_to_hash_bucket layer requires options.num_buckets", 3)
+  end
+  return {
+    output = require("tensorflow").string_to_hash_bucket(graph, input,
+      options.num_buckets, options.name or "string_to_hash_bucket_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
