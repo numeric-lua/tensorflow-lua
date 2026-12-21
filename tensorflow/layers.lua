@@ -6721,4 +6721,53 @@ function Layers.tensor_scatter_nd_add(graph, options)
   }
 end
 
+function Layers.batch_to_space_nd(graph, input, options)
+  options = options or {}
+  if options.block_shape == nil or options.crops == nil then
+    error("batch_to_space_nd layer requires block_shape and crops", 3)
+  end
+  return {
+    output = require("tensorflow").batch_to_space_nd(graph, input,
+      options.block_shape, options.crops,
+      options.name or "batch_to_space_nd_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.space_to_batch_nd(graph, input, options)
+  options = options or {}
+  if options.block_shape == nil or options.paddings == nil then
+    error("space_to_batch_nd layer requires block_shape and paddings", 3)
+  end
+  return {
+    output = require("tensorflow").space_to_batch_nd(graph, input,
+      options.block_shape, options.paddings,
+      options.name or "space_to_batch_nd_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+local function scatter_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if options.tensor == nil or options.indices == nil or
+        options.updates == nil then
+      error(label .. " layer requires tensor/indices/updates", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, options.tensor,
+        options.indices, options.updates, options.name or label .. "_layer",
+        options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.tensor_scatter_nd_sub = scatter_layer("tensor_scatter_nd_sub",
+  "tensor_scatter_nd_sub")
+Layers.tensor_scatter_nd_min = scatter_layer("tensor_scatter_nd_min",
+  "tensor_scatter_nd_min")
+Layers.tensor_scatter_nd_max = scatter_layer("tensor_scatter_nd_max",
+  "tensor_scatter_nd_max")
+
 return Layers

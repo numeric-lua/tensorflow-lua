@@ -2807,3 +2807,42 @@ test("builds batch matmul, broadcast, reverse, and scatter layers", function()
   assert_eq(table.concat(result[5]:totable(), ","), "1,7,3")
   session:close()
 end)
+
+test("builds space/batch transforms and scatter reduction layers", function()
+  local graph = tf.Graph.new()
+  local expanded = tf.layers.batch_to_space_nd(graph,
+    tf.ones(graph, { 4, 1, 1, 1 }, "space_layer_x", "float32"),
+    { block_shape = { 2, 2 },
+      crops = { { 0, 0 }, { 0, 0 } } })
+  local packed = tf.layers.space_to_batch_nd(graph,
+    tf.ones(graph, { 1, 2, 2, 1 }, "batch_layer_x", "float32"),
+    { block_shape = { 2, 2 },
+      paddings = { { 0, 0 }, { 0, 0 } } })
+  local base = tf.constant(graph, { 1, 2, 3 }, "scatter_layer_base",
+    "float32")
+  local indices = tf.constant(graph, { { 1 } }, "scatter_layer_i", "int32")
+  local updates = tf.constant(graph, { 5 }, "scatter_layer_u", "float32")
+  local subtracted = tf.layers.tensor_scatter_nd_sub(graph, {
+    tensor = tf.identity(graph, base, "scatter_layer_base2"),
+    indices = indices, updates = updates,
+  })
+  local zero = tf.constant(graph, { 0 }, "scatter_layer_zero", "float32")
+  local minimum = tf.layers.tensor_scatter_nd_min(graph, {
+    tensor = tf.identity(graph, base, "scatter_layer_base3"),
+    indices = indices, updates = zero,
+  })
+  local nine = tf.constant(graph, { 9 }, "scatter_layer_nine", "float32")
+  local maximum = tf.layers.tensor_scatter_nd_max(graph, {
+    tensor = tf.identity(graph, base, "scatter_layer_base4"),
+    indices = indices, updates = nine,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { expanded.output, packed.output,
+    subtracted.output, minimum.output, maximum.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "4,1,1,1")
+  assert_eq(table.concat(result[3]:totable(), ","), "1,-3,3")
+  assert_eq(table.concat(result[4]:totable(), ","), "1,0,3")
+  assert_eq(table.concat(result[5]:totable(), ","), "1,9,3")
+  session:close()
+end)
