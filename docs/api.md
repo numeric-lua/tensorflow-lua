@@ -1254,6 +1254,13 @@ Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
 Sorting, permutation, norm, diagonal, and vector-matrix layer wrappers.
 `argsort` requires `opts.length`.
 
+### `tf.layers.batch_matmul`, `matvec`, `broadcast_to`, `reverse_sequence`,
+`tensor_scatter_nd_add`
+
+Matrix, broadcast, sequence reversal, and scatter-add layer wrappers.
+`broadcast_to` requires `opts.shape`; `reverse_sequence` requires `opts.lengths`;
+`tensor_scatter_nd_add` requires `opts.tensor`, `opts.indices`, `opts.updates`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

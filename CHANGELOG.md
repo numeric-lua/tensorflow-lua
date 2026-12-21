@@ -102,10 +102,12 @@
 - `tf.layers.add_n`, `complex_abs`, `conj`, `real`, and `imag`.
 - `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, and `cross`.
 - `tf.layers.argsort`, `invert_permutation`, `norm`, `diag_part`, and `vecmat`.
+- `tf.layers.batch_matmul`, `matvec`, `broadcast_to`, `reverse_sequence`, and
+  `tensor_scatter_nd_add`.
 
 ### Tests
 
-- 599 dependency-free tests.
+- 600 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
