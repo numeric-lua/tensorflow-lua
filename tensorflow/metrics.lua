@@ -1159,4 +1159,9 @@ function Metrics.kl_divergence(graph, predictions, targets, options)
     predictions, targets, options)
 end
 
+function Metrics.quantile_loss(graph, predictions, targets, options)
+  return metric_loss("quantile_loss", "quantile_loss_metric", graph,
+    predictions, targets, options)
+end
+
 return Metrics

@@ -3235,6 +3235,17 @@ function Context:tridiagonal_matmul(superdiag, diag, subdiag, rhs)
     { attrs = { T = rhs:dtype() } })[1]
 end
 
+function Context:banded_triangular_solve(matrix, rhs, options)
+  options = options or {}
+  return self:execute("BandedTriangularSolve", { matrix, rhs }, {
+    attrs = {
+      T = matrix:dtype(),
+      lower = options.lower ~= false,
+      adjoint = options.adjoint == true,
+    },
+  })[1]
+end
+
 function Context:tridiagonal_solve(diagonals, rhs, options)
   options = options or {}
   return self:execute("TridiagonalSolve", { diagonals, rhs },

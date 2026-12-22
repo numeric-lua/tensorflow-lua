@@ -3688,3 +3688,18 @@ test("computes symmetric eigenvalues only", function()
   assert_eq(table.concat(result[1]:totable(), ","), "2,3")
   session:close()
 end)
+
+test("solves banded triangular systems", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 4 }, { 0, 1 } }, "banded_x",
+    "float64")
+  local rhs = tf.constant(graph, { { 2 }, { 8 } }, "banded_rhs", "float64")
+  local solved = tf.banded_triangular_solve(graph, matrix, rhs, "banded_op",
+    "float64")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { solved })
+  local values = result[1]:totable()
+  assert_true(math.abs(values[1][1] - 1) < 1e-6)
+  assert_true(math.abs(values[2][1] - 1.75) < 1e-6)
+  session:close()
+end)

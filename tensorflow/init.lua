@@ -495,6 +495,7 @@ tf.matrix_solve_ls = Ops.matrix_solve_ls
 tf.cholesky = Ops.cholesky
 tf.cholesky_solve = Ops.cholesky_solve
 tf.matrix_triangular_solve = Ops.matrix_triangular_solve
+tf.banded_triangular_solve = Ops.banded_triangular_solve
 tf.tridiagonal_matmul = Ops.tridiagonal_matmul
 tf.tridiagonal_solve = Ops.tridiagonal_solve
 tf.qr = Ops.qr

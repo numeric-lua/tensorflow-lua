@@ -6934,4 +6934,17 @@ function Layers.eigh(graph, input, options)
   }
 end
 
+function Layers.banded_triangular_solve(graph, options)
+  options = options or {}
+  if options.matrix == nil or options.rhs == nil then
+    error("banded_triangular_solve layer requires matrix and rhs", 3)
+  end
+  return {
+    output = require("tensorflow").banded_triangular_solve(graph,
+      options.matrix, options.rhs,
+      options.name or "banded_triangular_solve_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

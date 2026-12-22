@@ -619,4 +619,27 @@ function Losses.kl_divergence(graph, predictions, targets, options)
     merged)
 end
 
+function Losses.quantile_loss(graph, predictions, targets, options)
+  options = options or {}
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "quantile_loss"
+  local api = require("tensorflow")
+  local quantile = options.quantile or options.quantiles or 0.5
+  if type(quantile) ~= "number" or quantile <= 0 or quantile >= 1 then
+    error("quantile_loss quantile must be between 0 and 1", 3)
+  end
+  local error_tensor = api.sub(graph, targets, predictions,
+    prefix .. "/error", dtype)
+  local q = api.constant(graph, quantile, prefix .. "/q", dtype)
+  local one_minus = api.constant(graph, quantile - 1, prefix .. "/q_minus",
+    dtype)
+  local positive = api.mul(graph, q, error_tensor, prefix .. "/positive",
+    dtype)
+  local negative = api.mul(graph, one_minus, error_tensor,
+    prefix .. "/negative", dtype)
+  local loss = api.maximum(graph, positive, negative, prefix .. "/loss", dtype)
+  return api.reduce_mean(graph, loss, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
 return Losses

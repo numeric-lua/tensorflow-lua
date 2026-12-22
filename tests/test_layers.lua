@@ -2965,3 +2965,20 @@ test("builds determinant and eigen layers", function()
   assert_eq(table.concat(result[2]:totable(), ","), "2,3")
   session:close()
 end)
+
+test("builds banded triangular solve layer", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 4 }, { 0, 1 } }, "layer_banded_x",
+    "float64")
+  local rhs = tf.constant(graph, { { 2 }, { 8 } }, "layer_banded_rhs",
+    "float64")
+  local solved = tf.layers.banded_triangular_solve(graph, {
+    matrix = matrix, rhs = rhs,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { solved.output })
+  local values = result[1]:totable()
+  assert_true(math.abs(values[1][1] - 1) < 1e-6)
+  assert_true(math.abs(values[2][1] - 1.75) < 1e-6)
+  session:close()
+end)

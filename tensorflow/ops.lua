@@ -3003,6 +3003,21 @@ function Ops.tridiagonal_matmul(graph, superdiag, diag, subdiag, rhs, name,
   return output
 end
 
+function Ops.banded_triangular_solve(graph, matrix, rhs, name, dtype, options)
+  options = options or {}
+  name = name or "banded_triangular_solve"
+  local value_dtype = input_dtype(matrix, dtype)
+  local desc = graph:new_operation("BandedTriangularSolve", name)
+  desc:add_input(matrix)
+  desc:add_input(rhs)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("lower", options.lower ~= false)
+  desc:set_bool("adjoint", options.adjoint == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.tridiagonal_solve(graph, diagonals, rhs, name, dtype, options)
   options = options or {}
   name = name or "tridiagonal_solve"
