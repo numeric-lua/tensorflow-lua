@@ -1133,4 +1133,30 @@ function Metrics.sparse_categorical_hinge(graph, logits, labels, options)
     "sparse_categorical_hinge_metric", graph, logits, labels, options)
 end
 
+function Metrics.softmax_crossentropy(graph, logits, labels, options)
+  return metric_loss("softmax_cross_entropy",
+    "softmax_crossentropy_metric", graph, logits, labels, options)
+end
+
+function Metrics.softmax_crossentropy_with_logits(graph, logits, labels,
+    options)
+  return metric_loss("softmax_cross_entropy_with_logits",
+    "softmax_crossentropy_with_logits_metric", graph, logits, labels, options)
+end
+
+function Metrics.sparse_softmax_crossentropy(graph, logits, labels, options)
+  return metric_loss("sparse_softmax_cross_entropy",
+    "sparse_softmax_crossentropy_metric", graph, logits, labels, options)
+end
+
+function Metrics.sigmoid_crossentropy(graph, logits, labels, options)
+  return metric_loss("sigmoid_cross_entropy",
+    "sigmoid_crossentropy_metric", graph, logits, labels, options)
+end
+
+function Metrics.kl_divergence(graph, predictions, targets, options)
+  return metric_loss("kl_divergence", "kl_divergence_metric", graph,
+    predictions, targets, options)
+end
+
 return Metrics

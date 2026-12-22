@@ -217,3 +217,33 @@ test("builds focal, cosine-distance, and sparse-hinge metrics", function()
   assert_true(math.abs(result[5]:totable()) < 1e-6)
   session:close()
 end)
+
+test("builds softmax, sigmoid, and KL divergence metrics", function()
+  local graph = tf.Graph.new()
+  local zero = tf.constant(graph, { 0 }, "alias_zero", "float32")
+  local one = tf.constant(graph, { 1 }, "alias_one", "float32")
+  local logits = tf.constant(graph, { { 0, 0 } }, "alias_logits",
+    "float32")
+  local one_hot = tf.constant(graph, { { 1, 0 } }, "alias_one_hot",
+    "float32")
+  local sparse = tf.constant(graph, { 0 }, "alias_sparse", "int32")
+  local softmax = tf.metrics.softmax_crossentropy(graph, logits, one_hot)
+  local logistic = tf.metrics.softmax_crossentropy_with_logits(graph, logits,
+    one_hot)
+  local sparse_softmax = tf.metrics.sparse_softmax_crossentropy(graph, logits,
+    sparse)
+  local sigmoid = tf.metrics.sigmoid_crossentropy(graph, zero, one)
+  local divergence = tf.metrics.kl_divergence(graph,
+    tf.constant(graph, { { 0.5, 0.5 } }, "alias_probs", "float32"),
+    one_hot)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { softmax, logistic, sparse_softmax, sigmoid,
+    divergence })
+  local expected = math.log(2)
+  assert_true(math.abs(result[1]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[2]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[3]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[4]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[5]:totable()[1] - expected) < 1e-5)
+  session:close()
+end)
