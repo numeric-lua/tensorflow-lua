@@ -1106,4 +1106,31 @@ function Metrics.false_negative_rate(graph, predictions, labels, options)
     prefix, dtype)
 end
 
+function Metrics.binary_focal_crossentropy(graph, logits, labels, options)
+  return metric_loss("binary_focal_cross_entropy",
+    "binary_focal_crossentropy_metric", graph, logits, labels, options)
+end
+
+function Metrics.categorical_focal_crossentropy(graph, logits, labels, options)
+  return metric_loss("categorical_focal_cross_entropy",
+    "categorical_focal_crossentropy_metric", graph, logits, labels, options)
+end
+
+function Metrics.sparse_categorical_focal_crossentropy(graph, logits, labels,
+    options)
+  return metric_loss("sparse_categorical_focal_cross_entropy",
+    "sparse_categorical_focal_crossentropy_metric", graph, logits, labels,
+    options)
+end
+
+function Metrics.cosine_distance(graph, predictions, targets, options)
+  return metric_loss("cosine_distance", "cosine_distance_metric", graph,
+    predictions, targets, options)
+end
+
+function Metrics.sparse_categorical_hinge(graph, logits, labels, options)
+  return metric_loss("sparse_categorical_hinge",
+    "sparse_categorical_hinge_metric", graph, logits, labels, options)
+end
+
 return Metrics

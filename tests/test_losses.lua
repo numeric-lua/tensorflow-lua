@@ -186,3 +186,34 @@ test("builds binary confusion count metrics", function()
   assert_true(math.abs(result[5]:totable() - 4) < 1e-6)
   session:close()
 end)
+
+test("builds focal, cosine-distance, and sparse-hinge metrics", function()
+  local graph = tf.Graph.new()
+  local zero = tf.constant(graph, { 0 }, "focal_zero", "float32")
+  local one = tf.constant(graph, { 1 }, "focal_one", "float32")
+  local logits = tf.constant(graph, { { 0, 0 } }, "focal_logits",
+    "float32")
+  local one_hot = tf.constant(graph, { { 1, 0 } }, "focal_one_hot",
+    "float32")
+  local sparse = tf.constant(graph, { 0 }, "focal_sparse", "int32")
+  local binary = tf.metrics.binary_focal_crossentropy(graph, zero, one)
+  local categorical = tf.metrics.categorical_focal_crossentropy(graph, logits,
+    one_hot)
+  local sparse_focal = tf.metrics.sparse_categorical_focal_crossentropy(graph,
+    logits, sparse)
+  local cosine = tf.metrics.cosine_distance(graph,
+    tf.constant(graph, { { 1, 0 } }, "focal_a", "float32"),
+    tf.constant(graph, { { 1, 0 } }, "focal_b", "float32"))
+  local hinge = tf.metrics.sparse_categorical_hinge(graph,
+    tf.constant(graph, { { 2, 0 } }, "focal_hinge_logits", "float32"),
+    sparse)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { binary, categorical, sparse_focal, cosine,
+    hinge })
+  assert_true(result[1]:totable() > 0 and result[1]:totable() < math.log(2))
+  assert_true(result[2]:totable() > 0)
+  assert_true(result[3]:totable() > 0)
+  assert_true(math.abs(result[4]:totable()) < 1e-6)
+  assert_true(math.abs(result[5]:totable()) < 1e-6)
+  session:close()
+end)
