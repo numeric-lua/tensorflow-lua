@@ -119,10 +119,12 @@
 - `tf.metrics.binary_crossentropy`, `categorical_crossentropy`,
   `sparse_categorical_crossentropy`, `kullback_leibler_divergence`, and
   `false_negative_rate`.
+- `tf.metrics.positive_predictive_value`, `false_discovery_rate`,
+  `true_negative_rate`, `false_omission_rate`, and `critical_success_index`.
 
 ### Tests
 
-- 614 dependency-free tests.
+- 615 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

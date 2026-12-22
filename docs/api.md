@@ -909,6 +909,11 @@ Focal and contrastive metrics mirroring the corresponding losses.
 Cross-entropy/KL evaluation metrics mirroring `tf.losses`, plus the binary
 false-negative rate.
 
+### `tf.metrics.positive_predictive_value`, `false_discovery_rate`,
+`true_negative_rate`, `false_omission_rate`, `critical_success_index`
+
+Additional binary confusion-matrix metrics.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
