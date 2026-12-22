@@ -558,6 +558,45 @@ function Metrics.prevalence(graph, predictions, labels, options)
     prefix .. "/total", "float32"), prefix)
 end
 
+function Metrics.true_positives(graph, predictions, labels, options)
+  options = options or {}
+  local tp = binary_confusion(graph, predictions, labels, options,
+    (options.name or "true_positives") .. "/confusion")
+  return tp
+end
+
+function Metrics.false_positives(graph, predictions, labels, options)
+  options = options or {}
+  local _, fp = binary_confusion(graph, predictions, labels, options,
+    (options.name or "false_positives") .. "/confusion")
+  return fp
+end
+
+function Metrics.true_negatives(graph, predictions, labels, options)
+  options = options or {}
+  local _, _, tn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "true_negatives") .. "/confusion")
+  return tn
+end
+
+function Metrics.false_negatives(graph, predictions, labels, options)
+  options = options or {}
+  local _, _, _, fn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "false_negatives") .. "/confusion")
+  return fn
+end
+
+function Metrics.total(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "total"
+  local tp, fp, tn, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local api = require("tensorflow")
+  local positives = api.add(graph, tp, fp, prefix .. "/predicted", "float32")
+  local negatives = api.add(graph, tn, fn, prefix .. "/actual", "float32")
+  return api.add(graph, positives, negatives, prefix .. "/sum", "float32")
+end
+
 function Metrics.mean_iou(graph, predictions, labels, num_classes, options)
   options = options or {}
   local prefix = options.name or "mean_iou"
