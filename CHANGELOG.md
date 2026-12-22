@@ -136,10 +136,12 @@
 - `tf.banded_triangular_solve`, eager `Context:banded_triangular_solve`,
   `tf.layers.banded_triangular_solve`, `tf.losses.quantile_loss`, and
   `tf.metrics.quantile_loss`.
+- `tf.metrics.macro_precision`, `macro_recall`, `macro_f1`,
+  `micro_precision`, `micro_recall`, and `micro_f1`.
 
 ### Tests
 
-- 628 dependency-free tests.
+- 629 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

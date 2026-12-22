@@ -946,6 +946,12 @@ Cross-entropy aliases mirroring the corresponding `tf.losses` builders.
 
 Quantile-loss metric mirroring `tf.losses.quantile_loss`.
 
+### `tf.metrics.macro_precision`, `macro_recall`, `macro_f1`,
+`micro_precision`, `micro_recall`, `micro_f1`
+
+Multiclass macro and micro metrics derived from `multiclass_prf` and overall
+accuracy.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
