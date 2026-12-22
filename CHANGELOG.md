@@ -133,10 +133,13 @@
 - `tf.metrics.softmax_crossentropy`, `softmax_crossentropy_with_logits`,
   `sparse_softmax_crossentropy`, `sigmoid_crossentropy`, and
   `kl_divergence`.
+- `tf.banded_triangular_solve`, eager `Context:banded_triangular_solve`,
+  `tf.layers.banded_triangular_solve`, `tf.losses.quantile_loss`, and
+  `tf.metrics.quantile_loss`.
 
 ### Tests
 
-- 624 dependency-free tests.
+- 628 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

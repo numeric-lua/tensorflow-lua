@@ -668,6 +668,10 @@ Cross entropy over probability predictions with epsilon clipping.
 
 Convenience aliases mirroring the corresponding existing loss builders.
 
+### `tf.losses.quantile_loss(graph, predictions, targets[, opts])`
+
+Pinball loss with `opts.quantile` (or `opts.quantiles`, default `0.5`).
+
 ### `tf.losses.cosine_similarity`
 
 Mean cosine similarity over the last axis.
@@ -937,6 +941,10 @@ corresponding losses.
 `sparse_softmax_crossentropy`, `sigmoid_crossentropy`, `kl_divergence`
 
 Cross-entropy aliases mirroring the corresponding `tf.losses` builders.
+
+### `tf.metrics.quantile_loss(graph, predictions, targets[, opts])`
+
+Quantile-loss metric mirroring `tf.losses.quantile_loss`.
 
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
@@ -1481,9 +1489,10 @@ Linear algebra layer wrappers. `tensordot` requires `opts.axes`.
 Matrix decomposition layer wrappers. `qr` returns `{ outputs }`.
 
 ### `tf.layers.matrix_solve`, `matrix_solve_ls`, `cholesky_solve`,
-`matrix_triangular_solve`, `matrix_power`
+`matrix_triangular_solve`, `banded_triangular_solve`, `matrix_power`
 
-Matrix solve and power layer wrappers. `matrix_power` requires `opts.power`.
+Matrix solve and power layer wrappers. `matrix_power` requires `opts.power`;
+`banded_triangular_solve` requires `opts.matrix` and `opts.rhs`.
 
 ### `tf.layers.svd`, `lu`, `eig`, `eigvals`, `self_adjoint_eig`
 
@@ -1915,6 +1924,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `matrix_determinant`, `log_matrix_determinant`,
 `logdet`, `slogdet`, `trace`, `matrix_solve`,
 `matrix_solve_ls`, `cholesky`, `cholesky_solve`, `matrix_triangular_solve`,
+`banded_triangular_solve`,
 `tridiagonal_matmul`, `tridiagonal_solve`,
 `qr`, `lu`, `self_adjoint_eig`, `eigh`, `eigvalsh`, `eig`, `eigvals`, `svd`,
 `pinv`,
@@ -2177,6 +2187,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.cholesky(graph, x[, name[, dtype]])` | Cholesky |
 | `tf.cholesky_solve(graph, cholesky, rhs[, name[, dtype]])` | two triangular solves |
 | `tf.matrix_triangular_solve(graph, matrix, rhs[, lower[, adjoint[, name[, dtype]]]])` | MatrixTriangularSolve |
+| `tf.banded_triangular_solve(graph, matrix, rhs[, name[, dtype[, opts]]])` | BandedTriangularSolve |
 | `tf.tridiagonal_matmul(graph, superdiag, diag, subdiag, rhs[, name[, dtype]])` | TridiagonalMatMul |
 | `tf.tridiagonal_solve(graph, diagonals, rhs[, name[, dtype[, opts]]])` | TridiagonalSolve |
 | `tf.qr(graph, x[, full_matrices[, name[, dtype]]])` | Qr (q, r) |
