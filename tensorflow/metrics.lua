@@ -1164,4 +1164,63 @@ function Metrics.quantile_loss(graph, predictions, targets, options)
     predictions, targets, options)
 end
 
+local function multiclass_options(options, default_name)
+  local merged = {}
+  for key, value in pairs(options or {}) do merged[key] = value end
+  merged.name = merged.name or default_name
+  return merged
+end
+
+function Metrics.macro_precision(graph, predictions, labels, num_classes,
+    options)
+  return Metrics.multiclass_prf(graph, predictions, labels, num_classes,
+    multiclass_options(options, "macro_precision_prf"))
+end
+
+function Metrics.macro_recall(graph, predictions, labels, num_classes, options)
+  local _, recall = Metrics.multiclass_prf(graph, predictions, labels,
+    num_classes, multiclass_options(options, "macro_recall_prf"))
+  return recall
+end
+
+function Metrics.macro_f1(graph, predictions, labels, num_classes, options)
+  local _, _, f1 = Metrics.multiclass_prf(graph, predictions, labels,
+    num_classes, multiclass_options(options, "macro_f1_prf"))
+  return f1
+end
+
+local function multiclass_accuracy(graph, predictions, labels, options)
+  options = options or {}
+  local tf = require("tensorflow")
+  local prefix = options.name or "micro_metric"
+  local dtype = predictions.dtype or "int64"
+  local labels_cast = tf.cast(graph, labels, labels.dtype or "int32", dtype,
+    prefix .. "/labels_cast")
+  local equal = tf.equal(graph, predictions, labels_cast, prefix .. "/equal")
+  local values = tf.cast(graph, equal, "bool", "float32", prefix .. "/cast")
+  return tf.reduce_mean(graph, values, options.axes or { 0 },
+    prefix .. "/mean", "float32", options.keep_dims)
+end
+
+function Metrics.micro_precision(graph, predictions, labels, options)
+  return multiclass_accuracy(graph, predictions, labels, {
+    name = (options or {}).name or "micro_precision",
+    axes = (options or {}).axes, keep_dims = (options or {}).keep_dims,
+  })
+end
+
+function Metrics.micro_recall(graph, predictions, labels, options)
+  return multiclass_accuracy(graph, predictions, labels, {
+    name = (options or {}).name or "micro_recall",
+    axes = (options or {}).axes, keep_dims = (options or {}).keep_dims,
+  })
+end
+
+function Metrics.micro_f1(graph, predictions, labels, options)
+  return multiclass_accuracy(graph, predictions, labels, {
+    name = (options or {}).name or "micro_f1",
+    axes = (options or {}).axes, keep_dims = (options or {}).keep_dims,
+  })
+end
+
 return Metrics
