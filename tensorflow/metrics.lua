@@ -437,6 +437,58 @@ function Metrics.negative_predictive_value(graph, predictions, labels, options)
     options.name or "negative_predictive_value")
 end
 
+function Metrics.positive_predictive_value(graph, predictions, labels,
+    options)
+  options = options or {}
+  local tp, fp = binary_confusion(graph, predictions, labels, options,
+    (options.name or "positive_predictive_value") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, tp, api.add(graph, tp, fp,
+    (options.name or "positive_predictive_value") .. "/positives", "float32"),
+    options.name or "positive_predictive_value")
+end
+
+function Metrics.false_discovery_rate(graph, predictions, labels, options)
+  options = options or {}
+  local tp, fp = binary_confusion(graph, predictions, labels, options,
+    (options.name or "false_discovery_rate") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, fp, api.add(graph, tp, fp,
+    (options.name or "false_discovery_rate") .. "/positives", "float32"),
+    options.name or "false_discovery_rate")
+end
+
+function Metrics.true_negative_rate(graph, predictions, labels, options)
+  options = options or {}
+  local _, fp, tn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "true_negative_rate") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, tn, api.add(graph, tn, fp,
+    (options.name or "true_negative_rate") .. "/negatives", "float32"),
+    options.name or "true_negative_rate")
+end
+
+function Metrics.false_omission_rate(graph, predictions, labels, options)
+  options = options or {}
+  local _, _, tn, fn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "false_omission_rate") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, fn, api.add(graph, tn, fn,
+    (options.name or "false_omission_rate") .. "/negatives", "float32"),
+    options.name or "false_omission_rate")
+end
+
+function Metrics.critical_success_index(graph, predictions, labels, options)
+  options = options or {}
+  local tp, fp, _, fn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "critical_success_index") .. "/confusion")
+  local api = require("tensorflow")
+  local total = api.add(graph, api.add(graph, tp, fp,
+    (options.name or "critical_success_index") .. "/fp", "float32"), fn,
+    (options.name or "critical_success_index") .. "/total", "float32")
+  return ratio(graph, tp, total, options.name or "critical_success_index")
+end
+
 function Metrics.mean_iou(graph, predictions, labels, num_classes, options)
   options = options or {}
   local prefix = options.name or "mean_iou"
