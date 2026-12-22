@@ -127,10 +127,13 @@
   `false_negatives`, and `total`.
 - `tf.eigh`, `tf.eigvalsh`, eager `Context:eigh`/`eigvalsh`, and
   `tf.layers.eigh`.
+- `tf.metrics.binary_focal_crossentropy`, `categorical_focal_crossentropy`,
+  `sparse_categorical_focal_crossentropy`, `cosine_distance`, and
+  `sparse_categorical_hinge`.
 
 ### Tests
 
-- 622 dependency-free tests.
+- 623 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

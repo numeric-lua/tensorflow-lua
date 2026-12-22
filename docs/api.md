@@ -925,6 +925,14 @@ binary confusion matrix.
 
 Raw binary confusion-matrix counts (floats after reduction).
 
+### `tf.metrics.binary_focal_crossentropy`,
+`categorical_focal_crossentropy`,
+`sparse_categorical_focal_crossentropy`, `cosine_distance`,
+`sparse_categorical_hinge`
+
+Focal, cosine-distance, and sparse-hinge evaluation metrics mirroring the
+corresponding losses.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
