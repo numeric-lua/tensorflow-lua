@@ -121,10 +121,12 @@
   `false_negative_rate`.
 - `tf.metrics.positive_predictive_value`, `false_discovery_rate`,
   `true_negative_rate`, `false_omission_rate`, and `critical_success_index`.
+- `tf.metrics.positive_likelihood_ratio`, `negative_likelihood_ratio`,
+  `diagnostic_odds_ratio`, `fowlkes_mallows_index`, and `prevalence`.
 
 ### Tests
 
-- 615 dependency-free tests.
+- 616 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

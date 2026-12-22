@@ -914,6 +914,12 @@ false-negative rate.
 
 Additional binary confusion-matrix metrics.
 
+### `tf.metrics.positive_likelihood_ratio`, `negative_likelihood_ratio`,
+`diagnostic_odds_ratio`, `fowlkes_mallows_index`, `prevalence`
+
+Likelihood-ratio, Fowlkes-Mallows, and class-prevalence metrics derived from the
+binary confusion matrix.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
