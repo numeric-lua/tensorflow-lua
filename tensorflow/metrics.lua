@@ -489,6 +489,75 @@ function Metrics.critical_success_index(graph, predictions, labels, options)
   return ratio(graph, tp, total, options.name or "critical_success_index")
 end
 
+function Metrics.positive_likelihood_ratio(graph, predictions, labels,
+    options)
+  options = options or {}
+  local prefix = options.name or "positive_likelihood_ratio"
+  local tp, fp, tn, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local api = require("tensorflow")
+  local numerator = api.mul(graph, tp, api.add(graph, fp, tn,
+    prefix .. "/negatives", "float32"), prefix .. "/numerator", "float32")
+  local denominator = api.mul(graph, api.add(graph, tp, fn,
+    prefix .. "/positives", "float32"), fp, prefix .. "/den",
+    "float32")
+  return ratio(graph, numerator, denominator, prefix)
+end
+
+function Metrics.negative_likelihood_ratio(graph, predictions, labels,
+    options)
+  options = options or {}
+  local prefix = options.name or "negative_likelihood_ratio"
+  local tp, fp, tn, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local api = require("tensorflow")
+  local numerator = api.mul(graph, fn, api.add(graph, tn, fp,
+    prefix .. "/negatives", "float32"), prefix .. "/numerator", "float32")
+  local denominator = api.mul(graph, api.add(graph, fn, tp,
+    prefix .. "/positives", "float32"), tn, prefix .. "/den",
+    "float32")
+  return ratio(graph, numerator, denominator, prefix)
+end
+
+function Metrics.diagnostic_odds_ratio(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "diagnostic_odds_ratio"
+  local tp, fp, tn, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local api = require("tensorflow")
+  local numerator = api.mul(graph, tp, tn, prefix .. "/numerator", "float32")
+  local denominator = api.mul(graph, fp, fn, prefix .. "/den", "float32")
+  return ratio(graph, numerator, denominator, prefix)
+end
+
+function Metrics.fowlkes_mallows_index(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "fowlkes_mallows_index"
+  local tp, fp, _, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local api = require("tensorflow")
+  local predicted_positive = api.add(graph, tp, fp, prefix .. "/predicted",
+    "float32")
+  local actual_positive = api.add(graph, tp, fn, prefix .. "/actual",
+    "float32")
+  local product = api.mul(graph, predicted_positive, actual_positive,
+    prefix .. "/product", "float32")
+  local root = api.sqrt(graph, product, prefix .. "/sqrt", "float32")
+  return ratio(graph, tp, root, prefix)
+end
+
+function Metrics.prevalence(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "prevalence"
+  local tp, fp, tn, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local api = require("tensorflow")
+  local positives = api.add(graph, tp, fn, prefix .. "/positives", "float32")
+  local negatives = api.add(graph, fp, tn, prefix .. "/negatives", "float32")
+  return ratio(graph, positives, api.add(graph, positives, negatives,
+    prefix .. "/total", "float32"), prefix)
+end
+
 function Metrics.mean_iou(graph, predictions, labels, num_classes, options)
   options = options or {}
   local prefix = options.name or "mean_iou"

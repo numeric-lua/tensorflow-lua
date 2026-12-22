@@ -143,3 +143,26 @@ test("builds additional binary confusion metrics", function()
   assert_true(math.abs(result[5]:totable() - 1 / 3) < 1e-5)
   session:close()
 end)
+
+test("builds likelihood and prevalence metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.constant(graph, { 0.9, 0.8, 0.2, 0.1 },
+    "likelihood_predictions", "float32")
+  local labels = tf.constant(graph, { 1, 0, 1, 0 }, "likelihood_labels",
+    "float32")
+  local lr_pos = tf.metrics.positive_likelihood_ratio(graph, predictions,
+    labels)
+  local lr_neg = tf.metrics.negative_likelihood_ratio(graph, predictions,
+    labels)
+  local dor = tf.metrics.diagnostic_odds_ratio(graph, predictions, labels)
+  local fmi = tf.metrics.fowlkes_mallows_index(graph, predictions, labels)
+  local prevalence = tf.metrics.prevalence(graph, predictions, labels)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { lr_pos, lr_neg, dor, fmi, prevalence })
+  assert_true(math.abs(result[1]:totable() - 1) < 1e-6)
+  assert_true(math.abs(result[2]:totable() - 1) < 1e-6)
+  assert_true(math.abs(result[3]:totable() - 1) < 1e-6)
+  assert_true(math.abs(result[4]:totable() - 0.5) < 1e-5)
+  assert_true(math.abs(result[5]:totable() - 0.5) < 1e-6)
+  session:close()
+end)
