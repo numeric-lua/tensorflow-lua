@@ -116,10 +116,13 @@
   `tf.prevent_gradient`, and `tf.layers.parse_tensor`.
 - eager `Context:bitcast`, `approximate_equal`, `identity_n`,
   `prevent_gradient`, and `tf.layers.avg_pool`/`max_pool`.
+- `tf.metrics.binary_crossentropy`, `categorical_crossentropy`,
+  `sparse_categorical_crossentropy`, `kullback_leibler_divergence`, and
+  `false_negative_rate`.
 
 ### Tests
 
-- 613 dependency-free tests.
+- 614 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

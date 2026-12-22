@@ -902,6 +902,13 @@ Similarity and regression metrics mirroring the corresponding losses.
 
 Focal and contrastive metrics mirroring the corresponding losses.
 
+### `tf.metrics.binary_crossentropy`, `categorical_crossentropy`,
+`sparse_categorical_crossentropy`, `kullback_leibler_divergence`,
+`false_negative_rate`
+
+Cross-entropy/KL evaluation metrics mirroring `tf.losses`, plus the binary
+false-negative rate.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
