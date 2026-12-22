@@ -89,3 +89,36 @@ test("computes thresholded binary accuracy", function()
   assert_true(math.abs(value - 0.5) < 1e-6)
   session:close()
 end)
+
+test("builds crossentropy and false-negative metrics", function()
+  local graph = tf.Graph.new()
+  local zero = tf.constant(graph, { 0 }, "metric_zero", "float32")
+  local one = tf.constant(graph, { 1 }, "metric_one", "float32")
+  local probs = tf.constant(graph, { { 0.5, 0.5 } }, "metric_probs",
+    "float32")
+  local targets = tf.constant(graph, { { 1, 0 } }, "metric_targets",
+    "float32")
+  local logits = tf.constant(graph, { { 0, 0 } }, "metric_logits",
+    "float32")
+  local sparse = tf.constant(graph, { 0 }, "metric_sparse", "int32")
+  local binary = tf.metrics.binary_crossentropy(graph, zero, one)
+  local categorical = tf.metrics.categorical_crossentropy(graph, probs,
+    targets)
+  local sparse_ce = tf.metrics.sparse_categorical_crossentropy(graph, logits,
+    sparse)
+  local divergence = tf.metrics.kullback_leibler_divergence(graph, probs,
+    targets)
+  local false_negative = tf.metrics.false_negative_rate(graph,
+    tf.constant(graph, { { 0.1 } }, "metric_pred", "float32"),
+    tf.constant(graph, { { 1 } }, "metric_label", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { binary, categorical, sparse_ce,
+    divergence, false_negative })
+  local expected = math.log(2)
+  assert_true(math.abs(result[1]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[2]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[3]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[4]:totable()[1] - expected) < 1e-5)
+  assert_true(math.abs(result[5]:totable()[1] - 1) < 1e-5)
+  session:close()
+end)

@@ -903,4 +903,47 @@ function Metrics.contrastive_loss(graph, predictions, targets, labels, options)
     targets, labels, merged)
 end
 
+local function metric_loss(name, default_name, graph, a, b, options)
+  local merged = {}
+  for key, value in pairs(options or {}) do merged[key] = value end
+  merged.name = merged.name or default_name
+  return require("tensorflow.losses")[name](graph, a, b, merged)
+end
+
+function Metrics.binary_crossentropy(graph, logits, labels, options)
+  return metric_loss("binary_cross_entropy", "binary_crossentropy_metric",
+    graph, logits, labels, options)
+end
+
+function Metrics.categorical_crossentropy(graph, predictions, targets, options)
+  return metric_loss("categorical_cross_entropy",
+    "categorical_crossentropy_metric", graph, predictions, targets, options)
+end
+
+function Metrics.sparse_categorical_crossentropy(graph, logits, labels, options)
+  return metric_loss("sparse_categorical_cross_entropy",
+    "sparse_categorical_crossentropy_metric", graph, logits, labels, options)
+end
+
+function Metrics.kullback_leibler_divergence(graph, predictions, targets,
+    options)
+  return metric_loss("kullback_leibler_divergence",
+    "kullback_leibler_divergence_metric", graph, predictions, targets,
+    options)
+end
+
+function Metrics.false_negative_rate(graph, predictions, labels, options)
+  options = options or {}
+  local tf = require("tensorflow")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "false_negative_rate"
+  local tp, _, actual, epsilon = binary_counts(graph, predictions, labels,
+    options)
+  local false_negative = tf.sub(graph, actual, tp,
+    prefix .. "/false_negative", dtype)
+  return tf.div(graph, false_negative,
+    tf.maximum(graph, actual, epsilon, prefix .. "/safe_actual", dtype),
+    prefix, dtype)
+end
+
 return Metrics
