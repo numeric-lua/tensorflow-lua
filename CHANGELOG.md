@@ -125,10 +125,12 @@
   `diagnostic_odds_ratio`, `fowlkes_mallows_index`, and `prevalence`.
 - `tf.metrics.true_positives`, `false_positives`, `true_negatives`,
   `false_negatives`, and `total`.
+- `tf.eigh`, `tf.eigvalsh`, eager `Context:eigh`/`eigvalsh`, and
+  `tf.layers.eigh`.
 
 ### Tests
 
-- 617 dependency-free tests.
+- 622 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

@@ -1463,7 +1463,7 @@ Numerically stable binary math layer wrappers.
 Linear algebra layer wrappers. `tensordot` requires `opts.axes`.
 
 ### `tf.layers.matrix_transpose`, `matrix_determinant`, `matrix_inverse`,
-`cholesky`, `qr`
+`cholesky`, `qr`, `eigh`
 
 Matrix decomposition layer wrappers. `qr` returns `{ outputs }`.
 
@@ -1903,7 +1903,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `logdet`, `slogdet`, `trace`, `matrix_solve`,
 `matrix_solve_ls`, `cholesky`, `cholesky_solve`, `matrix_triangular_solve`,
 `tridiagonal_matmul`, `tridiagonal_solve`,
-`qr`, `lu`, `self_adjoint_eig`, `eig`, `eigvals`, `svd`, `pinv`,
+`qr`, `lu`, `self_adjoint_eig`, `eigh`, `eigvalsh`, `eig`, `eigvals`, `svd`,
+`pinv`,
 `bincount`, `segment_sum`, `segment_mean`, `segment_min`, `segment_max`,
 `segment_prod`, `sparse_segment_sum`, `sparse_segment_mean`,
 `sparse_segment_sqrt_n`, `sparse_segment_sum_with_num_segments`,
@@ -2152,6 +2153,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_transpose(graph, x[, name[, dtype]])` | swap last two axes |
 | `tf.matrix_rank(graph, x[, name[, dtype[, tol]]])` | SVD-based rank |
 | `tf.matrix_determinant(graph, x[, name[, dtype]])` | MatrixDeterminant |
+| `tf.eigh(graph, x[, name[, dtype]])` | SelfAdjointEigV2 (eigenvalues, eigenvectors) |
+| `tf.eigvalsh(graph, x[, name[, dtype]])` | symmetric eigenvalues only |
 | `tf.log_matrix_determinant(graph, x[, name[, dtype]])` | LogMatrixDeterminant (sign, log_abs_det) |
 | `tf.logdet(graph, x[, name[, dtype]])` | log absolute determinant |
 | `tf.slogdet(graph, x[, name[, dtype]])` | sign and log absolute determinant |
