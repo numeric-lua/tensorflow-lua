@@ -2951,3 +2951,17 @@ test("builds avg_pool and max_pool layer aliases", function()
   assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
   session:close()
 end)
+
+test("builds determinant and eigen layers", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 0 }, { 0, 3 } }, "layer_eigh_x",
+    "float64")
+  local determinant = tf.layers.matrix_determinant(graph, matrix)
+  local decomposition = tf.layers.eigh(graph, matrix)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { determinant.output,
+    decomposition.outputs[1] })
+  assert_true(math.abs(result[1]:totable() - 6) < 1e-6)
+  assert_eq(table.concat(result[2]:totable(), ","), "2,3")
+  session:close()
+end)

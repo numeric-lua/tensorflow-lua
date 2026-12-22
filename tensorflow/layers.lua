@@ -6925,4 +6925,13 @@ function Layers.max_pool(graph, input, options)
   }
 end
 
+function Layers.eigh(graph, input, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").eigh(graph, input,
+      options.name or "eigh_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

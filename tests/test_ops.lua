@@ -3661,3 +3661,30 @@ test("supports bitcast, approximate equality, identity_n, and prevent_gradient",
   assert_true(math.abs(result[5]:totable()[1] - 1) < 1e-6)
   session:close()
 end)
+
+test("computes matrix determinant and symmetric eigendecomposition", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 0 }, { 0, 3 } }, "eigh_x",
+    "float64")
+  local determinant = tf.matrix_determinant(graph, matrix,
+    "eigh_determinant")
+  local decomposition = tf.eigh(graph, matrix, "eigh_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { determinant, decomposition[1],
+    decomposition[2] })
+  assert_true(math.abs(result[1]:totable() - 6) < 1e-6)
+  assert_eq(table.concat(result[2]:totable(), ","), "2,3")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2")
+  session:close()
+end)
+
+test("computes symmetric eigenvalues only", function()
+  local graph = tf.Graph.new()
+  local matrix = tf.constant(graph, { { 2, 0 }, { 0, 3 } }, "eigvalsh_x",
+    "float64")
+  local values = tf.eigvalsh(graph, matrix, "eigvalsh_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { values })
+  assert_eq(table.concat(result[1]:totable(), ","), "2,3")
+  session:close()
+end)

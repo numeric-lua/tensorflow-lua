@@ -991,6 +991,19 @@ function Context:prevent_gradient(a, message)
   })[1]
 end
 
+function Context:eigvalsh(a)
+  return self:execute("SelfAdjointEigV2", { a }, {
+    attrs = { T = a:dtype(), compute_v = false },
+    num_outputs = 2,
+  })[1]
+end
+
+function Context:eigh(a)
+  return self:execute("SelfAdjointEigV2", { a }, {
+    attrs = { T = a:dtype(), compute_v = true },
+  })
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

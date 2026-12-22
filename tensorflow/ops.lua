@@ -2891,6 +2891,36 @@ function Ops.matrix_determinant(graph, input, name, dtype)
   return typed_unary(graph, "MatrixDeterminant", input, name, dtype)
 end
 
+function Ops.eigh(graph, input, name, dtype)
+  name = name or "eigh"
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("SelfAdjointEigV2", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("compute_v", true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = value_dtype },
+  }
+end
+
+function Ops.eigvalsh(graph, input, name, dtype)
+  name = name or "eigvalsh"
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("SelfAdjointEigV2", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("compute_v", false)
+  local result = desc:finish()
+  return {
+    oper = result.oper,
+    index = 0,
+    name = name .. ":0",
+    dtype = value_dtype,
+  }
+end
+
 function Ops.log_matrix_determinant(graph, input, name, dtype)
   name = name or "log_matrix_determinant"
   local value_dtype = input_dtype(input, dtype)
