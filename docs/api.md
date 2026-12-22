@@ -920,6 +920,11 @@ Additional binary confusion-matrix metrics.
 Likelihood-ratio, Fowlkes-Mallows, and class-prevalence metrics derived from the
 binary confusion matrix.
 
+### `tf.metrics.true_positives`, `false_positives`, `true_negatives`,
+`false_negatives`, `total`
+
+Raw binary confusion-matrix counts (floats after reduction).
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
