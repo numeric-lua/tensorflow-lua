@@ -130,10 +130,13 @@
 - `tf.metrics.binary_focal_crossentropy`, `categorical_focal_crossentropy`,
   `sparse_categorical_focal_crossentropy`, `cosine_distance`, and
   `sparse_categorical_hinge`.
+- `tf.metrics.softmax_crossentropy`, `softmax_crossentropy_with_logits`,
+  `sparse_softmax_crossentropy`, `sigmoid_crossentropy`, and
+  `kl_divergence`.
 
 ### Tests
 
-- 623 dependency-free tests.
+- 624 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

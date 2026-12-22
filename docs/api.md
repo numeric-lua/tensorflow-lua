@@ -933,6 +933,11 @@ Raw binary confusion-matrix counts (floats after reduction).
 Focal, cosine-distance, and sparse-hinge evaluation metrics mirroring the
 corresponding losses.
 
+### `tf.metrics.softmax_crossentropy`, `softmax_crossentropy_with_logits`,
+`sparse_softmax_crossentropy`, `sigmoid_crossentropy`, `kl_divergence`
+
+Cross-entropy aliases mirroring the corresponding `tf.losses` builders.
+
 ### `tf.metrics.auc(graph, predictions, labels[, opts])`
 
 Binary ROC AUC using a pairwise comparison matrix; ties count as half a win.
