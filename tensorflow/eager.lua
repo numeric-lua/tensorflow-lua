@@ -2561,6 +2561,30 @@ local function resize_size(size, label)
   return size
 end
 
+function Context:resize_bilinear_grad(grads, original_image, options)
+  options = options or {}
+  return self:execute("ResizeBilinearGrad", { grads, original_image }, {
+    attrs = {
+      T = grads:dtype(),
+      align_corners = options.align_corners == true,
+      half_pixel_centers = options.half_pixel_centers == true,
+    },
+  })[1]
+end
+
+function Context:resize_nearest_neighbor_grad(grads, size, options)
+  options = options or {}
+  local size_tensor = type(size) == "table" and
+    self:constant(size, "int32") or size
+  return self:execute("ResizeNearestNeighborGrad", { grads, size_tensor }, {
+    attrs = {
+      T = grads:dtype(),
+      align_corners = options.align_corners == true,
+      half_pixel_centers = options.half_pixel_centers == true,
+    },
+  })[1]
+end
+
 function Context:resize_bilinear(a, size, options)
   options = options or {}
   local size_tensor = self:constant(resize_size(size, "resize_bilinear"),

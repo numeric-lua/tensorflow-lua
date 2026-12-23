@@ -3703,3 +3703,20 @@ test("solves banded triangular systems", function()
   assert_true(math.abs(values[2][1] - 1.75) < 1e-6)
   session:close()
 end)
+
+test("computes resize gradients", function()
+  local graph = tf.Graph.new()
+  local small = tf.ones(graph, { 1, 1, 1, 1 }, "resize_grad_small",
+    "float32")
+  local original = tf.ones(graph, { 1, 2, 2, 1 }, "resize_grad_original",
+    "float32")
+  local bilinear = tf.image.resize_bilinear_grad(graph, small, original,
+    "resize_grad_bilinear")
+  local nearest = tf.image.resize_nearest_neighbor_grad(graph, small,
+    { 2, 2 }, "resize_grad_nearest")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bilinear, nearest })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  session:close()
+end)

@@ -3003,3 +3003,22 @@ test("builds image resize layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,1,1,1")
   session:close()
 end)
+
+test("builds resize gradient layers", function()
+  local graph = tf.Graph.new()
+  local small = tf.ones(graph, { 1, 1, 1, 1 }, "layered_grad_small",
+    "float32")
+  local original = tf.ones(graph, { 1, 2, 2, 1 }, "layered_grad_original",
+    "float32")
+  local bilinear = tf.layers.resize_bilinear_grad(graph, {
+    grads = small, original_image = original,
+  })
+  local nearest = tf.layers.resize_nearest_neighbor_grad(graph, {
+    grads = small, size = { 2, 2 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bilinear.output, nearest.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  session:close()
+end)

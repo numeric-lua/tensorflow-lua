@@ -1464,6 +1464,42 @@ function Ops.resize_bicubic(graph, images, size, name, dtype, options)
     options)
 end
 
+function Ops.resize_bilinear_grad(graph, grads, original_image, name, dtype,
+    options)
+  options = options or {}
+  name = name or "resize_bilinear_grad"
+  local value_dtype = input_dtype(grads, dtype)
+  local desc = graph:new_operation("ResizeBilinearGrad", name)
+  desc:add_input(grads)
+  desc:add_input(original_image)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("align_corners", options.align_corners == true)
+  desc:set_bool("half_pixel_centers", options.half_pixel_centers == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.resize_nearest_neighbor_grad(graph, grads, size, name, dtype,
+    options)
+  options = options or {}
+  name = name or "resize_nearest_neighbor_grad"
+  local value_dtype = input_dtype(grads, dtype)
+  local size_op = size
+  if type(size) == "table" then
+    size_op = constant(graph, size, name .. "/size", "int32")
+  end
+  local desc = graph:new_operation("ResizeNearestNeighborGrad", name)
+  desc:add_input(grads)
+  desc:add_input(size_op)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("align_corners", options.align_corners == true)
+  desc:set_bool("half_pixel_centers", options.half_pixel_centers == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.resize_area(graph, images, size, name, dtype, options)
   return resize_images(graph, "ResizeArea", images, size, name, dtype, options)
 end

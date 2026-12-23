@@ -6982,4 +6982,31 @@ function Layers.resize_with_crop_or_pad(graph, input, options)
   }
 end
 
+function Layers.resize_bilinear_grad(graph, options)
+  options = options or {}
+  if options.grads == nil or options.original_image == nil then
+    error("resize_bilinear_grad layer requires grads and original_image", 3)
+  end
+  return {
+    output = require("tensorflow").image.resize_bilinear_grad(graph,
+      options.grads, options.original_image,
+      options.name or "resize_bilinear_grad_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.resize_nearest_neighbor_grad(graph, options)
+  options = options or {}
+  if options.grads == nil or options.size == nil then
+    error("resize_nearest_neighbor_grad layer requires grads and size", 3)
+  end
+  return {
+    output = require("tensorflow").image.resize_nearest_neighbor_grad(graph,
+      options.grads, options.size,
+      options.name or "resize_nearest_neighbor_grad_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
