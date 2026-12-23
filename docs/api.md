@@ -1355,6 +1355,12 @@ String bucket-hashing layer wrapper requiring `opts.num_buckets`.
 Bias, log-sigmoid, SELU gradient, division, and complex-construction layer
 wrappers.
 
+### `tf.layers.bitcast`, `approximate_equal`, `eigvalsh`, `identity_n`,
+`prevent_gradient`
+
+Utility layer wrappers. `bitcast` requires `opts.dtype`; `identity_n` returns
+`{ outputs }`; `prevent_gradient` accepts `opts.message`.
+
 ### `tf.layers.argmax`, `argmin`, `cumsum`, `cumprod`, `sort`
 
 Index, cumulative, and sorting layer wrappers. `argmax`/`argmin` default to the

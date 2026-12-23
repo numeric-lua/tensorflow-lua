@@ -155,10 +155,12 @@
   counterparts, and `tf.layers.max_pool_grad_grad`/`max_pool3d_grad_grad`.
 - top-level activation aliases `tf.softmax`, `tf.log_softmax`, `tf.relu`,
   `tf.relu6`, and `tf.elu`.
+- `tf.layers.bitcast`, `approximate_equal`, `eigvalsh`, `identity_n`, and
+  `prevent_gradient`.
 
 ### Tests
 
-- 645 dependency-free tests.
+- 646 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
