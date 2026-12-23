@@ -3720,3 +3720,24 @@ test("computes resize gradients", function()
   assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
   session:close()
 end)
+
+test("computes crop-and-resize gradients", function()
+  local graph = tf.Graph.new()
+  local image = tf.ones(graph, { 1, 2, 2, 1 }, "crop_grad_image", "float32")
+  local boxes = tf.constant(graph, { { 0, 0, 1, 1 } }, "crop_grad_boxes",
+    "float32")
+  local box_ind = tf.constant(graph, { 0 }, "crop_grad_ind", "int32")
+  local crop = tf.image.crop_and_resize(graph, image, boxes, box_ind,
+    { 1, 1 }, "crop_grad_crop")
+  local grads = tf.ones(graph, { 1, 1, 1, 1 }, "crop_grad_grads", "float32")
+  local grad_image = tf.image.crop_and_resize_grad_image(graph, grads, boxes,
+    box_ind, { 1, 2, 2, 1 }, "crop_grad_img")
+  local grad_boxes = tf.image.crop_and_resize_grad_boxes(graph, grads, image,
+    boxes, box_ind, "crop_grad_box")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { crop, grad_image, grad_boxes })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,4")
+  session:close()
+end)

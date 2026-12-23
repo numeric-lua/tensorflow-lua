@@ -2265,3 +2265,18 @@ test("executes eager resize gradients", function()
   assert_eq(table.concat(nearest:shape(), ","), "1,2,2,1")
   context:close()
 end)
+
+test("executes eager crop-and-resize gradients", function()
+  local context = tf.eager.Context.new()
+  local image = context:ones({ 1, 2, 2, 1 })
+  local boxes = context:constant({ { 0, 0, 1, 1 } })
+  local box_ind = context:constant({ 0 }, "int32")
+  local grads = context:ones({ 1, 1, 1, 1 })
+  local grad_image = context:crop_and_resize_grad_image(grads, boxes, box_ind,
+    { 1, 2, 2, 1 })
+  local grad_boxes = context:crop_and_resize_grad_boxes(grads, image, boxes,
+    box_ind)
+  assert_eq(table.concat(grad_image:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(grad_boxes:shape(), ","), "1,4")
+  context:close()
+end)

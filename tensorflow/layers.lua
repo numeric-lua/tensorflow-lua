@@ -7009,4 +7009,35 @@ function Layers.resize_nearest_neighbor_grad(graph, options)
   }
 end
 
+function Layers.crop_and_resize_grad_image(graph, options)
+  options = options or {}
+  if options.grads == nil or options.boxes == nil or
+      options.box_ind == nil or options.image_size == nil then
+    error("crop_and_resize_grad_image layer requires grads/boxes/box_ind/image_size",
+      3)
+  end
+  return {
+    output = require("tensorflow").image.crop_and_resize_grad_image(graph,
+      options.grads, options.boxes, options.box_ind, options.image_size,
+      options.name or "crop_and_resize_grad_image_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.crop_and_resize_grad_boxes(graph, options)
+  options = options or {}
+  if options.grads == nil or options.image == nil or options.boxes == nil or
+      options.box_ind == nil then
+    error("crop_and_resize_grad_boxes layer requires grads/image/boxes/box_ind",
+      3)
+  end
+  return {
+    output = require("tensorflow").image.crop_and_resize_grad_boxes(graph,
+      options.grads, options.image, options.boxes, options.box_ind,
+      options.name or "crop_and_resize_grad_boxes_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

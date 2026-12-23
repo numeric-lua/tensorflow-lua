@@ -1679,6 +1679,52 @@ function Ops.crop_and_resize(graph, image, boxes, box_ind, crop_size, name,
   return output
 end
 
+function Ops.crop_and_resize_grad_image(graph, grads, boxes, box_ind, image_size,
+    name, out_dtype, options)
+  options = options or {}
+  name = name or "crop_and_resize_grad_image"
+  local result_dtype = dtype_name(out_dtype or "float32")
+  local size_op = image_size
+  if type(image_size) == "table" then
+    size_op = constant(graph, image_size, name .. "/image_size", "int32")
+  end
+  local method = options.method or "bilinear"
+  if method ~= "bilinear" and method ~= "nearest" then
+    error("crop_and_resize_grad_image method must be bilinear or nearest", 3)
+  end
+  local desc = graph:new_operation("CropAndResizeGradImage", name)
+  desc:add_input(grads)
+  desc:add_input(boxes)
+  desc:add_input(box_ind)
+  desc:add_input(size_op)
+  desc:set_type("T", result_dtype)
+  desc:set_string("method", method)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
+function Ops.crop_and_resize_grad_boxes(graph, grads, image, boxes, box_ind,
+    name, options)
+  options = options or {}
+  name = name or "crop_and_resize_grad_boxes"
+  local value_dtype = input_dtype(image, nil)
+  local method = options.method or "bilinear"
+  if method ~= "bilinear" then
+    error("crop_and_resize_grad_boxes method must be bilinear", 3)
+  end
+  local desc = graph:new_operation("CropAndResizeGradBoxes", name)
+  desc:add_input(grads)
+  desc:add_input(image)
+  desc:add_input(boxes)
+  desc:add_input(box_ind)
+  desc:set_type("T", value_dtype)
+  desc:set_string("method", method)
+  local output = desc:finish()
+  output.dtype = "float32"
+  return output
+end
+
 local function image_shape4(graph, images, label)
   local shape = graph:shape(images)
   if shape == nil or #shape ~= 4 then

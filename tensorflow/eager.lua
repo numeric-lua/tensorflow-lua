@@ -2561,6 +2561,34 @@ local function resize_size(size, label)
   return size
 end
 
+function Context:crop_and_resize_grad_image(grads, boxes, box_ind, image_size,
+    options)
+  options = options or {}
+  local size_tensor = type(image_size) == "table" and
+    self:constant(image_size, "int32") or image_size
+  return self:execute("CropAndResizeGradImage", {
+    grads, boxes, box_ind, size_tensor,
+  }, {
+    attrs = {
+      T = options.dtype or "float32",
+      method = { string = options.method or "bilinear" },
+    },
+  })[1]
+end
+
+function Context:crop_and_resize_grad_boxes(grads, image, boxes, box_ind,
+    options)
+  options = options or {}
+  return self:execute("CropAndResizeGradBoxes", {
+    grads, image, boxes, box_ind,
+  }, {
+    attrs = {
+      T = image:dtype(),
+      method = { string = (options or {}).method or "bilinear" },
+    },
+  })[1]
+end
+
 function Context:resize_bilinear_grad(grads, original_image, options)
   options = options or {}
   return self:execute("ResizeBilinearGrad", { grads, original_image }, {
