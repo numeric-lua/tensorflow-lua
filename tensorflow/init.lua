@@ -260,6 +260,7 @@ tf.nn = {
   max_pool3d_grad = Ops.max_pool3d_grad,
   avg_pool_grad = Ops.avg_pool_grad,
   max_pool_grad = Ops.max_pool_grad,
+  max_pool_grad_grad = Ops.max_pool_grad_grad,
 }
 
 tf.image = {
@@ -497,6 +498,7 @@ tf.slogdet = Ops.slogdet
 tf.matrix_solve = Ops.matrix_solve
 tf.matrix_solve_ls = Ops.matrix_solve_ls
 tf.cholesky = Ops.cholesky
+tf.cholesky_grad = Ops.cholesky_grad
 tf.cholesky_solve = Ops.cholesky_solve
 tf.matrix_triangular_solve = Ops.matrix_triangular_solve
 tf.banded_triangular_solve = Ops.banded_triangular_solve

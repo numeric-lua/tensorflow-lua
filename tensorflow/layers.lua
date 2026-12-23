@@ -7040,4 +7040,13 @@ function Layers.crop_and_resize_grad_boxes(graph, options)
   }
 end
 
+function Layers.cholesky_grad(graph, cholesky, grad, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").cholesky_grad(graph, cholesky, grad,
+      options.name or "cholesky_grad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

@@ -1606,6 +1606,20 @@ function Context:avg_pool_grad(orig_input_shape, grad, ksize, strides, padding,
   })[1]
 end
 
+function Context:max_pool_grad_grad(orig_input, orig_output, grad, ksize,
+    strides, padding, options)
+  options = options or {}
+  return self:execute("MaxPoolGradGrad", { orig_input, orig_output, grad }, {
+    attrs = {
+      T = grad:dtype(),
+      ksize = { ints = eager_four_values(ksize, 1) },
+      strides = { ints = eager_four_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+    },
+  })[1]
+end
+
 function Context:max_pool_grad(orig_input, orig_output, grad, ksize, strides,
     padding, options)
   options = options or {}
@@ -3271,6 +3285,12 @@ function Context:matrix_solve_ls(matrix, rhs, l2_regularizer, fast)
   local regularizer = self:constant(l2_regularizer, "float64")
   return self:execute("MatrixSolveLs", { matrix, rhs, regularizer },
     { attrs = { T = matrix:dtype(), fast = fast ~= false } })[1]
+end
+
+function Context:cholesky_grad(cholesky, grad)
+  return self:execute("CholeskyGrad", { cholesky, grad }, {
+    attrs = { T = cholesky:dtype() },
+  })[1]
 end
 
 function Context:cholesky(a)

@@ -297,6 +297,23 @@ function Ops.max_pool_grad(graph, orig_input, orig_output, grad, ksize,
   return desc:finish()
 end
 
+function Ops.max_pool_grad_grad(graph, orig_input, orig_output, grad, ksize,
+    strides, padding, name, dtype, options)
+  name = name or "max_pool_grad_grad"
+  options = options or {}
+  local value_dtype = input_dtype(grad, dtype)
+  local desc = graph:new_operation("MaxPoolGradGrad", name)
+  desc:add_input(orig_input)
+  desc:add_input(orig_output)
+  desc:add_input(grad)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksize", four_values(ksize, name .. " ksize", 1))
+  desc:set_int_list("strides", four_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  return desc:finish()
+end
+
 function Ops.conv2d_backprop_input(graph, output_shape, filter, out_backprop,
     strides, padding, name, dtype, options)
   name = name or "conv2d_backprop_input"
@@ -3059,6 +3076,18 @@ function Ops.matrix_solve_ls(graph, matrix, rhs, l2_regularizer, name, dtype,
   desc:add_input(regularizer)
   desc:set_type("T", value_dtype)
   desc:set_bool("fast", fast ~= false)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.cholesky_grad(graph, cholesky, grad, name, dtype)
+  name = name or "cholesky_grad"
+  local value_dtype = input_dtype(cholesky, dtype)
+  local desc = graph:new_operation("CholeskyGrad", name)
+  desc:add_input(cholesky)
+  desc:add_input(grad)
+  desc:set_type("T", value_dtype)
   local output = desc:finish()
   output.dtype = value_dtype
   return output
