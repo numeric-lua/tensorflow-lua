@@ -6947,4 +6947,39 @@ function Layers.banded_triangular_solve(graph, options)
   }
 end
 
+local function resize_layer(operation, label)
+  return function(graph, input, options)
+    options = options or {}
+    if type(options.size) ~= "table" then
+      error(label .. " layer requires options.size", 3)
+    end
+    return {
+      output = require("tensorflow").image[operation](graph, input,
+        options.size, options.name or label .. "_layer", options.dtype,
+        options),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.resize_bilinear = resize_layer("resize_bilinear", "resize_bilinear")
+Layers.resize_nearest_neighbor = resize_layer("resize_nearest_neighbor",
+  "resize_nearest_neighbor")
+Layers.resize_bicubic = resize_layer("resize_bicubic", "resize_bicubic")
+Layers.resize_area = resize_layer("resize_area", "resize_area")
+
+function Layers.resize_with_crop_or_pad(graph, input, options)
+  options = options or {}
+  if type(options.target_height) ~= "number" or
+      type(options.target_width) ~= "number" then
+    error("resize_with_crop_or_pad layer requires target dimensions", 3)
+  end
+  return {
+    output = require("tensorflow").image.resize_with_crop_or_pad(graph, input,
+      options.target_height, options.target_width,
+      options.name or "resize_with_crop_or_pad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
