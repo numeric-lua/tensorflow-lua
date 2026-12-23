@@ -138,10 +138,12 @@
   `tf.metrics.quantile_loss`.
 - `tf.metrics.macro_precision`, `macro_recall`, `macro_f1`,
   `micro_precision`, `micro_recall`, and `micro_f1`.
+- `tf.layers.resize_bilinear`, `resize_nearest_neighbor`, `resize_bicubic`,
+  `resize_area`, and `resize_with_crop_or_pad`.
 
 ### Tests
 
-- 629 dependency-free tests.
+- 630 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

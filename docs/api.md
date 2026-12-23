@@ -1254,6 +1254,12 @@ window also requires `opts.stddev`.
 
 Rounding, squared-difference, and two-argument arctangent layer wrappers.
 
+### `tf.layers.resize_bilinear`, `resize_nearest_neighbor`,
+`resize_bicubic`, `resize_area`, `resize_with_crop_or_pad`
+
+Image resize layer wrappers. The interpolation variants require `opts.size`;
+the crop/pad variant requires `opts.target_height` and `opts.target_width`.
+
 ### `tf.layers.encode_png`, `decode_png`, `encode_jpeg`, `decode_jpeg`,
 `decode_image`, `decode_gif`, `decode_bmp`, `extract_jpeg_shape`
 
