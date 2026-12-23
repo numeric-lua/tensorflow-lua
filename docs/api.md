@@ -2142,7 +2142,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.sigmoid(graph, x, name[, dtype])` | Sigmoid |
 | `tf.nn.tanh(graph, x, name[, dtype])` | Tanh |
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
-| `tf.softmax`, `tf.log_softmax`, `tf.relu`, `tf.relu6`, `tf.elu` | top-level activation aliases |
+| `tf.softmax`, `tf.log_softmax`, `tf.relu`, `tf.relu6`, `tf.elu`, `tf.selu`,
+`tf.gelu`, `tf.softplus`, `tf.dropout`, `tf.l2_loss` | top-level nn aliases |
 | `tf.nn.log_softmax(graph, x, name[, dtype])` | LogSoftmax |
 | `tf.nn.log_sigmoid(graph, x, name[, dtype])` | -softplus(-x) |
 | `tf.exp`, `tf.log`, `tf.sqrt`, `tf.floor`, `tf.ceil`, `tf.round`, `tf.sign`, `tf.rsqrt`, `tf.reciprocal` | elementwise unary ops |

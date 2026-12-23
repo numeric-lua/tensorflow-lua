@@ -157,10 +157,12 @@
   `tf.relu6`, and `tf.elu`.
 - `tf.layers.bitcast`, `approximate_equal`, `eigvalsh`, `identity_n`, and
   `prevent_gradient`.
+- top-level aliases `tf.selu`, `tf.gelu`, `tf.softplus`, `tf.dropout`, and
+  `tf.l2_loss`.
 
 ### Tests
 
-- 646 dependency-free tests.
+- 647 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
