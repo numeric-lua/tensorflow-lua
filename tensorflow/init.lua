@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.selu = Ops.selu
+tf.gelu = Ops.gelu
+tf.softplus = Ops.softplus
+tf.dropout = Ops.dropout
+tf.l2_loss = Ops.l2_loss
+
 tf.softmax = Ops.softmax
 tf.log_softmax = Ops.log_softmax
 tf.relu = Ops.relu
