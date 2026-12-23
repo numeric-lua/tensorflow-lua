@@ -151,10 +151,12 @@
 - `tf.cholesky_grad`, eager `Context:cholesky_grad`,
   `tf.layers.cholesky_grad`, `tf.nn.max_pool_grad_grad`, and eager
   `Context:max_pool_grad_grad`.
+- `tf.nn.max_pool_grad_grad_v2`, `tf.nn.max_pool3d_grad_grad`, eager
+  counterparts, and `tf.layers.max_pool_grad_grad`/`max_pool3d_grad_grad`.
 
 ### Tests
 
-- 641 dependency-free tests.
+- 644 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

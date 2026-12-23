@@ -1680,6 +1680,11 @@ Bias and leaky ReLU gradient layer wrappers.
 
 Activation gradient layer wrappers taking gradients and forward features/outputs.
 
+### `tf.layers.max_pool_grad_grad`, `max_pool3d_grad_grad`
+
+Second-order max-pooling gradient layers; require `opts.orig_input`,
+`opts.orig_output`, and `opts.grad`.
+
 ### `tf.layers.avg_pool_grad`, `max_pool_grad`, `avg_pool3d_grad`,
 `max_pool3d_grad`, `max_pool_with_argmax`
 
@@ -2033,6 +2038,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `depthwise_conv2d_backprop_input`, `depthwise_conv2d_backprop_filter`,
 `max_pool_with_argmax`, `conv3d_backprop_filter`, `avg_pool3d_grad`,
 `max_pool3d_grad`, `avg_pool_grad`, `max_pool_grad`, `max_pool_grad_grad`,
+`max_pool_grad_grad_v2`, `max_pool3d_grad_grad`,
 `adjust_hue`, `adjust_contrast`,
 `adjust_saturation`, `sigmoid_cross_entropy_with_logits`,
 `sparse_softmax_cross_entropy_with_logits`, `log_poisson_loss`,
@@ -2112,6 +2118,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.conv3d_backprop_filter`, `avg_pool3d_grad`, `max_pool3d_grad` | 3-D gradients |
 | `tf.nn.avg_pool_grad`, `max_pool_grad` | 2-D pooling gradients |
 | `tf.nn.max_pool_grad_grad` | second-order max-pool gradient |
+| `tf.nn.max_pool_grad_grad_v2`, `max_pool3d_grad_grad` | tensor-ksize and 3-D second-order gradients |
 | `tf.nn.conv1d(graph, input, filter, stride, padding[, name[, dtype]])` | Conv2D lift |
 | `tf.nn.conv3d(graph, input, filter, strides, padding[, name[, dtype[, opts]]])` | Conv3D |
 | `tf.nn.conv3d_transpose(graph, input, filter, output_shape, strides, padding[, name[, dtype[, opts]]])` | Conv3DBackpropInputV2 |
