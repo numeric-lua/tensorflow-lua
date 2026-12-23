@@ -1,3 +1,117 @@
+# tensorflow-lua 3.3.0
+
+Native LuaJIT bindings for the TensorFlow C API.
+
+3.3.0 is an additive feature release over 3.2.0:
+
+- **Math and linalg aliases.** `tf.layers.xlogy`, `xdivy`, `xlog1py`,
+  `next_after`, `divide_no_nan`, `matmul`, `tensordot`, `outer`, `trace`,
+  `diag`, `matrix_transpose`, `matrix_determinant`, `matrix_inverse`,
+  `cholesky`, `qr`, `matrix_solve`, `matrix_solve_ls`, `cholesky_solve`,
+  `matrix_triangular_solve`, `matrix_power`, `svd`, `lu`, `eig`, `eigvals`,
+  `self_adjoint_eig`, `matrix_rank`, `pinv`, `logdet`, `slogdet`,
+  `global_norm`, `matrix_diag_part`, `matrix_set_diag`, `matrix_band_part`,
+  `tridiagonal_solve`, `tridiagonal_matmul`, `matrix_diag`,
+  `matrix_logarithm`, `matrix_square_root`, `matrix_exponential`,
+  `log_matrix_determinant`, `banded_triangular_solve`;
+- **Segment and reduction ops.** `tf.layers.segment_sum`, `segment_mean`,
+  `segment_min`, `segment_max`, `segment_prod`, `sparse_segment_sum`,
+  `sparse_segment_mean`, `sparse_segment_sqrt_n`, `unsorted_segment_sum`,
+  `unsorted_segment_prod`, `unsorted_segment_min`, `unsorted_segment_max`,
+  `sparse_segment_*_with_num_segments`, `reduce_prod`, `reduce_stddev`,
+  `reduce_logsumexp`, `reduce_all`, `reduce_any`, `moments`, `l2_loss`,
+  `compute_average_loss`, `lrn`, `embedding_lookup`;
+- **Quantization and random.** `tf.layers.quantize`, `dequantize`,
+  `fake_quant_with_min_max_args`, `fake_quant_with_min_max_vars`,
+  `fake_quant_with_min_max_vars_per_channel`, `random_uniform`, `random_normal`,
+  `random_shuffle`, `random_gamma`, `random_poisson`, `stateless_uniform`,
+  `stateless_normal`, `stateless_random_uniform_full_int`,
+  `stateless_random_gamma`, `stateless_random_poisson`,
+  `stateless_random_binomial`, `stateless_truncated_normal`, `stateless_shuffle`,
+  `bincount`, `unique_with_counts`;
+- **Image ops.** `tf.layers.image_transform`, `image_translate`, `image_scale`,
+  `image_rotate`, `scale_and_translate`, `extract_glimpse`, `draw_bounding_boxes`,
+  `sample_distorted_bounding_box`, `non_max_suppression_overlaps`,
+  `resize_with_pad`, `rot90`, `central_crop`, `flip_left_right`, `flip_up_down`,
+  `transpose_image`, `rgb_to_hsv`, `hsv_to_rgb`, `adjust_jpeg_quality`,
+  `per_image_standardization`, `encode_jpeg_variable_quality`, `encode_png`,
+  `decode_png`, `encode_jpeg`, `decode_jpeg`, `decode_image`,
+  `tf.image.decode_gif`, `tf.image.decode_bmp`,
+  `tf.image.decode_and_crop_jpeg`, `tf.image.extract_jpeg_shape`,
+  `resize_bilinear`, `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`,
+  `resize_with_crop_or_pad`, `resize_bilinear_grad`,
+  `resize_nearest_neighbor_grad`, `crop_and_resize_grad_image`,
+  `crop_and_resize_grad_boxes`, plus eager `Context` counterparts;
+- **Windows, IO, and strings.** `tf.layers.hann_window`, `hamming_window`,
+  `kaiser_window`, `bartlett_window`, `blackman_window`, `gaussian_window`,
+  `bartlett_hann_window`, `bohman_window`, `nuttall_window`, `flat_top_window`,
+  `vorbis_window`, `encode_base64`, `decode_base64`, `read_file`, `write_file`,
+  `matching_files`, `string_split`, `bytes_split`, `unicode_split`,
+  `unicode_transcode`, `string_to_hash_bucket`,
+  `tf.io.serialize_tensor`, `tf.io.parse_tensor`, `spectrogram`, `power_to_db`,
+  `amplitude_to_db`;
+- **Boolean, bitwise, and utility ops.** `tf.layers.is_non_decreasing`,
+  `is_strictly_increasing`, `floor_mod`, `reciprocal_no_nan`,
+  `cumulative_logsumexp`, `tf.atan2`, `squared_difference`, `rint`,
+  `tf.floor_div`, `tf.truncate_div`, `tf.truncate_mod`,
+  `tf.bucketize`, `tf.bitcast`, `tf.approximate_equal`, `tf.identity_n`,
+  `tf.prevent_gradient`, `tf.bias_add_grad`, `tf.leaky_relu_grad`,
+  `tf.selu_grad`, `tf.layers.bias_add`, `log_sigmoid`, `div`, `complex_tensor`,
+  `tf.layers.add_n`, `complex_abs`, `conj`, `real`, `imag`, `roll`, `unstack`,
+  `ensure_shape`, `nextafter`, `cross`, `argsort`, `invert_permutation`, `norm`,
+  `diag_part`, `vecmat`, `batch_matmul`, `matvec`, `broadcast_to`,
+  `reverse_sequence`, `tensor_scatter_nd_add`, `tensor_scatter_nd_sub`,
+  `tensor_scatter_nd_min`, `tensor_scatter_nd_max`, `batch_to_space_nd`,
+  `space_to_batch_nd`, `concat`, `einsum`, `zeros`, `ones`;
+- **Losses, metrics, and training ops.** `tf.layers.sigmoid_cross_entropy_with_logits`,
+  `softmax_cross_entropy_with_logits`, `sparse_softmax_cross_entropy_with_logits`,
+  `log_poisson_loss`, `weighted_cross_entropy_with_logits`,
+  `tf.metrics.binary_crossentropy`, `categorical_crossentropy`,
+  `sparse_categorical_crossentropy`, `kullback_leibler_divergence`,
+  `false_negative_rate`, `positive_predictive_value`, `false_discovery_rate`,
+  `true_negative_rate`, `false_omission_rate`, `critical_success_index`,
+  `positive_likelihood_ratio`, `negative_likelihood_ratio`,
+  `diagnostic_odds_ratio`, `fowlkes_mallows_index`, `prevalence`,
+  `true_positives`, `false_positives`, `true_negatives`, `false_negatives`,
+  `total`, `binary_focal_crossentropy`, `categorical_focal_crossentropy`,
+  `sparse_categorical_focal_crossentropy`, `cosine_distance`,
+  `sparse_categorical_hinge`, `softmax_crossentropy`,
+  `softmax_crossentropy_with_logits`, `sparse_softmax_crossentropy`,
+  `sigmoid_crossentropy`, `kl_divergence`, `quantile_loss`,
+  `macro_precision`, `macro_recall`, `macro_f1`, `micro_precision`,
+  `micro_recall`, `micro_f1`, plus `tf.losses.quantile_loss`;
+- **Gradients, convolutions, pooling, and CTC.** Activation gradients
+  (`tf.relu_grad`, `relu6_grad`, `elu_grad`, `softplus_grad`, `tanh_grad`,
+  `sigmoid_grad`, `softsign_grad`, `rsqrt_grad`, `sqrt_grad`,
+  `reciprocal_grad` with `tf.layers` and eager forms), `tf.layers.avg_pool_grad`,
+  `max_pool_grad`, `avg_pool3d_grad`, `max_pool3d_grad`, `max_pool_with_argmax`,
+  `conv2d_backprop_input`, `conv2d_backprop_filter`,
+  `depthwise_conv2d_backprop_input`, `depthwise_conv2d_backprop_filter`,
+  `conv3d_backprop_filter`, `fused_batch_norm`, `fused_batch_norm_v3`,
+  `fused_batch_norm_grad`, `conv3d_transpose`, `ctc_loss`, `top_k`, `nce_loss`,
+  `sampled_softmax_loss`, `ctc_greedy_decoder`, `ctc_beam_search_decoder`,
+  `tf.conv2d_transpose`, `tf.conv2d`, `tf.depthwise_conv2d`,
+  `tf.cholesky_grad`;
+- **Eager math, reductions, and special ops.** Eager `Context:sin`, `cos`,
+  `acos`, `asin`, `atan`, `tan`, `relu_grad`, `relu6_grad`, `elu_grad`,
+  `softplus_grad`, `tanh_grad`, `sigmoid_grad`, `softsign_grad`, `rsqrt_grad`,
+  `sqrt_grad`, `reciprocal_grad`, `bias_add_grad`, `leaky_relu_grad`,
+  `selu_grad`, `floor_div`, `truncate_div`, `truncate_mod`, `squared_difference`,
+  `atan2`, `decode_and_crop_jpeg`, `complex_tensor`, `string_to_hash_bucket`,
+  `serialize_tensor`, `parse_tensor`, `bitcast`, `approximate_equal`,
+  `identity_n`, `prevent_gradient`, `eigh`, `eigvalsh`, `stateless_shuffle`,
+  `bucketize`;
+- **Eigen, pool gradients, and misc ops.** `tf.eigh`, `tf.eigvalsh`,
+  `tf.layers.eigh`, `tf.layers.eigvalsh`, `tf.nn.max_pool_grad_grad`,
+  `tf.nn.max_pool_grad_grad_v2`, `tf.nn.max_pool3d_grad_grad`,
+  `tf.layers.max_pool_grad_grad`, `tf.layers.max_pool3d_grad_grad`,
+  `tf.layers.avg_pool`/`max_pool`, `tf.layers.bitcast`, `approximate_equal`,
+  `identity_n`, `prevent_gradient`;
+- **Top-level activation aliases.** `tf.softmax`, `tf.log_softmax`, `tf.relu`,
+  `tf.relu6`, `tf.elu`, `tf.selu`, `tf.gelu`, `tf.softplus`, `tf.dropout`,
+  `tf.l2_loss`;
+- 647 dependency-free tests.
+
 # tensorflow-lua 3.2.0
 
 Native LuaJIT bindings for the TensorFlow C API.

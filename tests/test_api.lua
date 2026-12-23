@@ -307,5 +307,5 @@ test("exposes the public API surface", function()
   assert_true(tf.metrics.logcosh ~= nil and
     tf.metrics.sigmoid_focal_cross_entropy ~= nil)
   assert_true(tf.metrics.contrastive_loss ~= nil)
-  assert_eq(tf.VERSION, "3.2.0")
+  assert_eq(tf.VERSION, "3.3.0")
 end)
