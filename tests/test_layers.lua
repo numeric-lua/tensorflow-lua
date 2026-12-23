@@ -3077,3 +3077,29 @@ test("builds max-pool second-order gradient layers", function()
   assert_eq(#result[2]:shape(), 5)
   session:close()
 end)
+
+test("builds bitcast, equality, eigenvalue, identity, and gradient layers", function()
+  local graph = tf.Graph.new()
+  local one = tf.constant(graph, { 1 }, "misc_layers_one", "float32")
+  local two = tf.constant(graph, { 2 }, "misc_layers_two", "float32")
+  local bits = tf.layers.bitcast(graph, one, { dtype = "int32" })
+  local near = tf.layers.approximate_equal(graph, one,
+    tf.constant(graph, { 1.000001 }, "misc_layers_near", "float32"),
+    { tolerance = 1e-4 })
+  local diagonal = tf.constant(graph, { { 2, 0 }, { 0, 3 } },
+    "misc_layers_diag", "float64")
+  local values = tf.layers.eigvalsh(graph, diagonal)
+  local identity = tf.layers.identity_n(graph, { one, two })
+  local prevented = tf.layers.prevent_gradient(graph, one,
+    { message = "stop" })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bits.output, near.output, values.output,
+    identity.outputs[1], identity.outputs[2], prevented.output })
+  assert_eq(result[1]:totable()[1], 1065353216)
+  assert_eq(result[2]:totable()[1], true)
+  assert_eq(table.concat(result[3]:totable(), ","), "2,3")
+  assert_true(math.abs(result[4]:totable()[1] - 1) < 1e-6)
+  assert_true(math.abs(result[5]:totable()[1] - 2) < 1e-6)
+  assert_true(math.abs(result[6]:totable()[1] - 1) < 1e-6)
+  session:close()
+end)

@@ -7080,4 +7080,54 @@ function Layers.max_pool3d_grad_grad(graph, options)
   }
 end
 
+function Layers.bitcast(graph, input, options)
+  options = options or {}
+  if options.dtype == nil then
+    error("bitcast layer requires options.dtype", 3)
+  end
+  return {
+    output = require("tensorflow").bitcast(graph, input, options.dtype,
+      options.name or "bitcast_layer", options.input_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.approximate_equal(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").approximate_equal(graph, a, b,
+      options.name or "approximate_equal_layer", options.tolerance,
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.eigvalsh(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").eigvalsh(graph, input,
+      options.name or "eigvalsh_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.identity_n(graph, inputs, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").identity_n(graph, inputs,
+      options.name or "identity_n_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.prevent_gradient(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").prevent_gradient(graph, input,
+      options.message, options.name or "prevent_gradient_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
