@@ -1256,11 +1256,13 @@ Rounding, squared-difference, and two-argument arctangent layer wrappers.
 
 ### `tf.layers.resize_bilinear`, `resize_nearest_neighbor`,
 `resize_bicubic`, `resize_area`, `resize_with_crop_or_pad`,
-`resize_bilinear_grad`, `resize_nearest_neighbor_grad`
+`resize_bilinear_grad`, `resize_nearest_neighbor_grad`,
+`crop_and_resize_grad_image`, `crop_and_resize_grad_boxes`
 
 Image resize layer wrappers. The interpolation variants require `opts.size`;
 the crop/pad variant requires `opts.target_height` and `opts.target_width`;
-the gradient variants require `opts.grads` plus `opts.original_image`/`opts.size`.
+the gradient variants require `opts.grads` plus `opts.original_image`/`opts.size`
+or crop operands (`opts.boxes`, `opts.box_ind`, `opts.image_size`/`opts.image`).
 
 ### `tf.layers.encode_png`, `decode_png`, `encode_jpeg`, `decode_jpeg`,
 `decode_image`, `decode_gif`, `decode_bmp`, `extract_jpeg_shape`
@@ -1970,7 +1972,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `bitwise_xor`, `left_shift`, `right_shift`, `strided_slice`, `complex_abs`,
 `invert`, `per_image_standardization`,
 `sort`, `argsort`, `resize_bilinear`, `resize_bilinear_grad`,
-`resize_nearest_neighbor_grad`,
+`resize_nearest_neighbor_grad`, `crop_and_resize_grad_image`,
+`crop_and_resize_grad_boxes`,
 `resize_nearest_neighbor`, `resize_bicubic`, `resize_area`,
 `resize_with_crop_or_pad`, `resize_with_pad`, `rot90`, `image_transform`,
 `image_translate`, `image_scale`, `image_rotate`, `scale_and_translate`,
@@ -2317,6 +2320,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.resize_with_pad(graph, images, h, w[, name[, dtype[, opts]]])` | aspect-preserving resize plus pad |
 | `tf.image.resize_bilinear_grad(graph, grads, original_image[, name[, dtype[, opts]]])` | ResizeBilinearGrad |
 | `tf.image.resize_nearest_neighbor_grad(graph, grads, size[, name[, dtype[, opts]]])` | ResizeNearestNeighborGrad |
+| `tf.image.crop_and_resize_grad_image(graph, grads, boxes, box_ind, image_size[, name[, dtype[, opts]]])` | CropAndResizeGradImage |
+| `tf.image.crop_and_resize_grad_boxes(graph, grads, image, boxes, box_ind[, name[, opts]])` | CropAndResizeGradBoxes |
 | `tf.image.rot90(graph, images, k[, name[, dtype]])` | 90-degree rotations |
 | `tf.image.image_transform(graph, images, transforms, shape[, name[, dtype[, opts]]])` | ImageProjectiveTransformV3 |
 | `tf.image.image_translate(graph, images, dx, dy, shape[, name[, dtype[, opts]]])` | projective translation |

@@ -143,10 +143,13 @@
 - `tf.image.resize_bilinear_grad`, `tf.image.resize_nearest_neighbor_grad`,
   eager counterparts, and `tf.layers.resize_bilinear_grad`/
   `resize_nearest_neighbor_grad`.
+- `tf.image.crop_and_resize_grad_image`, `tf.image.crop_and_resize_grad_boxes`,
+  eager counterparts, and `tf.layers.crop_and_resize_grad_image`/
+  `crop_and_resize_grad_boxes`.
 
 ### Tests
 
-- 633 dependency-free tests.
+- 636 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
