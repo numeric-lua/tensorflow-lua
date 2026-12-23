@@ -1575,6 +1575,38 @@ function Context:avg_pool3d_grad(orig_input_shape, grad, ksize, strides,
   })[1]
 end
 
+function Context:max_pool3d_grad_grad(orig_input, orig_output, grad, ksize,
+    strides, padding, options)
+  options = options or {}
+  return self:execute("MaxPool3DGradGrad", { orig_input, orig_output, grad }, {
+    attrs = {
+      T = grad:dtype(),
+      ksize = { ints = eager_five_values(ksize, 1) },
+      strides = { ints = eager_five_values(strides, 1) },
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NDHWC") },
+    },
+  })[1]
+end
+
+function Context:max_pool_grad_grad_v2(orig_input, orig_output, grad, ksize,
+    strides, padding, options)
+  options = options or {}
+  local ksize_tensor = type(ksize) == "table" and
+    self:constant(ksize, "int32") or ksize
+  local strides_tensor = type(strides) == "table" and
+    self:constant(strides, "int32") or strides
+  return self:execute("MaxPoolGradGradV2", {
+    orig_input, orig_output, grad, ksize_tensor, strides_tensor,
+  }, {
+    attrs = {
+      T = grad:dtype(),
+      padding = { string = string.upper(padding or "VALID") },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+    },
+  })[1]
+end
+
 function Context:max_pool3d_grad(orig_input, orig_output, grad, ksize, strides,
     padding, options)
   options = options or {}

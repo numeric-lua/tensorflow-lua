@@ -263,6 +263,44 @@ function Ops.max_pool3d_grad(graph, orig_input, orig_output, grad, ksize,
   return desc:finish()
 end
 
+function Ops.max_pool3d_grad_grad(graph, orig_input, orig_output, grad, ksize,
+    strides, padding, name, dtype, options)
+  name = name or "max_pool3d_grad_grad"
+  options = options or {}
+  local value_dtype = input_dtype(grad, dtype)
+  local desc = graph:new_operation("MaxPool3DGradGrad", name)
+  desc:add_input(orig_input)
+  desc:add_input(orig_output)
+  desc:add_input(grad)
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("ksize", five_values(ksize, name .. " ksize", 1))
+  desc:set_int_list("strides", five_values(strides, name .. " strides", 1))
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  desc:set_string("data_format", string.upper(options.data_format or "NDHWC"))
+  return desc:finish()
+end
+
+function Ops.max_pool_grad_grad_v2(graph, orig_input, orig_output, grad, ksize,
+    strides, padding, name, dtype, options)
+  name = name or "max_pool_grad_grad_v2"
+  options = options or {}
+  local value_dtype = input_dtype(grad, dtype)
+  local ksize_op = type(ksize) == "table" and
+    constant(graph, ksize, name .. "/ksize", "int32") or ksize
+  local strides_op = type(strides) == "table" and
+    constant(graph, strides, name .. "/strides", "int32") or strides
+  local desc = graph:new_operation("MaxPoolGradGradV2", name)
+  desc:add_input(orig_input)
+  desc:add_input(orig_output)
+  desc:add_input(grad)
+  desc:add_input(ksize_op)
+  desc:add_input(strides_op)
+  desc:set_type("T", value_dtype)
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  desc:set_string("data_format", string.upper(options.data_format or "NHWC"))
+  return desc:finish()
+end
+
 function Ops.avg_pool_grad(graph, orig_input_shape, grad, ksize, strides,
     padding, name, dtype, options)
   name = name or "avg_pool_grad"

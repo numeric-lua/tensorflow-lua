@@ -3776,3 +3776,21 @@ test("computes Cholesky and max-pool second-order gradients", function()
   assert_eq(table.concat(result[2]:shape(), ","), "1,1,1,1")
   session:close()
 end)
+
+test("computes 3-D and V2 max-pool second-order gradients", function()
+  local graph = tf.Graph.new()
+  local small = tf.ones(graph, { 1, 1, 1, 1 }, "pool_gg2_small", "float32")
+  local image = tf.ones(graph, { 1, 2, 2, 1 }, "pool_gg2_x", "float32")
+  local v2 = tf.nn.max_pool_grad_grad_v2(graph, image, small, image,
+    { 1, 2, 2, 1 }, { 1, 2, 2, 1 }, "VALID", "pool_gg2_v2")
+  local volume = tf.ones(graph, { 1, 2, 2, 2, 1 }, "pool_gg3_x", "float32")
+  local small_volume = tf.ones(graph, { 1, 1, 1, 1, 1 }, "pool_gg3_small",
+    "float32")
+  local v3 = tf.nn.max_pool3d_grad_grad(graph, volume, small_volume, volume,
+    2, 2, "VALID", "pool_gg3_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { v2, v3 })
+  assert_eq(#result[1]:shape(), 4)
+  assert_eq(#result[2]:shape(), 5)
+  session:close()
+end)

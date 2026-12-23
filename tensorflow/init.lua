@@ -260,6 +260,8 @@ tf.nn = {
   max_pool3d_grad = Ops.max_pool3d_grad,
   avg_pool_grad = Ops.avg_pool_grad,
   max_pool_grad = Ops.max_pool_grad,
+  max_pool_grad_grad_v2 = Ops.max_pool_grad_grad_v2,
+  max_pool3d_grad_grad = Ops.max_pool3d_grad_grad,
   max_pool_grad_grad = Ops.max_pool_grad_grad,
 }
 

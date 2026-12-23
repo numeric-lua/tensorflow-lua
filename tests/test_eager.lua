@@ -2303,3 +2303,18 @@ test("executes eager Cholesky and max-pool second-order gradients", function()
   assert_eq(table.concat(pool_grad_grad:shape(), ","), "1,1,1,1")
   context:close()
 end)
+
+test("executes eager 3-D and V2 max-pool second-order gradients", function()
+  local context = tf.eager.Context.new()
+  local small = context:ones({ 1, 1, 1, 1 })
+  local image = context:ones({ 1, 2, 2, 1 })
+  local v2 = context:max_pool_grad_grad_v2(image, small, image,
+    { 1, 2, 2, 1 }, { 1, 2, 2, 1 }, "VALID")
+  local volume = context:ones({ 1, 2, 2, 2, 1 })
+  local small_volume = context:ones({ 1, 1, 1, 1, 1 })
+  local v3 = context:max_pool3d_grad_grad(volume, small_volume, volume, 2, 2,
+    "VALID")
+  assert_eq(#v2:shape(), 4)
+  assert_eq(#v3:shape(), 5)
+  context:close()
+end)
