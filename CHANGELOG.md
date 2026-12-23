@@ -140,10 +140,13 @@
   `micro_precision`, `micro_recall`, and `micro_f1`.
 - `tf.layers.resize_bilinear`, `resize_nearest_neighbor`, `resize_bicubic`,
   `resize_area`, and `resize_with_crop_or_pad`.
+- `tf.image.resize_bilinear_grad`, `tf.image.resize_nearest_neighbor_grad`,
+  eager counterparts, and `tf.layers.resize_bilinear_grad`/
+  `resize_nearest_neighbor_grad`.
 
 ### Tests
 
-- 630 dependency-free tests.
+- 633 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
