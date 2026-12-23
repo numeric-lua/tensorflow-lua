@@ -1458,6 +1458,12 @@ local function eager_five_values(value, default)
   return value
 end
 
+function Context:conv2d_transpose(input, filter, output_shape, strides, padding,
+    options)
+  return self:conv2d_backprop_input(output_shape, filter, input, strides,
+    padding, options)
+end
+
 function Context:conv2d_backprop_input(output_shape, filter, out_backprop,
     strides, padding, options)
   options = options or {}

@@ -316,6 +316,12 @@ function Ops.conv2d_backprop_input(graph, output_shape, filter, out_backprop,
   return desc:finish()
 end
 
+function Ops.conv2d_transpose(graph, input, filter, output_shape, strides,
+    padding, name, dtype, options)
+  return Ops.conv2d_backprop_input(graph, output_shape, filter, input, strides,
+    padding, name or "conv2d_transpose", dtype, options)
+end
+
 function Ops.conv2d_backprop_filter(graph, input, filter_sizes, out_backprop,
     strides, padding, name, dtype, options)
   name = name or "conv2d_backprop_filter"

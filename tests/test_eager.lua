@@ -2280,3 +2280,13 @@ test("executes eager crop-and-resize gradients", function()
   assert_eq(table.concat(grad_boxes:shape(), ","), "1,4")
   context:close()
 end)
+
+test("executes eager conv2d transpose", function()
+  local context = tf.eager.Context.new()
+  local input = context:ones({ 1, 2, 2, 1 })
+  local filter = context:ones({ 2, 2, 1, 1 })
+  local transposed = context:conv2d_transpose(input, filter, { 1, 4, 4, 1 },
+    2, "SAME")
+  assert_eq(table.concat(transposed:shape(), ","), "1,4,4,1")
+  context:close()
+end)

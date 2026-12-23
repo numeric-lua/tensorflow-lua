@@ -3741,3 +3741,22 @@ test("computes crop-and-resize gradients", function()
   assert_eq(table.concat(result[3]:shape(), ","), "1,4")
   session:close()
 end)
+
+test("builds transposed and top-level conv2d ops", function()
+  local graph = tf.Graph.new()
+  local input = tf.ones(graph, { 1, 2, 2, 1 }, "conv_t_x", "float32")
+  local filter = tf.ones(graph, { 2, 2, 1, 1 }, "conv_t_filter", "float32")
+  local transposed = tf.conv2d_transpose(graph, input, filter,
+    { 1, 4, 4, 1 }, 2, "SAME", "conv_t_op")
+  local convolved = tf.conv2d(graph, input, filter, 1, "SAME", "conv_t_plain")
+  local depthwise_filter = tf.ones(graph, { 2, 2, 1, 1 }, "conv_t_dw_filter",
+    "float32")
+  local depthwise = tf.depthwise_conv2d(graph, input, depthwise_filter, 1,
+    "SAME", "conv_t_dw")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { transposed, convolved, depthwise })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,4,4,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,1")
+  session:close()
+end)
