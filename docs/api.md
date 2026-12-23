@@ -1505,7 +1505,8 @@ Linear algebra layer wrappers. `tensordot` requires `opts.axes`.
 Matrix decomposition layer wrappers. `qr` returns `{ outputs }`.
 
 ### `tf.layers.matrix_solve`, `matrix_solve_ls`, `cholesky_solve`,
-`matrix_triangular_solve`, `banded_triangular_solve`, `matrix_power`
+`matrix_triangular_solve`, `banded_triangular_solve`, `cholesky_grad`,
+`matrix_power`
 
 Matrix solve and power layer wrappers. `matrix_power` requires `opts.power`;
 `banded_triangular_solve` requires `opts.matrix` and `opts.rhs`.
@@ -1939,7 +1940,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `matrix_transpose`, `matrix_rank`,
 `matrix_determinant`, `log_matrix_determinant`,
 `logdet`, `slogdet`, `trace`, `matrix_solve`,
-`matrix_solve_ls`, `cholesky`, `cholesky_solve`, `matrix_triangular_solve`,
+`matrix_solve_ls`, `cholesky`, `cholesky_solve`, `matrix_triangular_solve`, `cholesky_grad`,
 `banded_triangular_solve`,
 `tridiagonal_matmul`, `tridiagonal_solve`,
 `qr`, `lu`, `self_adjoint_eig`, `eigh`, `eigvalsh`, `eig`, `eigvals`, `svd`,
@@ -2031,7 +2032,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `conv2d_backprop_input`, `conv2d_backprop_filter`,
 `depthwise_conv2d_backprop_input`, `depthwise_conv2d_backprop_filter`,
 `max_pool_with_argmax`, `conv3d_backprop_filter`, `avg_pool3d_grad`,
-`max_pool3d_grad`, `avg_pool_grad`, `max_pool_grad`,
+`max_pool3d_grad`, `avg_pool_grad`, `max_pool_grad`, `max_pool_grad_grad`,
 `adjust_hue`, `adjust_contrast`,
 `adjust_saturation`, `sigmoid_cross_entropy_with_logits`,
 `sparse_softmax_cross_entropy_with_logits`, `log_poisson_loss`,
@@ -2110,6 +2111,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.max_pool_with_argmax(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | pooled values and indices |
 | `tf.nn.conv3d_backprop_filter`, `avg_pool3d_grad`, `max_pool3d_grad` | 3-D gradients |
 | `tf.nn.avg_pool_grad`, `max_pool_grad` | 2-D pooling gradients |
+| `tf.nn.max_pool_grad_grad` | second-order max-pool gradient |
 | `tf.nn.conv1d(graph, input, filter, stride, padding[, name[, dtype]])` | Conv2D lift |
 | `tf.nn.conv3d(graph, input, filter, strides, padding[, name[, dtype[, opts]]])` | Conv3D |
 | `tf.nn.conv3d_transpose(graph, input, filter, output_shape, strides, padding[, name[, dtype[, opts]]])` | Conv3DBackpropInputV2 |
@@ -2205,6 +2207,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.matrix_solve(graph, matrix, rhs[, name[, dtype[, adjoint]]])` | MatrixSolve |
 | `tf.matrix_solve_ls(graph, matrix, rhs[, l2_regularizer[, name[, dtype[, fast]]]])` | MatrixSolveLs |
 | `tf.cholesky(graph, x[, name[, dtype]])` | Cholesky |
+| `tf.cholesky_grad(graph, cholesky, grad[, name[, dtype]])` | CholeskyGrad |
 | `tf.cholesky_solve(graph, cholesky, rhs[, name[, dtype]])` | two triangular solves |
 | `tf.matrix_triangular_solve(graph, matrix, rhs[, lower[, adjoint[, name[, dtype]]]])` | MatrixTriangularSolve |
 | `tf.banded_triangular_solve(graph, matrix, rhs[, name[, dtype[, opts]]])` | BandedTriangularSolve |
