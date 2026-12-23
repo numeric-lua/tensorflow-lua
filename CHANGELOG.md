@@ -146,10 +146,12 @@
 - `tf.image.crop_and_resize_grad_image`, `tf.image.crop_and_resize_grad_boxes`,
   eager counterparts, and `tf.layers.crop_and_resize_grad_image`/
   `crop_and_resize_grad_boxes`.
+- `tf.conv2d_transpose`, eager `Context:conv2d_transpose`, and top-level
+  `tf.conv2d`/`tf.depthwise_conv2d` aliases.
 
 ### Tests
 
-- 636 dependency-free tests.
+- 638 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 

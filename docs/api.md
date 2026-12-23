@@ -2025,7 +2025,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `elu_grad`, `softplus_grad`, `tanh_grad`, `sigmoid_grad`, `softsign_grad`,
 `rsqrt_grad`, `sqrt_grad`, `reciprocal_grad`, `bias_add_grad`,
 `leaky_relu_grad`, `selu_grad`, `dropout`,
-`weighted_cross_entropy_with_logits`, `conv2d`, `depthwise_conv2d`,
+`weighted_cross_entropy_with_logits`, `conv2d`, `conv2d_transpose`, `depthwise_conv2d`,
 `separable_conv2d`, `depthwise_conv1d`, `separable_conv1d`, `conv1d`, `conv3d`,
 `conv3d_transpose`, `max_pool3d`, `avg_pool3d`, `avg_pool`, `max_pool`,
 `conv2d_backprop_input`, `conv2d_backprop_filter`,
@@ -2100,6 +2100,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.softmax_cross_entropy_with_logits(graph, logits, labels[, name[, dtype]])` | softmax CE |
 | `tf.nn.conv2d(graph, input, filter, strides, padding[, name[, dtype[, opts]]])` | Conv2D |
 | `tf.nn.depthwise_conv2d(graph, input, filter, strides, padding[, name[, dtype[, opts]]])` | DepthwiseConv2dNative |
+| `tf.conv2d_transpose(graph, input, filter, output_shape, strides, padding[, name[, dtype[, opts]]])` | Conv2DBackpropInput |
+| `tf.conv2d`, `tf.depthwise_conv2d` | top-level aliases of `tf.nn` convs |
 | `tf.nn.separable_conv2d(graph, input, depthwise, pointwise, strides, padding[, name[, dtype[, opts]]])` | depthwise + pointwise |
 | `tf.nn.avg_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | AvgPool |
 | `tf.nn.max_pool(graph, input, ksize, strides, padding[, name[, dtype[, opts]]])` | MaxPool |
