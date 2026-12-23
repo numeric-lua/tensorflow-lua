@@ -153,10 +153,12 @@
   `Context:max_pool_grad_grad`.
 - `tf.nn.max_pool_grad_grad_v2`, `tf.nn.max_pool3d_grad_grad`, eager
   counterparts, and `tf.layers.max_pool_grad_grad`/`max_pool3d_grad_grad`.
+- top-level activation aliases `tf.softmax`, `tf.log_softmax`, `tf.relu`,
+  `tf.relu6`, and `tf.elu`.
 
 ### Tests
 
-- 644 dependency-free tests.
+- 645 dependency-free tests.
 
 ## [3.2.0] — 2026-12-15
 
