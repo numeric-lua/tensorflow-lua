@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.softmax = Ops.softmax
+tf.log_softmax = Ops.log_softmax
+tf.relu = Ops.relu
+tf.relu6 = Ops.relu6
+tf.elu = Ops.elu
+
 tf.bitcast = Ops.bitcast
 tf.approximate_equal = Ops.approximate_equal
 tf.identity_n = Ops.identity_n
