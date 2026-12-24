@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.sigmoid = Ops.sigmoid
+tf.tanh = Ops.tanh
+tf.leaky_relu = Ops.leaky_relu
+tf.softsign = Ops.softsign
+tf.hard_sigmoid = Ops.hard_sigmoid
+
 tf.log_sigmoid = Ops.log_sigmoid
 tf.sigmoid_cross_entropy_with_logits =
   Ops.sigmoid_cross_entropy_with_logits
