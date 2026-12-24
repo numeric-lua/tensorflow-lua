@@ -6,10 +6,14 @@
 
 - top-level aliases `tf.bias_add`, `tf.moments`, `tf.lrn`,
   `tf.embedding_lookup`, and `tf.crelu`.
+- top-level aliases `tf.log_sigmoid`, `tf.sigmoid_cross_entropy_with_logits`,
+  `tf.softmax_cross_entropy_with_logits`,
+  `tf.sparse_softmax_cross_entropy_with_logits`, and
+  `tf.weighted_cross_entropy_with_logits`.
 
 ### Tests
 
-- 648 dependency-free tests.
+- 649 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

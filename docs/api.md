@@ -2144,7 +2144,11 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.nn.softmax(graph, x, name[, dtype])` | Softmax |
 | `tf.softmax`, `tf.log_softmax`, `tf.relu`, `tf.relu6`, `tf.elu`, `tf.selu`,
 `tf.gelu`, `tf.softplus`, `tf.dropout`, `tf.l2_loss`, `tf.bias_add`,
-`tf.moments`, `tf.lrn`, `tf.embedding_lookup`, `tf.crelu` | top-level nn aliases |
+`tf.moments`, `tf.lrn`, `tf.embedding_lookup`, `tf.crelu`,
+`tf.log_sigmoid`, `tf.sigmoid_cross_entropy_with_logits`,
+`tf.softmax_cross_entropy_with_logits`,
+`tf.sparse_softmax_cross_entropy_with_logits`,
+`tf.weighted_cross_entropy_with_logits` | top-level nn aliases |
 | `tf.nn.log_softmax(graph, x, name[, dtype])` | LogSoftmax |
 | `tf.nn.log_sigmoid(graph, x, name[, dtype])` | -softplus(-x) |
 | `tf.exp`, `tf.log`, `tf.sqrt`, `tf.floor`, `tf.ceil`, `tf.round`, `tf.sign`, `tf.rsqrt`, `tf.reciprocal` | elementwise unary ops |
