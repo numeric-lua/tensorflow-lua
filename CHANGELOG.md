@@ -14,10 +14,12 @@
   and `tf.hard_sigmoid`.
 - top-level aliases `tf.avg_pool`, `tf.max_pool`, `tf.avg_pool3d`,
   `tf.max_pool3d`, and `tf.max_pool_with_argmax`.
+- top-level aliases `tf.conv1d`, `tf.conv3d`, `tf.separable_conv2d`,
+  `tf.ctc_loss`, and `tf.nce_loss`.
 
 ### Tests
 
-- 651 dependency-free tests.
+- 652 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
