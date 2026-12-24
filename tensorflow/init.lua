@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.bias_add = Ops.bias_add
+tf.moments = Ops.moments
+tf.lrn = Ops.lrn
+tf.embedding_lookup = Ops.embedding_lookup
+tf.crelu = Ops.crelu
+
 tf.selu = Ops.selu
 tf.gelu = Ops.gelu
 tf.softplus = Ops.softplus
