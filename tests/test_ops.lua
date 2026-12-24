@@ -3964,3 +3964,29 @@ test("exposes convolution and sampled-loss aliases at top level", function()
   assert_eq(#result[5]:shape(), 0)
   session:close()
 end)
+
+test("exposes pooling, conv gradient, and batch-norm aliases", function()
+  local graph = tf.Graph.new()
+  local small = tf.ones(graph, { 1, 1, 1, 1 }, "top_grad_small", "float32")
+  local image = tf.ones(graph, { 1, 2, 2, 1 }, "top_grad_image", "float32")
+  local avg_grad = tf.avg_pool_grad(graph, { 1, 2, 2, 1 }, small, 2, 2,
+    "VALID", "top_grad_avg")
+  local max_grad = tf.max_pool_grad(graph, image, small, small, 2, 2,
+    "VALID", "top_grad_max")
+  local input_grad = tf.conv2d_backprop_input(graph, { 1, 2, 2, 1 }, small,
+    image, 1, "SAME", "top_grad_conv_in")
+  local filter_grad = tf.conv2d_backprop_filter(graph, image,
+    { 1, 1, 1, 1 }, image, 1, "SAME", "top_grad_conv_filter")
+  local vector = tf.ones(graph, { 1 }, "top_grad_vector", "float32")
+  local normalized = tf.fused_batch_norm(graph, image, vector, vector,
+    vector, vector, "top_grad_bn")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { avg_grad, max_grad, input_grad,
+    filter_grad, normalized[1] })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,1")
+  session:close()
+end)
