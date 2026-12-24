@@ -4021,3 +4021,34 @@ test("exposes normalization and average-loss aliases", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,2,1")
   session:close()
 end)
+
+test("exposes depthwise and pooling gradient aliases", function()
+  local graph = tf.Graph.new()
+  local gradient = tf.ones(graph, { 1, 2, 2, 1 }, "top_dw_gradient",
+    "float32")
+  local filter = tf.ones(graph, { 1, 1, 1, 1 }, "top_dw_filter", "float32")
+  local input = tf.ones(graph, { 1, 2, 2, 1 }, "top_dw_input", "float32")
+  local depthwise_input = tf.depthwise_conv2d_backprop_input(graph,
+    { 1, 2, 2, 1 }, filter, gradient, 1, "SAME", "top_dw_in")
+  local depthwise_filter = tf.depthwise_conv2d_backprop_filter(graph, input,
+    { 1, 1, 1, 1 }, gradient, 1, "SAME", "top_dw_filter_op")
+  local small = tf.ones(graph, { 1, 1, 1, 1 }, "top_dw_small", "float32")
+  local max2_grad = tf.max_pool_grad_grad(graph, input, small, input, 2, 2,
+    "VALID", "top_dw_max2_gg")
+  local volume = tf.ones(graph, { 1, 2, 2, 2, 1 }, "top_dw_volume", "float32")
+  local small_volume = tf.ones(graph, { 1, 1, 1, 1, 1 }, "top_dw_small_vol",
+    "float32")
+  local max3_grad = tf.max_pool3d_grad(graph, volume, small_volume,
+    small_volume, 2, 2, "VALID", "top_dw_max3")
+  local max3_gg = tf.max_pool3d_grad_grad(graph, volume, small_volume, volume,
+    2, 2, "VALID", "top_dw_max3_gg")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { depthwise_input, depthwise_filter,
+    max2_grad, max3_grad, max3_gg })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,1,1,1")
+  assert_eq(#result[3]:shape(), 4)
+  assert_eq(#result[4]:shape(), 5)
+  assert_eq(#result[5]:shape(), 5)
+  session:close()
+end)

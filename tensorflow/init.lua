@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.depthwise_conv2d_backprop_input = Ops.depthwise_conv2d_backprop_input
+tf.depthwise_conv2d_backprop_filter = Ops.depthwise_conv2d_backprop_filter
+tf.max_pool3d_grad = Ops.max_pool3d_grad
+tf.max_pool_grad_grad = Ops.max_pool_grad_grad
+tf.max_pool3d_grad_grad = Ops.max_pool3d_grad_grad
+
 tf.compute_average_loss = Ops.compute_average_loss
 tf.batch_normalization = Ops.batch_normalization
 tf.fused_batch_norm_v3 = Ops.fused_batch_norm_v3
