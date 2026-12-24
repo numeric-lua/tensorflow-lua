@@ -16,10 +16,13 @@
   `tf.max_pool3d`, and `tf.max_pool_with_argmax`.
 - top-level aliases `tf.conv1d`, `tf.conv3d`, `tf.separable_conv2d`,
   `tf.ctc_loss`, and `tf.nce_loss`.
+- top-level aliases `tf.avg_pool_grad`, `tf.max_pool_grad`,
+  `tf.conv2d_backprop_input`, `tf.conv2d_backprop_filter`, and
+  `tf.fused_batch_norm`.
 
 ### Tests
 
-- 652 dependency-free tests.
+- 653 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
