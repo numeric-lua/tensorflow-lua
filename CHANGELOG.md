@@ -22,10 +22,13 @@
 - top-level aliases `tf.compute_average_loss`, `tf.batch_normalization`,
   `tf.fused_batch_norm_v3`, `tf.fused_batch_norm_grad`, and
   `tf.avg_pool3d_grad`.
+- top-level aliases `tf.depthwise_conv2d_backprop_input`,
+  `tf.depthwise_conv2d_backprop_filter`, `tf.max_pool3d_grad`,
+  `tf.max_pool_grad_grad`, and `tf.max_pool3d_grad_grad`.
 
 ### Tests
 
-- 654 dependency-free tests.
+- 655 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
