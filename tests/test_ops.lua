@@ -3990,3 +3990,34 @@ test("exposes pooling, conv gradient, and batch-norm aliases", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,1")
   session:close()
 end)
+
+test("exposes normalization and average-loss aliases", function()
+  local graph = tf.Graph.new()
+  local losses = tf.constant(graph, { 1, 3 }, "top_bn_losses", "float32")
+  local average = tf.compute_average_loss(graph, losses, 2, "top_bn_avg")
+  local input = tf.constant(graph, { { 1, 2 }, { 3, 4 } }, "top_bn_input",
+    "float32")
+  local zeros = tf.zeros(graph, { 2 }, "top_bn_zeros", "float32")
+  local ones = tf.ones(graph, { 2 }, "top_bn_ones", "float32")
+  local normalized = tf.batch_normalization(graph, input, zeros, ones, zeros,
+    ones, "top_bn_norm")
+  local image = tf.ones(graph, { 1, 2, 2, 1 }, "top_bn_image", "float32")
+  local vector = tf.ones(graph, { 1 }, "top_bn_vector", "float32")
+  local fused3 = tf.fused_batch_norm_v3(graph, image, vector, vector, vector,
+    vector, "top_bn_fused3")
+  local grad = tf.fused_batch_norm_grad(graph, image, image, vector, vector,
+    vector, "top_bn_grad")
+  local volume_grad = tf.ones(graph, { 1, 1, 1, 1, 1 }, "top_bn_vol_grad",
+    "float32")
+  local avg3 = tf.avg_pool3d_grad(graph, { 1, 2, 2, 2, 1 }, volume_grad, 2, 2,
+    "VALID", "top_bn_avg3")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { average, normalized, fused3[1],
+    grad[1], avg3 })
+  assert_true(math.abs(result[1]:totable() - 2) < 1e-6)
+  assert_eq(table.concat(result[2]:shape(), ","), "2,2")
+  assert_eq(table.concat(result[3]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[4]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,2,1")
+  session:close()
+end)
