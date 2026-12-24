@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.conv1d = Ops.conv1d
+tf.conv3d = Ops.conv3d
+tf.separable_conv2d = Ops.separable_conv2d
+tf.ctc_loss = Ops.ctc_loss
+tf.nce_loss = Ops.nce_loss
+
 tf.avg_pool = Ops.avg_pool
 tf.max_pool = Ops.max_pool
 tf.avg_pool3d = Ops.avg_pool3d
