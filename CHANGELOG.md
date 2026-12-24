@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- top-level aliases `tf.bias_add`, `tf.moments`, `tf.lrn`,
+  `tf.embedding_lookup`, and `tf.crelu`.
+
+### Tests
+
+- 648 dependency-free tests.
+
 ## [3.3.0] — 2026-12-23
 
 ### Added
