@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.ctc_greedy_decoder = Ops.ctc_greedy_decoder
+tf.ctc_beam_search_decoder = Ops.ctc_beam_search_decoder
+tf.sampled_softmax_loss = Ops.sampled_softmax_loss
+tf.conv3d_transpose = Ops.conv3d_transpose
+tf.conv3d_backprop_filter = Ops.conv3d_backprop_filter
+
 tf.depthwise_conv2d_backprop_input = Ops.depthwise_conv2d_backprop_input
 tf.depthwise_conv2d_backprop_filter = Ops.depthwise_conv2d_backprop_filter
 tf.max_pool3d_grad = Ops.max_pool3d_grad

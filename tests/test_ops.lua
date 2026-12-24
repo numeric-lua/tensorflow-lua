@@ -4052,3 +4052,34 @@ test("exposes depthwise and pooling gradient aliases", function()
   assert_eq(#result[5]:shape(), 5)
   session:close()
 end)
+
+test("exposes CTC decoder, sampled softmax, and 3-D conv aliases", function()
+  local graph = tf.Graph.new()
+  local ctc_inputs = tf.ones(graph, { 2, 1, 3 }, "top_ctc2_inputs", "float32")
+  local lengths = tf.constant(graph, { 2 }, "top_ctc2_lengths", "int32")
+  local greedy = tf.ctc_greedy_decoder(graph, ctc_inputs, lengths,
+    "top_ctc2_greedy")
+  local beam = tf.ctc_beam_search_decoder(graph, ctc_inputs, lengths, 1, 1,
+    "top_ctc2_beam")
+  local inputs = tf.ones(graph, { 1, 2 }, "top_ss_inputs", "float32")
+  local weights = tf.ones(graph, { 3, 2 }, "top_ss_weights", "float32")
+  local biases = tf.zeros(graph, { 3 }, "top_ss_biases", "float32")
+  local labels = tf.constant(graph, { { 0 } }, "top_ss_labels", "int32")
+  local sampled = tf.sampled_softmax_loss(graph, inputs, weights, biases,
+    labels, 1, "top_ss_loss")
+  local volume = tf.ones(graph, { 1, 2, 2, 2, 1 }, "top_c3_volume", "float32")
+  local filter = tf.ones(graph, { 1, 1, 1, 1, 1 }, "top_c3_filter", "float32")
+  local transposed = tf.conv3d_transpose(graph, volume, filter,
+    { 1, 2, 2, 2, 1 }, 1, "SAME", "top_c3_t")
+  local backprop = tf.conv3d_backprop_filter(graph, volume,
+    { 1, 1, 1, 1, 1 }, volume, 1, "SAME", "top_c3_bp")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { greedy[1], beam[1], sampled, transposed,
+    backprop })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2")
+  assert_eq(table.concat(result[2]:shape(), ","), "0,2")
+  assert_eq(#result[3]:shape(), 0)
+  assert_eq(table.concat(result[4]:shape(), ","), "1,2,2,2,1")
+  assert_eq(table.concat(result[5]:shape(), ","), "1,1,1,1,1")
+  session:close()
+end)
