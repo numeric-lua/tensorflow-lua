@@ -2148,7 +2148,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 `tf.log_sigmoid`, `tf.sigmoid_cross_entropy_with_logits`,
 `tf.softmax_cross_entropy_with_logits`,
 `tf.sparse_softmax_cross_entropy_with_logits`,
-`tf.weighted_cross_entropy_with_logits` | top-level nn aliases |
+`tf.weighted_cross_entropy_with_logits`, `tf.sigmoid`, `tf.tanh`,
+`tf.leaky_relu`, `tf.softsign`, `tf.hard_sigmoid` | top-level nn aliases |
 | `tf.nn.log_softmax(graph, x, name[, dtype])` | LogSoftmax |
 | `tf.nn.log_sigmoid(graph, x, name[, dtype])` | -softplus(-x) |
 | `tf.exp`, `tf.log`, `tf.sqrt`, `tf.floor`, `tf.ceil`, `tf.round`, `tf.sign`, `tf.rsqrt`, `tf.reciprocal` | elementwise unary ops |

@@ -10,10 +10,12 @@
   `tf.softmax_cross_entropy_with_logits`,
   `tf.sparse_softmax_cross_entropy_with_logits`, and
   `tf.weighted_cross_entropy_with_logits`.
+- top-level aliases `tf.sigmoid`, `tf.tanh`, `tf.leaky_relu`, `tf.softsign`,
+  and `tf.hard_sigmoid`.
 
 ### Tests
 
-- 649 dependency-free tests.
+- 650 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
