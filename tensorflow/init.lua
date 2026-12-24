@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.avg_pool = Ops.avg_pool
+tf.max_pool = Ops.max_pool
+tf.avg_pool3d = Ops.avg_pool3d
+tf.max_pool3d = Ops.max_pool3d
+tf.max_pool_with_argmax = Ops.max_pool_with_argmax
+
 tf.sigmoid = Ops.sigmoid
 tf.tanh = Ops.tanh
 tf.leaky_relu = Ops.leaky_relu
