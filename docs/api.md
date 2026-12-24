@@ -2153,7 +2153,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 `tf.avg_pool3d`, `tf.max_pool3d`, `tf.max_pool_with_argmax`, `tf.conv1d`,
 `tf.conv3d`, `tf.separable_conv2d`, `tf.ctc_loss`, `tf.nce_loss`,
 `tf.avg_pool_grad`, `tf.max_pool_grad`, `tf.conv2d_backprop_input`,
-`tf.conv2d_backprop_filter`, `tf.fused_batch_norm` | top-level nn aliases |
+`tf.conv2d_backprop_filter`, `tf.fused_batch_norm`, `tf.compute_average_loss`,
+`tf.batch_normalization`, `tf.fused_batch_norm_v3`,
+`tf.fused_batch_norm_grad`, `tf.avg_pool3d_grad` | top-level nn aliases |
 | `tf.nn.log_softmax(graph, x, name[, dtype])` | LogSoftmax |
 | `tf.nn.log_sigmoid(graph, x, name[, dtype])` | -softplus(-x) |
 | `tf.exp`, `tf.log`, `tf.sqrt`, `tf.floor`, `tf.ceil`, `tf.round`, `tf.sign`, `tf.rsqrt`, `tf.reciprocal` | elementwise unary ops |
