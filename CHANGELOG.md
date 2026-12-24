@@ -12,10 +12,12 @@
   `tf.weighted_cross_entropy_with_logits`.
 - top-level aliases `tf.sigmoid`, `tf.tanh`, `tf.leaky_relu`, `tf.softsign`,
   and `tf.hard_sigmoid`.
+- top-level aliases `tf.avg_pool`, `tf.max_pool`, `tf.avg_pool3d`,
+  `tf.max_pool3d`, and `tf.max_pool_with_argmax`.
 
 ### Tests
 
-- 650 dependency-free tests.
+- 651 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
