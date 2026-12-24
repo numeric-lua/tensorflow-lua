@@ -3856,3 +3856,33 @@ test("exposes nn structural aliases at top level", function()
   assert_eq(table.concat(result[5]:shape(), ","), "2,4")
   session:close()
 end)
+
+test("exposes nn loss aliases at top level", function()
+  local graph = tf.Graph.new()
+  local zero = tf.constant(graph, { 0 }, "top_loss_zero", "float32")
+  local one = tf.constant(graph, { 1 }, "top_loss_one", "float32")
+  local logits = tf.constant(graph, { { 0, 0 } }, "top_loss_logits",
+    "float32")
+  local one_hot = tf.constant(graph, { { 1, 0 } }, "top_loss_one_hot",
+    "float32")
+  local sparse = tf.constant(graph, { 0 }, "top_loss_sparse", "int32")
+  local log_sigmoid = tf.log_sigmoid(graph, zero, "top_loss_ls")
+  local sigmoid = tf.sigmoid_cross_entropy_with_logits(graph, zero, one,
+    "top_loss_sce")
+  local softmax = tf.softmax_cross_entropy_with_logits(graph, logits, one_hot,
+    "top_loss_smce")
+  local sparse_softmax = tf.sparse_softmax_cross_entropy_with_logits(graph,
+    logits, sparse, "top_loss_sparse_ce")
+  local weighted = tf.weighted_cross_entropy_with_logits(graph, zero, one,
+    one, "top_loss_weighted")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { log_sigmoid, sigmoid, softmax,
+    sparse_softmax, weighted })
+  local expected = math.log(2)
+  assert_true(math.abs(result[1]:totable()[1] + expected) < 1e-5)
+  assert_true(math.abs(result[2]:totable()[1] - expected) < 1e-5)
+  assert_true(math.abs(result[3]:totable()[1] - expected) < 1e-5)
+  assert_true(math.abs(result[4]:totable()[1] - expected) < 1e-5)
+  assert_true(math.abs(result[5]:totable()[1] - expected) < 1e-5)
+  session:close()
+end)
