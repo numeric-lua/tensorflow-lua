@@ -25,10 +25,13 @@
 - top-level aliases `tf.depthwise_conv2d_backprop_input`,
   `tf.depthwise_conv2d_backprop_filter`, `tf.max_pool3d_grad`,
   `tf.max_pool_grad_grad`, and `tf.max_pool3d_grad_grad`.
+- top-level aliases `tf.ctc_greedy_decoder`, `tf.ctc_beam_search_decoder`,
+  `tf.sampled_softmax_loss`, `tf.conv3d_transpose`, and
+  `tf.conv3d_backprop_filter`.
 
 ### Tests
 
-- 655 dependency-free tests.
+- 656 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
