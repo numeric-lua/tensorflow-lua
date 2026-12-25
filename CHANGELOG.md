@@ -44,10 +44,13 @@
   and `tf.layers.searchsorted`.
 - `tf.meshgrid`, `tf.unravel_index`, eager counterparts, and
   `tf.layers.meshgrid`.
+- `tf.schedules.linear_decay`, `triangular_learning_rate`,
+  `triangular2_learning_rate`, `warmup_constant`, and
+  `exponential_decay_with_warmup`.
 
 ### Tests
 
-- 668 dependency-free tests.
+- 669 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
