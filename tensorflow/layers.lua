@@ -7142,4 +7142,13 @@ function Layers.truncated_normal(graph, options)
   }
 end
 
+function Layers.searchsorted(graph, sorted_inputs, values, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").searchsorted(graph, sorted_inputs, values,
+      options.name or "searchsorted_layer", options.side, options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

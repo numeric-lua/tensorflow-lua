@@ -3113,3 +3113,18 @@ test("builds truncated normal layer", function()
   assert_eq(table.concat(result[1]:shape(), ","), "3")
   session:close()
 end)
+
+test("builds searchsorted layer", function()
+  local graph = tf.Graph.new()
+  local sorted = tf.constant(graph, { 1, 3, 5 }, "layer_search_sorted",
+    "float32")
+  local values = tf.constant(graph, { 0, 3, 6 }, "layer_search_values",
+    "float32")
+  local found = tf.layers.searchsorted(graph, sorted, values, {
+    side = "right",
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { found.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "0,2,3")
+  session:close()
+end)

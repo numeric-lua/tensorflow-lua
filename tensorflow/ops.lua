@@ -4969,6 +4969,52 @@ function Ops.batch_to_space_nd(graph, input, block_shape, crops, name, dtype)
     "crops", name, dtype)
 end
 
+local function bound_op(graph, op_type, sorted_inputs, values, name, out_dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(sorted_inputs, nil)
+  local result_dtype = dtype_name(out_dtype or "int32")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(sorted_inputs)
+  desc:add_input(values)
+  desc:set_type("T", value_dtype)
+  desc:set_type("out_type", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
+function Ops.lower_bound(graph, sorted_inputs, values, name, out_dtype)
+  return bound_op(graph, "LowerBound", sorted_inputs, values, name, out_dtype)
+end
+
+function Ops.upper_bound(graph, sorted_inputs, values, name, out_dtype)
+  return bound_op(graph, "UpperBound", sorted_inputs, values, name, out_dtype)
+end
+
+function Ops.searchsorted(graph, sorted_sequence, values, name, side, out_dtype)
+  name = name or "searchsorted"
+  side = string.lower(side or "left")
+  if side ~= "left" and side ~= "right" then
+    error("searchsorted side must be left or right", 3)
+  end
+  local operation = side == "right" and "UpperBound" or "LowerBound"
+  local shape = graph:shape(sorted_sequence)
+  if shape ~= nil and #shape == 1 then
+    local expanded_sequence = Ops.expand_dims(graph, sorted_sequence, 0,
+      name .. "/sequence", input_dtype(sorted_sequence, nil))
+    local value_shape = graph:shape(values)
+    local expanded_values = values
+    if value_shape ~= nil and #value_shape == 1 then
+      expanded_values = Ops.expand_dims(graph, values, 0, name .. "/values",
+        input_dtype(values, nil))
+    end
+    local result = bound_op(graph, operation, expanded_sequence,
+      expanded_values, name .. "/bound", out_dtype)
+    return Ops.squeeze(graph, result, 0, name, out_dtype or "int32")
+  end
+  return bound_op(graph, operation, sorted_sequence, values, name, out_dtype)
+end
+
 function Ops.reshape(graph, input, shape, name, dtype)
   if type(shape) ~= "table" then
     error("reshape expects a shape table", 3)

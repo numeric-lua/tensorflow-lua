@@ -1035,6 +1035,37 @@ function Context:parameterized_truncated_normal(shape, means, stdevs, minvals,
   })[1]
 end
 
+function Context:searchsorted(sorted_sequence, values, side, out_dtype)
+  side = string.lower(side or "left")
+  local operation = side == "right" and "UpperBound" or "LowerBound"
+  local attrs = { T = sorted_sequence:dtype(), out_type = out_dtype or "int32" }
+  local sequence = sorted_sequence
+  local query = values
+  local squeeze = false
+  if #sequence:shape() == 1 then
+    sequence = self:expand_dims(sorted_sequence, 0)
+    squeeze = true
+  end
+  if #query:shape() == 1 then query = self:expand_dims(values, 0) end
+  local result = self:execute(operation, { sequence, query }, {
+    attrs = attrs,
+  })[1]
+  if squeeze then result = self:squeeze(result, 0) end
+  return result
+end
+
+function Context:lower_bound(sorted_inputs, values, out_dtype)
+  return self:execute("LowerBound", { sorted_inputs, values }, {
+    attrs = { T = sorted_inputs:dtype(), out_type = out_dtype or "int32" },
+  })[1]
+end
+
+function Context:upper_bound(sorted_inputs, values, out_dtype)
+  return self:execute("UpperBound", { sorted_inputs, values }, {
+    attrs = { T = sorted_inputs:dtype(), out_type = out_dtype or "int32" },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

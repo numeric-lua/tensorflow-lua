@@ -427,6 +427,10 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.lower_bound = Ops.lower_bound
+tf.upper_bound = Ops.upper_bound
+tf.searchsorted = Ops.searchsorted
+
 tf.hard_swish = Ops.hard_swish
 tf.log_poisson_loss = Ops.log_poisson_loss
 tf.max_pool_grad_grad_v2 = Ops.max_pool_grad_grad_v2
