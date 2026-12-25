@@ -1103,6 +1103,29 @@ function Context:unravel_index(indices, dims, out_dtype)
   })[1]
 end
 
+function Context:count_nonzero(a, axes, dtype, keep_dims)
+  local value_dtype = a:dtype()
+  local zero = self:constant(value_dtype == "bool" and false or 0, value_dtype)
+  local mask = self:not_equal(a, zero)
+  local casted = self:cast(mask, dtype or "int64")
+  local reduction_axes = axes
+  if reduction_axes == nil then
+    reduction_axes = {}
+    for axis = 1, #a:shape() do reduction_axes[axis] = axis - 1 end
+  end
+  return self:reduce_sum(casted, reduction_axes, keep_dims)
+end
+
+function Context:zero_fraction(a)
+  local value_dtype = a:dtype()
+  local zero = self:constant(value_dtype == "bool" and false or 0, value_dtype)
+  local mask = self:equal(a, zero)
+  local casted = self:cast(mask, "float32")
+  local axes = {}
+  for axis = 1, #a:shape() do axes[axis] = axis - 1 end
+  return self:reduce_mean(casted, axes, false)
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

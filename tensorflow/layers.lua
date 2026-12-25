@@ -7160,4 +7160,13 @@ function Layers.meshgrid(graph, inputs, options)
   }
 end
 
+function Layers.zero_fraction(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").zero_fraction(graph, input,
+      options.name or "zero_fraction_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

@@ -5047,6 +5047,52 @@ function Ops.upper_bound(graph, sorted_inputs, values, name, out_dtype)
   return bound_op(graph, "UpperBound", sorted_inputs, values, name, out_dtype)
 end
 
+local function zero_value(graph, input, name)
+  local value_dtype = input_dtype(input, nil)
+  if value_dtype == "bool" then
+    return constant(graph, false, name .. "/zero", "bool")
+  end
+  if value_dtype == "string" then
+    error("zero_fraction/count_nonzero do not support string inputs", 3)
+  end
+  return constant(graph, 0, name .. "/zero", value_dtype)
+end
+
+local function full_axes(graph, input, label)
+  local shape = graph:shape(input)
+  if shape == nil then
+    error(label .. " requires static shape when axes are omitted", 3)
+  end
+  local axes = {}
+  for axis = 0, #shape - 1 do axes[#axes + 1] = axis end
+  return axes
+end
+
+function Ops.count_nonzero(graph, input, axes, name, dtype, keep_dims)
+  name = name or "count_nonzero"
+  local value_dtype = input_dtype(input, nil)
+  local result_dtype = dtype_name(dtype or "int64")
+  local zero = zero_value(graph, input, name)
+  local nonzero = Ops.not_equal(graph, input, zero, name .. "/nonzero",
+    value_dtype)
+  local casted = Ops.cast(graph, nonzero, "bool", result_dtype,
+    name .. "/cast")
+  local reduction_axes = axes or full_axes(graph, input, name)
+  return Ops.reduce_sum(graph, casted, reduction_axes, name, result_dtype,
+    keep_dims)
+end
+
+function Ops.zero_fraction(graph, input, name)
+  name = name or "zero_fraction"
+  local value_dtype = input_dtype(input, nil)
+  local zero = zero_value(graph, input, name)
+  local is_zero = Ops.equal(graph, input, zero, name .. "/zero_mask",
+    value_dtype)
+  local casted = Ops.cast(graph, is_zero, "bool", "float32", name .. "/cast")
+  local axes = full_axes(graph, input, name)
+  return Ops.reduce_mean(graph, casted, axes, name, "float32", false)
+end
+
 function Ops.searchsorted(graph, sorted_sequence, values, name, side, out_dtype)
   name = name or "searchsorted"
   side = string.lower(side or "left")

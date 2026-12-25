@@ -427,6 +427,9 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.count_nonzero = Ops.count_nonzero
+tf.zero_fraction = Ops.zero_fraction
+
 tf.meshgrid = Ops.meshgrid
 tf.unravel_index = Ops.unravel_index
 
