@@ -427,6 +427,12 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.hard_swish = Ops.hard_swish
+tf.log_poisson_loss = Ops.log_poisson_loss
+tf.max_pool_grad_grad_v2 = Ops.max_pool_grad_grad_v2
+tf.mish = Ops.mish
+tf.swish = Ops.swish
+
 tf.ctc_greedy_decoder = Ops.ctc_greedy_decoder
 tf.ctc_beam_search_decoder = Ops.ctc_beam_search_decoder
 tf.sampled_softmax_loss = Ops.sampled_softmax_loss
