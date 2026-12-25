@@ -3947,6 +3947,49 @@ local function random_tensor(graph, op_type, shape, name, dtype, seed)
   return output
 end
 
+function Ops.truncated_normal(graph, shape, name, dtype, seed)
+  name = name or "truncated_normal"
+  if type(shape) ~= "table" or #shape == 0 then
+    error("truncated_normal expects a non-empty shape table", 3)
+  end
+  local value_dtype = dtype_name(dtype or "float32")
+  local seed1, seed2 = 0, 0
+  if type(seed) == "table" then seed1, seed2 = seed[1] or 0, seed[2] or 0 end
+  local desc = graph:new_operation("TruncatedNormal", name)
+  desc:add_input(constant(graph, shape, name .. "/shape", "int32"))
+  desc:set_type("T", "int32")
+  desc:set_type("dtype", value_dtype)
+  desc:set_int("seed", seed1)
+  desc:set_int("seed2", seed2)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.parameterized_truncated_normal(graph, shape, means, stdevs,
+    minvals, maxvals, name, dtype, seed)
+  name = name or "parameterized_truncated_normal"
+  if type(shape) ~= "table" or #shape == 0 then
+    error("parameterized_truncated_normal expects a non-empty shape table", 3)
+  end
+  local value_dtype = dtype_name(dtype or "float32")
+  local seed1, seed2 = 0, 0
+  if type(seed) == "table" then seed1, seed2 = seed[1] or 0, seed[2] or 0 end
+  local desc = graph:new_operation("ParameterizedTruncatedNormal", name)
+  desc:add_input(constant(graph, shape, name .. "/shape", "int32"))
+  desc:add_input(means)
+  desc:add_input(stdevs)
+  desc:add_input(minvals)
+  desc:add_input(maxvals)
+  desc:set_type("T", "int32")
+  desc:set_type("dtype", value_dtype)
+  desc:set_int("seed", seed1)
+  desc:set_int("seed2", seed2)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.random_uniform(graph, shape, name, dtype, seed)
   return random_tensor(graph, "RandomUniform", shape, name, dtype, seed)
 end

@@ -2318,3 +2318,21 @@ test("executes eager 3-D and V2 max-pool second-order gradients", function()
   assert_eq(#v3:shape(), 5)
   context:close()
 end)
+
+test("executes eager truncated normal sampling", function()
+  local context = tf.eager.Context.new()
+  local normal = context:truncated_normal({ 3 }, "float32", { 1, 2 })
+  local ones = context:ones({ 3 })
+  local tenths = context:constant({ 0.1, 0.1, 0.1 })
+  local zeros = context:zeros({ 3 })
+  local twos = context:constant({ 2, 2, 2 })
+  local bounded = context:parameterized_truncated_normal({ 3 }, ones,
+    tenths, zeros, twos, "float32", { 3, 4 })
+  assert_eq(table.concat(normal:shape(), ","), "3")
+  assert_eq(table.concat(bounded:shape(), ","), "3")
+  local values = bounded:totable()
+  for index = 1, #values do
+    assert_true(values[index] >= 0 and values[index] <= 2)
+  end
+  context:close()
+end)

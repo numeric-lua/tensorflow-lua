@@ -4105,3 +4105,25 @@ test("exposes final nn aliases at top level", function()
   assert_eq(#result[5]:shape(), 4)
   session:close()
 end)
+
+test("samples truncated normal distributions", function()
+  local graph = tf.Graph.new()
+  local normal = tf.truncated_normal(graph, { 4 }, "trunc_graph_normal",
+    "float32", { 1, 2 })
+  local means = tf.constant(graph, { 1, 1, 1, 1 }, "trunc_means", "float32")
+  local stdevs = tf.constant(graph, { 0.1, 0.1, 0.1, 0.1 }, "trunc_stdevs",
+    "float32")
+  local mins = tf.zeros(graph, { 4 }, "trunc_mins", "float32")
+  local maxs = tf.constant(graph, { 2, 2, 2, 2 }, "trunc_maxs", "float32")
+  local bounded = tf.parameterized_truncated_normal(graph, { 4 }, means,
+    stdevs, mins, maxs, "trunc_graph_bounded", "float32", { 3, 4 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { normal, bounded })
+  assert_eq(table.concat(result[1]:shape(), ","), "4")
+  assert_eq(table.concat(result[2]:shape(), ","), "4")
+  local values = result[2]:totable()
+  for index = 1, #values do
+    assert_true(values[index] >= 0 and values[index] <= 2)
+  end
+  session:close()
+end)

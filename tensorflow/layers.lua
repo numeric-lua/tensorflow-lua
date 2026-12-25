@@ -7130,4 +7130,16 @@ function Layers.prevent_gradient(graph, input, options)
   }
 end
 
+function Layers.truncated_normal(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("truncated_normal layer requires options.shape", 3)
+  end
+  return {
+    output = require("tensorflow").truncated_normal(graph, options.shape,
+      options.name or "truncated_normal_layer", options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

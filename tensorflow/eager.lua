@@ -1004,6 +1004,37 @@ function Context:eigh(a)
   })
 end
 
+function Context:truncated_normal(shape, dtype, seed)
+  local seed1, seed2 = 0, 0
+  if type(seed) == "table" then seed1, seed2 = seed[1] or 0, seed[2] or 0 end
+  return self:execute("TruncatedNormal", {
+    self:constant(shape, "int32"),
+  }, {
+    attrs = {
+      T = "int32",
+      dtype = dtype or "float32",
+      seed = { int = seed1 },
+      seed2 = { int = seed2 },
+    },
+  })[1]
+end
+
+function Context:parameterized_truncated_normal(shape, means, stdevs, minvals,
+    maxvals, dtype, seed)
+  local seed1, seed2 = 0, 0
+  if type(seed) == "table" then seed1, seed2 = seed[1] or 0, seed[2] or 0 end
+  return self:execute("ParameterizedTruncatedNormal", {
+    self:constant(shape, "int32"), means, stdevs, minvals, maxvals,
+  }, {
+    attrs = {
+      T = "int32",
+      dtype = dtype or "float32",
+      seed = { int = seed1 },
+      seed2 = { int = seed2 },
+    },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

@@ -3103,3 +3103,13 @@ test("builds bitcast, equality, eigenvalue, identity, and gradient layers", func
   assert_true(math.abs(result[6]:totable()[1] - 1) < 1e-6)
   session:close()
 end)
+
+test("builds truncated normal layer", function()
+  local graph = tf.Graph.new()
+  local sample = tf.layers.truncated_normal(graph, { shape = { 3 },
+    seed = { 1, 2 } })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sample.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "3")
+  session:close()
+end)
