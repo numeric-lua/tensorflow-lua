@@ -427,6 +427,9 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.broadcast_args = Ops.broadcast_args
+tf.broadcast_dynamic_shape = Ops.broadcast_dynamic_shape
+
 tf.count_nonzero = Ops.count_nonzero
 tf.zero_fraction = Ops.zero_fraction
 

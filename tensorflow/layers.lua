@@ -7169,4 +7169,23 @@ function Layers.zero_fraction(graph, input, options)
   }
 end
 
+function Layers.broadcast_args(graph, shape_a, shape_b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").broadcast_args(graph, shape_a, shape_b,
+      options.name or "broadcast_args_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.broadcast_dynamic_shape(graph, shape_a, shape_b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").broadcast_dynamic_shape(graph, shape_a,
+      shape_b, options.name or "broadcast_dynamic_shape_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

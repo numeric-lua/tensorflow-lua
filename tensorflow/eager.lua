@@ -1126,6 +1126,24 @@ function Context:zero_fraction(a)
   return self:reduce_mean(casted, axes, false)
 end
 
+function Context:broadcast_args(shape_a, shape_b)
+  local left = shape_a
+  if type(shape_a) == "table" and shape_a.dtype == nil then
+    left = self:constant(shape_a, "int32")
+  end
+  local right = shape_b
+  if type(shape_b) == "table" and shape_b.dtype == nil then
+    right = self:constant(shape_b, "int32")
+  end
+  return self:execute("BroadcastArgs", { left, right }, {
+    attrs = { T = left:dtype() },
+  })[1]
+end
+
+function Context:broadcast_dynamic_shape(shape_a, shape_b)
+  return self:broadcast_args(shape_a, shape_b)
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

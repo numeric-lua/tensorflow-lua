@@ -3151,3 +3151,18 @@ test("builds zero_fraction layer", function()
   assert_true(math.abs(result[1]:totable() - 0.5) < 1e-6)
   session:close()
 end)
+
+test("builds dynamic broadcast shape layers", function()
+  local graph = tf.Graph.new()
+  local first = tf.constant(graph, { 2, 1 }, "layer_broadcast_first",
+    "int32")
+  local second = tf.constant(graph, { 3 }, "layer_broadcast_second",
+    "int32")
+  local args = tf.layers.broadcast_args(graph, first, second)
+  local dynamic = tf.layers.broadcast_dynamic_shape(graph, first, second)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { args.output, dynamic.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "2,3")
+  assert_eq(table.concat(result[2]:totable(), ","), "2,3")
+  session:close()
+end)

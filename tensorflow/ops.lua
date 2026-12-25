@@ -4608,6 +4608,23 @@ function Ops.ensure_shape(graph, input, shape, name, dtype)
   return output
 end
 
+function Ops.broadcast_args(graph, shape_a, shape_b, name, dtype)
+  name = name or "broadcast_args"
+  local value_dtype = dtype_name(dtype or input_dtype(shape_a, nil))
+  local desc = graph:new_operation("BroadcastArgs", name)
+  desc:add_input(shape_a)
+  desc:add_input(shape_b)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.broadcast_dynamic_shape(graph, shape_a, shape_b, name, dtype)
+  return Ops.broadcast_args(graph, shape_a, shape_b,
+    name or "broadcast_dynamic_shape", dtype)
+end
+
 function Ops.broadcast_to(graph, input, shape, name, dtype)
   if type(shape) ~= "table" or #shape == 0 then
     error("broadcast_to expects a non-empty shape table", 3)

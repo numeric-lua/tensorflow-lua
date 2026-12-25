@@ -2379,3 +2379,14 @@ test("executes eager count_nonzero and zero_fraction", function()
   assert_true(math.abs(fraction:totable() - 0.5) < 1e-6)
   context:close()
 end)
+
+test("executes eager dynamic broadcast shapes", function()
+  local context = tf.eager.Context.new()
+  local args = context:broadcast_args({ 2, 1 }, { 3 })
+  local dynamic = context:broadcast_dynamic_shape(
+    context:constant({ 2, 1 }, "int32"),
+    context:constant({ 3 }, "int32"))
+  assert_eq(table.concat(args:totable(), ","), "2,3")
+  assert_eq(table.concat(dynamic:totable(), ","), "2,3")
+  context:close()
+end)
