@@ -273,4 +273,79 @@ function Schedules.warmup_linear(initial_rate, warmup_steps, decay_steps)
   end
 end
 
+function Schedules.linear_decay(initial_rate, decay_steps, final_rate)
+  positive(initial_rate, "linear_decay initial_rate")
+  positive(decay_steps, "linear_decay decay_steps")
+  final_rate = final_rate or 0
+  if type(final_rate) ~= "number" or final_rate < 0 then
+    error("linear_decay final_rate must be non-negative", 3)
+  end
+  return function(step)
+    local progress = math.min(1, math.max(0, (step or 0) / decay_steps))
+    return initial_rate + (final_rate - initial_rate) * progress
+  end
+end
+
+function Schedules.triangular_learning_rate(max_rate, cycle_size, min_rate)
+  positive(max_rate, "triangular_learning_rate max_rate")
+  positive(cycle_size, "triangular_learning_rate cycle_size")
+  min_rate = min_rate or 0
+  non_negative(min_rate, "triangular_learning_rate min_rate")
+  if min_rate > max_rate then
+    error("triangular_learning_rate min_rate cannot exceed max_rate", 3)
+  end
+  return function(step)
+    local position = (step or 0) % cycle_size
+    local fraction = position / cycle_size
+    local scale = fraction <= 0.5 and 2 * fraction or 2 * (1 - fraction)
+    return min_rate + (max_rate - min_rate) * scale
+  end
+end
+
+function Schedules.triangular2_learning_rate(max_rate, cycle_size, min_rate)
+  positive(max_rate, "triangular2_learning_rate max_rate")
+  positive(cycle_size, "triangular2_learning_rate cycle_size")
+  min_rate = min_rate or 0
+  non_negative(min_rate, "triangular2_learning_rate min_rate")
+  if min_rate > max_rate then
+    error("triangular2_learning_rate min_rate cannot exceed max_rate", 3)
+  end
+  return function(step)
+    step = step or 0
+    local cycle = math.floor(step / cycle_size)
+    local peak = max_rate / (2 ^ cycle)
+    local fraction = (step % cycle_size) / cycle_size
+    local scale = fraction <= 0.5 and 2 * fraction or 2 * (1 - fraction)
+    return min_rate + (peak - min_rate) * scale
+  end
+end
+
+function Schedules.warmup_constant(initial_rate, warmup_steps)
+  positive(initial_rate, "warmup_constant initial_rate")
+  non_negative(warmup_steps, "warmup_constant warmup_steps")
+  return function(step)
+    step = step or 0
+    if step >= warmup_steps then return initial_rate end
+    if warmup_steps == 0 then return initial_rate end
+    return initial_rate * step / warmup_steps
+  end
+end
+
+function Schedules.exponential_decay_with_warmup(initial_rate, warmup_steps,
+    decay_steps, decay_rate)
+  positive(initial_rate, "exponential_decay_with_warmup initial_rate")
+  non_negative(warmup_steps, "exponential_decay_with_warmup warmup_steps")
+  positive(decay_steps, "exponential_decay_with_warmup decay_steps")
+  positive(decay_rate, "exponential_decay_with_warmup decay_rate")
+  return function(step)
+    step = step or 0
+    if step < warmup_steps then
+      if warmup_steps == 0 then return initial_rate end
+      return initial_rate * step / warmup_steps
+    end
+    return initial_rate *
+      (decay_rate ^ ((step - warmup_steps) / decay_steps))
+  end
+end
+
 return Schedules
