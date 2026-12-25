@@ -1335,6 +1335,10 @@ Meshgrid layer wrapper returning `{ outputs }`; accepts `opts.indexing`
 
 Zero-fraction layer wrapper returning the scalar fraction of zero elements.
 
+### `tf.layers.broadcast_args`, `broadcast_dynamic_shape`
+
+Dynamic broadcast shape layers; take two shape tensors or tables.
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
@@ -1994,6 +1998,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
 `meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`,
+`broadcast_args`, `broadcast_dynamic_shape`,
 `parameterized_truncated_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `cumulative_logsumexp`, `complex`, `conj`, `real`, `imag`, `fft`, `ifft`,
 `fft2d`, `ifft2d`,
@@ -2381,6 +2386,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.l2_normalize(graph, x[, axis[, name[, dtype[, epsilon]]]])` | composed L2 normalization |
 | `tf.global_norm(graph, {a, b, ...}[, name[, dtype]])` | composed global L2 norm |
 | `tf.broadcast_to(graph, x, shape[, name[, dtype]])` | BroadcastTo |
+| `tf.broadcast_args(graph, shape_a, shape_b[, name[, dtype]])` | BroadcastArgs |
+| `tf.broadcast_dynamic_shape(graph, shape_a, shape_b[, name[, dtype]])` | BroadcastArgs alias |
 | `tf.roll(graph, x, shift, axis[, name[, dtype]])` | Roll |
 | `tf.image.resize_bilinear(graph, images, size[, name[, dtype[, opts]]])` | ResizeBilinear |
 | `tf.image.resize_nearest_neighbor(graph, images, size[, name[, dtype[, opts]]])` | ResizeNearestNeighbor |

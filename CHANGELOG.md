@@ -49,10 +49,12 @@
   `exponential_decay_with_warmup`.
 - `tf.count_nonzero`, `tf.zero_fraction`, eager counterparts, and
   `tf.layers.zero_fraction`.
+- `tf.broadcast_args`, `tf.broadcast_dynamic_shape`, eager counterparts, and
+  `tf.layers.broadcast_args`/`broadcast_dynamic_shape`.
 
 ### Tests
 
-- 672 dependency-free tests.
+- 675 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
