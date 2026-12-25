@@ -4714,6 +4714,62 @@ function Ops.where(graph, condition, x, y, name, dtype)
   return output
 end
 
+function Ops.meshgrid(graph, inputs, indexing, name)
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error("meshgrid expects a non-empty list of 1-D tensors", 3)
+  end
+  indexing = indexing or "xy"
+  if indexing ~= "ij" and indexing ~= "xy" then
+    error("meshgrid indexing must be ij or xy", 3)
+  end
+  name = name or "meshgrid"
+  local sizes = {}
+  local value_dtype = input_dtype(inputs[1], nil)
+  for index, input in ipairs(inputs) do
+    local shape = graph:shape(input)
+    if shape == nil or #shape ~= 1 then
+      error("meshgrid expects rank-1 inputs", 3)
+    end
+    sizes[index] = shape[1]
+  end
+  local output_shape = {}
+  for index = 1, #inputs do output_shape[index] = sizes[index] end
+  if indexing == "xy" and #inputs >= 2 then
+    output_shape[1], output_shape[2] = output_shape[2], output_shape[1]
+  end
+  local outputs = {}
+  for index, input in ipairs(inputs) do
+    local axis = index
+    if indexing == "xy" and index == 1 then axis = 2
+    elseif indexing == "xy" and index == 2 then axis = 1 end
+    local shape = {}
+    local multiples = {}
+    for dim = 1, #inputs do
+      shape[dim] = dim == axis and sizes[index] or 1
+      multiples[dim] = dim == axis and 1 or output_shape[dim]
+    end
+    local reshaped = Ops.reshape(graph, input, shape,
+      name .. "/reshape_" .. index, value_dtype)
+    outputs[index] = Ops.tile(graph, reshaped, multiples,
+      name .. "/tile_" .. index, value_dtype)
+  end
+  return outputs
+end
+
+function Ops.unravel_index(graph, indices, dims, name, out_dtype)
+  name = name or "unravel_index"
+  local index_dtype = dtype_name(out_dtype or input_dtype(indices, nil))
+  local dims_tensor = type(dims) == "table" and
+    constant(graph, dims, name .. "/dims", "int32") or dims
+  local desc = graph:new_operation("UnravelIndex", name)
+  desc:add_input(indices)
+  desc:add_input(dims_tensor)
+  desc:set_type("Tidx", index_dtype)
+  local output = desc:finish()
+  output.dtype = index_dtype
+  return output
+end
+
 function Ops.stack(graph, inputs, axis, name, dtype)
   if type(inputs) ~= "table" or #inputs == 0 then
     error("stack expects a non-empty input list", 3)

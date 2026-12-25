@@ -7151,4 +7151,13 @@ function Layers.searchsorted(graph, sorted_inputs, values, options)
   }
 end
 
+function Layers.meshgrid(graph, inputs, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").meshgrid(graph, inputs, options.indexing,
+      options.name or "meshgrid_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

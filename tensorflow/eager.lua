@@ -1066,6 +1066,43 @@ function Context:upper_bound(sorted_inputs, values, out_dtype)
   })[1]
 end
 
+function Context:meshgrid(inputs, indexing)
+  indexing = indexing or "xy"
+  local sizes = {}
+  local output_shape = {}
+  for index, input in ipairs(inputs) do
+    local shape = input:shape()
+    if #shape ~= 1 then error("eager meshgrid expects rank-1 inputs", 2) end
+    sizes[index] = shape[1]
+    output_shape[index] = shape[1]
+  end
+  if indexing == "xy" and #inputs >= 2 then
+    output_shape[1], output_shape[2] = output_shape[2], output_shape[1]
+  end
+  local outputs = {}
+  for index, input in ipairs(inputs) do
+    local axis = index
+    if indexing == "xy" and index == 1 then axis = 2
+    elseif indexing == "xy" and index == 2 then axis = 1 end
+    local shape = {}
+    local multiples = {}
+    for dim = 1, #inputs do
+      shape[dim] = dim == axis and sizes[index] or 1
+      multiples[dim] = dim == axis and 1 or output_shape[dim]
+    end
+    outputs[index] = self:tile(self:reshape(input, shape), multiples)
+  end
+  return outputs
+end
+
+function Context:unravel_index(indices, dims, out_dtype)
+  return self:execute("UnravelIndex", {
+    indices, self:constant(dims, "int32"),
+  }, {
+    attrs = { Tidx = out_dtype or indices:dtype() },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent
