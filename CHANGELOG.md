@@ -47,10 +47,12 @@
 - `tf.schedules.linear_decay`, `triangular_learning_rate`,
   `triangular2_learning_rate`, `warmup_constant`, and
   `exponential_decay_with_warmup`.
+- `tf.count_nonzero`, `tf.zero_fraction`, eager counterparts, and
+  `tf.layers.zero_fraction`.
 
 ### Tests
 
-- 669 dependency-free tests.
+- 672 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
