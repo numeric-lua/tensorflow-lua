@@ -948,6 +948,13 @@ Cross-entropy aliases mirroring the corresponding `tf.losses` builders.
 
 Underscore aliases matching the corresponding `tf.losses` names.
 
+### `tf.metrics.binary_focal_cross_entropy`,
+`categorical_focal_cross_entropy`,
+`sparse_categorical_focal_cross_entropy`,
+`softmax_cross_entropy_with_logits`, `sparse_softmax_cross_entropy`
+
+Additional underscore aliases matching the `tf.losses` focal/softmax builders.
+
 ### `tf.metrics.quantile_loss(graph, predictions, targets[, opts])`
 
 Quantile-loss metric mirroring `tf.losses.quantile_loss`.

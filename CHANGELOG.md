@@ -33,10 +33,14 @@
 - `tf.metrics.binary_cross_entropy`, `categorical_cross_entropy`,
   `sigmoid_cross_entropy`, `softmax_cross_entropy`, and
   `sparse_categorical_cross_entropy` aliases.
+- `tf.metrics.binary_focal_cross_entropy`,
+  `categorical_focal_cross_entropy`,
+  `sparse_categorical_focal_cross_entropy`,
+  `softmax_cross_entropy_with_logits`, and `sparse_softmax_cross_entropy`.
 
 ### Tests
 
-- 658 dependency-free tests.
+- 659 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
