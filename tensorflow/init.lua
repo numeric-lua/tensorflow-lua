@@ -427,6 +427,11 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.stateless_random_get_key_counter = Ops.stateless_random_get_key_counter
+tf.stateless_random_get_key_counter_alg =
+  Ops.stateless_random_get_key_counter_alg
+tf.stateless_random_get_alg = Ops.stateless_random_get_alg
+
 tf.broadcast_args = Ops.broadcast_args
 tf.broadcast_dynamic_shape = Ops.broadcast_dynamic_shape
 

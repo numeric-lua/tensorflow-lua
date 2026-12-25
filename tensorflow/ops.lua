@@ -4094,6 +4094,42 @@ function Ops.stateless_truncated_normal(graph, shape, seed, name, dtype)
   return output
 end
 
+function Ops.stateless_random_get_key_counter(graph, seed, name, seed_dtype)
+  name = name or "stateless_random_get_key_counter"
+  local value_dtype = dtype_name(seed_dtype or input_dtype(seed, nil))
+  local desc = graph:new_operation("StatelessRandomGetKeyCounter", name)
+  desc:add_input(seed)
+  desc:set_type("Tseed", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "uint64" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "uint64" },
+  }
+end
+
+function Ops.stateless_random_get_key_counter_alg(graph, seed, name,
+    seed_dtype)
+  name = name or "stateless_random_get_key_counter_alg"
+  local value_dtype = dtype_name(seed_dtype or input_dtype(seed, nil))
+  local desc = graph:new_operation("StatelessRandomGetKeyCounterAlg", name)
+  desc:add_input(seed)
+  desc:set_type("Tseed", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "uint64" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "uint64" },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int32" },
+  }
+end
+
+function Ops.stateless_random_get_alg(graph, name)
+  name = name or "stateless_random_get_alg"
+  local desc = graph:new_operation("StatelessRandomGetAlg", name)
+  local output = desc:finish()
+  output.dtype = "int32"
+  return output
+end
+
 function Ops.stateless_shuffle(graph, value, key, counter, name, alg)
   name = name or "stateless_shuffle"
   local value_dtype = input_dtype(value, nil)

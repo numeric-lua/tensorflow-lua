@@ -1144,6 +1144,34 @@ function Context:broadcast_dynamic_shape(shape_a, shape_b)
   return self:broadcast_args(shape_a, shape_b)
 end
 
+function Context:stateless_random_get_key_counter(seed)
+  local seed_tensor = seed
+  if type(seed) == "table" and seed.dtype == nil then
+    seed_tensor = self:constant(seed, "int32")
+  end
+  return self:execute("StatelessRandomGetKeyCounter", { seed_tensor }, {
+    attrs = { Tseed = seed_tensor:dtype() },
+    num_outputs = 2,
+  })
+end
+
+function Context:stateless_random_get_key_counter_alg(seed)
+  local seed_tensor = seed
+  if type(seed) == "table" and seed.dtype == nil then
+    seed_tensor = self:constant(seed, "int32")
+  end
+  return self:execute("StatelessRandomGetKeyCounterAlg", { seed_tensor }, {
+    attrs = { Tseed = seed_tensor:dtype() },
+    num_outputs = 3,
+  })
+end
+
+function Context:stateless_random_get_alg()
+  return self:execute("StatelessRandomGetAlg", {}, {
+    attrs = {},
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent
