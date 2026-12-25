@@ -30,10 +30,13 @@
   `tf.conv3d_backprop_filter`.
 - top-level aliases `tf.hard_swish`, `tf.log_poisson_loss`,
   `tf.max_pool_grad_grad_v2`, `tf.mish`, and `tf.swish`.
+- `tf.metrics.binary_cross_entropy`, `categorical_cross_entropy`,
+  `sigmoid_cross_entropy`, `softmax_cross_entropy`, and
+  `sparse_categorical_cross_entropy` aliases.
 
 ### Tests
 
-- 657 dependency-free tests.
+- 658 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
