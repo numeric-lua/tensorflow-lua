@@ -1246,4 +1246,29 @@ function Metrics.sparse_categorical_cross_entropy(graph, logits, labels,
     options)
 end
 
+function Metrics.binary_focal_cross_entropy(graph, logits, labels, options)
+  return Metrics.binary_focal_crossentropy(graph, logits, labels, options)
+end
+
+function Metrics.categorical_focal_cross_entropy(graph, logits, labels,
+    options)
+  return Metrics.categorical_focal_crossentropy(graph, logits, labels, options)
+end
+
+function Metrics.sparse_categorical_focal_cross_entropy(graph, logits, labels,
+    options)
+  return Metrics.sparse_categorical_focal_crossentropy(graph, logits, labels,
+    options)
+end
+
+function Metrics.softmax_cross_entropy_with_logits(graph, logits, labels,
+    options)
+  return Metrics.softmax_crossentropy_with_logits(graph, logits, labels,
+    options)
+end
+
+function Metrics.sparse_softmax_cross_entropy(graph, logits, labels, options)
+  return Metrics.sparse_softmax_crossentropy(graph, logits, labels, options)
+end
+
 return Metrics

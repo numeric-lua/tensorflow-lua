@@ -311,3 +311,32 @@ test("builds underscore crossentropy metric aliases", function()
   assert_true(math.abs(result[5]:totable() - expected) < 1e-5)
   session:close()
 end)
+
+test("builds focal and softmax metric aliases", function()
+  local graph = tf.Graph.new()
+  local logits = tf.constant(graph, { { 0, 0 } }, "alias3_logits",
+    "float32")
+  local one_hot = tf.constant(graph, { { 1, 0 } }, "alias3_one_hot",
+    "float32")
+  local sparse = tf.constant(graph, { 0 }, "alias3_sparse", "int32")
+  local binary_focal = tf.metrics.binary_focal_cross_entropy(graph,
+    tf.constant(graph, { 0 }, "alias3_zero", "float32"),
+    tf.constant(graph, { 1 }, "alias3_one", "float32"))
+  local categorical_focal = tf.metrics.categorical_focal_cross_entropy(graph,
+    logits, one_hot)
+  local sparse_focal = tf.metrics.sparse_categorical_focal_cross_entropy(graph,
+    logits, sparse)
+  local softmax = tf.metrics.softmax_cross_entropy_with_logits(graph, logits,
+    one_hot)
+  local sparse_softmax = tf.metrics.sparse_softmax_cross_entropy(graph, logits,
+    sparse)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { binary_focal, categorical_focal,
+    sparse_focal, softmax, sparse_softmax })
+  assert_true(result[1]:totable() > 0)
+  assert_true(result[2]:totable() > 0)
+  assert_true(result[3]:totable() > 0)
+  assert_true(math.abs(result[4]:totable() - math.log(2)) < 1e-5)
+  assert_true(math.abs(result[5]:totable() - math.log(2)) < 1e-5)
+  session:close()
+end)
