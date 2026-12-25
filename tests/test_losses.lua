@@ -283,3 +283,31 @@ test("builds multiclass macro and micro metrics", function()
   assert_true(math.abs(result[5]:totable() - 2 / 3) < 1e-5)
   session:close()
 end)
+
+test("builds underscore crossentropy metric aliases", function()
+  local graph = tf.Graph.new()
+  local zero = tf.constant(graph, { 0 }, "alias2_zero", "float32")
+  local one = tf.constant(graph, { 1 }, "alias2_one", "float32")
+  local logits = tf.constant(graph, { { 0, 0 } }, "alias2_logits",
+    "float32")
+  local one_hot = tf.constant(graph, { { 1, 0 } }, "alias2_one_hot",
+    "float32")
+  local sparse = tf.constant(graph, { 0 }, "alias2_sparse", "int32")
+  local binary = tf.metrics.binary_cross_entropy(graph, zero, one)
+  local sigmoid = tf.metrics.sigmoid_cross_entropy(graph, zero, one)
+  local softmax = tf.metrics.softmax_cross_entropy(graph, logits, one_hot)
+  local sparse_softmax = tf.metrics.sparse_categorical_cross_entropy(graph,
+    logits, sparse)
+  local categorical = tf.metrics.categorical_cross_entropy(graph,
+    tf.constant(graph, { { 0.5, 0.5 } }, "alias2_probs", "float32"), one_hot)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { binary, sigmoid, softmax, sparse_softmax,
+    categorical })
+  local expected = math.log(2)
+  assert_true(math.abs(result[1]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[2]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[3]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[4]:totable() - expected) < 1e-5)
+  assert_true(math.abs(result[5]:totable() - expected) < 1e-5)
+  session:close()
+end)

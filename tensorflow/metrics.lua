@@ -1223,4 +1223,27 @@ function Metrics.micro_f1(graph, predictions, labels, options)
   })
 end
 
+function Metrics.binary_cross_entropy(graph, logits, labels, options)
+  return Metrics.binary_crossentropy(graph, logits, labels, options)
+end
+
+function Metrics.categorical_cross_entropy(graph, predictions, targets,
+    options)
+  return Metrics.categorical_crossentropy(graph, predictions, targets, options)
+end
+
+function Metrics.sigmoid_cross_entropy(graph, logits, labels, options)
+  return Metrics.sigmoid_crossentropy(graph, logits, labels, options)
+end
+
+function Metrics.softmax_cross_entropy(graph, logits, labels, options)
+  return Metrics.softmax_crossentropy(graph, logits, labels, options)
+end
+
+function Metrics.sparse_categorical_cross_entropy(graph, logits, labels,
+    options)
+  return Metrics.sparse_categorical_crossentropy(graph, logits, labels,
+    options)
+end
+
 return Metrics
