@@ -28,10 +28,12 @@
 - top-level aliases `tf.ctc_greedy_decoder`, `tf.ctc_beam_search_decoder`,
   `tf.sampled_softmax_loss`, `tf.conv3d_transpose`, and
   `tf.conv3d_backprop_filter`.
+- top-level aliases `tf.hard_swish`, `tf.log_poisson_loss`,
+  `tf.max_pool_grad_grad_v2`, `tf.mish`, and `tf.swish`.
 
 ### Tests
 
-- 656 dependency-free tests.
+- 657 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

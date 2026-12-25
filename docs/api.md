@@ -2160,7 +2160,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 `tf.max_pool3d_grad`, `tf.max_pool_grad_grad`, `tf.max_pool3d_grad_grad`,
 `tf.ctc_greedy_decoder`, `tf.ctc_beam_search_decoder`,
 `tf.sampled_softmax_loss`, `tf.conv3d_transpose`,
-`tf.conv3d_backprop_filter` | top-level nn aliases |
+`tf.conv3d_backprop_filter`, `tf.hard_swish`, `tf.log_poisson_loss`,
+`tf.max_pool_grad_grad_v2`, `tf.mish`, `tf.swish` | top-level nn aliases |
 | `tf.nn.log_softmax(graph, x, name[, dtype])` | LogSoftmax |
 | `tf.nn.log_sigmoid(graph, x, name[, dtype])` | -softplus(-x) |
 | `tf.exp`, `tf.log`, `tf.sqrt`, `tf.floor`, `tf.ceil`, `tf.round`, `tf.sign`, `tf.rsqrt`, `tf.reciprocal` | elementwise unary ops |
