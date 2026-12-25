@@ -42,10 +42,12 @@
   `tf.layers.truncated_normal`.
 - `tf.searchsorted`, `tf.lower_bound`, `tf.upper_bound`, eager counterparts,
   and `tf.layers.searchsorted`.
+- `tf.meshgrid`, `tf.unravel_index`, eager counterparts, and
+  `tf.layers.meshgrid`.
 
 ### Tests
 
-- 665 dependency-free tests.
+- 668 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

@@ -1326,6 +1326,11 @@ inputs except `add_n`, which sums a list of tensors.
 
 Sorted-sequence search layer wrapper accepting `opts.side` (`left`/`right`).
 
+### `tf.layers.meshgrid(graph, inputs[, opts])`
+
+Meshgrid layer wrapper returning `{ outputs }`; accepts `opts.indexing`
+(`xy`/`ij`).
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
@@ -1982,6 +1987,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
+`meshgrid`, `unravel_index`,
 `parameterized_truncated_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `cumulative_logsumexp`, `complex`, `conj`, `real`, `imag`, `fft`, `ifft`,
 `fft2d`, `ifft2d`,
@@ -2473,6 +2479,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.searchsorted(graph, sorted, values[, name[, side[, out_dtype]]])` | LowerBound/UpperBound |
 | `tf.lower_bound(graph, sorted, values[, name[, out_dtype]])` | LowerBound |
 | `tf.upper_bound(graph, sorted, values[, name[, out_dtype]])` | UpperBound |
+| `tf.meshgrid(graph, inputs[, indexing[, name]])` | broadcasted Tile grid |
+| `tf.unravel_index(graph, indices, dims[, name[, out_dtype]])` | UnravelIndex |
 | `tf.stack(graph, inputs[, axis[, name[, dtype]]])` | Pack |
 | `tf.unstack(graph, x, num[, axis[, name[, dtype]]])` | Unpack |
 | `tf.slice(graph, x, begin, size[, name[, dtype]])` | Slice |
