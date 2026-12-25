@@ -40,10 +40,12 @@
 - `tf.truncated_normal`, `tf.parameterized_truncated_normal`, eager
   `Context:truncated_normal`/`parameterized_truncated_normal`, and
   `tf.layers.truncated_normal`.
+- `tf.searchsorted`, `tf.lower_bound`, `tf.upper_bound`, eager counterparts,
+  and `tf.layers.searchsorted`.
 
 ### Tests
 
-- 662 dependency-free tests.
+- 665 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
