@@ -1194,7 +1194,7 @@ Quantization layer wrappers. `quantize` returns `{ outputs }`; range arguments
 are passed by tensor through `opts.min_range`/`opts.max_range`.
 
 ### `tf.layers.random_uniform`, `random_normal`, `random_shuffle`,
-`random_gamma`, `random_poisson`
+`random_gamma`, `random_poisson`, `truncated_normal`
 
 Random sampling layer wrappers. Shape-based samplers require `opts.shape`;
 `random_gamma` requires `opts.alpha`; `random_poisson` requires `opts.rate`.
@@ -1977,7 +1977,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `unsorted_segment_min`,
 `unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
 `norm`, `l2_normalize`, `global_norm`,
-`random_uniform`, `random_normal`, `random_shuffle`, `cumsum`, `cumprod`,
+`random_uniform`, `random_normal`, `truncated_normal`,
+`parameterized_truncated_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `cumulative_logsumexp`, `complex`, `conj`, `real`, `imag`, `fft`, `ifft`,
 `fft2d`, `ifft2d`,
 `fft3d`, `ifft3d`, `rfft`, `irfft`, `rfft2d`, `irfft2d`, `fftshift`,
@@ -2311,6 +2312,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.registered_ops()` | serialized TensorFlow OpList |
 | `tf.random_uniform(graph, shape[, name[, dtype[, seed]]])` | RandomUniform |
 | `tf.random_normal(graph, shape[, name[, dtype[, seed]]])` | RandomStandardNormal |
+| `tf.truncated_normal(graph, shape[, name[, dtype[, seed]]])` | TruncatedNormal |
+| `tf.parameterized_truncated_normal(graph, shape, means, stdevs, minvals, maxvals[, name[, dtype[, seed]]])` | ParameterizedTruncatedNormal |
 | `tf.random_shuffle(graph, x[, name[, seed]])` | RandomShuffle |
 | `tf.random_poisson(graph, shape, rate[, name[, dtype[, seed]]])` | RandomPoissonV2 |
 | `tf.random_gamma(graph, shape, alpha[, name[, dtype[, seed]]])` | RandomGamma |

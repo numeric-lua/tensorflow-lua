@@ -37,10 +37,13 @@
   `categorical_focal_cross_entropy`,
   `sparse_categorical_focal_cross_entropy`,
   `softmax_cross_entropy_with_logits`, and `sparse_softmax_cross_entropy`.
+- `tf.truncated_normal`, `tf.parameterized_truncated_normal`, eager
+  `Context:truncated_normal`/`parameterized_truncated_normal`, and
+  `tf.layers.truncated_normal`.
 
 ### Tests
 
-- 659 dependency-free tests.
+- 662 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
