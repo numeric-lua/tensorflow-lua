@@ -2037,6 +2037,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `combined_non_max_suppression`, `stateless_uniform`, `stateless_normal`,
 `stateless_random_uniform_full_int`, `stateless_random_gamma`,
 `stateless_random_poisson`, `stateless_random_binomial`, `stateless_shuffle`,
+`stateless_random_get_key_counter`, `stateless_random_get_key_counter_alg`,
+`stateless_random_get_alg`,
 `stateless_truncated_normal`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `read_file`, `write_file`, `matching_files`, `random_hue`,
@@ -2346,6 +2348,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.stateless_random_binomial(graph, shape, seed, counts, probs[, name[, dtype[, out_dtype]]])` | StatelessRandomBinomial |
 | `tf.stateless_truncated_normal(graph, shape, seed[, name[, dtype]])` | StatelessTruncatedNormal |
 | `tf.stateless_shuffle(graph, value[, key[, counter[, name[, alg]]]])` | StatelessShuffle |
+| `tf.stateless_random_get_key_counter(graph, seed[, name[, seed_dtype]])` | StatelessRandomGetKeyCounter |
+| `tf.stateless_random_get_key_counter_alg(graph, seed[, name[, seed_dtype]])` | StatelessRandomGetKeyCounterAlg |
+| `tf.stateless_random_get_alg(graph[, name])` | StatelessRandomGetAlg |
 | `tf.cumsum(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumsum |
 | `tf.cumprod(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | Cumprod |
 | `tf.cumulative_logsumexp(graph, x, axis[, name[, dtype[, exclusive[, reverse]]]])` | CumulativeLogsumexp |

@@ -51,10 +51,13 @@
   `tf.layers.zero_fraction`.
 - `tf.broadcast_args`, `tf.broadcast_dynamic_shape`, eager counterparts, and
   `tf.layers.broadcast_args`/`broadcast_dynamic_shape`.
+- `tf.stateless_random_get_key_counter`,
+  `tf.stateless_random_get_key_counter_alg`, `tf.stateless_random_get_alg`,
+  and eager counterparts.
 
 ### Tests
 
-- 675 dependency-free tests.
+- 677 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
