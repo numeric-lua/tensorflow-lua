@@ -68,10 +68,12 @@
   `tf.sparse_reduce_sum_sparse`/`sparse_reduce_max_sparse`.
 - Eager and layer `sparse_reduce_sum_sparse`/`sparse_reduce_max_sparse`
   wrappers and expanded `tf.sparse` namespace.
+- `tf.sparse_softmax`, `tf.sparse_reshape`, eager counterparts,
+  `tf.layers.sparse_softmax`, and additional `tf.sparse` entries.
 
 ### Tests
 
-- 694 dependency-free tests.
+- 697 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

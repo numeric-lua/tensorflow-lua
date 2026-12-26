@@ -1375,6 +1375,11 @@ Fills empty sparse rows; requires `opts.indices`, `opts.values`,
 Layers returning sparse reduction components (`{ outputs }`); require
 `opts.indices`, `opts.values`, `opts.shape`, and `opts.axes`.
 
+### `tf.layers.sparse_softmax(graph, opts)`
+
+Sparse softmax layer over stored values; requires `opts.indices`,
+`opts.values`, and `opts.shape`.
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
@@ -2035,7 +2040,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
 `meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `pad_constant`,
 `sparse_to_dense`, `sparse_reduce_sum`, `sparse_reduce_max`,
-`sparse_fill_empty_rows`, `sparse_reduce_sum_sparse`,
+`sparse_fill_empty_rows`, `sparse_softmax`, `sparse_reshape`,
+`sparse_reduce_sum_sparse`,
 `sparse_reduce_max_sparse`,
 `mirror_pad`,
 `broadcast_args`, `broadcast_dynamic_shape`,
@@ -2286,6 +2292,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_reduce_max(graph, indices, values, shape, axes[, name[, dtype[, keep_dims]]])` | SparseReduceMax |
 | `tf.sparse_fill_empty_rows(graph, indices, values, dense_shape, default[, name])` | SparseFillEmptyRows (4 outputs) |
 | `tf.sparse_reduce_sum_sparse`, `tf.sparse_reduce_max_sparse` | sparse reductions returning SparseTensor pieces |
+| `tf.sparse_softmax(graph, indices, values, shape[, name[, dtype]])` | SparseSoftmax values |
+| `tf.sparse_reshape(graph, indices, shape, new_shape[, name])` | SparseReshape (indices, shape) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
