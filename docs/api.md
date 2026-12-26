@@ -1370,6 +1370,11 @@ and `opts.axes`.
 Fills empty sparse rows; requires `opts.indices`, `opts.values`,
 `opts.dense_shape`, and `opts.default_value` and returns `{ outputs }`.
 
+### `tf.layers.sparse_reduce_sum_sparse`, `sparse_reduce_max_sparse`
+
+Layers returning sparse reduction components (`{ outputs }`); require
+`opts.indices`, `opts.values`, `opts.shape`, and `opts.axes`.
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;

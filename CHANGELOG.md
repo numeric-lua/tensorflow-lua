@@ -66,10 +66,12 @@
   `tf.layers.sparse_reduce_sum`/`sparse_reduce_max`, and `tf.sparse` namespace.
 - `tf.sparse_fill_empty_rows`, eager/layer counterparts, and
   `tf.sparse_reduce_sum_sparse`/`sparse_reduce_max_sparse`.
+- Eager and layer `sparse_reduce_sum_sparse`/`sparse_reduce_max_sparse`
+  wrappers and expanded `tf.sparse` namespace.
 
 ### Tests
 
-- 691 dependency-free tests.
+- 694 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
