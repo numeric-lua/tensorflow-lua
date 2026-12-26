@@ -64,10 +64,12 @@
   `tf.layers.sparse_to_dense`.
 - `tf.sparse_reduce_max`, eager `Context:sparse_reduce_max`,
   `tf.layers.sparse_reduce_sum`/`sparse_reduce_max`, and `tf.sparse` namespace.
+- `tf.sparse_fill_empty_rows`, eager/layer counterparts, and
+  `tf.sparse_reduce_sum_sparse`/`sparse_reduce_max_sparse`.
 
 ### Tests
 
-- 688 dependency-free tests.
+- 691 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

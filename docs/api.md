@@ -1365,6 +1365,11 @@ Sparse-to-dense layer; requires `opts.indices`, `opts.output_shape`,
 Sparse reduction layers; require `opts.indices`, `opts.values`, `opts.shape`,
 and `opts.axes`.
 
+### `tf.layers.sparse_fill_empty_rows(graph, opts)`
+
+Fills empty sparse rows; requires `opts.indices`, `opts.values`,
+`opts.dense_shape`, and `opts.default_value` and returns `{ outputs }`.
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
@@ -2025,6 +2030,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
 `meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `pad_constant`,
 `sparse_to_dense`, `sparse_reduce_sum`, `sparse_reduce_max`,
+`sparse_fill_empty_rows`, `sparse_reduce_sum_sparse`,
+`sparse_reduce_max_sparse`,
 `mirror_pad`,
 `broadcast_args`, `broadcast_dynamic_shape`,
 `parameterized_truncated_normal`, `random_shuffle`, `cumsum`, `cumprod`,
@@ -2272,6 +2279,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_to_dense(graph, indices, output_shape, values, default[, name[, dtype[, opts]]])` | SparseToDense |
 | `tf.sparse_reduce_sum(graph, indices, values, shape, axes[, name[, dtype[, keep_dims]]])` | SparseReduceSum |
 | `tf.sparse_reduce_max(graph, indices, values, shape, axes[, name[, dtype[, keep_dims]]])` | SparseReduceMax |
+| `tf.sparse_fill_empty_rows(graph, indices, values, dense_shape, default[, name])` | SparseFillEmptyRows (4 outputs) |
+| `tf.sparse_reduce_sum_sparse`, `tf.sparse_reduce_max_sparse` | sparse reductions returning SparseTensor pieces |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
