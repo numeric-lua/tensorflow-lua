@@ -1,3 +1,69 @@
+# tensorflow-lua 3.4.0
+
+Native LuaJIT bindings for the TensorFlow C API.
+
+3.4.0 is an additive feature release over 3.3.0:
+
+- **Top-level aliases.** `tf.bias_add`, `tf.moments`, `tf.lrn`,
+  `tf.embedding_lookup`, and `tf.crelu`; `tf.log_sigmoid`,
+  `tf.sigmoid_cross_entropy_with_logits`,
+  `tf.softmax_cross_entropy_with_logits`,
+  `tf.sparse_softmax_cross_entropy_with_logits`, and
+  `tf.weighted_cross_entropy_with_logits`; `tf.sigmoid`, `tf.tanh`,
+  `tf.leaky_relu`, `tf.softsign`, and `tf.hard_sigmoid`; `tf.avg_pool`,
+  `tf.max_pool`, `tf.avg_pool3d`, `tf.max_pool3d`, and
+  `tf.max_pool_with_argmax`; `tf.conv1d`, `tf.conv3d`, `tf.separable_conv2d`,
+  `tf.ctc_loss`, and `tf.nce_loss`; `tf.avg_pool_grad`, `tf.max_pool_grad`,
+  `tf.conv2d_backprop_input`, `tf.conv2d_backprop_filter`, and
+  `tf.fused_batch_norm`; `tf.compute_average_loss`, `tf.batch_normalization`,
+  `tf.fused_batch_norm_v3`, `tf.fused_batch_norm_grad`, and
+  `tf.avg_pool3d_grad`; `tf.depthwise_conv2d_backprop_input`,
+  `tf.depthwise_conv2d_backprop_filter`, `tf.max_pool3d_grad`,
+  `tf.max_pool_grad_grad`, and `tf.max_pool3d_grad_grad`;
+  `tf.ctc_greedy_decoder`, `tf.ctc_beam_search_decoder`,
+  `tf.sampled_softmax_loss`, `tf.conv3d_transpose`, and
+  `tf.conv3d_backprop_filter`; `tf.hard_swish`, `tf.log_poisson_loss`,
+  `tf.max_pool_grad_grad_v2`, `tf.mish`, and `tf.swish`;
+- **Metric aliases.** `tf.metrics.binary_cross_entropy`,
+  `categorical_cross_entropy`, `sigmoid_cross_entropy`,
+  `softmax_cross_entropy`, and `sparse_categorical_cross_entropy`;
+  `tf.metrics.binary_focal_cross_entropy`,
+  `categorical_focal_cross_entropy`, `sparse_categorical_focal_cross_entropy`,
+  `softmax_cross_entropy_with_logits`, and `sparse_softmax_cross_entropy`;
+- **Random, sort, and shape ops.** `tf.truncated_normal`,
+  `tf.parameterized_truncated_normal`, eager
+  `Context:truncated_normal`/`parameterized_truncated_normal`, and
+  `tf.layers.truncated_normal`; `tf.searchsorted`, `tf.lower_bound`,
+  `tf.upper_bound`, eager counterparts, and `tf.layers.searchsorted`;
+  `tf.meshgrid`, `tf.unravel_index`, eager counterparts, and
+  `tf.layers.meshgrid`; `tf.count_nonzero`, `tf.zero_fraction`, eager
+  counterparts, and `tf.layers.zero_fraction`; `tf.broadcast_args`,
+  `tf.broadcast_dynamic_shape`, eager counterparts, and
+  `tf.layers.broadcast_args`/`broadcast_dynamic_shape`;
+  `tf.stateless_random_get_key_counter`,
+  `tf.stateless_random_get_key_counter_alg`, `tf.stateless_random_get_alg`,
+  and eager counterparts;
+- **Schedules and padding.** `tf.schedules.linear_decay`,
+  `triangular_learning_rate`, `triangular2_learning_rate`,
+  `warmup_constant`, and `exponential_decay_with_warmup`;
+  `tf.pad_constant`, `tf.mirror_pad`, eager counterparts, and
+  `tf.layers.pad_constant`/`mirror_pad`;
+- **Namespace tables.** `tf.math`, `tf.linalg`, `tf.strings`, `tf.random`, and
+  `tf.audio`; `tf.bitwise`, `tf.quantization`, `tf.dtypes`,
+  `tf.math.special`, and `tf.random.stateless`;
+- **Sparse ops.** `tf.sparse_to_dense`, `tf.sparse_reduce_sum`, eager
+  counterparts, and `tf.layers.sparse_to_dense`; `tf.sparse_reduce_max`, eager
+  `Context:sparse_reduce_max`, `tf.layers.sparse_reduce_sum`/`sparse_reduce_max`,
+  and `tf.sparse` namespace; `tf.sparse_fill_empty_rows`, eager/layer
+  counterparts, and `tf.sparse_reduce_sum_sparse`/`sparse_reduce_max_sparse`;
+  eager and layer `sparse_reduce_sum_sparse`/`sparse_reduce_max_sparse`
+  wrappers and expanded `tf.sparse` namespace; `tf.sparse_softmax`,
+  `tf.sparse_reshape`, eager counterparts, `tf.layers.sparse_softmax`, and
+  additional `tf.sparse` entries; `tf.sparse_add`, `tf.sparse_reorder`, eager
+  counterparts, and `tf.layers.sparse_reorder`; `tf.sparse_dense_cwise_add`,
+  `tf.sparse_dense_cwise_mul`, `tf.sparse_slice`, and eager counterparts;
+- 702 dependency-free tests.
+
 # tensorflow-lua 3.3.0
 
 Native LuaJIT bindings for the TensorFlow C API.

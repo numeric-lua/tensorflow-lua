@@ -1,8 +1,8 @@
 package = "tensorflow-lua"
-version = "3.3.0-1"
+version = "3.4.0-1"
 source = {
   url = "git+https://github.com/numeric-lua/tensorflow-lua.git",
-  tag = "v3.3.0",
+  tag = "v3.4.0",
 }
 description = {
   summary = "Native LuaJIT bindings for the TensorFlow C API",
