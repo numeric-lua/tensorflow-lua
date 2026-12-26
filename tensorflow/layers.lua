@@ -7274,4 +7274,25 @@ function Layers.sparse_fill_empty_rows(graph, options)
   }
 end
 
+local function sparse_reduce_sparse_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if options.indices == nil or options.values == nil or
+        options.shape == nil or options.axes == nil then
+      error(label .. " layer requires indices/values/shape/axes", 3)
+    end
+    return {
+      outputs = require("tensorflow")[operation](graph, options.indices,
+        options.values, options.shape, options.axes,
+        options.name or label .. "_layer", options.dtype, options.keep_dims),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.sparse_reduce_sum_sparse = sparse_reduce_sparse_layer(
+  "sparse_reduce_sum_sparse", "sparse_reduce_sum_sparse")
+Layers.sparse_reduce_max_sparse = sparse_reduce_sparse_layer(
+  "sparse_reduce_max_sparse", "sparse_reduce_max_sparse")
+
 return Layers

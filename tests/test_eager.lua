@@ -2450,3 +2450,18 @@ test("executes eager sparse_fill_empty_rows", function()
   assert_true(outputs[2]:totable()[2] == 0)
   context:close()
 end)
+
+test("executes eager sparse reduce sparse ops", function()
+  local context = tf.eager.Context.new()
+  local indices = context:constant({ { 0, 0 }, { 1, 1 } }, "int32")
+  local values = context:constant({ 1, 2 })
+  local sum = context:sparse_reduce_sum_sparse(indices, values, { 2, 2 },
+    { 0, 1 })
+  local maximum = context:sparse_reduce_max_sparse(indices, values, { 2, 2 },
+    { 0, 1 })
+  assert_eq(#sum, 3)
+  assert_eq(#maximum, 3)
+  assert_true(math.abs(sum[2]:totable()[1] - 3) < 1e-6)
+  assert_true(math.abs(maximum[2]:totable()[1] - 2) < 1e-6)
+  context:close()
+end)

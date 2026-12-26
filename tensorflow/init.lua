@@ -944,8 +944,11 @@ tf.audio = {
 
 tf.sparse = {
   to_dense = tf.sparse_to_dense,
+  fill_empty_rows = tf.sparse_fill_empty_rows,
   reduce_sum = tf.sparse_reduce_sum,
   reduce_max = tf.sparse_reduce_max,
+  reduce_sum_sparse = tf.sparse_reduce_sum_sparse,
+  reduce_max_sparse = tf.sparse_reduce_max_sparse,
 }
 
 function tf.version()

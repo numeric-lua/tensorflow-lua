@@ -1267,6 +1267,33 @@ function Context:sparse_fill_empty_rows(indices, values, dense_shape,
   })
 end
 
+local function eager_sparse_reduce_sparse(context, op_type, indices, values,
+    shape, reduction_axes, keep_dims)
+  if indices:dtype() == "int32" then indices = context:cast(indices, "int64") end
+  local axes_tensor = type(reduction_axes) == "table" and
+    context:constant(reduction_axes, "int32") or reduction_axes
+  local shape_tensor = type(shape) == "table" and
+    context:constant(shape, "int64") or shape
+  return context:execute(op_type, {
+    indices, values, shape_tensor, axes_tensor,
+  }, {
+    attrs = { T = values:dtype(), keep_dims = keep_dims == true },
+    num_outputs = 3,
+  })
+end
+
+function Context:sparse_reduce_sum_sparse(indices, values, shape,
+    reduction_axes, keep_dims)
+  return eager_sparse_reduce_sparse(self, "SparseReduceSumSparse", indices,
+    values, shape, reduction_axes, keep_dims)
+end
+
+function Context:sparse_reduce_max_sparse(indices, values, shape,
+    reduction_axes, keep_dims)
+  return eager_sparse_reduce_sparse(self, "SparseReduceMaxSparse", indices,
+    values, shape, reduction_axes, keep_dims)
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

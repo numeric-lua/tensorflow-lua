@@ -3233,3 +3233,21 @@ test("builds sparse_fill_empty_rows layer", function()
   assert_true(result[2]:totable()[2] == 0)
   session:close()
 end)
+
+test("builds sparse reduction sparse layers", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } },
+    "layer_srs_indices", "int32")
+  local values = tf.constant(graph, { 1, 2 }, "layer_srs_values", "float32")
+  local sum = tf.layers.sparse_reduce_sum_sparse(graph, {
+    indices = indices, values = values, shape = { 2, 2 }, axes = { 0, 1 },
+  })
+  local maximum = tf.layers.sparse_reduce_max_sparse(graph, {
+    indices = indices, values = values, shape = { 2, 2 }, axes = { 0, 1 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sum.outputs[2], maximum.outputs[2] })
+  assert_true(math.abs(result[1]:totable()[1] - 3) < 1e-6)
+  assert_true(math.abs(result[2]:totable()[1] - 2) < 1e-6)
+  session:close()
+end)
