@@ -72,10 +72,12 @@
   `tf.layers.sparse_softmax`, and additional `tf.sparse` entries.
 - `tf.sparse_add`, `tf.sparse_reorder`, eager counterparts, and
   `tf.layers.sparse_reorder`.
+- `tf.sparse_dense_cwise_add`, `tf.sparse_dense_cwise_mul`, `tf.sparse_slice`,
+  and eager counterparts.
 
 ### Tests
 
-- 700 dependency-free tests.
+- 702 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

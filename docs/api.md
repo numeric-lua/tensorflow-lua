@@ -2046,7 +2046,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `pad_constant`,
 `sparse_to_dense`, `sparse_reduce_sum`, `sparse_reduce_max`,
 `sparse_fill_empty_rows`, `sparse_softmax`, `sparse_reshape`, `sparse_add`,
-`sparse_reorder`,
+`sparse_reorder`, `sparse_dense_cwise_add`, `sparse_dense_cwise_mul`,
+`sparse_slice`,
 `sparse_reduce_sum_sparse`,
 `sparse_reduce_max_sparse`,
 `mirror_pad`,
@@ -2302,6 +2303,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_reshape(graph, indices, shape, new_shape[, name])` | SparseReshape (indices, shape) |
 | `tf.sparse_add(graph, a_indices, a_values, a_shape, b_indices, b_values, b_shape, threshold[, name[, dtype]])` | SparseAdd (3 outputs) |
 | `tf.sparse_reorder(graph, indices, values, shape[, name[, dtype]])` | SparseReorder (2 outputs) |
+| `tf.sparse_dense_cwise_add`, `tf.sparse_dense_cwise_mul` | sparse/dense elementwise combination |
+| `tf.sparse_slice(graph, indices, values, shape, start, size[, name[, dtype]])` | SparseSlice (3 outputs) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
