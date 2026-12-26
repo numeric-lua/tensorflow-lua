@@ -70,10 +70,12 @@
   wrappers and expanded `tf.sparse` namespace.
 - `tf.sparse_softmax`, `tf.sparse_reshape`, eager counterparts,
   `tf.layers.sparse_softmax`, and additional `tf.sparse` entries.
+- `tf.sparse_add`, `tf.sparse_reorder`, eager counterparts, and
+  `tf.layers.sparse_reorder`.
 
 ### Tests
 
-- 697 dependency-free tests.
+- 700 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
