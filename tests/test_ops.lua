@@ -4292,3 +4292,22 @@ test("densifies sparse tensors and reduces sparse sums", function()
   assert_true(math.abs(result[2]:totable() - 3) < 1e-6)
   session:close()
 end)
+
+test("computes sparse max reductions and exposes sparse namespace", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } }, "smax_indices",
+    "int32")
+  local values = tf.constant(graph, { 1, 2 }, "smax_values", "float32")
+  local reduced = tf.sparse_reduce_max(graph, indices, values, { 2, 2 },
+    { 0, 1 }, "smax_op")
+  local namespace_reduced = tf.sparse.reduce_max(graph, indices, values,
+    { 2, 2 }, { 0, 1 }, "smax_ns")
+  local dense = tf.sparse.to_dense(graph, indices, { 2, 2 }, values, 0,
+    "smax_dense")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { reduced, namespace_reduced, dense })
+  assert_true(math.abs(result[1]:totable() - 2) < 1e-6)
+  assert_true(math.abs(result[2]:totable() - 2) < 1e-6)
+  assert_eq(result[3]:totable()[1][1], 1)
+  session:close()
+end)

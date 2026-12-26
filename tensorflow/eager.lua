@@ -1233,6 +1233,22 @@ function Context:sparse_reduce_sum(indices, values, shape, reduction_axes,
   })[1]
 end
 
+function Context:sparse_reduce_max(indices, values, shape, reduction_axes,
+    keep_dims)
+  if indices:dtype() == "int32" then
+    indices = self:cast(indices, "int64")
+  end
+  local axes_tensor = type(reduction_axes) == "table" and
+    self:constant(reduction_axes, "int32") or reduction_axes
+  local shape_tensor = type(shape) == "table" and
+    self:constant(shape, "int64") or shape
+  return self:execute("SparseReduceMax", {
+    indices, values, shape_tensor, axes_tensor,
+  }, {
+    attrs = { T = values:dtype(), keep_dims = keep_dims == true },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

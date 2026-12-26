@@ -3198,3 +3198,22 @@ test("builds sparse_to_dense layer", function()
   assert_eq(result[1]:totable()[2][2], 2)
   session:close()
 end)
+
+test("builds sparse reduction layers", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } },
+    "layer_smax_indices", "int32")
+  local values = tf.constant(graph, { 1, 2 }, "layer_smax_values",
+    "float32")
+  local sum = tf.layers.sparse_reduce_sum(graph, {
+    indices = indices, values = values, shape = { 2, 2 }, axes = { 0, 1 },
+  })
+  local maximum = tf.layers.sparse_reduce_max(graph, {
+    indices = indices, values = values, shape = { 2, 2 }, axes = { 0, 1 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sum.output, maximum.output })
+  assert_true(math.abs(result[1]:totable() - 3) < 1e-6)
+  assert_true(math.abs(result[2]:totable() - 2) < 1e-6)
+  session:close()
+end)

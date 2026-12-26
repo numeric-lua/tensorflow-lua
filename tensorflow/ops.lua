@@ -5406,6 +5406,17 @@ function Ops.sparse_reduce_sum(graph, input_indices, input_values, input_shape,
     input_values, input_shape, reduction_axes, name, dtype, keep_dims)
 end
 
+function Ops.sparse_reduce_max(graph, input_indices, input_values, input_shape,
+    reduction_axes, name, dtype, keep_dims)
+  name = name or "sparse_reduce_max"
+  if input_dtype(input_indices, nil) == "int32" then
+    input_indices = Ops.cast(graph, input_indices, "int32", "int64",
+      name .. "/indices")
+  end
+  return sparse_reduce_sum_op(graph, "SparseReduceMax", input_indices,
+    input_values, input_shape, reduction_axes, name, dtype, keep_dims)
+end
+
 function Ops.scatter_nd(graph, indices, updates, shape, name, dtype,
     indices_dtype)
   if type(shape) ~= "table" or #shape == 0 then

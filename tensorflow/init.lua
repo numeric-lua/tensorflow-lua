@@ -429,6 +429,7 @@ tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
 tf.sparse_to_dense = Ops.sparse_to_dense
 tf.sparse_reduce_sum = Ops.sparse_reduce_sum
+tf.sparse_reduce_max = Ops.sparse_reduce_max
 
 tf.pad_constant = Ops.pad_constant
 tf.mirror_pad = Ops.mirror_pad
@@ -935,6 +936,12 @@ tf.audio = {
   encode_wav = Ops.encode_wav,
   decode_wav = Ops.decode_wav,
   audio_spectrogram = Ops.audio_spectrogram,
+}
+
+tf.sparse = {
+  to_dense = tf.sparse_to_dense,
+  reduce_sum = tf.sparse_reduce_sum,
+  reduce_max = tf.sparse_reduce_max,
 }
 
 function tf.version()

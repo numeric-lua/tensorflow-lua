@@ -7229,4 +7229,34 @@ function Layers.sparse_to_dense(graph, options)
   }
 end
 
+function Layers.sparse_reduce_sum(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.shape == nil or options.axes == nil then
+    error("sparse_reduce_sum layer requires indices/values/shape/axes", 3)
+  end
+  return {
+    output = require("tensorflow").sparse_reduce_sum(graph, options.indices,
+      options.values, options.shape, options.axes,
+      options.name or "sparse_reduce_sum_layer", options.dtype,
+      options.keep_dims),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_reduce_max(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.shape == nil or options.axes == nil then
+    error("sparse_reduce_max layer requires indices/values/shape/axes", 3)
+  end
+  return {
+    output = require("tensorflow").sparse_reduce_max(graph, options.indices,
+      options.values, options.shape, options.axes,
+      options.name or "sparse_reduce_max_layer", options.dtype,
+      options.keep_dims),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
