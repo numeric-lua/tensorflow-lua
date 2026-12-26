@@ -3251,3 +3251,18 @@ test("builds sparse reduction sparse layers", function()
   assert_true(math.abs(result[2]:totable()[1] - 2) < 1e-6)
   session:close()
 end)
+
+test("builds sparse_softmax layer", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 0, 1 } },
+    "layer_ssoft_indices", "int32")
+  local values = tf.zeros(graph, { 2 }, "layer_ssoft_values", "float32")
+  local softmax = tf.layers.sparse_softmax(graph, {
+    indices = indices, values = values, shape = { 1, 2 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { softmax.output })
+  assert_true(math.abs(result[1]:totable()[1] - 0.5) < 1e-6)
+  assert_true(math.abs(result[1]:totable()[2] - 0.5) < 1e-6)
+  session:close()
+end)

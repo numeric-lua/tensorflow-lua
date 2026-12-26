@@ -1282,6 +1282,31 @@ local function eager_sparse_reduce_sparse(context, op_type, indices, values,
   })
 end
 
+function Context:sparse_softmax(indices, values, shape)
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  local shape_tensor = type(shape) == "table" and
+    self:constant(shape, "int64") or shape
+  return self:execute("SparseSoftmax", {
+    indices, values, shape_tensor,
+  }, {
+    attrs = { T = values:dtype() },
+  })[1]
+end
+
+function Context:sparse_reshape(indices, shape, new_shape)
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  local shape_tensor = type(shape) == "table" and
+    self:constant(shape, "int64") or shape
+  local new_shape_tensor = type(new_shape) == "table" and
+    self:constant(new_shape, "int64") or new_shape
+  return self:execute("SparseReshape", {
+    indices, shape_tensor, new_shape_tensor,
+  }, {
+    attrs = {},
+    num_outputs = 2,
+  })
+end
+
 function Context:sparse_reduce_sum_sparse(indices, values, shape,
     reduction_axes, keep_dims)
   return eager_sparse_reduce_sparse(self, "SparseReduceSumSparse", indices,

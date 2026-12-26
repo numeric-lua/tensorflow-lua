@@ -4343,3 +4343,24 @@ test("exposes sparse namespace sparse reductions", function()
   assert_true(type(tf.sparse.reduce_sum_sparse) == "function")
   assert_true(type(tf.sparse.reduce_max_sparse) == "function")
 end)
+
+test("applies sparse softmax and sparse reshape", function()
+  local graph = tf.Graph.new()
+  local softmax_indices = tf.constant(graph, { { 0, 0 }, { 0, 1 } },
+    "ssoft_indices", "int32")
+  local softmax_values = tf.zeros(graph, { 2 }, "ssoft_values", "float32")
+  local softmax = tf.sparse_softmax(graph, softmax_indices, softmax_values,
+    { 1, 2 }, "ssoft_op")
+  local reshape_indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } },
+    "sreshape_indices", "int32")
+  local reshaped = tf.sparse_reshape(graph, reshape_indices, { 2, 2 }, { 4 },
+    "sreshape_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { softmax, reshaped[1], reshaped[2] })
+  assert_true(math.abs(result[1]:totable()[1] - 0.5) < 1e-6)
+  assert_true(math.abs(result[1]:totable()[2] - 0.5) < 1e-6)
+  assert_eq(table.concat(result[2]:shape(), ","), "2,1")
+  assert_eq(result[2]:totable()[2][1], 3)
+  assert_eq(result[3]:totable()[1], 4)
+  session:close()
+end)

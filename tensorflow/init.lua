@@ -427,6 +427,8 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.sparse_softmax = Ops.sparse_softmax
+tf.sparse_reshape = Ops.sparse_reshape
 tf.sparse_to_dense = Ops.sparse_to_dense
 tf.sparse_fill_empty_rows = Ops.sparse_fill_empty_rows
 tf.sparse_reduce_sum_sparse = Ops.sparse_reduce_sum_sparse
@@ -949,6 +951,8 @@ tf.sparse = {
   reduce_max = tf.sparse_reduce_max,
   reduce_sum_sparse = tf.sparse_reduce_sum_sparse,
   reduce_max_sparse = tf.sparse_reduce_max_sparse,
+  softmax = tf.sparse_softmax,
+  reshape = tf.sparse_reshape,
 }
 
 function tf.version()

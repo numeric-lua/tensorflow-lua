@@ -7295,4 +7295,18 @@ Layers.sparse_reduce_sum_sparse = sparse_reduce_sparse_layer(
 Layers.sparse_reduce_max_sparse = sparse_reduce_sparse_layer(
   "sparse_reduce_max_sparse", "sparse_reduce_max_sparse")
 
+function Layers.sparse_softmax(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.shape == nil then
+    error("sparse_softmax layer requires indices/values/shape", 3)
+  end
+  return {
+    output = require("tensorflow").sparse_softmax(graph, options.indices,
+      options.values, options.shape, options.name or "sparse_softmax_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

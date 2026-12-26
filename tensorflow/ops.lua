@@ -5478,6 +5478,48 @@ local function sparse_reduce_sparse(graph, op_type, indices, values, shape,
   }
 end
 
+function Ops.sparse_softmax(graph, indices, values, shape, name, dtype)
+  name = name or "sparse_softmax"
+  local value_dtype = input_dtype(values, dtype)
+  local index_tensor = indices
+  if input_dtype(indices, nil) == "int32" then
+    index_tensor = Ops.cast(graph, indices, "int32", "int64",
+      name .. "/indices")
+  end
+  local shape_op = type(shape) == "table" and
+    constant(graph, shape, name .. "/shape", "int64") or shape
+  local desc = graph:new_operation("SparseSoftmax", name)
+  desc:add_input(index_tensor)
+  desc:add_input(values)
+  desc:add_input(shape_op)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.sparse_reshape(graph, indices, shape, new_shape, name)
+  name = name or "sparse_reshape"
+  local index_tensor = indices
+  if input_dtype(indices, nil) == "int32" then
+    index_tensor = Ops.cast(graph, indices, "int32", "int64",
+      name .. "/indices")
+  end
+  local shape_op = type(shape) == "table" and
+    constant(graph, shape, name .. "/shape", "int64") or shape
+  local new_shape_op = type(new_shape) == "table" and
+    constant(graph, new_shape, name .. "/new_shape", "int64") or new_shape
+  local desc = graph:new_operation("SparseReshape", name)
+  desc:add_input(index_tensor)
+  desc:add_input(shape_op)
+  desc:add_input(new_shape_op)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "int64" },
+  }
+end
+
 function Ops.sparse_reduce_sum_sparse(graph, indices, values, shape, axes,
     name, dtype, keep_dims)
   return sparse_reduce_sparse(graph, "SparseReduceSumSparse", indices,
