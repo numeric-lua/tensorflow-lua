@@ -1282,6 +1282,37 @@ local function eager_sparse_reduce_sparse(context, op_type, indices, values,
   })
 end
 
+function Context:sparse_add(a_indices, a_values, a_shape, b_indices,
+    b_values, b_shape, threshold)
+  if a_indices:dtype() == "int32" then a_indices = self:cast(a_indices, "int64") end
+  if b_indices:dtype() == "int32" then b_indices = self:cast(b_indices, "int64") end
+  local function as_shape(value)
+    return type(value) == "table" and self:constant(value, "int64") or value
+  end
+  local threshold_tensor = type(threshold) == "table" and
+    threshold.dtype ~= nil and threshold or
+    self:constant(threshold or 0, a_values:dtype())
+  return self:execute("SparseAdd", {
+    a_indices, a_values, as_shape(a_shape),
+    b_indices, b_values, as_shape(b_shape), threshold_tensor,
+  }, {
+    attrs = { T = a_values:dtype(), Treal = a_values:dtype() },
+    num_outputs = 3,
+  })
+end
+
+function Context:sparse_reorder(indices, values, shape)
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  local shape_tensor = type(shape) == "table" and
+    self:constant(shape, "int64") or shape
+  return self:execute("SparseReorder", {
+    indices, values, shape_tensor,
+  }, {
+    attrs = { T = values:dtype() },
+    num_outputs = 2,
+  })
+end
+
 function Context:sparse_softmax(indices, values, shape)
   if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
   local shape_tensor = type(shape) == "table" and

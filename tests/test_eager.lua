@@ -2479,3 +2479,19 @@ test("executes eager sparse softmax and sparse reshape", function()
   assert_eq(reshaped[2]:totable()[1], 4)
   context:close()
 end)
+
+test("executes eager sparse add and reorder", function()
+  local context = tf.eager.Context.new()
+  local a_indices = context:constant({ { 0, 0 } }, "int32")
+  local b_indices = context:constant({ { 1, 1 } }, "int32")
+  local sum = context:sparse_add(a_indices, context:constant({ 1 }),
+    { 2, 2 }, b_indices, context:constant({ 2 }), { 2, 2 }, 0)
+  local reordered = context:sparse_reorder(
+    context:constant({ { 1, 0 }, { 0, 1 } }, "int32"),
+    context:constant({ 3, 2 }), { 2, 2 })
+  assert_eq(#sum, 3)
+  assert_true(math.abs(sum[2]:totable()[1] + sum[2]:totable()[2] - 3) < 1e-6)
+  assert_eq(reordered[1]:totable()[1][1], 0)
+  assert_true(math.abs(reordered[2]:totable()[1] - 2) < 1e-6)
+  context:close()
+end)

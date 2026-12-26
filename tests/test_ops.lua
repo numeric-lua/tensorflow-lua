@@ -4364,3 +4364,29 @@ test("applies sparse softmax and sparse reshape", function()
   assert_eq(result[3]:totable()[1], 4)
   session:close()
 end)
+
+test("adds and reorders sparse tensors", function()
+  local graph = tf.Graph.new()
+  local a_indices = tf.constant(graph, { { 0, 0 } }, "sadd_a_indices",
+    "int32")
+  local a_values = tf.constant(graph, { 1 }, "sadd_a_values", "float32")
+  local b_indices = tf.constant(graph, { { 1, 1 } }, "sadd_b_indices",
+    "int32")
+  local b_values = tf.constant(graph, { 2 }, "sadd_b_values", "float32")
+  local sum = tf.sparse_add(graph, a_indices, a_values, { 2, 2 }, b_indices,
+    b_values, { 2, 2 }, 0, "sadd_op")
+  local reorder_indices = tf.constant(graph, { { 1, 0 }, { 0, 1 } },
+    "sreorder_indices", "int32")
+  local reorder_values = tf.constant(graph, { 3, 2 }, "sreorder_values",
+    "float32")
+  local reordered = tf.sparse_reorder(graph, reorder_indices, reorder_values,
+    { 2, 2 }, "sreorder_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sum[2], reordered[1], reordered[2] })
+  local sum_values = result[1]:totable()
+  assert_eq(#sum_values, 2)
+  assert_true(math.abs(sum_values[1] + sum_values[2] - 3) < 1e-6)
+  assert_eq(result[2]:totable()[1][1], 0)
+  assert_true(math.abs(result[3]:totable()[1] - 2) < 1e-6)
+  session:close()
+end)

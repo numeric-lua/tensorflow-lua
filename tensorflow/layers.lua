@@ -7309,4 +7309,18 @@ function Layers.sparse_softmax(graph, options)
   }
 end
 
+function Layers.sparse_reorder(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.shape == nil then
+    error("sparse_reorder layer requires indices/values/shape", 3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_reorder(graph, options.indices,
+      options.values, options.shape, options.name or "sparse_reorder_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

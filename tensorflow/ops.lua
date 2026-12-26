@@ -5478,6 +5478,70 @@ local function sparse_reduce_sparse(graph, op_type, indices, values, shape,
   }
 end
 
+function Ops.sparse_add(graph, a_indices, a_values, a_shape, b_indices,
+    b_values, b_shape, threshold, name, dtype)
+  name = name or "sparse_add"
+  local value_dtype = input_dtype(a_values, dtype)
+  local function index_op(value, suffix)
+    if input_dtype(value, nil) == "int32" then
+      return Ops.cast(graph, value, "int32", "int64",
+        name .. "/" .. suffix .. "_indices")
+    end
+    return value
+  end
+  local function shape_op(value, suffix)
+    if type(value) == "table" then
+      return constant(graph, value, name .. "/" .. suffix .. "_shape", "int64")
+    end
+    return value
+  end
+  local threshold_op = threshold
+  if type(threshold) ~= "table" or threshold.dtype == nil then
+    threshold_op = constant(graph, threshold or 0, name .. "/threshold",
+      value_dtype)
+  end
+  local desc = graph:new_operation("SparseAdd", name)
+  desc:add_input(index_op(a_indices, "a"))
+  desc:add_input(a_values)
+  desc:add_input(shape_op(a_shape, "a"))
+  desc:add_input(index_op(b_indices, "b"))
+  desc:add_input(b_values)
+  desc:add_input(shape_op(b_shape, "b"))
+  desc:add_input(threshold_op)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Treal", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
+  }
+end
+
+function Ops.sparse_reorder(graph, indices, values, shape, name, dtype)
+  name = name or "sparse_reorder"
+  local value_dtype = input_dtype(values, dtype)
+  local index_tensor = indices
+  if input_dtype(indices, nil) == "int32" then
+    index_tensor = Ops.cast(graph, indices, "int32", "int64",
+      name .. "/indices")
+  end
+  local shape_op = type(shape) == "table" and
+    constant(graph, shape, name .. "/shape", "int64") or shape
+  local desc = graph:new_operation("SparseReorder", name)
+  desc:add_input(index_tensor)
+  desc:add_input(values)
+  desc:add_input(shape_op)
+  desc:set_type("T", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+  }
+end
+
 function Ops.sparse_softmax(graph, indices, values, shape, name, dtype)
   name = name or "sparse_softmax"
   local value_dtype = input_dtype(values, dtype)

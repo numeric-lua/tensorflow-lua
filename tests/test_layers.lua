@@ -3266,3 +3266,19 @@ test("builds sparse_softmax layer", function()
   assert_true(math.abs(result[1]:totable()[2] - 0.5) < 1e-6)
   session:close()
 end)
+
+test("builds sparse_reorder layer", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 1, 0 }, { 0, 1 } },
+    "layer_sreorder_indices", "int32")
+  local values = tf.constant(graph, { 3, 2 }, "layer_sreorder_values",
+    "float32")
+  local reordered = tf.layers.sparse_reorder(graph, {
+    indices = indices, values = values, shape = { 2, 2 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { reordered.outputs[1], reordered.outputs[2] })
+  assert_eq(result[1]:totable()[1][1], 0)
+  assert_true(math.abs(result[2]:totable()[1] - 2) < 1e-6)
+  session:close()
+end)
