@@ -58,10 +58,12 @@
   `tf.layers.pad_constant`/`mirror_pad`.
 - `tf.math`, `tf.linalg`, `tf.strings`, `tf.random`, and `tf.audio` namespace
   tables.
+- `tf.bitwise`, `tf.quantization`, `tf.dtypes`, `tf.math.special`, and
+  `tf.random.stateless` namespace tables.
 
 ### Tests
 
-- 681 dependency-free tests.
+- 682 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

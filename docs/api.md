@@ -36,11 +36,12 @@ libtensorflow's version.
 
 ## Namespaces
 
-Grouped views over the top-level graph ops are available as `tf.math`,
-`tf.linalg`, `tf.strings`, `tf.random`, and `tf.audio` (in addition to
-`tf.nn`, `tf.image`, `tf.signal`, `tf.io`, `tf.layers`, `tf.losses`,
-`tf.metrics`, and `tf.schedules`). They reference the same functions as the
-top-level API.
+Grouped views over the top-level graph ops are available as `tf.math`
+(including `tf.math.special`), `tf.linalg`, `tf.strings`, `tf.random`
+(including `tf.random.stateless`), `tf.audio`, `tf.bitwise`, `tf.quantization`,
+and `tf.dtypes` (in addition to `tf.nn`, `tf.image`, `tf.signal`, `tf.io`,
+`tf.debugging`, `tf.layers`, `tf.losses`, `tf.metrics`, and `tf.schedules`).
+They reference the same functions as the top-level API.
 
 ## Tensors
 
