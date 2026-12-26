@@ -54,10 +54,12 @@
 - `tf.stateless_random_get_key_counter`,
   `tf.stateless_random_get_key_counter_alg`, `tf.stateless_random_get_alg`,
   and eager counterparts.
+- `tf.pad_constant`, `tf.mirror_pad`, eager counterparts, and
+  `tf.layers.pad_constant`/`mirror_pad`.
 
 ### Tests
 
-- 677 dependency-free tests.
+- 680 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

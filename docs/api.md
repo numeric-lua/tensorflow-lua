@@ -1339,6 +1339,11 @@ Zero-fraction layer wrapper returning the scalar fraction of zero elements.
 
 Dynamic broadcast shape layers; take two shape tensors or tables.
 
+### `tf.layers.pad_constant`, `mirror_pad`
+
+Padding layers; require `opts.paddings` plus `opts.value` (`pad_constant`) or
+optional `opts.mode` (`mirror_pad`).
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
@@ -1997,7 +2002,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
-`meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`,
+`meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `pad_constant`,
+`mirror_pad`,
 `broadcast_args`, `broadcast_dynamic_shape`,
 `parameterized_truncated_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `cumulative_logsumexp`, `complex`, `conj`, `real`, `imag`, `fft`, `ifft`,
@@ -2492,6 +2498,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.concat(graph, {a, b}, axis[, name[, dtype]])` | ConcatV2 |
 | `tf.split(graph, x, count_or_sizes[, axis[, name[, dtype]]])` | Split/SplitV |
 | `tf.pad(graph, x, paddings[, mode[, name[, dtype]]])` | Pad/MirrorPad |
+| `tf.pad_constant(graph, x, paddings, value[, name[, dtype]])` | PadV2 |
+| `tf.mirror_pad(graph, x, paddings[, mode[, name[, dtype]]])` | MirrorPad |
 | `tf.tile(graph, x, multiples[, name[, dtype]])` | Tile |
 | `tf.where(graph, condition, x, y[, name[, dtype]])` | SelectV2 |
 | `tf.searchsorted(graph, sorted, values[, name[, side[, out_dtype]]])` | LowerBound/UpperBound |
