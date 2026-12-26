@@ -3,6 +3,7 @@
 ## Contents
 
 - [Loading](#loading)
+- [Namespaces](#namespaces)
 - [Tensors](#tensors)
 - [Graphs](#graphs)
 - [Losses](#losses)
@@ -32,6 +33,14 @@ linker path.
 
 `tf.VERSION` is the binding version (`3.3.0`); `tf.version()` returns
 libtensorflow's version.
+
+## Namespaces
+
+Grouped views over the top-level graph ops are available as `tf.math`,
+`tf.linalg`, `tf.strings`, `tf.random`, and `tf.audio` (in addition to
+`tf.nn`, `tf.image`, `tf.signal`, `tf.io`, `tf.layers`, `tf.losses`,
+`tf.metrics`, and `tf.schedules`). They reference the same functions as the
+top-level API.
 
 ## Tensors
 

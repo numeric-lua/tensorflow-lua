@@ -56,10 +56,12 @@
   and eager counterparts.
 - `tf.pad_constant`, `tf.mirror_pad`, eager counterparts, and
   `tf.layers.pad_constant`/`mirror_pad`.
+- `tf.math`, `tf.linalg`, `tf.strings`, `tf.random`, and `tf.audio` namespace
+  tables.
 
 ### Tests
 
-- 680 dependency-free tests.
+- 681 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
