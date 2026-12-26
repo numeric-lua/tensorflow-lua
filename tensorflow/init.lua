@@ -432,6 +432,10 @@ tf.sparse_reshape = Ops.sparse_reshape
 tf.sparse_add = Ops.sparse_add
 tf.sparse_reorder = Ops.sparse_reorder
 tf.sparse_to_dense = Ops.sparse_to_dense
+tf.sparse_dense_cwise_add = Ops.sparse_dense_cwise_add
+tf.sparse_dense_cwise_mul = Ops.sparse_dense_cwise_mul
+tf.sparse_slice = Ops.sparse_slice
+
 tf.sparse_fill_empty_rows = Ops.sparse_fill_empty_rows
 tf.sparse_reduce_sum_sparse = Ops.sparse_reduce_sum_sparse
 tf.sparse_reduce_max_sparse = Ops.sparse_reduce_max_sparse
@@ -957,6 +961,9 @@ tf.sparse = {
   reshape = tf.sparse_reshape,
   add = tf.sparse_add,
   reorder = tf.sparse_reorder,
+  dense_cwise_add = tf.sparse_dense_cwise_add,
+  dense_cwise_mul = tf.sparse_dense_cwise_mul,
+  slice = tf.sparse_slice,
 }
 
 function tf.version()

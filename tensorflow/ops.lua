@@ -5478,6 +5478,71 @@ local function sparse_reduce_sparse(graph, op_type, indices, values, shape,
   }
 end
 
+local function sparse_dense_cwise(graph, op_type, indices, values, shape, dense,
+    name, dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(values, dtype)
+  local index_tensor = indices
+  if input_dtype(indices, nil) == "int32" then
+    index_tensor = Ops.cast(graph, indices, "int32", "int64",
+      name .. "/indices")
+  end
+  local shape_op = type(shape) == "table" and
+    constant(graph, shape, name .. "/shape", "int64") or shape
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(index_tensor)
+  desc:add_input(values)
+  desc:add_input(shape_op)
+  desc:add_input(dense)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.sparse_dense_cwise_add(graph, indices, values, shape, dense, name,
+    dtype)
+  return sparse_dense_cwise(graph, "SparseDenseCwiseAdd", indices, values,
+    shape, dense, name, dtype)
+end
+
+function Ops.sparse_dense_cwise_mul(graph, indices, values, shape, dense, name,
+    dtype)
+  return sparse_dense_cwise(graph, "SparseDenseCwiseMul", indices, values,
+    shape, dense, name, dtype)
+end
+
+function Ops.sparse_slice(graph, indices, values, shape, start, size, name,
+    dtype)
+  name = name or "sparse_slice"
+  local value_dtype = input_dtype(values, dtype)
+  local index_tensor = indices
+  if input_dtype(indices, nil) == "int32" then
+    index_tensor = Ops.cast(graph, indices, "int32", "int64",
+      name .. "/indices")
+  end
+  local function int64_op(value, label)
+    if type(value) == "table" then
+      return constant(graph, value, name .. "/" .. label, "int64")
+    end
+    return value
+  end
+  local desc = graph:new_operation("SparseSlice", name)
+  desc:add_input(index_tensor)
+  desc:add_input(values)
+  desc:add_input(int64_op(shape, "shape"))
+  desc:add_input(int64_op(start, "start"))
+  desc:add_input(int64_op(size, "size"))
+  desc:set_type("T", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
+  }
+end
+
 function Ops.sparse_add(graph, a_indices, a_values, a_shape, b_indices,
     b_values, b_shape, threshold, name, dtype)
   name = name or "sparse_add"

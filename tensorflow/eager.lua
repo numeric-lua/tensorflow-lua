@@ -1282,6 +1282,41 @@ local function eager_sparse_reduce_sparse(context, op_type, indices, values,
   })
 end
 
+local function eager_sparse_dense_cwise(context, op_type, indices, values,
+    shape, dense)
+  if indices:dtype() == "int32" then indices = context:cast(indices, "int64") end
+  local shape_tensor = type(shape) == "table" and
+    context:constant(shape, "int64") or shape
+  return context:execute(op_type, {
+    indices, values, shape_tensor, dense,
+  }, {
+    attrs = { T = values:dtype() },
+  })[1]
+end
+
+function Context:sparse_dense_cwise_add(indices, values, shape, dense)
+  return eager_sparse_dense_cwise(self, "SparseDenseCwiseAdd", indices,
+    values, shape, dense)
+end
+
+function Context:sparse_dense_cwise_mul(indices, values, shape, dense)
+  return eager_sparse_dense_cwise(self, "SparseDenseCwiseMul", indices,
+    values, shape, dense)
+end
+
+function Context:sparse_slice(indices, values, shape, start, size)
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  local function int64_op(value)
+    return type(value) == "table" and self:constant(value, "int64") or value
+  end
+  return self:execute("SparseSlice", {
+    indices, values, int64_op(shape), int64_op(start), int64_op(size),
+  }, {
+    attrs = { T = values:dtype() },
+    num_outputs = 3,
+  })
+end
+
 function Context:sparse_add(a_indices, a_values, a_shape, b_indices,
     b_values, b_shape, threshold)
   if a_indices:dtype() == "int32" then a_indices = self:cast(a_indices, "int64") end

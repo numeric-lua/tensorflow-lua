@@ -2495,3 +2495,22 @@ test("executes eager sparse add and reorder", function()
   assert_true(math.abs(reordered[2]:totable()[1] - 2) < 1e-6)
   context:close()
 end)
+
+test("executes eager sparse dense-cwise and slice", function()
+  local context = tf.eager.Context.new()
+  local indices = context:constant({ { 0, 0 }, { 1, 1 } }, "int32")
+  local values = context:constant({ 1, 2 })
+  local dense = context:ones({ 2, 2 })
+  local added = context:sparse_dense_cwise_add(indices, values, { 2, 2 },
+    dense)
+  local multiplied = context:sparse_dense_cwise_mul(indices, values,
+    { 2, 2 }, dense)
+  local sliced = context:sparse_slice(indices, values, { 2, 2 }, { 0, 0 },
+    { 1, 2 })
+  assert_eq(table.concat(added:shape(), ","), "2")
+  assert_eq(table.concat(multiplied:shape(), ","), "2")
+  assert_eq(#sliced, 3)
+  assert_eq(sliced[1]:dtype(), "int64")
+  assert_eq(sliced[2]:dtype(), "float32")
+  context:close()
+end)

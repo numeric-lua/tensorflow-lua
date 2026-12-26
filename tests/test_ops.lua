@@ -4390,3 +4390,26 @@ test("adds and reorders sparse tensors", function()
   assert_true(math.abs(result[3]:totable()[1] - 2) < 1e-6)
   session:close()
 end)
+
+test("combines sparse and dense tensors and slices sparse tensors", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } }, "sdc_indices",
+    "int32")
+  local values = tf.constant(graph, { 1, 2 }, "sdc_values", "float32")
+  local dense = tf.ones(graph, { 2, 2 }, "sdc_dense", "float32")
+  local added = tf.sparse_dense_cwise_add(graph, indices, values, { 2, 2 },
+    dense, "sdc_add")
+  local multiplied = tf.sparse_dense_cwise_mul(graph, indices, values,
+    { 2, 2 }, dense, "sdc_mul")
+  local sliced = tf.sparse_slice(graph, indices, values, { 2, 2 },
+    { 0, 0 }, { 1, 2 }, "sdc_slice")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { added, multiplied, sliced[1], sliced[2],
+    sliced[3] })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_eq(result[3]:dtype(), "int64")
+  assert_eq(result[4]:dtype(), "float32")
+  assert_eq(result[5]:dtype(), "int64")
+  session:close()
+end)
