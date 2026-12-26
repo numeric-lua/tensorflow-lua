@@ -798,6 +798,98 @@ tf.sign = Ops.sign
 tf.rsqrt = Ops.rsqrt
 tf.reciprocal = Ops.reciprocal
 
+tf.math = {
+  add = tf.add, sub = tf.sub, mul = tf.mul, div = tf.div, pow = tf.pow,
+  abs = tf.abs, square = tf.square, sqrt = tf.sqrt, rsqrt = tf.rsqrt,
+  exp = tf.exp, log = tf.log, log1p = tf.log1p, expm1 = tf.expm1,
+  sin = tf.sin, cos = tf.cos, tan = tf.tan, asin = tf.asin, acos = tf.acos,
+  atan = tf.atan, atan2 = tf.atan2, sinh = tf.sinh, cosh = tf.cosh,
+  tanh = tf.tanh, asinh = tf.asinh, acosh = tf.acosh, atanh = tf.atanh,
+  sigmoid = tf.sigmoid, relu = tf.relu, relu6 = tf.relu6, elu = tf.elu,
+  selu = tf.selu, softplus = tf.softplus, softsign = tf.softsign,
+  leaky_relu = tf.leaky_relu, gelu = tf.gelu, swish = tf.swish, mish = tf.mish,
+  hard_sigmoid = tf.hard_sigmoid, hard_swish = tf.hard_swish,
+  softmax = tf.softmax, log_softmax = tf.log_softmax,
+  maximum = tf.maximum, minimum = tf.minimum, sign = tf.sign, round = tf.round,
+  floor = tf.floor, ceil = tf.ceil, rint = tf.rint, is_nan = tf.is_nan,
+  is_inf = tf.is_inf, is_finite = tf.is_finite, equal = tf.equal,
+  reduce_sum = tf.reduce_sum, reduce_mean = tf.reduce_mean,
+  reduce_max = tf.reduce_max, reduce_min = tf.reduce_min,
+  argmax = tf.argmax, argmin = tf.argmin, cumsum = tf.cumsum,
+  cumprod = tf.cumprod,
+}
+
+tf.linalg = {
+  inv = tf.matrix_inverse, determinant = tf.matrix_determinant,
+  det = tf.matrix_determinant,
+  matrix_inverse = tf.matrix_inverse,
+  matrix_determinant = tf.matrix_determinant,
+  matrix_solve = tf.matrix_solve, solve = tf.matrix_solve,
+  matrix_solve_ls = tf.matrix_solve_ls, cholesky = tf.cholesky,
+  cholesky_solve = tf.cholesky_solve, cholesky_grad = tf.cholesky_grad,
+  qr = tf.qr, lu = tf.lu, eig = tf.eig, eigvals = tf.eigvals,
+  self_adjoint_eig = tf.self_adjoint_eig, eigh = tf.eigh,
+  eigvalsh = tf.eigvalsh, svd = tf.svd, pinv = tf.pinv,
+  matrix_rank = tf.matrix_rank, logdet = tf.logdet, slogdet = tf.slogdet,
+  matrix_diag = tf.matrix_diag, matrix_diag_part = tf.matrix_diag_part,
+  matrix_set_diag = tf.matrix_set_diag, matrix_band_part = tf.matrix_band_part,
+  matrix_transpose = tf.matrix_transpose, matvec = tf.matvec,
+  vecmat = tf.vecmat, outer = tf.outer, tensordot = tf.tensordot,
+  trace = tf.trace, diag = tf.diag, diag_part = tf.diag_part,
+  banded_triangular_solve = tf.banded_triangular_solve,
+  tridiagonal_solve = tf.tridiagonal_solve,
+  tridiagonal_matmul = tf.tridiagonal_matmul,
+  matrix_triangular_solve = tf.matrix_triangular_solve,
+  eye = tf.eye, matrix_power = tf.matrix_power,
+  log_matrix_determinant = tf.log_matrix_determinant,
+  matrix_logarithm = tf.matrix_logarithm,
+  matrix_exponential = tf.matrix_exponential,
+  matrix_square_root = tf.matrix_square_root,
+}
+
+tf.strings = {
+  as_string = tf.as_string, format = tf.string_format, join = tf.string_join,
+  length = tf.string_length, split = tf.string_split,
+  bytes_split = tf.bytes_split, substr = tf.substr,
+  to_number = tf.string_to_number, lower = tf.string_lower,
+  upper = tf.string_upper, strip = tf.string_strip,
+  regex_replace = tf.regex_replace, regex_full_match = tf.regex_full_match,
+  reduce_join = tf.reduce_join, ngrams = tf.ngrams,
+  unicode_decode = tf.unicode_decode, unicode_decode_with_offsets =
+    tf.unicode_decode_with_offsets,
+  unicode_encode = tf.unicode_encode, unicode_script = tf.unicode_script,
+  unicode_split = tf.unicode_split, unicode_transcode = tf.unicode_transcode,
+  to_hash_bucket = tf.string_to_hash_bucket,
+  to_hash_bucket_fast = tf.string_to_hash_bucket_fast,
+  to_hash_bucket_strong = tf.string_to_hash_bucket_strong,
+  encode_base64 = tf.encode_base64, decode_base64 = tf.decode_base64,
+}
+
+tf.random = {
+  uniform = tf.random_uniform, normal = tf.random_normal,
+  truncated_normal = tf.truncated_normal,
+  parameterized_truncated_normal = tf.parameterized_truncated_normal,
+  shuffle = tf.random_shuffle, gamma = tf.random_gamma,
+  poisson = tf.random_poisson, stateless_uniform = tf.stateless_uniform,
+  stateless_normal = tf.stateless_normal,
+  stateless_truncated_normal = tf.stateless_truncated_normal,
+  stateless_random_uniform_full_int = tf.stateless_random_uniform_full_int,
+  stateless_random_gamma = tf.stateless_random_gamma,
+  stateless_random_poisson = tf.stateless_random_poisson,
+  stateless_random_binomial = tf.stateless_random_binomial,
+  stateless_shuffle = tf.stateless_shuffle,
+  stateless_random_get_key_counter = tf.stateless_random_get_key_counter,
+  stateless_random_get_key_counter_alg =
+    tf.stateless_random_get_key_counter_alg,
+  stateless_random_get_alg = tf.stateless_random_get_alg,
+}
+
+tf.audio = {
+  encode_wav = Ops.encode_wav,
+  decode_wav = Ops.decode_wav,
+  audio_spectrogram = Ops.audio_spectrogram,
+}
+
 function tf.version()
   capi.load()
   return capi.version
