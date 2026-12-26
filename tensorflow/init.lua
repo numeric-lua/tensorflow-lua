@@ -427,6 +427,9 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.pad_constant = Ops.pad_constant
+tf.mirror_pad = Ops.mirror_pad
+
 tf.stateless_random_get_key_counter = Ops.stateless_random_get_key_counter
 tf.stateless_random_get_key_counter_alg =
   Ops.stateless_random_get_key_counter_alg

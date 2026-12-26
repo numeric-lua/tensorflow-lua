@@ -1172,6 +1172,30 @@ function Context:stateless_random_get_alg()
   })[1]
 end
 
+function Context:pad_constant(a, paddings, constant_value)
+  local value = constant_value
+  if type(constant_value) ~= "table" or constant_value.dtype == nil then
+    value = self:constant(constant_value, a:dtype())
+  end
+  return self:execute("PadV2", {
+    a, self:constant(paddings, "int32"), value,
+  }, {
+    attrs = { T = a:dtype(), Tpaddings = "int32" },
+  })[1]
+end
+
+function Context:mirror_pad(a, paddings, mode)
+  return self:execute("MirrorPad", {
+    a, self:constant(paddings, "int32"),
+  }, {
+    attrs = {
+      T = a:dtype(),
+      Tpaddings = "int32",
+      mode = { string = string.upper(mode or "REFLECT") },
+    },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

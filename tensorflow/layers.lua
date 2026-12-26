@@ -7188,4 +7188,30 @@ function Layers.broadcast_dynamic_shape(graph, shape_a, shape_b, options)
   }
 end
 
+function Layers.pad_constant(graph, input, options)
+  options = options or {}
+  if options.paddings == nil or options.value == nil then
+    error("pad_constant layer requires paddings and value", 3)
+  end
+  return {
+    output = require("tensorflow").pad_constant(graph, input,
+      options.paddings, options.value,
+      options.name or "pad_constant_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.mirror_pad(graph, input, options)
+  options = options or {}
+  if options.paddings == nil then
+    error("mirror_pad layer requires options.paddings", 3)
+  end
+  return {
+    output = require("tensorflow").mirror_pad(graph, input,
+      options.paddings, options.mode, options.name or "mirror_pad_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

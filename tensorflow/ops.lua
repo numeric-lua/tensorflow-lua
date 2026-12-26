@@ -4580,6 +4580,50 @@ function Ops.pad(graph, input, paddings, mode, name, dtype)
   return output
 end
 
+local function validate_paddings(paddings, label)
+  if type(paddings) ~= "table" or #paddings == 0 then
+    error(label .. " expects a non-empty paddings table", 3)
+  end
+  for _, row in ipairs(paddings) do
+    if type(row) ~= "table" or #row ~= 2 then
+      error(label .. " paddings must be pairs of integers", 3)
+    end
+    for _, amount in ipairs(row) do
+      if type(amount) ~= "number" or amount % 1 ~= 0 or amount < 0 then
+        error(label .. " paddings must be non-negative integers", 3)
+      end
+    end
+  end
+end
+
+function Ops.pad_constant(graph, input, paddings, constant_value, name, dtype)
+  validate_paddings(paddings, "pad_constant")
+  name = name or "pad_constant"
+  local value_dtype = input_dtype(input, dtype)
+  local padding_op = constant(graph, paddings, name .. "/paddings", "int32")
+  local value_op = constant_value
+  if type(constant_value) ~= "table" or constant_value.dtype == nil then
+    value_op = constant(graph, constant_value, name .. "/value", value_dtype)
+  end
+  local desc = graph:new_operation("PadV2", name)
+  desc:add_input(input)
+  desc:add_input(padding_op)
+  desc:add_input(value_op)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tpaddings", "int32")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.mirror_pad(graph, input, paddings, mode, name, dtype)
+  mode = string.upper(mode or "REFLECT")
+  if mode ~= "REFLECT" and mode ~= "SYMMETRIC" then
+    error("mirror_pad mode must be REFLECT or SYMMETRIC", 3)
+  end
+  return Ops.pad(graph, input, paddings, mode, name or "mirror_pad", dtype)
+end
+
 function Ops.tile(graph, input, multiples, name, dtype)
   if type(multiples) ~= "table" or #multiples == 0 then
     error("tile expects a non-empty multiples table", 3)

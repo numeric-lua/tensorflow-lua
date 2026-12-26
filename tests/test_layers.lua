@@ -3166,3 +3166,18 @@ test("builds dynamic broadcast shape layers", function()
   assert_eq(table.concat(result[2]:totable(), ","), "2,3")
   session:close()
 end)
+
+test("builds pad_constant and mirror_pad layers", function()
+  local graph = tf.Graph.new()
+  local vector = tf.constant(graph, { 1, 2 }, "layer_pad_x", "float32")
+  local constant = tf.layers.pad_constant(graph, vector,
+    { paddings = { { 1, 1 } }, value = 5 })
+  local source = tf.constant(graph, { 1, 2, 3 }, "layer_mirror_x", "float32")
+  local mirrored = tf.layers.mirror_pad(graph, source,
+    { paddings = { { 0, 2 } }, mode = "REFLECT" })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { constant.output, mirrored.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "5,1,2,5")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,2,3,2,1")
+  session:close()
+end)

@@ -4213,3 +4213,18 @@ test("derives stateless random keys, counters, and algorithms", function()
   assert_eq(result[6]:dtype(), "int32")
   session:close()
 end)
+
+test("pads tensors with constant values and mirrors", function()
+  local graph = tf.Graph.new()
+  local vector = tf.constant(graph, { 1, 2 }, "pad_vector", "float32")
+  local constant = tf.pad_constant(graph, vector, { { 1, 1 } }, 5,
+    "pad_constant_op")
+  local source = tf.constant(graph, { 1, 2, 3 }, "mirror_source", "float32")
+  local mirrored = tf.mirror_pad(graph, source, { { 0, 2 } }, "REFLECT",
+    "mirror_pad_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { constant, mirrored })
+  assert_eq(table.concat(result[1]:totable(), ","), "5,1,2,5")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,2,3,2,1")
+  session:close()
+end)
