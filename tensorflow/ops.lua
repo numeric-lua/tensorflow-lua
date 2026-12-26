@@ -5343,6 +5343,69 @@ function Ops.gather_nd(graph, params, indices, name, dtype, indices_dtype)
   return output
 end
 
+function Ops.sparse_to_dense(graph, indices, output_shape, sparse_values,
+    default_value, name, dtype, options)
+  name = name or "sparse_to_dense"
+  options = options or {}
+  local value_dtype = input_dtype(sparse_values, dtype)
+  local index_dtype = dtype_name(input_dtype(indices, nil) == "float32" and
+    "int32" or input_dtype(indices, "int32"))
+  local shape_op = type(output_shape) == "table" and
+    constant(graph, output_shape, name .. "/shape", index_dtype) or
+    output_shape
+  local default_op = default_value
+  if type(default_value) ~= "table" or default_value.dtype == nil then
+    default_op = constant(graph, default_value, name .. "/default",
+      value_dtype)
+  end
+  local desc = graph:new_operation("SparseToDense", name)
+  desc:add_input(indices)
+  desc:add_input(shape_op)
+  desc:add_input(sparse_values)
+  desc:add_input(default_op)
+  desc:set_type("Tindices", index_dtype)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("validate_indices", options.validate_indices ~= false)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+local function sparse_reduce_sum_op(graph, op_type, input_indices,
+    input_values, input_shape, reduction_axes, name, dtype, keep_dims)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(input_values, dtype)
+  local axes_op = reduction_axes
+  if type(reduction_axes) == "table" then
+    axes_op = constant(graph, reduction_axes, name .. "/axes", "int32")
+  end
+  local shape_op = input_shape
+  if type(input_shape) == "table" then
+    shape_op = constant(graph, input_shape, name .. "/shape", "int64")
+  end
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(input_indices)
+  desc:add_input(input_values)
+  desc:add_input(shape_op)
+  desc:add_input(axes_op)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("keep_dims", keep_dims == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.sparse_reduce_sum(graph, input_indices, input_values, input_shape,
+    reduction_axes, name, dtype, keep_dims)
+  name = name or "sparse_reduce_sum"
+  if input_dtype(input_indices, nil) == "int32" then
+    input_indices = Ops.cast(graph, input_indices, "int32", "int64",
+      name .. "/indices")
+  end
+  return sparse_reduce_sum_op(graph, "SparseReduceSum", input_indices,
+    input_values, input_shape, reduction_axes, name, dtype, keep_dims)
+end
+
 function Ops.scatter_nd(graph, indices, updates, shape, name, dtype,
     indices_dtype)
   if type(shape) ~= "table" or #shape == 0 then

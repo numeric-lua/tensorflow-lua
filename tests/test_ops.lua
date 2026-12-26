@@ -4275,3 +4275,20 @@ test("provides bitwise, quantization, dtypes, special, and stateless namespaces"
   assert_eq(table.concat(result[5]:shape(), ","), "2")
   session:close()
 end)
+
+test("densifies sparse tensors and reduces sparse sums", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } }, "sparse_indices",
+    "int32")
+  local values = tf.constant(graph, { 1, 2 }, "sparse_values", "float32")
+  local dense = tf.sparse_to_dense(graph, indices, { 2, 2 }, values, 0,
+    "sparse_dense")
+  local reduced = tf.sparse_reduce_sum(graph, indices, values, { 2, 2 },
+    { 0, 1 }, "sparse_sum")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { dense, reduced })
+  assert_eq(result[1]:totable()[1][1], 1)
+  assert_eq(result[1]:totable()[2][2], 2)
+  assert_true(math.abs(result[2]:totable() - 3) < 1e-6)
+  session:close()
+end)

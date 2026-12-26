@@ -427,6 +427,9 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.sparse_to_dense = Ops.sparse_to_dense
+tf.sparse_reduce_sum = Ops.sparse_reduce_sum
+
 tf.pad_constant = Ops.pad_constant
 tf.mirror_pad = Ops.mirror_pad
 

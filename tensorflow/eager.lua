@@ -1196,6 +1196,43 @@ function Context:mirror_pad(a, paddings, mode)
   })[1]
 end
 
+function Context:sparse_to_dense(indices, output_shape, sparse_values,
+    default_value)
+  local value_dtype = sparse_values:dtype()
+  local index_dtype = indices:dtype()
+  local shape_tensor = type(output_shape) == "table" and
+    self:constant(output_shape, index_dtype) or output_shape
+  local default_tensor = default_value
+  if type(default_value) ~= "table" or default_value.dtype == nil then
+    default_tensor = self:constant(default_value, value_dtype)
+  end
+  return self:execute("SparseToDense", {
+    indices, shape_tensor, sparse_values, default_tensor,
+  }, {
+    attrs = {
+      Tindices = index_dtype,
+      T = value_dtype,
+      validate_indices = true,
+    },
+  })[1]
+end
+
+function Context:sparse_reduce_sum(indices, values, shape, reduction_axes,
+    keep_dims)
+  if indices:dtype() == "int32" then
+    indices = self:cast(indices, "int64")
+  end
+  local axes_tensor = type(reduction_axes) == "table" and
+    self:constant(reduction_axes, "int32") or reduction_axes
+  local shape_tensor = type(shape) == "table" and
+    self:constant(shape, "int64") or shape
+  return self:execute("SparseReduceSum", {
+    indices, values, shape_tensor, axes_tensor,
+  }, {
+    attrs = { T = values:dtype(), keep_dims = keep_dims == true },
+  })[1]
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

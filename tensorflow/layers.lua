@@ -7214,4 +7214,19 @@ function Layers.mirror_pad(graph, input, options)
   }
 end
 
+function Layers.sparse_to_dense(graph, options)
+  options = options or {}
+  if options.indices == nil or options.output_shape == nil or
+      options.values == nil or options.default_value == nil then
+    error("sparse_to_dense layer requires indices/output_shape/values/default",
+      3)
+  end
+  return {
+    output = require("tensorflow").sparse_to_dense(graph, options.indices,
+      options.output_shape, options.values, options.default_value,
+      options.name or "sparse_to_dense_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

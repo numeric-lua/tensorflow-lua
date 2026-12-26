@@ -3181,3 +3181,20 @@ test("builds pad_constant and mirror_pad layers", function()
   assert_eq(table.concat(result[2]:totable(), ","), "1,2,3,2,1")
   session:close()
 end)
+
+test("builds sparse_to_dense layer", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } },
+    "layer_sparse_indices", "int32")
+  local values = tf.constant(graph, { 1, 2 }, "layer_sparse_values",
+    "float32")
+  local dense = tf.layers.sparse_to_dense(graph, {
+    indices = indices, output_shape = { 2, 2 }, values = values,
+    default_value = 0,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { dense.output })
+  assert_eq(result[1]:totable()[1][1], 1)
+  assert_eq(result[1]:totable()[2][2], 2)
+  session:close()
+end)
