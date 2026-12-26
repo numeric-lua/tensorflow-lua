@@ -62,10 +62,12 @@
   `tf.random.stateless` namespace tables.
 - `tf.sparse_to_dense`, `tf.sparse_reduce_sum`, eager counterparts, and
   `tf.layers.sparse_to_dense`.
+- `tf.sparse_reduce_max`, eager `Context:sparse_reduce_max`,
+  `tf.layers.sparse_reduce_sum`/`sparse_reduce_max`, and `tf.sparse` namespace.
 
 ### Tests
 
-- 685 dependency-free tests.
+- 688 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 

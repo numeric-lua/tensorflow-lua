@@ -39,8 +39,9 @@ libtensorflow's version.
 Grouped views over the top-level graph ops are available as `tf.math`
 (including `tf.math.special`), `tf.linalg`, `tf.strings`, `tf.random`
 (including `tf.random.stateless`), `tf.audio`, `tf.bitwise`, `tf.quantization`,
-and `tf.dtypes` (in addition to `tf.nn`, `tf.image`, `tf.signal`, `tf.io`,
-`tf.debugging`, `tf.layers`, `tf.losses`, `tf.metrics`, and `tf.schedules`).
+`tf.dtypes`, and `tf.sparse` (in addition to `tf.nn`, `tf.image`, `tf.signal`,
+`tf.io`, `tf.debugging`, `tf.layers`, `tf.losses`, `tf.metrics`, and
+`tf.schedules`).
 They reference the same functions as the top-level API.
 
 ## Tensors
@@ -1359,6 +1360,11 @@ optional `opts.mode` (`mirror_pad`).
 Sparse-to-dense layer; requires `opts.indices`, `opts.output_shape`,
 `opts.values`, and `opts.default_value`.
 
+### `tf.layers.sparse_reduce_sum`, `sparse_reduce_max`
+
+Sparse reduction layers; require `opts.indices`, `opts.values`, `opts.shape`,
+and `opts.axes`.
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
@@ -2018,7 +2024,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
 `meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `pad_constant`,
-`sparse_to_dense`, `sparse_reduce_sum`,
+`sparse_to_dense`, `sparse_reduce_sum`, `sparse_reduce_max`,
 `mirror_pad`,
 `broadcast_args`, `broadcast_dynamic_shape`,
 `parameterized_truncated_normal`, `random_shuffle`, `cumsum`, `cumprod`,
@@ -2265,6 +2271,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.scatter_nd(graph, indices, updates, shape[, name[, dtype[, indices_dtype]]])` | ScatterNd |
 | `tf.sparse_to_dense(graph, indices, output_shape, values, default[, name[, dtype[, opts]]])` | SparseToDense |
 | `tf.sparse_reduce_sum(graph, indices, values, shape, axes[, name[, dtype[, keep_dims]]])` | SparseReduceSum |
+| `tf.sparse_reduce_max(graph, indices, values, shape, axes[, name[, dtype[, keep_dims]]])` | SparseReduceMax |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
