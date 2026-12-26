@@ -819,6 +819,39 @@ tf.math = {
   cumprod = tf.cumprod,
 }
 
+tf.math.special = {
+  bessel_i0 = tf.bessel_i0, bessel_i1 = tf.bessel_i1,
+  bessel_k0 = tf.bessel_k0, bessel_k1 = tf.bessel_k1,
+  bessel_i0e = tf.bessel_i0e, bessel_i1e = tf.bessel_i1e,
+  bessel_k0e = tf.bessel_k0e, bessel_k1e = tf.bessel_k1e,
+  erf = tf.erf, erfc = tf.erfc, erfinv = tf.erfinv, ndtri = tf.ndtri,
+  lgamma = tf.lgamma, digamma = tf.digamma, polygamma = tf.polygamma,
+  zeta = tf.zeta, igamma = tf.igamma, igammac = tf.igammac,
+  betainc = tf.betainc, lbeta = tf.lbeta, xlogy = tf.xlogy,
+  xlog1py = tf.xlog1py, xdivy = tf.xdivy,
+}
+
+tf.bitwise = {
+  bitwise_and = tf.bitwise_and, bitwise_or = tf.bitwise_or,
+  bitwise_xor = tf.bitwise_xor, invert = tf.invert,
+  left_shift = tf.left_shift, right_shift = tf.right_shift,
+}
+
+tf.quantization = {
+  quantize = tf.quantize, dequantize = tf.dequantize,
+  fake_quant_with_min_max_args = tf.fake_quant_with_min_max_args,
+  fake_quant_with_min_max_vars = tf.fake_quant_with_min_max_vars,
+  fake_quant_with_min_max_vars_per_channel =
+    tf.fake_quant_with_min_max_vars_per_channel,
+}
+
+tf.dtypes = {
+  cast = tf.cast, complex = tf.complex,
+  complex_tensor = tf.complex_tensor,
+  string_to_number = tf.string_to_number, as_string = tf.as_string,
+  complex_abs = tf.complex_abs,
+}
+
 tf.linalg = {
   inv = tf.matrix_inverse, determinant = tf.matrix_determinant,
   det = tf.matrix_determinant,
@@ -882,6 +915,17 @@ tf.random = {
   stateless_random_get_key_counter_alg =
     tf.stateless_random_get_key_counter_alg,
   stateless_random_get_alg = tf.stateless_random_get_alg,
+}
+
+tf.random.stateless = {
+  uniform = tf.stateless_uniform, normal = tf.stateless_normal,
+  truncated_normal = tf.stateless_truncated_normal,
+  random_uniform_full_int = tf.stateless_random_uniform_full_int,
+  gamma = tf.stateless_random_gamma, poisson = tf.stateless_random_poisson,
+  binomial = tf.stateless_random_binomial, shuffle = tf.stateless_shuffle,
+  get_key_counter = tf.stateless_random_get_key_counter,
+  get_key_counter_alg = tf.stateless_random_get_key_counter_alg,
+  get_alg = tf.stateless_random_get_alg,
 }
 
 tf.audio = {
