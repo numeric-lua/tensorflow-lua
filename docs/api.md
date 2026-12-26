@@ -1354,6 +1354,11 @@ Dynamic broadcast shape layers; take two shape tensors or tables.
 Padding layers; require `opts.paddings` plus `opts.value` (`pad_constant`) or
 optional `opts.mode` (`mirror_pad`).
 
+### `tf.layers.sparse_to_dense(graph, opts)`
+
+Sparse-to-dense layer; requires `opts.indices`, `opts.output_shape`,
+`opts.values`, and `opts.default_value`.
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;
@@ -2013,6 +2018,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
 `meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `pad_constant`,
+`sparse_to_dense`, `sparse_reduce_sum`,
 `mirror_pad`,
 `broadcast_args`, `broadcast_dynamic_shape`,
 `parameterized_truncated_normal`, `random_shuffle`, `cumsum`, `cumprod`,
@@ -2257,6 +2263,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.space_to_depth(graph, x, block_size[, name[, dtype[, data_format]]])` | SpaceToDepth |
 | `tf.gather_nd(graph, params, indices[, name[, dtype[, indices_dtype]]])` | GatherNd |
 | `tf.scatter_nd(graph, indices, updates, shape[, name[, dtype[, indices_dtype]]])` | ScatterNd |
+| `tf.sparse_to_dense(graph, indices, output_shape, values, default[, name[, dtype[, opts]]])` | SparseToDense |
+| `tf.sparse_reduce_sum(graph, indices, values, shape, axes[, name[, dtype[, keep_dims]]])` | SparseReduceSum |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |

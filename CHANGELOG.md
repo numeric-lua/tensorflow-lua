@@ -60,10 +60,12 @@
   tables.
 - `tf.bitwise`, `tf.quantization`, `tf.dtypes`, `tf.math.special`, and
   `tf.random.stateless` namespace tables.
+- `tf.sparse_to_dense`, `tf.sparse_reduce_sum`, eager counterparts, and
+  `tf.layers.sparse_to_dense`.
 
 ### Tests
 
-- 682 dependency-free tests.
+- 685 dependency-free tests.
 
 ## [3.3.0] — 2026-12-23
 
