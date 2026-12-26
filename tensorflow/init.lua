@@ -428,6 +428,10 @@ tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
 tf.sparse_to_dense = Ops.sparse_to_dense
+tf.sparse_fill_empty_rows = Ops.sparse_fill_empty_rows
+tf.sparse_reduce_sum_sparse = Ops.sparse_reduce_sum_sparse
+tf.sparse_reduce_max_sparse = Ops.sparse_reduce_max_sparse
+
 tf.sparse_reduce_sum = Ops.sparse_reduce_sum
 tf.sparse_reduce_max = Ops.sparse_reduce_max
 

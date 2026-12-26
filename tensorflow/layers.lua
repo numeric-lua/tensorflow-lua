@@ -7259,4 +7259,19 @@ function Layers.sparse_reduce_max(graph, options)
   }
 end
 
+function Layers.sparse_fill_empty_rows(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.dense_shape == nil or options.default_value == nil then
+    error("sparse_fill_empty_rows layer requires indices/values/shape/default",
+      3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_fill_empty_rows(graph,
+      options.indices, options.values, options.dense_shape,
+      options.default_value, options.name or "sparse_fill_empty_rows_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

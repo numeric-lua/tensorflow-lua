@@ -5417,6 +5417,79 @@ function Ops.sparse_reduce_max(graph, input_indices, input_values, input_shape,
     input_values, input_shape, reduction_axes, name, dtype, keep_dims)
 end
 
+function Ops.sparse_fill_empty_rows(graph, indices, values, dense_shape,
+    default_value, name)
+  name = name or "sparse_fill_empty_rows"
+  local value_dtype = input_dtype(values, nil)
+  local index_tensor = indices
+  if input_dtype(indices, nil) == "int32" then
+    index_tensor = Ops.cast(graph, indices, "int32", "int64",
+      name .. "/indices")
+  end
+  local shape_tensor = type(dense_shape) == "table" and
+    constant(graph, dense_shape, name .. "/shape", "int64") or dense_shape
+  local default_tensor = default_value
+  if type(default_value) ~= "table" or default_value.dtype == nil then
+    default_tensor = constant(graph, default_value, name .. "/default",
+      value_dtype)
+  end
+  local desc = graph:new_operation("SparseFillEmptyRows", name)
+  desc:add_input(index_tensor)
+  desc:add_input(values)
+  desc:add_input(shape_tensor)
+  desc:add_input(default_tensor)
+  desc:set_type("T", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "bool" },
+    { oper = result.oper, index = 3, name = name .. ":3", dtype = "int64" },
+  }
+end
+
+local function sparse_reduce_sparse(graph, op_type, indices, values, shape,
+    axes, name, dtype, keep_dims)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(values, dtype)
+  local index_tensor = indices
+  if input_dtype(indices, nil) == "int32" then
+    index_tensor = Ops.cast(graph, indices, "int32", "int64",
+      name .. "/indices")
+  end
+  local axes_op = type(axes) == "table" and
+    constant(graph, axes, name .. "/axes", "int32") or axes
+  local shape_op = type(shape) == "table" and
+    constant(graph, shape, name .. "/shape", "int64") or shape
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(index_tensor)
+  desc:add_input(values)
+  desc:add_input(shape_op)
+  desc:add_input(axes_op)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("keep_dims", keep_dims == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
+  }
+end
+
+function Ops.sparse_reduce_sum_sparse(graph, indices, values, shape, axes,
+    name, dtype, keep_dims)
+  return sparse_reduce_sparse(graph, "SparseReduceSumSparse", indices,
+    values, shape, axes, name, dtype, keep_dims)
+end
+
+function Ops.sparse_reduce_max_sparse(graph, indices, values, shape, axes,
+    name, dtype, keep_dims)
+  return sparse_reduce_sparse(graph, "SparseReduceMaxSparse", indices,
+    values, shape, axes, name, dtype, keep_dims)
+end
+
 function Ops.scatter_nd(graph, indices, updates, shape, name, dtype,
     indices_dtype)
   if type(shape) ~= "table" or #shape == 0 then

@@ -4311,3 +4311,29 @@ test("computes sparse max reductions and exposes sparse namespace", function()
   assert_eq(result[3]:totable()[1][1], 1)
   session:close()
 end)
+
+test("fills empty sparse rows and returns sparse reductions", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 } }, "sfill_indices", "int32")
+  local values = tf.constant(graph, { 1 }, "sfill_values", "float32")
+  local filled = tf.sparse_fill_empty_rows(graph, indices, values, { 2, 1 },
+    0, "sfill_op")
+  local all_indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } },
+    "sreduce_indices", "int32")
+  local all_values = tf.constant(graph, { 1, 2 }, "sreduce_values",
+    "float32")
+  local sum_sparse = tf.sparse_reduce_sum_sparse(graph, all_indices,
+    all_values, { 2, 2 }, { 0, 1 }, "sreduce_sum")
+  local max_sparse = tf.sparse_reduce_max_sparse(graph, all_indices,
+    all_values, { 2, 2 }, { 0, 1 }, "sreduce_max")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { filled[1], filled[2], sum_sparse[2],
+    max_sparse[2] })
+  assert_eq(result[1]:dtype(), "int64")
+  assert_eq(result[2]:dtype(), "float32")
+  assert_eq(#result[1]:shape(), 2)
+  assert_true(result[2]:totable()[2] == 0)
+  assert_true(math.abs(result[3]:totable()[1] - 3) < 1e-6)
+  assert_true(math.abs(result[4]:totable()[1] - 2) < 1e-6)
+  session:close()
+end)

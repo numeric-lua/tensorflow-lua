@@ -1249,6 +1249,24 @@ function Context:sparse_reduce_max(indices, values, shape, reduction_axes,
   })[1]
 end
 
+function Context:sparse_fill_empty_rows(indices, values, dense_shape,
+    default_value)
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  local shape_tensor = type(dense_shape) == "table" and
+    self:constant(dense_shape, "int64") or dense_shape
+  local value_dtype = values:dtype()
+  local default_tensor = default_value
+  if type(default_value) ~= "table" or default_value.dtype == nil then
+    default_tensor = self:constant(default_value, value_dtype)
+  end
+  return self:execute("SparseFillEmptyRows", {
+    indices, values, shape_tensor, default_tensor,
+  }, {
+    attrs = { T = value_dtype },
+    num_outputs = 4,
+  })
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

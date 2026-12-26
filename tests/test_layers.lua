@@ -3217,3 +3217,19 @@ test("builds sparse reduction layers", function()
   assert_true(math.abs(result[2]:totable() - 2) < 1e-6)
   session:close()
 end)
+
+test("builds sparse_fill_empty_rows layer", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 } }, "layer_sfill_indices",
+    "int32")
+  local values = tf.constant(graph, { 1 }, "layer_sfill_values", "float32")
+  local filled = tf.layers.sparse_fill_empty_rows(graph, {
+    indices = indices, values = values, dense_shape = { 2, 1 },
+    default_value = 0,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { filled.outputs[1], filled.outputs[2] })
+  assert_eq(result[1]:dtype(), "int64")
+  assert_true(result[2]:totable()[2] == 0)
+  session:close()
+end)
