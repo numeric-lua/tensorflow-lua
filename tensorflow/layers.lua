@@ -7388,4 +7388,52 @@ Layers.sparse_dense_cwise_add = sparse_dense_cwise_layer(
 Layers.sparse_dense_cwise_mul = sparse_dense_cwise_layer(
   "sparse_dense_cwise_mul", "sparse_dense_cwise_mul")
 
+function Layers.sparse_concat(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.shapes == nil then
+    error("sparse_concat layer requires indices/values/shapes", 3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_concat(graph, options.indices,
+      options.values, options.shapes, options.concat_dim or 0,
+      options.name or "sparse_concat_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_tensor_dense_matmul(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.shape == nil or options.dense == nil then
+    error("sparse_tensor_dense_matmul layer requires indices/values/shape/dense",
+      3)
+  end
+  return {
+    output = require("tensorflow").sparse_tensor_dense_matmul(graph,
+      options.indices, options.values, options.shape, options.dense,
+      options.name or "sparse_tensor_dense_matmul_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_tensor_dense_add(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.shape == nil or options.dense == nil then
+    error("sparse_tensor_dense_add layer requires indices/values/shape/dense",
+      3)
+  end
+  return {
+    output = require("tensorflow").sparse_tensor_dense_add(graph,
+      options.indices, options.values, options.shape, options.dense,
+      options.name or "sparse_tensor_dense_add_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+Layers.sparse_dense_cwise_div = sparse_dense_cwise_layer(
+  "sparse_dense_cwise_div", "sparse_dense_cwise_div")
+
 return Layers

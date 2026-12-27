@@ -2529,3 +2529,21 @@ test("executes eager sparse dense matmul and add", function()
   assert_true(math.abs(added:totable()[1][1] - 11) < 1e-6)
   context:close()
 end)
+
+test("executes eager sparse concat and cwise div", function()
+  local context = tf.eager.Context.new()
+  local indices1 = context:constant({ { 0, 0 } }, "int32")
+  local indices2 = context:constant({ { 0, 0 } }, "int32")
+  local values1 = context:constant({ 1 })
+  local values2 = context:constant({ 2 })
+  local concatenated = context:sparse_concat({ indices1, indices2 },
+    { values1, values2 }, { { 1, 1 }, { 1, 1 } }, 0)
+  assert_eq(#concatenated, 3)
+  assert_true(math.abs(concatenated[2]:totable()[1] + concatenated[2]:totable()[2] - 3) < 1e-6)
+  local divided = context:sparse_dense_cwise_div(
+    context:constant({ { 0, 0 }, { 1, 1 } }, "int32"),
+    context:constant({ 2, 4 }),
+    { 2, 2 }, context:constant({ { 2, 2 }, { 2, 2 } }))
+  assert_true(math.abs(divided:totable()[1] - 1) < 1e-6)
+  context:close()
+end)

@@ -438,6 +438,7 @@ tf.sparse_concat = Ops.sparse_concat
 
 tf.sparse_dense_cwise_add = Ops.sparse_dense_cwise_add
 tf.sparse_dense_cwise_mul = Ops.sparse_dense_cwise_mul
+tf.sparse_dense_cwise_div = Ops.sparse_dense_cwise_div
 tf.sparse_slice = Ops.sparse_slice
 
 tf.sparse_fill_empty_rows = Ops.sparse_fill_empty_rows
@@ -967,6 +968,7 @@ tf.sparse = {
   reorder = tf.sparse_reorder,
   dense_cwise_add = tf.sparse_dense_cwise_add,
   dense_cwise_mul = tf.sparse_dense_cwise_mul,
+  dense_cwise_div = tf.sparse_dense_cwise_div,
   slice = tf.sparse_slice,
   tensor_dense_matmul = tf.sparse_tensor_dense_matmul,
   tensor_dense_add = tf.sparse_tensor_dense_add,

@@ -4443,3 +4443,20 @@ test("multiplies/adds sparse and dense tensors and concatenates sparse", functio
   assert_eq(result[5]:totable()[1], 2)
   session:close()
 end)
+
+test("divides sparse and dense tensors elementwise", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } }, "sdiv_indices",
+    "int32")
+  local values = tf.constant(graph, { 2, 4 }, "sdiv_values", "float32")
+  local dense = tf.constant(graph, { { 2, 2 }, { 2, 2 } }, "sdiv_dense",
+    "float32")
+  local divided = tf.sparse_dense_cwise_div(graph, indices, values, { 2, 2 },
+    dense, "sdiv_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { divided })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_true(math.abs(result[1]:totable()[1] - 1) < 1e-6)
+  assert_true(math.abs(result[1]:totable()[2] - 2) < 1e-6)
+  session:close()
+end)

@@ -5587,6 +5587,12 @@ function Ops.sparse_dense_cwise_add(graph, indices, values, shape, dense, name,
     shape, dense, name, dtype)
 end
 
+function Ops.sparse_dense_cwise_div(graph, indices, values, shape, dense, name,
+    dtype)
+  return sparse_dense_cwise(graph, "SparseDenseCwiseDiv", indices, values,
+    shape, dense, name, dtype)
+end
+
 function Ops.sparse_dense_cwise_mul(graph, indices, values, shape, dense, name,
     dtype)
   return sparse_dense_cwise(graph, "SparseDenseCwiseMul", indices, values,

@@ -3319,3 +3319,43 @@ test("builds sparse reshape, add, slice, and cwise layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "2")
   session:close()
 end)
+
+test("builds sparse concat, matmul, add, and cwise div layers", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 0, 1 } },
+    "layer_sc_indices", "int32")
+  local values = tf.constant(graph, { 1, 2 }, "layer_sc_values", "float32")
+  local concatenated = tf.layers.sparse_concat(graph, {
+    indices = {
+      tf.constant(graph, { { 0, 0 } }, "layer_sc_i1", "int32"),
+      tf.constant(graph, { { 0, 0 } }, "layer_sc_i2", "int32"),
+    },
+    values = {
+      tf.constant(graph, { 1 }, "layer_sc_v1", "float32"),
+      tf.constant(graph, { 2 }, "layer_sc_v2", "float32"),
+    },
+    shapes = { { 1, 1 }, { 1, 1 } },
+  })
+  local matrix = tf.constant(graph, { { 1 }, { 2 } }, "layer_sc_matrix",
+    "float32")
+  local product = tf.layers.sparse_tensor_dense_matmul(graph, {
+    indices = indices, values = values, shape = { 1, 2 }, dense = matrix,
+  })
+  local dense = tf.constant(graph, { { 10, 20 } }, "layer_sc_dense",
+    "float32")
+  local added = tf.layers.sparse_tensor_dense_add(graph, {
+    indices = indices, values = values, shape = { 1, 2 }, dense = dense,
+  })
+  local divided = tf.layers.sparse_dense_cwise_div(graph, {
+    indices = indices, values = values, shape = { 1, 2 },
+    dense = tf.constant(graph, { { 1, 2 } }, "layer_sc_div_dense", "float32"),
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { concatenated.outputs[2], product.output,
+    added.output, divided.output })
+  assert_eq(#result[1]:totable(), 2)
+  assert_true(math.abs(result[2]:totable()[1][1] - 5) < 1e-6)
+  assert_true(math.abs(result[3]:totable()[1][1] - 11) < 1e-6)
+  assert_true(math.abs(result[4]:totable()[1] - 1) < 1e-6)
+  session:close()
+end)

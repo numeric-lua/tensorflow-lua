@@ -1294,6 +1294,30 @@ local function eager_sparse_dense_cwise(context, op_type, indices, values,
   })[1]
 end
 
+function Context:sparse_concat(indices, values, shapes, concat_dim)
+  local casted_indices, casted_shapes = {}, {}
+  for index = 1, #indices do
+    local idx = indices[index]
+    if idx:dtype() == "int32" then idx = self:cast(idx, "int64") end
+    casted_indices[index] = idx
+    local shape = shapes[index]
+    casted_shapes[index] = type(shape) == "table" and
+      self:constant(shape, "int64") or shape
+  end
+  local inputs = {}
+  for index = 1, #casted_indices do inputs[#inputs + 1] = casted_indices[index] end
+  for index = 1, #values do inputs[#inputs + 1] = values[index] end
+  for index = 1, #casted_shapes do inputs[#inputs + 1] = casted_shapes[index] end
+  return self:execute("SparseConcat", inputs, {
+    attrs = {
+      T = values[1]:dtype(),
+      concat_dim = { int = concat_dim or 0 },
+      N = { int = #indices },
+    },
+    num_outputs = 3,
+  })
+end
+
 function Context:sparse_tensor_dense_matmul(indices, values, shape, b,
     options)
   if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
@@ -1325,6 +1349,11 @@ end
 
 function Context:sparse_dense_cwise_add(indices, values, shape, dense)
   return eager_sparse_dense_cwise(self, "SparseDenseCwiseAdd", indices,
+    values, shape, dense)
+end
+
+function Context:sparse_dense_cwise_div(indices, values, shape, dense)
+  return eager_sparse_dense_cwise(self, "SparseDenseCwiseDiv", indices,
     values, shape, dense)
 end
 
