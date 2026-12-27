@@ -17,10 +17,11 @@
 - `tf.layers.parameterized_truncated_normal`, `max_pool_grad_grad_v2`,
   `stateless_random_get_key_counter`, `stateless_random_get_key_counter_alg`,
   and `stateless_random_get_alg`.
+- `Dataset:get`, `first`, `last`, `for_each`, and `reduce`.
 
 ### Tests
 
-- 713 dependency-free tests.
+- 714 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
