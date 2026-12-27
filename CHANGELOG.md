@@ -18,10 +18,11 @@
   `stateless_random_get_key_counter`, `stateless_random_get_key_counter_alg`,
   and `stateless_random_get_alg`.
 - `Dataset:get`, `first`, `last`, `for_each`, and `reduce`.
+- `Dataset:collect`, `any`, `all`, `find`, and `count`.
 
 ### Tests
 
-- 714 dependency-free tests.
+- 715 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
