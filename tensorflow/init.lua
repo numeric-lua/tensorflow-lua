@@ -427,6 +427,10 @@ tf.clip_by_value = Ops.clip_by_value
 tf.maximum = Ops.maximum
 tf.minimum = Ops.minimum
 tf.squared_difference = Ops.squared_difference
+tf.dense_bincount = Ops.dense_bincount
+tf.unique_v2 = Ops.unique_v2
+tf.unique_with_counts_v2 = Ops.unique_with_counts_v2
+
 tf.sparse_softmax = Ops.sparse_softmax
 tf.sparse_reshape = Ops.sparse_reshape
 tf.sparse_add = Ops.sparse_add

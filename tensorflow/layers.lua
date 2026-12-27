@@ -7570,4 +7570,17 @@ function Layers.stateless_random_get_alg(graph, options)
   }
 end
 
+function Layers.dense_bincount(graph, input, options)
+  options = options or {}
+  if type(options.size) ~= "number" then
+    error("dense_bincount layer requires options.size", 3)
+  end
+  return {
+    output = require("tensorflow").dense_bincount(graph, input,
+      options.size, options.weights, options.name or "dense_bincount_layer",
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

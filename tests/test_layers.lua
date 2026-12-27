@@ -3440,3 +3440,16 @@ test("builds parameterized normal and stateless key layers", function()
   assert_eq(result[6]:dtype(), "int32")
   session:close()
 end)
+
+test("builds dense_bincount layer", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 0, 1, 1 }, "layer_dbct_x", "int32")
+  local weights = tf.constant(graph, { 1, 1, 1 }, "layer_dbct_w", "float32")
+  local bins = tf.layers.dense_bincount(graph, values, {
+    size = 3, weights = weights,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bins.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,2,0")
+  session:close()
+end)

@@ -1474,6 +1474,41 @@ function Context:sparse_reduce_max_sparse(indices, values, shape,
     values, shape, reduction_axes, keep_dims)
 end
 
+function Context:dense_bincount(input, size, weights, options)
+  options = options or {}
+  local weights_tensor = weights
+  if type(weights) ~= "table" or weights._source == nil then
+    weights_tensor = self:constant(weights or 1, "float32")
+  end
+  return self:execute("DenseBincount", {
+    input, self:constant(size, "int32"), weights_tensor,
+  }, {
+    attrs = {
+      Tidx = input:dtype(),
+      T = weights_tensor:dtype(),
+      binary_output = options.binary_output == true,
+    },
+  })[1]
+end
+
+function Context:unique_v2(input, axis, out_idx)
+  return self:execute("UniqueV2", {
+    input, self:constant({ axis or 0 }, "int64"),
+  }, {
+    attrs = { T = input:dtype(), Taxis = "int64", out_idx = out_idx or "int32" },
+    num_outputs = 2,
+  })
+end
+
+function Context:unique_with_counts_v2(input, axis, out_idx)
+  return self:execute("UniqueWithCountsV2", {
+    input, self:constant({ axis or 0 }, "int64"),
+  }, {
+    attrs = { T = input:dtype(), Taxis = "int64", out_idx = out_idx or "int32" },
+    num_outputs = 3,
+  })
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

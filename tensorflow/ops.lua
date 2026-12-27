@@ -6238,6 +6238,77 @@ function Ops.bincount(graph, values, size, weights, name, dtype)
   return output
 end
 
+function Ops.dense_bincount(graph, input, size, weights, name, options)
+  name = name or "dense_bincount"
+  options = options or {}
+  local index_dtype = dtype_name(input_dtype(input, nil) == "float32" and
+    "int32" or input_dtype(input, "int32"))
+  if index_dtype ~= "int32" and index_dtype ~= "int64" then
+    index_dtype = "int32"
+  end
+  local input_op = input
+  if input_dtype(input, nil) ~= index_dtype then
+    input_op = Ops.cast(graph, input, input_dtype(input, nil), index_dtype,
+      name .. "/input")
+  end
+  local size_op = size
+  if type(size) ~= "table" or size.dtype == nil then
+    size_op = constant(graph, size, name .. "/size", index_dtype)
+  end
+  local weight_dtype = dtype_name(options.dtype or
+    (type(weights) == "table" and weights.dtype) or "int32")
+  local weights_op = weights
+  if type(weights) ~= "table" or weights.dtype == nil then
+    weights_op = constant(graph, weights or 1, name .. "/weights",
+      weight_dtype)
+  end
+  local desc = graph:new_operation("DenseBincount", name)
+  desc:add_input(input_op)
+  desc:add_input(size_op)
+  desc:add_input(weights_op)
+  desc:set_type("Tidx", index_dtype)
+  desc:set_type("T", weight_dtype)
+  desc:set_bool("binary_output", options.binary_output == true)
+  local output = desc:finish()
+  output.dtype = weight_dtype
+  return output
+end
+
+local function unique_v2_op(graph, op_type, input, axis, name, dtype, out_idx)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(input, dtype)
+  local index_dtype = dtype_name(out_idx or "int32")
+  local axis_op = axis
+  if type(axis) ~= "table" or axis.dtype == nil then
+    axis_op = constant(graph, { axis or 0 }, name .. "/axis", "int64")
+  end
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(input)
+  desc:add_input(axis_op)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Taxis", "int64")
+  desc:set_type("out_idx", index_dtype)
+  local result = desc:finish()
+  local outputs = {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = index_dtype },
+  }
+  if op_type == "UniqueWithCountsV2" then
+    outputs[3] = { oper = result.oper, index = 2, name = name .. ":2",
+      dtype = index_dtype }
+  end
+  return outputs
+end
+
+function Ops.unique_v2(graph, input, axis, name, dtype, out_idx)
+  return unique_v2_op(graph, "UniqueV2", input, axis, name, dtype, out_idx)
+end
+
+function Ops.unique_with_counts_v2(graph, input, axis, name, dtype, out_idx)
+  return unique_v2_op(graph, "UniqueWithCountsV2", input, axis, name, dtype,
+    out_idx)
+end
+
 local function segment_indices_dtype(indices, explicit)
   return dtype_name(explicit or
     (type(indices) == "table" and indices.dtype) or "int32")
