@@ -10,10 +10,12 @@
   counterparts, and `tf.sparse_concat`.
 - Eager `Context:sparse_concat`, sparse matmul/add/concat layer wrappers, and
   `tf.sparse_dense_cwise_div` APIs.
+- `tf.sparse_matmul`, eager/layer counterparts, `tf.sparse_slice_grad`, and
+  eager `Context:sparse_slice_grad`.
 
 ### Tests
 
-- 708 dependency-free tests.
+- 711 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

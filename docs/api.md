@@ -1394,12 +1394,13 @@ Additional sparse layer wrappers. `sparse_reshape` requires `opts.indices`,
 `opts.dense`. Multi-output variants return `{ outputs }`.
 
 ### `tf.layers.sparse_concat`, `sparse_tensor_dense_matmul`,
-`sparse_tensor_dense_add`
+`sparse_tensor_dense_add`, `sparse_matmul`
 
 Sparse concat and sparse/dense product layers. `sparse_concat` requires
 `opts.indices`, `opts.values`, `opts.shapes` and optional `opts.concat_dim`;
 the product/add layers require `opts.indices`, `opts.values`, `opts.shape`,
-and `opts.dense`.
+and `opts.dense`; `sparse_matmul` accepts `opts.a_is_sparse`/`opts.b_is_sparse`
+and transpose flags.
 
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
@@ -2064,6 +2065,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_fill_empty_rows`, `sparse_softmax`, `sparse_reshape`, `sparse_add`,
 `sparse_reorder`, `sparse_dense_cwise_add`, `sparse_dense_cwise_mul`,
 `sparse_dense_cwise_div`, `sparse_slice`, `sparse_tensor_dense_matmul`, `sparse_tensor_dense_add`,
+`sparse_matmul`, `sparse_slice_grad`,
 `sparse_concat`,
 `sparse_reduce_sum_sparse`,
 `sparse_reduce_max_sparse`,
@@ -2325,6 +2327,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_tensor_dense_matmul(graph, indices, values, shape, b[, name[, dtype[, opts]]])` | SparseTensorDenseMatMul |
 | `tf.sparse_tensor_dense_add(graph, indices, values, shape, b[, name[, dtype]])` | SparseTensorDenseAdd |
 | `tf.sparse_concat(graph, indices, values, shapes, concat_dim[, name[, dtype]])` | SparseConcat (3 outputs) |
+| `tf.sparse_matmul(graph, a, b[, name[, opts]])` | SparseMatMul |
+| `tf.sparse_slice_grad(graph, backprop, indices, start, output_indices[, name[, dtype]])` | SparseSliceGrad |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
