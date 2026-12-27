@@ -244,3 +244,38 @@ test("slices and repeats tensor datasets", function()
   assert_eq(validation:size(), 2)
   x:destroy()
 end)
+
+test("supports dataset sample access, for_each, and reduce", function()
+  local dataset = tf.data.Dataset.new(
+    { { 1 }, { 2 }, { 3 } }, { 10, 20, 30 })
+  local first = dataset:first()
+  local last = dataset:last()
+  local middle = dataset:get(2)
+  assert_eq(first.x[1], 1)
+  assert_eq(first.y, 10)
+  assert_eq(middle.x[1], 2)
+  assert_eq(middle.y, 20)
+  assert_eq(last.x[1], 3)
+  assert_eq(last.y, 30)
+
+  local visited = 0
+  local seen = 0
+  local seen_y = 0
+  local count = dataset:batch(2):for_each(function(batch)
+    visited = visited + #batch.x
+    for index = 1, #batch.x do
+      seen = seen + batch.x[index][1]
+      seen_y = seen_y + batch.y[index]
+    end
+  end)
+  assert_eq(count, 2)
+  assert_eq(visited, 3)
+  assert_eq(seen, 6)
+  assert_eq(seen_y, 60)
+
+  local total = dataset:batch(2):reduce(function(accumulator, batch)
+    for index = 1, #batch.y do accumulator = accumulator + batch.y[index] end
+    return accumulator
+  end, 0)
+  assert_eq(total, 60)
+end)

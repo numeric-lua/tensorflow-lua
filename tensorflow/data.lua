@@ -607,4 +607,45 @@ Dataset.TensorDataset = TensorDataset
 
 Dataset.Dataset = Dataset
 
+function Dataset:get(index)
+  if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or
+      index > #self._x then
+    error("Dataset:get index out of range", 2)
+  end
+  return { x = self._x[index], y = self._y ~= nil and self._y[index] or nil }
+end
+
+function Dataset:first()
+  if #self._x == 0 then error("Dataset:first on empty dataset", 2) end
+  return self:get(1)
+end
+
+function Dataset:last()
+  if #self._x == 0 then error("Dataset:last on empty dataset", 2) end
+  return self:get(#self._x)
+end
+
+function Dataset:for_each(fn)
+  if type(fn) ~= "function" then
+    error("Dataset:for_each expects a function", 2)
+  end
+  local count = 0
+  for batch in self:each() do
+    count = count + 1
+    fn(batch, count)
+  end
+  return count
+end
+
+function Dataset:reduce(fn, initial)
+  if type(fn) ~= "function" then
+    error("Dataset:reduce expects a function", 2)
+  end
+  local accumulator = initial
+  for batch in self:each() do
+    accumulator = fn(accumulator, batch)
+  end
+  return accumulator
+end
+
 return Dataset
