@@ -3404,3 +3404,39 @@ test("builds counting, bound, unravel, and sparse-slice-grad layers", function()
   assert_true(math.abs(result[5]:totable()[1] - 5) < 1e-6)
   session:close()
 end)
+
+test("builds parameterized normal and stateless key layers", function()
+  local graph = tf.Graph.new()
+  local means = tf.constant(graph, { 1, 1 }, "layer_ptn_means", "float32")
+  local stdevs = tf.constant(graph, { 0.1, 0.1 }, "layer_ptn_stdevs",
+    "float32")
+  local mins = tf.zeros(graph, { 2 }, "layer_ptn_mins", "float32")
+  local maxs = tf.constant(graph, { 2, 2 }, "layer_ptn_maxs", "float32")
+  local normal = tf.layers.parameterized_truncated_normal(graph, {
+    shape = { 2 }, means = means, stdevs = stdevs, minvals = mins,
+    maxvals = maxs, seed = { 1, 2 },
+  })
+  local small = tf.ones(graph, { 1, 1, 1, 1 }, "layer_mpgg_small",
+    "float32")
+  local image = tf.ones(graph, { 1, 2, 2, 1 }, "layer_mpgg_x", "float32")
+  local pool = tf.layers.max_pool_grad_grad_v2(graph, {
+    orig_input = image, orig_output = small, grad = image,
+  })
+  local pair = tf.layers.stateless_random_get_key_counter(graph, {
+    seed = tf.constant(graph, { 1, 2 }, "layer_key_seed", "int32"),
+  })
+  local triple = tf.layers.stateless_random_get_key_counter_alg(graph, {
+    seed = tf.constant(graph, { 1, 2 }, "layer_key_seed2", "int32"),
+  })
+  local alg = tf.layers.stateless_random_get_alg(graph)
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { normal.output, pool.output,
+    pair.outputs[1], pair.outputs[2], triple.outputs[3], alg.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(#result[2]:shape(), 4)
+  assert_eq(result[3]:dtype(), "uint64")
+  assert_eq(result[4]:dtype(), "uint64")
+  assert_eq(result[5]:dtype(), "int32")
+  assert_eq(result[6]:dtype(), "int32")
+  session:close()
+end)

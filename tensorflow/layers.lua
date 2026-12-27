@@ -7499,4 +7499,75 @@ function Layers.sparse_slice_grad(graph, options)
   }
 end
 
+function Layers.parameterized_truncated_normal(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or options.means == nil or
+      options.stdevs == nil or options.minvals == nil or
+      options.maxvals == nil then
+    error("parameterized_truncated_normal layer requires shape/means/stdevs/"
+      .. "minvals/maxvals", 3)
+  end
+  return {
+    output = require("tensorflow").parameterized_truncated_normal(graph,
+      options.shape, options.means, options.stdevs, options.minvals,
+      options.maxvals, options.name or "parameterized_truncated_normal_layer",
+      options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.max_pool_grad_grad_v2(graph, options)
+  options = options or {}
+  if options.orig_input == nil or options.orig_output == nil or
+      options.grad == nil then
+    error("max_pool_grad_grad_v2 layer requires orig_input/orig_output/grad",
+      3)
+  end
+  return {
+    output = require("tensorflow").nn.max_pool_grad_grad_v2(graph,
+      options.orig_input, options.orig_output, options.grad,
+      options.ksize or { 1, 2, 2, 1 }, options.strides or { 1, 2, 2, 1 },
+      options.padding or "VALID",
+      options.name or "max_pool_grad_grad_v2_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_random_get_key_counter(graph, options)
+  options = options or {}
+  if options.seed == nil then
+    error("stateless_random_get_key_counter layer requires options.seed", 3)
+  end
+  return {
+    outputs = require("tensorflow").stateless_random_get_key_counter(graph,
+      options.seed, options.name or "stateless_random_get_key_counter_layer",
+      options.seed_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_random_get_key_counter_alg(graph, options)
+  options = options or {}
+  if options.seed == nil then
+    error("stateless_random_get_key_counter_alg layer requires options.seed",
+      3)
+  end
+  return {
+    outputs = require("tensorflow").stateless_random_get_key_counter_alg(
+      graph, options.seed,
+      options.name or "stateless_random_get_key_counter_alg_layer",
+      options.seed_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_random_get_alg(graph, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").stateless_random_get_alg(graph,
+      options.name or "stateless_random_get_alg_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
