@@ -1386,12 +1386,20 @@ Sparse reorder layer; requires `opts.indices`, `opts.values`, and `opts.shape`
 and returns `{ outputs }`.
 
 ### `tf.layers.sparse_reshape`, `sparse_add`, `sparse_slice`,
-`sparse_dense_cwise_add`, `sparse_dense_cwise_mul`
+`sparse_dense_cwise_add`, `sparse_dense_cwise_mul`, `sparse_dense_cwise_div`
 
 Additional sparse layer wrappers. `sparse_reshape` requires `opts.indices`,
 `opts.shape`, and `opts.new_shape`; `sparse_add` requires both sparse triplets;
 `sparse_slice` requires `opts.start`/`opts.size`; the cwise variants require
 `opts.dense`. Multi-output variants return `{ outputs }`.
+
+### `tf.layers.sparse_concat`, `sparse_tensor_dense_matmul`,
+`sparse_tensor_dense_add`
+
+Sparse concat and sparse/dense product layers. `sparse_concat` requires
+`opts.indices`, `opts.values`, `opts.shapes` and optional `opts.concat_dim`;
+the product/add layers require `opts.indices`, `opts.values`, `opts.shape`,
+and `opts.dense`.
 
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
@@ -2055,7 +2063,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_to_dense`, `sparse_reduce_sum`, `sparse_reduce_max`,
 `sparse_fill_empty_rows`, `sparse_softmax`, `sparse_reshape`, `sparse_add`,
 `sparse_reorder`, `sparse_dense_cwise_add`, `sparse_dense_cwise_mul`,
-`sparse_slice`, `sparse_tensor_dense_matmul`, `sparse_tensor_dense_add`,
+`sparse_dense_cwise_div`, `sparse_slice`, `sparse_tensor_dense_matmul`, `sparse_tensor_dense_add`,
 `sparse_concat`,
 `sparse_reduce_sum_sparse`,
 `sparse_reduce_max_sparse`,
@@ -2312,7 +2320,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_reshape(graph, indices, shape, new_shape[, name])` | SparseReshape (indices, shape) |
 | `tf.sparse_add(graph, a_indices, a_values, a_shape, b_indices, b_values, b_shape, threshold[, name[, dtype]])` | SparseAdd (3 outputs) |
 | `tf.sparse_reorder(graph, indices, values, shape[, name[, dtype]])` | SparseReorder (2 outputs) |
-| `tf.sparse_dense_cwise_add`, `tf.sparse_dense_cwise_mul` | sparse/dense elementwise combination |
+| `tf.sparse_dense_cwise_add`, `tf.sparse_dense_cwise_mul`, `tf.sparse_dense_cwise_div` | sparse/dense elementwise combination |
 | `tf.sparse_slice(graph, indices, values, shape, start, size[, name[, dtype]])` | SparseSlice (3 outputs) |
 | `tf.sparse_tensor_dense_matmul(graph, indices, values, shape, b[, name[, dtype[, opts]]])` | SparseTensorDenseMatMul |
 | `tf.sparse_tensor_dense_add(graph, indices, values, shape, b[, name[, dtype]])` | SparseTensorDenseAdd |
