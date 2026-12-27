@@ -19,10 +19,12 @@
   and `stateless_random_get_alg`.
 - `Dataset:get`, `first`, `last`, `for_each`, and `reduce`.
 - `Dataset:collect`, `any`, `all`, `find`, and `count`.
+- `tf.dense_bincount`, `tf.unique_v2`, `tf.unique_with_counts_v2`, eager
+  counterparts, and `tf.layers.dense_bincount`.
 
 ### Tests
 
-- 715 dependency-free tests.
+- 718 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

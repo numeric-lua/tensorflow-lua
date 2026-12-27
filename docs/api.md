@@ -1349,6 +1349,11 @@ Meshgrid layer wrapper returning `{ outputs }`; accepts `opts.indexing`
 
 Zero-fraction layer wrapper returning the scalar fraction of zero elements.
 
+### `tf.layers.dense_bincount(graph, input, opts)`
+
+Dense bincount layer; requires `opts.size` and accepts optional
+`opts.weights`/`opts.binary_output`.
+
 ### `tf.layers.broadcast_args`, `broadcast_dynamic_shape`
 
 Dynamic broadcast shape layers; take two shape tensors or tables.
@@ -2081,7 +2086,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `unsorted_segment_max`, `unsorted_segment_prod`, `unsorted_segment_join`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
-`meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `pad_constant`,
+`meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `dense_bincount`,
+`unique_v2`, `unique_with_counts_v2`, `pad_constant`,
 `sparse_to_dense`, `sparse_reduce_sum`, `sparse_reduce_max`,
 `sparse_fill_empty_rows`, `sparse_softmax`, `sparse_reshape`, `sparse_add`,
 `sparse_reorder`, `sparse_dense_cwise_add`, `sparse_dense_cwise_mul`,
@@ -2357,6 +2363,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.tensor_scatter_nd_max(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterMax |
 | `tf.sequence_mask(graph, lengths, maxlen[, name[, dtype]])` | Range + Less + Cast |
 | `tf.unique(graph, x[, name[, dtype[, out_idx]]])` | Unique (values, indices) |
+| `tf.unique_v2(graph, x, axis[, name[, dtype[, out_idx]]])` | UniqueV2 |
+| `tf.unique_with_counts_v2(graph, x, axis[, name[, dtype[, out_idx]]])` | UniqueWithCountsV2 |
 | `tf.unique_with_counts(graph, x[, name[, dtype[, out_idx]]])` | UniqueWithCounts (values, indices, counts) |
 | `tf.diag(graph, x[, name[, dtype]])` | Diag |
 | `tf.diag_part(graph, x[, name[, dtype]])` | DiagPart |
@@ -2400,6 +2408,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.svd(graph, x[, compute_uv[, full_matrices[, name[, dtype]]]])` | Svd (s, u, v) |
 | `tf.pinv(graph, x[, name[, dtype[, tol]]])` | SVD-based pseudoinverse |
 | `tf.bincount(graph, values, size[, weights[, name[, dtype]]])` | Bincount |
+| `tf.dense_bincount(graph, input, size[, weights[, name[, opts]]])` | DenseBincount |
 | `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`, `tf.segment_max`, `tf.segment_prod` | sorted segment reductions |
 | `tf.sparse_segment_sum`, `tf.sparse_segment_mean`, `tf.sparse_segment_sqrt_n` | sparse segment reductions |
 | `tf.sparse_segment_sum_with_num_segments`, `tf.sparse_segment_mean_with_num_segments`, `tf.sparse_segment_sqrt_n_with_num_segments` | sparse reductions with explicit size |
