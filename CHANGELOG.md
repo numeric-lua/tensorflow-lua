@@ -14,10 +14,13 @@
   eager `Context:sparse_slice_grad`.
 - `tf.layers.count_nonzero`, `lower_bound`, `upper_bound`, `unravel_index`,
   and `sparse_slice_grad`.
+- `tf.layers.parameterized_truncated_normal`, `max_pool_grad_grad_v2`,
+  `stateless_random_get_key_counter`, `stateless_random_get_key_counter_alg`,
+  and `stateless_random_get_alg`.
 
 ### Tests
 
-- 712 dependency-free tests.
+- 713 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

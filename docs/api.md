@@ -1205,7 +1205,8 @@ Quantization layer wrappers. `quantize` returns `{ outputs }`; range arguments
 are passed by tensor through `opts.min_range`/`opts.max_range`.
 
 ### `tf.layers.random_uniform`, `random_normal`, `random_shuffle`,
-`random_gamma`, `random_poisson`, `truncated_normal`
+`random_gamma`, `random_poisson`, `truncated_normal`,
+`parameterized_truncated_normal`
 
 Random sampling layer wrappers. Shape-based samplers require `opts.shape`;
 `random_gamma` requires `opts.alpha`; `random_poisson` requires `opts.rate`.
@@ -1349,6 +1350,17 @@ Zero-fraction layer wrapper returning the scalar fraction of zero elements.
 ### `tf.layers.broadcast_args`, `broadcast_dynamic_shape`
 
 Dynamic broadcast shape layers; take two shape tensors or tables.
+
+### `tf.layers.stateless_random_get_key_counter`,
+`stateless_random_get_key_counter_alg`, `stateless_random_get_alg`
+
+Layers exposing stateless random key/counter/algorithm derivation; require
+`opts.seed` for the key/counter variants.
+
+### `tf.layers.max_pool_grad_grad_v2`
+
+Second-order max-pooling V2 layer; requires `opts.orig_input`,
+`opts.orig_output`, and `opts.grad`.
 
 ### `tf.layers.count_nonzero`, `lower_bound`, `upper_bound`, `unravel_index`,
 `sparse_slice_grad`
