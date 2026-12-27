@@ -3371,3 +3371,36 @@ test("builds sparse_matmul layer", function()
   assert_true(math.abs(result[1]:totable()[1][1] - 11) < 1e-6)
   session:close()
 end)
+
+test("builds counting, bound, unravel, and sparse-slice-grad layers", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 0, 1, 2, 0 }, "layer_cnz_x", "float32")
+  local count = tf.layers.count_nonzero(graph, values)
+  local sorted = tf.constant(graph, { { 1, 3, 5 } }, "layer_lb_sorted",
+    "float32")
+  local queries = tf.constant(graph, { { 0, 3, 6 } }, "layer_lb_queries",
+    "float32")
+  local lower = tf.layers.lower_bound(graph, sorted, queries)
+  local upper = tf.layers.upper_bound(graph, sorted, queries)
+  local indices = tf.constant(graph, { 1 }, "layer_ui_indices", "int32")
+  local unraveled = tf.layers.unravel_index(graph, indices, { dims = { 2, 3 } })
+  local backprop = tf.constant(graph, { 5 }, "layer_ssg_backprop", "float32")
+  local input_indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } },
+    "layer_ssg_indices", "int32")
+  local output_indices = tf.constant(graph, { { 0, 0 } },
+    "layer_ssg_out_indices", "int32")
+  local grad = tf.layers.sparse_slice_grad(graph, {
+    backprop = backprop, indices = input_indices, start = { 0, 0 },
+    output_indices = output_indices,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { count.output, lower.output, upper.output,
+    unraveled.output, grad.output })
+  assert_true(math.abs(result[1]:totable() - 2) < 1e-6)
+  assert_eq(table.concat(result[2]:totable()[1], ","), "0,1,3")
+  assert_eq(table.concat(result[3]:totable()[1], ","), "0,2,3")
+  assert_eq(result[4]:totable()[1][1], 0)
+  assert_eq(result[4]:totable()[2][1], 1)
+  assert_true(math.abs(result[5]:totable()[1] - 5) < 1e-6)
+  session:close()
+end)

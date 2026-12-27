@@ -7445,4 +7445,58 @@ function Layers.sparse_matmul(graph, a, b, options)
   }
 end
 
+function Layers.count_nonzero(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").count_nonzero(graph, input, options.axes,
+      options.name or "count_nonzero_layer", options.dtype, options.keep_dims),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.lower_bound(graph, sorted_inputs, values, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").lower_bound(graph, sorted_inputs, values,
+      options.name or "lower_bound_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.upper_bound(graph, sorted_inputs, values, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").upper_bound(graph, sorted_inputs, values,
+      options.name or "upper_bound_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unravel_index(graph, input, options)
+  options = options or {}
+  if type(options.dims) ~= "table" then
+    error("unravel_index layer requires options.dims", 3)
+  end
+  return {
+    output = require("tensorflow").unravel_index(graph, input, options.dims,
+      options.name or "unravel_index_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_slice_grad(graph, options)
+  options = options or {}
+  if options.backprop == nil or options.indices == nil or
+      options.start == nil or options.output_indices == nil then
+    error("sparse_slice_grad layer requires backprop/indices/start/out_indices",
+      3)
+  end
+  return {
+    output = require("tensorflow").sparse_slice_grad(graph, options.backprop,
+      options.indices, options.start, options.output_indices,
+      options.name or "sparse_slice_grad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
