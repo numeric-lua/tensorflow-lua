@@ -648,4 +648,70 @@ function Dataset:reduce(fn, initial)
   return accumulator
 end
 
+function Dataset:collect()
+  local xs, ys = {}, {}
+  local has_y = false
+  for batch in self:each() do
+    for index = 1, #batch.x do
+      xs[#xs + 1] = batch.x[index]
+      if batch.y ~= nil then
+        has_y = true
+        ys[#ys + 1] = batch.y[index]
+      end
+    end
+  end
+  return xs, has_y and ys or nil
+end
+
+function Dataset:any(fn)
+  if type(fn) ~= "function" then
+    error("Dataset:any expects a predicate function", 2)
+  end
+  local xs, ys = self:collect()
+  for index = 1, #xs do
+    if fn(xs[index], ys and ys[index] or nil) then return true end
+  end
+  return false
+end
+
+function Dataset:all(fn)
+  if type(fn) ~= "function" then
+    error("Dataset:all expects a predicate function", 2)
+  end
+  local xs, ys = self:collect()
+  for index = 1, #xs do
+    if not fn(xs[index], ys and ys[index] or nil) then return false end
+  end
+  return true
+end
+
+function Dataset:find(fn)
+  if type(fn) ~= "function" then
+    error("Dataset:find expects a predicate function", 2)
+  end
+  local position = 0
+  for batch in self:each() do
+    for index = 1, #batch.x do
+      position = position + 1
+      local y = batch.y and batch.y[index] or nil
+      if fn(batch.x[index], y) then
+        return batch.x[index], y, position
+      end
+    end
+  end
+  return nil
+end
+
+function Dataset:count(fn)
+  if type(fn) ~= "function" then
+    error("Dataset:count expects a predicate function", 2)
+  end
+  local total = 0
+  local xs, ys = self:collect()
+  for index = 1, #xs do
+    if fn(xs[index], ys and ys[index] or nil) then total = total + 1 end
+  end
+  return total
+end
+
 return Dataset
