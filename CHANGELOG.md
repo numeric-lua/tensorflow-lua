@@ -12,10 +12,12 @@
   `tf.sparse_dense_cwise_div` APIs.
 - `tf.sparse_matmul`, eager/layer counterparts, `tf.sparse_slice_grad`, and
   eager `Context:sparse_slice_grad`.
+- `tf.layers.count_nonzero`, `lower_bound`, `upper_bound`, `unravel_index`,
+  and `sparse_slice_grad`.
 
 ### Tests
 
-- 711 dependency-free tests.
+- 712 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

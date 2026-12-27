@@ -1350,6 +1350,13 @@ Zero-fraction layer wrapper returning the scalar fraction of zero elements.
 
 Dynamic broadcast shape layers; take two shape tensors or tables.
 
+### `tf.layers.count_nonzero`, `lower_bound`, `upper_bound`, `unravel_index`,
+`sparse_slice_grad`
+
+Counting, bound, unraveling, and sparse-slice gradient layers. `unravel_index`
+requires `opts.dims`; `sparse_slice_grad` requires `opts.backprop`,
+`opts.indices`, `opts.start`, and `opts.output_indices`.
+
 ### `tf.layers.pad_constant`, `mirror_pad`
 
 Padding layers; require `opts.paddings` plus `opts.value` (`pad_constant`) or
