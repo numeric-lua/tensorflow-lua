@@ -1385,6 +1385,14 @@ Sparse softmax layer over stored values; requires `opts.indices`,
 Sparse reorder layer; requires `opts.indices`, `opts.values`, and `opts.shape`
 and returns `{ outputs }`.
 
+### `tf.layers.sparse_reshape`, `sparse_add`, `sparse_slice`,
+`sparse_dense_cwise_add`, `sparse_dense_cwise_mul`
+
+Additional sparse layer wrappers. `sparse_reshape` requires `opts.indices`,
+`opts.shape`, and `opts.new_shape`; `sparse_add` requires both sparse triplets;
+`sparse_slice` requires `opts.start`/`opts.size`; the cwise variants require
+`opts.dense`. Multi-output variants return `{ outputs }`.
+
 ### `tf.layers.roll`, `unstack`, `ensure_shape`, `nextafter`, `cross`
 
 Shape, packing, and vector layer wrappers. `unstack` returns `{ outputs }`;

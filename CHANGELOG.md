@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Sparse layer wrappers: `tf.layers.sparse_reshape`, `sparse_add`,
+  `sparse_slice`, `sparse_dense_cwise_add`, and `sparse_dense_cwise_mul`.
+
+### Tests
+
+- 703 dependency-free tests.
+
 ## [3.4.0] — 2026-12-26
 
 ### Added
