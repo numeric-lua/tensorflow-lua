@@ -2547,3 +2547,16 @@ test("executes eager sparse concat and cwise div", function()
   assert_true(math.abs(divided:totable()[1] - 1) < 1e-6)
   context:close()
 end)
+
+test("executes eager sparse matmul and slice grad", function()
+  local context = tf.eager.Context.new()
+  local product = context:sparse_matmul(context:constant({ { 1, 2 } }),
+    context:constant({ { 3 }, { 4 } }), { a_is_sparse = true })
+  local grad = context:sparse_slice_grad(context:constant({ 5 }),
+    context:constant({ { 0, 0 }, { 1, 1 } }, "int32"), { 0, 0 },
+    context:constant({ { 0, 0 } }, "int32"))
+  assert_true(math.abs(product:totable()[1][1] - 11) < 1e-6)
+  assert_eq(table.concat(grad:shape(), ","), "2")
+  assert_true(math.abs(grad:totable()[1] - 5) < 1e-6)
+  context:close()
+end)

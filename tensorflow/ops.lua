@@ -5549,6 +5549,42 @@ function Ops.sparse_tensor_dense_add(graph, a_indices, a_values, a_shape, b,
   return output
 end
 
+function Ops.sparse_matmul(graph, a, b, name, options)
+  name = name or "sparse_matmul"
+  options = options or {}
+  local a_dtype = input_dtype(a, options.dtype)
+  local b_dtype = input_dtype(b, options.dtype)
+  local desc = graph:new_operation("SparseMatMul", name)
+  desc:add_input(a)
+  desc:add_input(b)
+  desc:set_type("Ta", a_dtype)
+  desc:set_type("Tb", b_dtype)
+  desc:set_bool("transpose_a", options.transpose_a == true)
+  desc:set_bool("transpose_b", options.transpose_b == true)
+  desc:set_bool("a_is_sparse", options.a_is_sparse == true)
+  desc:set_bool("b_is_sparse", options.b_is_sparse == true)
+  local output = desc:finish()
+  output.dtype = "float32"
+  return output
+end
+
+function Ops.sparse_slice_grad(graph, backprop_val_grad, input_indices,
+    input_start, output_indices, name, dtype)
+  name = name or "sparse_slice_grad"
+  local value_dtype = input_dtype(backprop_val_grad, dtype)
+  local desc = graph:new_operation("SparseSliceGrad", name)
+  desc:add_input(backprop_val_grad)
+  desc:add_input(sparse_int64_cast(graph, input_indices, name,
+    "input_indices"))
+  desc:add_input(sparse_int64_tensor(graph, input_start, name, "input_start"))
+  desc:add_input(sparse_int64_cast(graph, output_indices, name,
+    "output_indices"))
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.sparse_concat(graph, indices, values, shapes, concat_dim, name,
     dtype)
   name = name or "sparse_concat"

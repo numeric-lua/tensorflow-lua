@@ -7436,4 +7436,13 @@ end
 Layers.sparse_dense_cwise_div = sparse_dense_cwise_layer(
   "sparse_dense_cwise_div", "sparse_dense_cwise_div")
 
+function Layers.sparse_matmul(graph, a, b, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").sparse_matmul(graph, a, b,
+      options.name or "sparse_matmul_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

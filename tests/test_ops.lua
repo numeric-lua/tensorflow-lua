@@ -4460,3 +4460,24 @@ test("divides sparse and dense tensors elementwise", function()
   assert_true(math.abs(result[1]:totable()[2] - 2) < 1e-6)
   session:close()
 end)
+
+test("computes sparse matmul and sparse slice gradients", function()
+  local graph = tf.Graph.new()
+  local a = tf.constant(graph, { { 1, 2 } }, "spmm_a", "float32")
+  local b = tf.constant(graph, { { 3 }, { 4 } }, "spmm_b", "float32")
+  local product = tf.sparse_matmul(graph, a, b, "spmm_op",
+    { a_is_sparse = true })
+  local backprop = tf.constant(graph, { 5 }, "ssg_backprop", "float32")
+  local input_indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } },
+    "ssg_input_indices", "int32")
+  local output_indices = tf.constant(graph, { { 0, 0 } }, "ssg_output_indices",
+    "int32")
+  local grad = tf.sparse_slice_grad(graph, backprop, input_indices, { 0, 0 },
+    output_indices, "ssg_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { product, grad })
+  assert_true(math.abs(result[1]:totable()[1][1] - 11) < 1e-6)
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_true(math.abs(result[2]:totable()[1] - 5) < 1e-6)
+  session:close()
+end)

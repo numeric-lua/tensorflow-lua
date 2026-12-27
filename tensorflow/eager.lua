@@ -1294,6 +1294,37 @@ local function eager_sparse_dense_cwise(context, op_type, indices, values,
   })[1]
 end
 
+function Context:sparse_matmul(a, b, options)
+  options = options or {}
+  return self:execute("SparseMatMul", { a, b }, {
+    attrs = {
+      Ta = a:dtype(),
+      Tb = b:dtype(),
+      transpose_a = options.transpose_a == true,
+      transpose_b = options.transpose_b == true,
+      a_is_sparse = options.a_is_sparse == true,
+      b_is_sparse = options.b_is_sparse == true,
+    },
+  })[1]
+end
+
+function Context:sparse_slice_grad(backprop_val_grad, input_indices,
+    input_start, output_indices)
+  if input_indices:dtype() == "int32" then
+    input_indices = self:cast(input_indices, "int64")
+  end
+  if output_indices:dtype() == "int32" then
+    output_indices = self:cast(output_indices, "int64")
+  end
+  local start_tensor = type(input_start) == "table" and
+    self:constant(input_start, "int64") or input_start
+  return self:execute("SparseSliceGrad", {
+    backprop_val_grad, input_indices, start_tensor, output_indices,
+  }, {
+    attrs = { T = backprop_val_grad:dtype() },
+  })[1]
+end
+
 function Context:sparse_concat(indices, values, shapes, concat_dim)
   local casted_indices, casted_shapes = {}, {}
   for index = 1, #indices do
