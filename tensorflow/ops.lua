@@ -5500,6 +5500,87 @@ local function sparse_dense_cwise(graph, op_type, indices, values, shape, dense,
   return output
 end
 
+local function sparse_int64_cast(graph, value, name, suffix)
+  if input_dtype(value, nil) == "int32" then
+    return Ops.cast(graph, value, "int32", "int64", name .. "/" .. suffix)
+  end
+  return value
+end
+
+local function sparse_int64_tensor(graph, value, name, suffix)
+  if type(value) == "table" then
+    return constant(graph, value, name .. "/" .. suffix, "int64")
+  end
+  return value
+end
+
+function Ops.sparse_tensor_dense_matmul(graph, a_indices, a_values, a_shape,
+    b, name, dtype, options)
+  name = name or "sparse_tensor_dense_matmul"
+  options = options or {}
+  local value_dtype = input_dtype(a_values, dtype)
+  local desc = graph:new_operation("SparseTensorDenseMatMul", name)
+  desc:add_input(sparse_int64_cast(graph, a_indices, name, "indices"))
+  desc:add_input(a_values)
+  desc:add_input(sparse_int64_tensor(graph, a_shape, name, "shape"))
+  desc:add_input(b)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tindices", "int64")
+  desc:set_bool("adjoint_a", options.adjoint_a == true)
+  desc:set_bool("adjoint_b", options.adjoint_b == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.sparse_tensor_dense_add(graph, a_indices, a_values, a_shape, b,
+    name, dtype)
+  name = name or "sparse_tensor_dense_add"
+  local value_dtype = input_dtype(a_values, dtype)
+  local desc = graph:new_operation("SparseTensorDenseAdd", name)
+  desc:add_input(sparse_int64_cast(graph, a_indices, name, "indices"))
+  desc:add_input(a_values)
+  desc:add_input(sparse_int64_tensor(graph, a_shape, name, "shape"))
+  desc:add_input(b)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tindices", "int64")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.sparse_concat(graph, indices, values, shapes, concat_dim, name,
+    dtype)
+  name = name or "sparse_concat"
+  if type(indices) ~= "table" or type(values) ~= "table" or
+      type(shapes) ~= "table" or #indices ~= #values or
+      #indices ~= #shapes or #indices < 2 then
+    error("sparse_concat expects at least two matching sparse triplets", 3)
+  end
+  local value_dtype = input_dtype(values[1], dtype)
+  local casted_indices, casted_shapes = {}, {}
+  for index = 1, #indices do
+    casted_indices[index] = sparse_int64_cast(graph, indices[index], name,
+      "indices_" .. index)
+    casted_shapes[index] = sparse_int64_tensor(graph, shapes[index], name,
+      "shape_" .. index)
+  end
+  local desc = graph:new_operation("SparseConcat", name)
+  desc:add_inputs(casted_indices)
+  desc:add_inputs(values)
+  desc:add_inputs(casted_shapes)
+  desc:set_type("T", value_dtype)
+  desc:set_int("concat_dim", concat_dim or 0)
+  desc:set_int("N", #indices)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
+  }
+end
+
 function Ops.sparse_dense_cwise_add(graph, indices, values, shape, dense, name,
     dtype)
   return sparse_dense_cwise(graph, "SparseDenseCwiseAdd", indices, values,

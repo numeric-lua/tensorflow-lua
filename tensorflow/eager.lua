@@ -1294,6 +1294,35 @@ local function eager_sparse_dense_cwise(context, op_type, indices, values,
   })[1]
 end
 
+function Context:sparse_tensor_dense_matmul(indices, values, shape, b,
+    options)
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  options = options or {}
+  local shape_tensor = type(shape) == "table" and
+    self:constant(shape, "int64") or shape
+  return self:execute("SparseTensorDenseMatMul", {
+    indices, values, shape_tensor, b,
+  }, {
+    attrs = {
+      T = values:dtype(),
+      Tindices = "int64",
+      adjoint_a = options.adjoint_a == true,
+      adjoint_b = options.adjoint_b == true,
+    },
+  })[1]
+end
+
+function Context:sparse_tensor_dense_add(indices, values, shape, b)
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  local shape_tensor = type(shape) == "table" and
+    self:constant(shape, "int64") or shape
+  return self:execute("SparseTensorDenseAdd", {
+    indices, values, shape_tensor, b,
+  }, {
+    attrs = { T = values:dtype(), Tindices = "int64" },
+  })[1]
+end
+
 function Context:sparse_dense_cwise_add(indices, values, shape, dense)
   return eager_sparse_dense_cwise(self, "SparseDenseCwiseAdd", indices,
     values, shape, dense)

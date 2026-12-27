@@ -2514,3 +2514,18 @@ test("executes eager sparse dense-cwise and slice", function()
   assert_eq(sliced[2]:dtype(), "float32")
   context:close()
 end)
+
+test("executes eager sparse dense matmul and add", function()
+  local context = tf.eager.Context.new()
+  local indices = context:constant({ { 0, 0 }, { 0, 1 } }, "int32")
+  local values = context:constant({ 1, 2 })
+  local matrix = context:constant({ { 1 }, { 2 } })
+  local product = context:sparse_tensor_dense_matmul(indices, values,
+    { 1, 2 }, matrix)
+  local dense = context:constant({ { 10, 20 } })
+  local added = context:sparse_tensor_dense_add(indices, values, { 1, 2 },
+    dense)
+  assert_true(math.abs(product:totable()[1][1] - 5) < 1e-6)
+  assert_true(math.abs(added:totable()[1][1] - 11) < 1e-6)
+  context:close()
+end)

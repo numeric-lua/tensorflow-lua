@@ -4413,3 +4413,33 @@ test("combines sparse and dense tensors and slices sparse tensors", function()
   assert_eq(result[5]:dtype(), "int64")
   session:close()
 end)
+
+test("multiplies/adds sparse and dense tensors and concatenates sparse", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 0, 1 } }, "sdm_indices",
+    "int32")
+  local values = tf.constant(graph, { 1, 2 }, "sdm_values", "float32")
+  local matrix = tf.constant(graph, { { 1 }, { 2 } }, "sdm_matrix",
+    "float32")
+  local product = tf.sparse_tensor_dense_matmul(graph, indices, values,
+    { 1, 2 }, matrix, "sdm_matmul")
+  local dense = tf.constant(graph, { { 10, 20 } }, "sdm_dense", "float32")
+  local added = tf.sparse_tensor_dense_add(graph, indices, values, { 1, 2 },
+    dense, "sdm_add")
+  local indices1 = tf.constant(graph, { { 0, 0 } }, "sconcat_i1", "int32")
+  local values1 = tf.constant(graph, { 1 }, "sconcat_v1", "float32")
+  local indices2 = tf.constant(graph, { { 0, 0 } }, "sconcat_i2", "int32")
+  local values2 = tf.constant(graph, { 2 }, "sconcat_v2", "float32")
+  local concatenated = tf.sparse_concat(graph, { indices1, indices2 },
+    { values1, values2 }, { { 1, 1 }, { 1, 1 } }, 0, "sconcat_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { product, added, concatenated[1],
+    concatenated[2], concatenated[3] })
+  assert_true(math.abs(result[1]:totable()[1][1] - 5) < 1e-6)
+  assert_true(math.abs(result[2]:totable()[1][1] - 11) < 1e-6)
+  assert_true(math.abs(result[2]:totable()[1][2] - 22) < 1e-6)
+  assert_eq(result[3]:dtype(), "int64")
+  assert_eq(#result[5]:totable(), 2)
+  assert_eq(result[5]:totable()[1], 2)
+  session:close()
+end)
