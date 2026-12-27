@@ -6,10 +6,12 @@
 
 - Sparse layer wrappers: `tf.layers.sparse_reshape`, `sparse_add`,
   `sparse_slice`, `sparse_dense_cwise_add`, and `sparse_dense_cwise_mul`.
+- `tf.sparse_tensor_dense_matmul`, `tf.sparse_tensor_dense_add`, eager
+  counterparts, and `tf.sparse_concat`.
 
 ### Tests
 
-- 703 dependency-free tests.
+- 705 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

@@ -2055,7 +2055,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_to_dense`, `sparse_reduce_sum`, `sparse_reduce_max`,
 `sparse_fill_empty_rows`, `sparse_softmax`, `sparse_reshape`, `sparse_add`,
 `sparse_reorder`, `sparse_dense_cwise_add`, `sparse_dense_cwise_mul`,
-`sparse_slice`,
+`sparse_slice`, `sparse_tensor_dense_matmul`, `sparse_tensor_dense_add`,
+`sparse_concat`,
 `sparse_reduce_sum_sparse`,
 `sparse_reduce_max_sparse`,
 `mirror_pad`,
@@ -2313,6 +2314,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_reorder(graph, indices, values, shape[, name[, dtype]])` | SparseReorder (2 outputs) |
 | `tf.sparse_dense_cwise_add`, `tf.sparse_dense_cwise_mul` | sparse/dense elementwise combination |
 | `tf.sparse_slice(graph, indices, values, shape, start, size[, name[, dtype]])` | SparseSlice (3 outputs) |
+| `tf.sparse_tensor_dense_matmul(graph, indices, values, shape, b[, name[, dtype[, opts]]])` | SparseTensorDenseMatMul |
+| `tf.sparse_tensor_dense_add(graph, indices, values, shape, b[, name[, dtype]])` | SparseTensorDenseAdd |
+| `tf.sparse_concat(graph, indices, values, shapes, concat_dim[, name[, dtype]])` | SparseConcat (3 outputs) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
