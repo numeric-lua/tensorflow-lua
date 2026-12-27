@@ -3282,3 +3282,40 @@ test("builds sparse_reorder layer", function()
   assert_true(math.abs(result[2]:totable()[1] - 2) < 1e-6)
   session:close()
 end)
+
+test("builds sparse reshape, add, slice, and cwise layers", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } },
+    "layer_sr_indices", "int32")
+  local values = tf.constant(graph, { 1, 2 }, "layer_sr_values", "float32")
+  local reshaped = tf.layers.sparse_reshape(graph, {
+    indices = indices, shape = { 2, 2 }, new_shape = { 4 },
+  })
+  local added = tf.layers.sparse_add(graph, {
+    a_indices = indices, a_values = values, a_shape = { 2, 2 },
+    b_indices = tf.constant(graph, { { 0, 1 } }, "layer_sr_b_indices",
+      "int32"),
+    b_values = tf.constant(graph, { 3 }, "layer_sr_b_values", "float32"),
+    b_shape = { 2, 2 },
+  })
+  local sliced = tf.layers.sparse_slice(graph, {
+    indices = indices, values = values, shape = { 2, 2 },
+    start = { 0, 0 }, size = { 1, 2 },
+  })
+  local dense = tf.ones(graph, { 2, 2 }, "layer_sr_dense", "float32")
+  local cwise_add = tf.layers.sparse_dense_cwise_add(graph, {
+    indices = indices, values = values, shape = { 2, 2 }, dense = dense,
+  })
+  local cwise_mul = tf.layers.sparse_dense_cwise_mul(graph, {
+    indices = indices, values = values, shape = { 2, 2 }, dense = dense,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { reshaped.outputs[1], added.outputs[2],
+    sliced.outputs[1], cwise_add.output, cwise_mul.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2,1")
+  assert_eq(#result[2]:totable(), 3)
+  assert_eq(result[3]:dtype(), "int64")
+  assert_eq(table.concat(result[4]:shape(), ","), "2")
+  assert_eq(table.concat(result[5]:shape(), ","), "2")
+  session:close()
+end)

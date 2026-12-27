@@ -7323,4 +7323,69 @@ function Layers.sparse_reorder(graph, options)
   }
 end
 
+function Layers.sparse_reshape(graph, options)
+  options = options or {}
+  if options.indices == nil or options.shape == nil or
+      options.new_shape == nil then
+    error("sparse_reshape layer requires indices/shape/new_shape", 3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_reshape(graph, options.indices,
+      options.shape, options.new_shape,
+      options.name or "sparse_reshape_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_add(graph, options)
+  options = options or {}
+  if options.a_indices == nil or options.a_values == nil or
+      options.a_shape == nil or options.b_indices == nil or
+      options.b_values == nil or options.b_shape == nil then
+    error("sparse_add layer requires both sparse operand triplets", 3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_add(graph, options.a_indices,
+      options.a_values, options.a_shape, options.b_indices, options.b_values,
+      options.b_shape, options.threshold or 0,
+      options.name or "sparse_add_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_slice(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.shape == nil or options.start == nil or options.size == nil then
+    error("sparse_slice layer requires indices/values/shape/start/size", 3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_slice(graph, options.indices,
+      options.values, options.shape, options.start, options.size,
+      options.name or "sparse_slice_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+local function sparse_dense_cwise_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if options.indices == nil or options.values == nil or
+        options.shape == nil or options.dense == nil then
+      error(label .. " layer requires indices/values/shape/dense", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, options.indices,
+        options.values, options.shape, options.dense,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.sparse_dense_cwise_add = sparse_dense_cwise_layer(
+  "sparse_dense_cwise_add", "sparse_dense_cwise_add")
+Layers.sparse_dense_cwise_mul = sparse_dense_cwise_layer(
+  "sparse_dense_cwise_mul", "sparse_dense_cwise_mul")
+
 return Layers
