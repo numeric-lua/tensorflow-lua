@@ -21,6 +21,7 @@ local Sequential = require("tensorflow.model")
 local Saver = require("tensorflow.saver")
 local Data = require("tensorflow.data")
 local Callbacks = require("tensorflow.callbacks")
+local Signal = require("tensorflow.signal")
 
 local tf = {
   VERSION = "3.4.0",
@@ -344,6 +345,11 @@ tf.debugging = {
 }
 
 tf.signal = {
+  hz_to_mel = Signal.hz_to_mel,
+  mel_to_hz = Signal.mel_to_hz,
+  hz_to_mels = Signal.hz_to_mels,
+  mels_to_hz = Signal.mels_to_hz,
+  window_values = Signal.window_values,
   stft = Ops.stft,
   inverse_stft = Ops.inverse_stft,
   hann_window = Ops.hann_window,

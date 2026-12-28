@@ -87,4 +87,43 @@ function Signal.window_values(kind, length, periodic, beta, param)
   return values
 end
 
+local function non_negative_number(value, label)
+  if type(value) ~= "number" or value < 0 then
+    error(label .. " must be a non-negative number", 3)
+  end
+  return value
+end
+
+function Signal.hz_to_mel(frequency)
+  non_negative_number(frequency, "hz_to_mel frequency")
+  return 2595 * math.log(1 + frequency / 700) / math.log(10)
+end
+
+function Signal.mel_to_hz(mel)
+  non_negative_number(mel, "mel_to_hz mel")
+  return 700 * (10 ^ (mel / 2595) - 1)
+end
+
+function Signal.hz_to_mels(frequencies)
+  if type(frequencies) ~= "table" then
+    error("hz_to_mels expects a table of frequencies", 3)
+  end
+  local result = {}
+  for index, frequency in ipairs(frequencies) do
+    result[index] = Signal.hz_to_mel(frequency)
+  end
+  return result
+end
+
+function Signal.mels_to_hz(mels)
+  if type(mels) ~= "table" then
+    error("mels_to_hz expects a table of mel values", 3)
+  end
+  local result = {}
+  for index, mel in ipairs(mels) do
+    result[index] = Signal.mel_to_hz(mel)
+  end
+  return result
+end
+
 return Signal
