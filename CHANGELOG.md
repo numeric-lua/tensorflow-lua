@@ -36,10 +36,12 @@
 - `tf.fftnd`, `tf.ifftnd`, eager counterparts, and `tf.layers.fftnd`/
   `ifftnd` (implemented by composing per-axis FFTs with transposes, since the
   bundled library has no `FFTND` kernel).
+- `tf.stft`, `tf.inverse_stft`, eager counterparts, `tf.layers.stft`/
+  `inverse_stft`, and `tf.signal` entries (static rank-2 framing/overlap-add).
 
 ### Tests
 
-- 734 dependency-free tests.
+- 737 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

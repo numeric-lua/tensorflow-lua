@@ -1591,7 +1591,7 @@ Tensor layout layer wrappers. Require `opts.block_size` or `opts.block_shape`;
 patches require `opts.ksizes` and `opts.strides`.
 
 ### `tf.layers.rfft`, `rfft2d`, `rfft3d`, `irfft3d`, `fftshift`, `mfccs`,
-`log_mel_spectrogram`, `fftnd`, `ifftnd`
+`log_mel_spectrogram`, `fftnd`, `ifftnd`, `stft`, `inverse_stft`
 
 Spectral and audio layer wrappers. FFTs require `opts.fft_length`; MFCC/log-mel
 accept `opts.num_mel_bins`, `opts.sample_rate`, and frequency edges.
@@ -2140,7 +2140,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `cumulative_logsumexp`, `complex`, `conj`, `real`, `imag`, `fft`, `ifft`,
 `fft2d`, `ifft2d`,
 `fft3d`, `ifft3d`, `rfft`, `irfft`, `rfft2d`, `irfft2d`, `rfft3d`,
-`irfft3d`, `fftshift`,
+`irfft3d`, `stft`, `inverse_stft`, `fftshift`,
 `ifftshift`, `audio_spectrogram`, `spectrogram`, `power_to_db`,
 `amplitude_to_db`, `log_mel_spectrogram`, `mfccs`,
 `mfccs_from_log_mel_spectrograms`, `linear_to_mel_weight_matrix`,
@@ -2525,8 +2525,11 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.rfft2d`, `tf.irfft2d` | 2-D real FFT pairs |
 | `tf.rfft3d`, `tf.irfft3d` | 3-D real FFT pairs |
 | `tf.fftnd`, `tf.ifftnd` | N-D complex FFT pairs composed from per-axis FFTs |
+| `tf.stft`, `tf.inverse_stft` | static STFT / inverse STFT composition |
 | `tf.fftshift(graph, x[, axes[, name[, dtype]]])` | frequency-bin shift |
 | `tf.ifftshift(graph, x[, axes[, name[, dtype]]])` | inverse frequency-bin shift |
+| `tf.signal.stft(graph, signal, frame_length, frame_step[, fft_length[, name[, dtype[, opts]]]])` | STFT composition |
+| `tf.signal.inverse_stft(graph, stft, frame_length, frame_step[, fft_length[, name[, dtype[, opts]]]])` | inverse STFT composition |
 | `tf.signal.hann_window(graph, length[, periodic[, name]])` | Hann window constant |
 | `tf.signal.hamming_window(graph, length[, periodic[, name]])` | Hamming window constant |
 | `tf.signal.kaiser_window(graph, length, beta[, periodic[, name]])` | Kaiser window constant |
