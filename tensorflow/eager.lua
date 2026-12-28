@@ -2892,6 +2892,116 @@ function Context:ifftnd(input, fft_length, axes, dtype)
   return eager_fftnd(self, "IFFTND", input, fft_length, axes, dtype)
 end
 
+local function eager_stft_settings(signal, frame_length, frame_step,
+    fft_length)
+  if type(frame_length) ~= "number" or frame_length % 1 ~= 0 or
+      frame_length < 1 then
+    error("eager stft frame_length must be a positive integer", 2)
+  end
+  if type(frame_step) ~= "number" or frame_step % 1 ~= 0 or
+      frame_step < 1 then
+    error("eager stft frame_step must be a positive integer", 2)
+  end
+  local shape = signal:shape()
+  if shape == nil or #shape ~= 2 then
+    error("eager stft expects a rank-2 [batch, samples] signal", 2)
+  end
+  local batch, samples = shape[1], shape[2]
+  if batch < 1 or samples < frame_length then
+    error("eager stft requires static batch and enough samples", 2)
+  end
+  fft_length = fft_length or frame_length
+  if fft_length < frame_length then
+    error("eager stft fft_length must be >= frame_length", 2)
+  end
+  return batch, samples, math.floor((samples - frame_length) /
+    frame_step) + 1, fft_length
+end
+
+local function eager_stft_window(context, dtype, frame_length, options)
+  options = options or {}
+  local values = require("tensorflow.signal").window_values(
+    options.window or "hann", frame_length, options.periodic ~= false,
+    options.window_parameter)
+  return context:constant(values, dtype)
+end
+
+function Context:stft(signal, frame_length, frame_step, fft_length, options)
+  local _, _, frames, fft = eager_stft_settings(signal,
+    frame_length, frame_step, fft_length)
+  local indices = {}
+  for frame = 0, frames - 1 do
+    local row = {}
+    for offset = 0, frame_length - 1 do
+      row[#row + 1] = frame * frame_step + offset
+    end
+    indices[#indices + 1] = row
+  end
+  local gathered = self:gather(signal,
+    self:constant(indices, "int32"), 1)
+  local window = eager_stft_window(self, signal:dtype(), frame_length,
+    options)
+  window = self:reshape(window, { 1, 1, frame_length })
+  local windowed = self:mul(gathered, window)
+  local pad = fft - frame_length
+  if pad > 0 then
+    windowed = self:pad(windowed, { { 0, 0 }, { 0, 0 }, { 0, pad } },
+      "CONSTANT")
+  end
+  return self:rfft(windowed, { fft })
+end
+
+function Context:inverse_stft(stft, frame_length, frame_step, fft_length,
+    options)
+  local shape = stft:shape()
+  if shape == nil or #shape ~= 3 then
+    error("eager inverse_stft expects a rank-3 stft", 2)
+  end
+  local batch, frames, bins = shape[1], shape[2], shape[3]
+  if batch < 1 or frames < 1 or bins < 2 then
+    error("eager inverse_stft requires static batch/frames/bins", 2)
+  end
+  fft_length = fft_length or (2 * (bins - 1))
+  if fft_length < frame_length or math.floor(fft_length / 2) + 1 ~= bins then
+    error("eager inverse_stft fft_length is incompatible", 2)
+  end
+  local real_dtype = stft:dtype() == "complex128" and "float64" or "float32"
+  local restored = self:irfft(stft, { fft_length })
+  if fft_length > frame_length then
+    restored = self:slice(restored, { 0, 0, 0 },
+      { batch, frames, frame_length })
+  end
+  local output_length = (frames - 1) * frame_step + frame_length
+  local window = eager_stft_window(self, real_dtype, frame_length, options)
+  local window2 = self:reshape(window, { 1, frame_length })
+  local window_sq_values = {}
+  local values = require("tensorflow.signal").window_values(
+    (options or {}).window or "hann", frame_length,
+    (options or {}).periodic ~= false, (options or {}).window_parameter)
+  for index = 1, #values do
+    window_sq_values[index] = values[index] * values[index]
+  end
+  local window_sq = self:constant(window_sq_values, real_dtype)
+  local sum, envelope
+  for frame = 0, frames - 1 do
+    local piece = self:slice(restored, { 0, frame, 0 },
+      { batch, 1, frame_length })
+    piece = self:reshape(piece, { batch, frame_length })
+    piece = self:mul(piece, window2)
+    local top = frame * frame_step
+    local bottom = output_length - top - frame_length
+    local padded = self:pad(piece, { { 0, 0 }, { top, bottom } },
+      "CONSTANT")
+    local env_piece = self:pad(window_sq, { { top, bottom } }, "CONSTANT")
+    sum = sum == nil and padded or self:add(sum, padded)
+    envelope = envelope == nil and env_piece or self:add(envelope,
+      env_piece)
+  end
+  envelope = self:reshape(envelope, { 1, output_length })
+  envelope = self:maximum(envelope, self:constant(1e-8, real_dtype))
+  return self:div(sum, envelope)
+end
+
 function Context:rfft3d(a, fft_length, dtype)
   local real_dtype = a:dtype()
   if real_dtype ~= "float32" and real_dtype ~= "float64" then

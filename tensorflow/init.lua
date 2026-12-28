@@ -344,6 +344,8 @@ tf.debugging = {
 }
 
 tf.signal = {
+  stft = Ops.stft,
+  inverse_stft = Ops.inverse_stft,
   hann_window = Ops.hann_window,
   hamming_window = Ops.hamming_window,
   kaiser_window = Ops.kaiser_window,
@@ -651,6 +653,8 @@ tf.ifft = Ops.ifft
 tf.fft2d = Ops.fft2d
 tf.ifft2d = Ops.ifft2d
 tf.fft3d = Ops.fft3d
+tf.stft = Ops.stft
+tf.inverse_stft = Ops.inverse_stft
 tf.fftnd = Ops.fftnd
 tf.ifftnd = Ops.ifftnd
 tf.ifft3d = Ops.ifft3d

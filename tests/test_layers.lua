@@ -3515,3 +3515,20 @@ test("builds N-D FFT layers", function()
   assert_true(math.abs(result[2]:totable()[1][1].real - 1) < 1e-4)
   session:close()
 end)
+
+test("builds STFT and inverse STFT layers", function()
+  local graph = tf.Graph.new()
+  local signal = tf.constant(graph, { { 1, 2, 3, 4 } }, "layer_stft_signal",
+    "float32")
+  local spectrum = tf.layers.stft(graph, signal, {
+    frame_length = 2, frame_step = 1, fft_length = 2,
+  })
+  local restored = tf.layers.inverse_stft(graph, spectrum.output, {
+    frame_length = 2, frame_step = 1, fft_length = 2,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { spectrum.output, restored.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,3,2")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,4")
+  session:close()
+end)

@@ -7502,6 +7502,144 @@ function Ops.vorbis_window(graph, length, name)
     name or "vorbis_window", "float32")
 end
 
+local function stft_settings(signal_shape, frame_length, frame_step,
+    fft_length, label)
+  if type(frame_length) ~= "number" or frame_length % 1 ~= 0 or
+      frame_length < 1 then
+    error(label .. " frame_length must be a positive integer", 3)
+  end
+  if type(frame_step) ~= "number" or frame_step % 1 ~= 0 or
+      frame_step < 1 then
+    error(label .. " frame_step must be a positive integer", 3)
+  end
+  fft_length = fft_length or frame_length
+  if type(fft_length) ~= "number" or fft_length % 1 ~= 0 or
+      fft_length < frame_length then
+    error(label .. " fft_length must be an integer >= frame_length", 3)
+  end
+  if signal_shape == nil or #signal_shape ~= 2 then
+    error(label .. " expects a rank-2 [batch, samples] signal", 3)
+  end
+  local batch, samples = signal_shape[1], signal_shape[2]
+  if batch < 1 or samples < frame_length then
+    error(label .. " requires a static batch and enough samples", 3)
+  end
+  local frames = math.floor((samples - frame_length) / frame_step) + 1
+  return batch, samples, frames, fft_length
+end
+
+local function stft_indices(frames, frame_length, frame_step)
+  local rows = {}
+  for frame = 0, frames - 1 do
+    local row = {}
+    for offset = 0, frame_length - 1 do
+      row[#row + 1] = frame * frame_step + offset
+    end
+    rows[#rows + 1] = row
+  end
+  return rows
+end
+
+local function stft_window(frame_length, options)
+  options = options or {}
+  return Signal.window_values(options.window or "hann", frame_length,
+    options.periodic ~= false, options.window_parameter)
+end
+
+function Ops.stft(graph, signal, frame_length, frame_step, fft_length, name,
+    dtype, options)
+  local tf = require("tensorflow")
+  local value_dtype = input_dtype(signal, dtype)
+  local shape = graph:shape(signal)
+  local _, _, frames, fft = stft_settings(shape, frame_length,
+    frame_step, fft_length, "stft")
+  name = name or "stft"
+  local indices = constant(graph, stft_indices(frames, frame_length,
+    frame_step), name .. "/indices", "int32")
+  local gathered = Ops.gather(graph, signal, indices, 1, name .. "/frames",
+    value_dtype)
+  local window = constant(graph, stft_window(frame_length,
+    options), name .. "/window", value_dtype)
+  local windowed_shape = { 1, 1, frame_length }
+  local window3 = Ops.reshape(graph, window, windowed_shape,
+    name .. "/window_shape", value_dtype)
+  local windowed = tf.mul(graph, gathered, window3, name .. "/windowed",
+    value_dtype)
+  local pad = fft - frame_length
+  if pad > 0 then
+    windowed = Ops.pad(graph, windowed,
+      { { 0, 0 }, { 0, 0 }, { 0, pad } }, "CONSTANT", name .. "/pad",
+      value_dtype)
+  end
+  return Ops.rfft(graph, windowed, { fft }, name, nil)
+end
+
+function Ops.inverse_stft(graph, stft, frame_length, frame_step, fft_length,
+    name, dtype, options)
+  local tf = require("tensorflow")
+  local value_dtype = input_dtype(stft, nil)
+  local shape = graph:shape(stft)
+  if shape == nil or #shape ~= 3 then
+    error("inverse_stft expects a rank-3 [batch, frames, bins] stft", 3)
+  end
+  local batch, frames, bins = shape[1], shape[2], shape[3]
+  if batch < 1 or frames < 1 or bins < 2 then
+    error("inverse_stft requires static batch/frames/bins", 3)
+  end
+  fft_length = fft_length or (2 * (bins - 1))
+  if type(fft_length) ~= "number" or fft_length % 1 ~= 0 or
+      fft_length < frame_length or math.floor(fft_length / 2) + 1 ~= bins then
+    error("inverse_stft fft_length is incompatible with frame_length/bins",
+      3)
+  end
+  local real_dtype = dtype or
+    (value_dtype == "complex128" and "float64" or "float32")
+  name = name or "inverse_stft"
+  local restored = Ops.irfft(graph, stft, { fft_length }, name .. "/irfft",
+    real_dtype)
+  if fft_length > frame_length then
+    restored = Ops.slice(graph, restored, { 0, 0, 0 },
+      { batch, frames, frame_length }, name .. "/slice", real_dtype)
+  end
+  local output_length = (frames - 1) * frame_step + frame_length
+  local window_values = stft_window(frame_length, options)
+  local window = constant(graph, window_values, name .. "/window",
+    real_dtype)
+  local window2 = Ops.reshape(graph, window, { 1, frame_length },
+    name .. "/window2", real_dtype)
+  local window_sq_values = {}
+  for index = 1, #window_values do
+    window_sq_values[index] = window_values[index] * window_values[index]
+  end
+  local window_sq = constant(graph, window_sq_values, name .. "/window_sq",
+    real_dtype)
+  local sum, envelope
+  for frame = 0, frames - 1 do
+    local piece = Ops.slice(graph, restored, { 0, frame, 0 },
+      { batch, 1, frame_length }, name .. "/frame_" .. frame, real_dtype)
+    piece = Ops.reshape(graph, piece, { batch, frame_length },
+      name .. "/frame2_" .. frame, real_dtype)
+    piece = tf.mul(graph, piece, window2, name .. "/frame_window_" .. frame,
+      real_dtype)
+    local top = frame * frame_step
+    local bottom = output_length - top - frame_length
+    local padded = Ops.pad(graph, piece, { { 0, 0 }, { top, bottom } },
+      "CONSTANT", name .. "/pad_" .. frame, real_dtype)
+    local env_piece = Ops.pad(graph, window_sq, { { top, bottom } },
+      "CONSTANT", name .. "/env_" .. frame, real_dtype)
+    sum = sum == nil and padded or tf.add(graph, sum, padded,
+      name .. "/sum_" .. frame, real_dtype)
+    envelope = envelope == nil and env_piece or tf.add(graph, envelope,
+      env_piece, name .. "/env_sum_" .. frame, real_dtype)
+  end
+  envelope = Ops.reshape(graph, envelope, { 1, output_length },
+    name .. "/env_shape", real_dtype)
+  local epsilon = constant(graph, 1e-8, name .. "/epsilon", real_dtype)
+  envelope = tf.maximum(graph, envelope, epsilon, name .. "/env_safe",
+    real_dtype)
+  return tf.div(graph, sum, envelope, name, real_dtype)
+end
+
 function Ops.audio_spectrogram(graph, input, window_size, stride, name,
     magnitude_squared)
   for label, value in pairs({ window_size = window_size, stride = stride }) do

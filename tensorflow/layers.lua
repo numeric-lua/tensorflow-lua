@@ -7664,4 +7664,32 @@ end
 Layers.fftnd = fftnd_layer("fftnd", "fftnd")
 Layers.ifftnd = fftnd_layer("ifftnd", "ifftnd")
 
+function Layers.stft(graph, input, options)
+  options = options or {}
+  if type(options.frame_length) ~= "number" or
+      type(options.frame_step) ~= "number" then
+    error("stft layer requires options.frame_length and frame_step", 3)
+  end
+  return {
+    output = require("tensorflow").stft(graph, input, options.frame_length,
+      options.frame_step, options.fft_length,
+      options.name or "stft_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.inverse_stft(graph, input, options)
+  options = options or {}
+  if type(options.frame_length) ~= "number" or
+      type(options.frame_step) ~= "number" then
+    error("inverse_stft layer requires frame_length and frame_step", 3)
+  end
+  return {
+    output = require("tensorflow").inverse_stft(graph, input,
+      options.frame_length, options.frame_step, options.fft_length,
+      options.name or "inverse_stft_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
