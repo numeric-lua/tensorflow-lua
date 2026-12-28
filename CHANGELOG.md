@@ -31,10 +31,12 @@
   `sparse_top_k_categorical_accuracy`.
 - `tf.metrics.weighted_precision`, `weighted_recall`, `weighted_f1`,
   `false_omission_rate`, and `threat_score`.
+- `tf.rfft3d`, `tf.irfft3d`, eager counterparts, and `tf.layers.rfft3d`/
+  `irfft3d`.
 
 ### Tests
 
-- 728 dependency-free tests.
+- 731 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

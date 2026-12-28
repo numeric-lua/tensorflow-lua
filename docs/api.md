@@ -1590,7 +1590,8 @@ and `opts.size`/`opts.end`; `scatter_nd` requires `opts.shape`.
 Tensor layout layer wrappers. Require `opts.block_size` or `opts.block_shape`;
 patches require `opts.ksizes` and `opts.strides`.
 
-### `tf.layers.rfft`, `rfft2d`, `fftshift`, `mfccs`, `log_mel_spectrogram`
+### `tf.layers.rfft`, `rfft2d`, `rfft3d`, `irfft3d`, `fftshift`, `mfccs`,
+`log_mel_spectrogram`
 
 Spectral and audio layer wrappers. FFTs require `opts.fft_length`; MFCC/log-mel
 accept `opts.num_mel_bins`, `opts.sample_rate`, and frequency edges.
@@ -1608,8 +1609,8 @@ Complex FFT layer wrappers. Inputs must be complex tensors built with
 
 ### `tf.layers.ifft3d`, `irfft`, `irfft2d`, `ifftshift`, `angle`
 
-Inverse spectral layer wrappers. `irfft`/`irfft2d` require `opts.fft_length`;
-`ifftshift` requires `opts.axes`.
+Inverse spectral layer wrappers. `irfft`/`irfft2d`/`irfft3d` require
+`opts.fft_length`; `ifftshift` requires `opts.axes`.
 
 ### `tf.layers.lbeta`, `lgamma`, `digamma`, `erfinv`, `ndtri`
 
@@ -2137,7 +2138,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `parameterized_truncated_normal`, `random_shuffle`, `cumsum`, `cumprod`,
 `cumulative_logsumexp`, `complex`, `conj`, `real`, `imag`, `fft`, `ifft`,
 `fft2d`, `ifft2d`,
-`fft3d`, `ifft3d`, `rfft`, `irfft`, `rfft2d`, `irfft2d`, `fftshift`,
+`fft3d`, `ifft3d`, `rfft`, `irfft`, `rfft2d`, `irfft2d`, `rfft3d`,
+`irfft3d`, `fftshift`,
 `ifftshift`, `audio_spectrogram`, `spectrogram`, `power_to_db`,
 `amplitude_to_db`, `log_mel_spectrogram`, `mfccs`,
 `mfccs_from_log_mel_spectrograms`, `linear_to_mel_weight_matrix`,
@@ -2520,6 +2522,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.rfft(graph, x, fft_length[, name[, dtype]])` | RFFT |
 | `tf.irfft(graph, x, fft_length[, name[, dtype]])` | IRFFT |
 | `tf.rfft2d`, `tf.irfft2d` | 2-D real FFT pairs |
+| `tf.rfft3d`, `tf.irfft3d` | 3-D real FFT pairs |
 | `tf.fftshift(graph, x[, axes[, name[, dtype]]])` | frequency-bin shift |
 | `tf.ifftshift(graph, x[, axes[, name[, dtype]]])` | inverse frequency-bin shift |
 | `tf.signal.hann_window(graph, length[, periodic[, name]])` | Hann window constant |
