@@ -7646,4 +7646,22 @@ function Layers.irfft3d(graph, input, options)
   }
 end
 
+local function fftnd_layer(operation, label)
+  return function(graph, input, options)
+    options = options or {}
+    if type(options.fft_length) ~= "table" or type(options.axes) ~= "table" then
+      error(label .. " layer requires options.fft_length and options.axes", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, input,
+        options.fft_length, options.axes, options.name or label .. "_layer",
+        options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.fftnd = fftnd_layer("fftnd", "fftnd")
+Layers.ifftnd = fftnd_layer("ifftnd", "ifftnd")
+
 return Layers

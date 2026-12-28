@@ -2831,6 +2831,67 @@ function Context:irfft2d(a, fft_length, dtype)
     { attrs = { Treal = real_dtype, Tcomplex = complex_dtype } })[1]
 end
 
+local function eager_fftnd(context, op_type, input, fft_length, axes, dtype)
+  local complex_dtype = input:dtype()
+  if complex_dtype ~= "complex64" and complex_dtype ~= "complex128" then
+    error("eager " .. op_type:lower() ..
+      " expects complex64 or complex128 input", 2)
+  end
+  if dtype ~= nil and dtype ~= complex_dtype then
+    error("eager " .. op_type:lower() .. " dtype must match input dtype", 2)
+  end
+  local lengths = fft_length_table(fft_length, op_type:lower())
+  if type(axes) ~= "table" or #axes ~= #lengths then
+    error("eager " .. op_type:lower() .. " axes must match fft_length", 2)
+  end
+  local shape = input:shape()
+  if shape == nil or #shape == 0 then
+    error("eager " .. op_type:lower() .. " expects a ranked input", 2)
+  end
+  local rank = #shape
+  local output = input
+  local inverse = op_type == "IFFTND"
+  for index, raw_axis in ipairs(axes) do
+    if type(raw_axis) ~= "number" or raw_axis % 1 ~= 0 then
+      error("eager " .. op_type:lower() .. " axes must be integers", 2)
+    end
+    local axis = raw_axis < 0 and raw_axis + rank or raw_axis
+    if axis < 0 or axis >= rank then
+      error("eager " .. op_type:lower() .. " axis out of range", 2)
+    end
+    if shape[axis + 1] > 0 and lengths[index] ~= shape[axis + 1] then
+      error("eager " .. op_type:lower() ..
+        " fft_length must match input dimension", 2)
+    end
+    local perm, inverse_perm = {}, {}
+    for dimension = 0, rank - 1 do
+      if dimension ~= axis then perm[#perm + 1] = dimension end
+    end
+    perm[#perm + 1] = axis
+    for position, dimension in ipairs(perm) do
+      inverse_perm[dimension + 1] = position - 1
+    end
+    local transformed = output
+    if axis ~= rank - 1 then transformed = context:transpose(output, perm) end
+    transformed = inverse and context:ifft(transformed) or
+      context:fft(transformed)
+    if axis ~= rank - 1 then
+      output = context:transpose(transformed, inverse_perm)
+    else
+      output = transformed
+    end
+  end
+  return output
+end
+
+function Context:fftnd(input, fft_length, axes, dtype)
+  return eager_fftnd(self, "FFTND", input, fft_length, axes, dtype)
+end
+
+function Context:ifftnd(input, fft_length, axes, dtype)
+  return eager_fftnd(self, "IFFTND", input, fft_length, axes, dtype)
+end
+
 function Context:rfft3d(a, fft_length, dtype)
   local real_dtype = a:dtype()
   if real_dtype ~= "float32" and real_dtype ~= "float64" then

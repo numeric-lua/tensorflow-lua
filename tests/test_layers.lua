@@ -3497,3 +3497,21 @@ test("builds 3D real FFT layers", function()
   assert_true(math.abs(result[2]:totable()[1][1][1][1] - 1) < 1e-4)
   session:close()
 end)
+
+test("builds N-D FFT layers", function()
+  local graph = tf.Graph.new()
+  local real = tf.ones(graph, { 2, 2 }, "layer_fftnd_real", "float32")
+  local zeros = tf.zeros(graph, { 2, 2 }, "layer_fftnd_imag", "float32")
+  local input = tf.complex_tensor(graph, real, zeros, "layer_fftnd_input")
+  local spectrum = tf.layers.fftnd(graph, input, {
+    fft_length = { 2, 2 }, axes = { 0, 1 },
+  })
+  local restored = tf.layers.ifftnd(graph, spectrum.output, {
+    fft_length = { 2, 2 }, axes = { 0, 1 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { spectrum.output, restored.output })
+  assert_eq(result[1]:dtype(), "complex64")
+  assert_true(math.abs(result[2]:totable()[1][1].real - 1) < 1e-4)
+  session:close()
+end)

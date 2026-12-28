@@ -3559,6 +3559,74 @@ function Ops.irfft2d(graph, input, fft_length, name, dtype)
   return output
 end
 
+local function fftnd_op(graph, op_type, input, fft_length, axes, name, dtype)
+  local complex_dtype = input_dtype(input, nil)
+  if complex_dtype ~= "complex64" and complex_dtype ~= "complex128" then
+    error(op_type:lower() .. " expects complex64 or complex128 input", 3)
+  end
+  if dtype ~= nil and dtype ~= complex_dtype then
+    error(op_type:lower() .. " dtype must match input dtype", 3)
+  end
+  local lengths = fft_length_table(fft_length, op_type:lower())
+  if type(axes) ~= "table" or #axes ~= #lengths then
+    error(op_type:lower() .. " axes must match fft_length length", 3)
+  end
+  local shape = graph:shape(input)
+  if shape == nil or #shape == 0 then
+    error(op_type:lower() .. " expects a ranked input", 3)
+  end
+  name = name or op_type:lower()
+  local rank = #shape
+  local output = input
+  local inverse = op_type == "IFFTND"
+  for index, raw_axis in ipairs(axes) do
+    if type(raw_axis) ~= "number" or raw_axis % 1 ~= 0 then
+      error(op_type:lower() .. " axes must be integers (index " ..
+        tostring(index) .. ")", 3)
+    end
+    local axis = raw_axis < 0 and raw_axis + rank or raw_axis
+    if axis < 0 or axis >= rank then
+      error(op_type:lower() .. " axis out of range (index " ..
+        tostring(index) .. ")", 3)
+    end
+    if shape[axis + 1] > 0 and lengths[index] ~= shape[axis + 1] then
+      error(op_type:lower() .. " fft_length must match input dimension", 3)
+    end
+    local perm, inverse_perm = {}, {}
+    for dimension = 0, rank - 1 do
+      if dimension ~= axis then perm[#perm + 1] = dimension end
+    end
+    perm[#perm + 1] = axis
+    for position, dimension in ipairs(perm) do
+      inverse_perm[dimension + 1] = position - 1
+    end
+    local transformed = output
+    if axis ~= rank - 1 then
+      transformed = Ops.transpose(graph, output, perm,
+        name .. "/perm_" .. index, complex_dtype)
+    end
+    transformed = inverse and
+      Ops.ifft(graph, transformed, name .. "/ifft_" .. index, complex_dtype) or
+      Ops.fft(graph, transformed, name .. "/fft_" .. index, complex_dtype)
+    if axis ~= rank - 1 then
+      output = Ops.transpose(graph, transformed, inverse_perm,
+        name .. "/unperm_" .. index, complex_dtype)
+    else
+      output = transformed
+    end
+  end
+  output.dtype = complex_dtype
+  return output
+end
+
+function Ops.fftnd(graph, input, fft_length, axes, name, dtype)
+  return fftnd_op(graph, "FFTND", input, fft_length, axes, name, dtype)
+end
+
+function Ops.ifftnd(graph, input, fft_length, axes, name, dtype)
+  return fftnd_op(graph, "IFFTND", input, fft_length, axes, name, dtype)
+end
+
 function Ops.rfft3d(graph, input, fft_length, name, dtype)
   local real_dtype = input_dtype(input, nil)
   if real_dtype ~= "float32" and real_dtype ~= "float64" then
