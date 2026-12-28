@@ -1354,6 +1354,10 @@ Zero-fraction layer wrapper returning the scalar fraction of zero elements.
 Dense bincount layer; requires `opts.size` and accepts optional
 `opts.weights`/`opts.binary_output`.
 
+### `tf.layers.histogram_fixed_width(graph, input, opts)`
+
+Histogram layer; requires `opts.value_range` and `opts.nbins`.
+
 ### `tf.layers.broadcast_args`, `broadcast_dynamic_shape`
 
 Dynamic broadcast shape layers; take two shape tensors or tables.
@@ -2039,7 +2043,8 @@ Additional factories: `inverse_time_decay`, `natural_exp_decay`,
 `step_decay`, `multi_step_decay`, `cyclic_learning_rate`, `one_cycle`,
 `warmup_linear`, `linear_decay`, `triangular_learning_rate`,
 `triangular2_learning_rate`, `warmup_constant`, `exponential_decay_with_warmup`,
-`r_sqrt_decay`, and `noam_schedule`.
+`r_sqrt_decay`, `noam_schedule`, `polynomial_decay_with_warmup`, and
+`exponential_decay_restarts`.
 
 `Sequential:compile({ optimizer = { learning_rate = schedule } })` calls the
 schedule once per epoch. Gradient accumulation is not implemented yet.
@@ -2091,7 +2096,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `norm`, `l2_normalize`, `global_norm`,
 `random_uniform`, `random_normal`, `truncated_normal`, `searchsorted`,
 `meshgrid`, `unravel_index`, `count_nonzero`, `zero_fraction`, `dense_bincount`,
-`unique_v2`, `unique_with_counts_v2`, `pad_constant`,
+`unique_v2`, `unique_with_counts_v2`, `histogram_fixed_width`, `pad_constant`,
 `sparse_to_dense`, `sparse_reduce_sum`, `sparse_reduce_max`,
 `sparse_fill_empty_rows`, `sparse_softmax`, `sparse_reshape`, `sparse_add`,
 `sparse_reorder`, `sparse_dense_cwise_add`, `sparse_dense_cwise_mul`,
@@ -2413,6 +2418,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.pinv(graph, x[, name[, dtype[, tol]]])` | SVD-based pseudoinverse |
 | `tf.bincount(graph, values, size[, weights[, name[, dtype]]])` | Bincount |
 | `tf.dense_bincount(graph, input, size[, weights[, name[, opts]]])` | DenseBincount |
+| `tf.histogram_fixed_width(graph, values, value_range, nbins[, name[, dtype]])` | HistogramFixedWidth |
 | `tf.segment_sum`, `tf.segment_mean`, `tf.segment_min`, `tf.segment_max`, `tf.segment_prod` | sorted segment reductions |
 | `tf.sparse_segment_sum`, `tf.sparse_segment_mean`, `tf.sparse_segment_sqrt_n` | sparse segment reductions |
 | `tf.sparse_segment_sum_with_num_segments`, `tf.sparse_segment_mean_with_num_segments`, `tf.sparse_segment_sqrt_n_with_num_segments` | sparse reductions with explicit size |

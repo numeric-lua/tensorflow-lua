@@ -23,10 +23,13 @@
   counterparts, and `tf.layers.dense_bincount`.
 - Eager `Context:fused_batch_norm_grad`, `tf.layers.unique_v2`/
   `unique_with_counts_v2`, and `tf.schedules.r_sqrt_decay`/`noam_schedule`.
+- `tf.histogram_fixed_width`, eager/layer counterparts,
+  `tf.schedules.polynomial_decay_with_warmup`, and
+  `tf.schedules.exponential_decay_restarts`.
 
 ### Tests
 
-- 721 dependency-free tests.
+- 725 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
