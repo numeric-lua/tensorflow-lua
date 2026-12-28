@@ -1650,11 +1650,12 @@ Binary special math layer wrappers over the corresponding TensorFlow ops.
 Bessel function layer wrappers over the corresponding TensorFlow ops.
 
 ### `tf.layers.string_length`, `substr`, `string_join`, `regex_replace`,
-`as_string`
+`static_regex_replace`, `static_regex_full_match`, `as_string`
 
 String processing layer wrappers. `substr` requires `opts.pos`/`opts.len`;
-`string_join` requires `opts.inputs`; `regex_replace` requires
-`opts.pattern`/`opts.rewrite`.
+`string_join` requires `opts.inputs`; `regex_replace` and
+`static_regex_replace` require `opts.pattern`/`opts.rewrite`; the static match
+layer requires `opts.pattern`.
 
 ### `tf.layers.string_lower`, `string_upper`, `string_strip`, `reduce_join`,
 `ngrams`
@@ -2203,7 +2204,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `decode_base64`, `read_file`, `write_file`, `matching_files`, `random_hue`,
 `random_jpeg_quality`, `unicode_script`, `unicode_decode_with_offsets`,
 `string_lower`, `string_upper`, `regex_replace`,
-`regex_full_match`,
+`regex_full_match`, `static_regex_replace`, `static_regex_full_match`,
 `string_join`, `reduce_join`, `ngrams`, `as_string`, `string_strip`,
 `string_to_hash_bucket_fast`,
 `string_to_hash_bucket_strong`, `string_format`, `string_split`,
@@ -2491,6 +2492,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_upper(graph, x[, name])` | StringUpper |
 | `tf.regex_replace(graph, x, pattern, rewrite[, replace_global[, name]])` | RegexReplace |
 | `tf.regex_full_match(graph, x, pattern[, name])` | RegexFullMatch |
+| `tf.static_regex_replace(graph, x, pattern, rewrite[, replace_global[, name]])` | StaticRegexReplace |
+| `tf.static_regex_full_match(graph, x, pattern[, name])` | StaticRegexFullMatch |
 | `tf.string_join(graph, inputs[, separator[, name]])` | StringJoin |
 | `tf.reduce_join(graph, x, axis[, name[, separator[, keep_dims]]])` | ReduceJoin |
 | `tf.ngrams(graph, data, splits, widths[, name[, opts]])` | StringNGrams |

@@ -43,10 +43,12 @@
 - `tf.losses.dice`, `tf.losses.tversky`,
   `tf.losses.categorical_generalized_cross_entropy`, and matching
   `tf.metrics` aliases.
+- `tf.static_regex_full_match`, `tf.static_regex_replace`, eager counterparts,
+  and layer wrappers.
 
 ### Tests
 
-- 739 dependency-free tests.
+- 742 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
