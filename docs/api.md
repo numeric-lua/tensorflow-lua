@@ -1358,6 +1358,10 @@ Dense bincount layer; requires `opts.size` and accepts optional
 
 Dynamic broadcast shape layers; take two shape tensors or tables.
 
+### `tf.layers.unique_v2`, `unique_with_counts_v2`
+
+Axis-aware unique layers returning `{ outputs }`; require `opts.axis`.
+
 ### `tf.layers.stateless_random_get_key_counter`,
 `stateless_random_get_key_counter_alg`, `stateless_random_get_alg`
 
@@ -2034,8 +2038,8 @@ Additional factories: `inverse_time_decay`, `natural_exp_decay`,
 `cosine_decay_restarts`, `linear_cosine_decay`, `cosine_decay_with_warmup`,
 `step_decay`, `multi_step_decay`, `cyclic_learning_rate`, `one_cycle`,
 `warmup_linear`, `linear_decay`, `triangular_learning_rate`,
-`triangular2_learning_rate`, `warmup_constant`, and
-`exponential_decay_with_warmup`.
+`triangular2_learning_rate`, `warmup_constant`, `exponential_decay_with_warmup`,
+`r_sqrt_decay`, and `noam_schedule`.
 
 `Sequential:compile({ optimizer = { learning_rate = schedule } })` calls the
 schedule once per epoch. Gradient accumulation is not implemented yet.
@@ -2137,7 +2141,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `stateless_random_uniform_full_int`, `stateless_random_gamma`,
 `stateless_random_poisson`, `stateless_random_binomial`, `stateless_shuffle`,
 `stateless_random_get_key_counter`, `stateless_random_get_key_counter_alg`,
-`stateless_random_get_alg`,
+`stateless_random_get_alg`, `fused_batch_norm_grad`,
 `stateless_truncated_normal`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `read_file`, `write_file`, `matching_files`, `random_hue`,
