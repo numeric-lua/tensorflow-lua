@@ -7608,4 +7608,18 @@ function Layers.unique_with_counts_v2(graph, input, options)
   }
 end
 
+function Layers.histogram_fixed_width(graph, input, options)
+  options = options or {}
+  if type(options.value_range) ~= "table" or
+      type(options.nbins) ~= "number" then
+    error("histogram_fixed_width layer requires value_range and nbins", 3)
+  end
+  return {
+    output = require("tensorflow").histogram_fixed_width(graph, input,
+      options.value_range, options.nbins,
+      options.name or "histogram_fixed_width_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

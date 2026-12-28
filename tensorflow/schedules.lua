@@ -369,4 +369,53 @@ function Schedules.noam_schedule(model_dim, warmup_steps, scale)
   end
 end
 
+function Schedules.polynomial_decay_with_warmup(initial_rate, warmup_steps,
+    decay_steps, final_rate, power)
+  positive(initial_rate, "polynomial_decay_with_warmup initial_rate")
+  non_negative(warmup_steps, "polynomial_decay_with_warmup warmup_steps")
+  positive(decay_steps, "polynomial_decay_with_warmup decay_steps")
+  final_rate = final_rate or 0
+  non_negative(final_rate, "polynomial_decay_with_warmup final_rate")
+  power = power or 1
+  positive(power, "polynomial_decay_with_warmup power")
+  if warmup_steps >= decay_steps then
+    error("polynomial_decay_with_warmup needs decay_steps > warmup_steps", 3)
+  end
+  return function(step)
+    step = step or 0
+    if step < warmup_steps then
+      if warmup_steps == 0 then return initial_rate end
+      return initial_rate * step / warmup_steps
+    end
+    local progress = math.min(1, (step - warmup_steps) /
+      (decay_steps - warmup_steps))
+    return (initial_rate - final_rate) * ((1 - progress) ^ power) + final_rate
+  end
+end
+
+function Schedules.exponential_decay_restarts(initial_rate, first_decay_steps,
+    t_mul, m_mul, decay_rate)
+  positive(initial_rate, "exponential_decay_restarts initial_rate")
+  positive(first_decay_steps, "exponential_decay_restarts first_decay_steps")
+  t_mul = t_mul or 2
+  m_mul = m_mul or 1
+  decay_rate = decay_rate or 0.5
+  if t_mul < 1 then
+    error("exponential_decay_restarts t_mul must be >= 1", 3)
+  end
+  positive(m_mul, "exponential_decay_restarts m_mul")
+  positive(decay_rate, "exponential_decay_restarts decay_rate")
+  return function(step)
+    step = step or 0
+    local start, length, rate = 0, first_decay_steps, initial_rate
+    while step >= start + length do
+      start = start + length
+      length = length * t_mul
+      rate = rate * m_mul
+    end
+    local progress = (step - start) / length
+    return rate * (decay_rate ^ progress)
+  end
+end
+
 return Schedules

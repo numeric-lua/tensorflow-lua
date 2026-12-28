@@ -4500,3 +4500,15 @@ test("computes dense bincount and axis-aware unique", function()
   assert_eq(table.concat(result[5]:totable(), ","), "2,1")
   session:close()
 end)
+
+test("computes fixed-width histograms", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 0, 1, 2, 3, 4 }, "hist_values",
+    "float32")
+  local histogram = tf.histogram_fixed_width(graph, values, { 0, 4 }, 4,
+    "hist_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { histogram })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,1,1,2")
+  session:close()
+end)

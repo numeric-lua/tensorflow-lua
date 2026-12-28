@@ -3468,3 +3468,16 @@ test("builds unique axis layers", function()
   assert_eq(table.concat(result[3]:totable(), ","), "2,1")
   session:close()
 end)
+
+test("builds histogram_fixed_width layer", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 0, 1, 2, 3, 4 }, "layer_hist_values",
+    "float32")
+  local histogram = tf.layers.histogram_fixed_width(graph, values, {
+    value_range = { 0, 4 }, nbins = 4,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { histogram.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,1,1,2")
+  session:close()
+end)

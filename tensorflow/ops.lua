@@ -6206,6 +6206,30 @@ function Ops.sequence_mask(graph, lengths, maxlen, name, dtype)
   return output
 end
 
+function Ops.histogram_fixed_width(graph, values, value_range, nbins, name,
+    dtype)
+  name = name or "histogram_fixed_width"
+  if type(nbins) ~= "number" or nbins % 1 ~= 0 or nbins < 1 then
+    error("histogram_fixed_width nbins must be a positive integer", 3)
+  end
+  local value_dtype = input_dtype(values, nil)
+  local result_dtype = dtype_name(dtype or "int32")
+  if result_dtype ~= "int32" and result_dtype ~= "int64" then
+    error("histogram_fixed_width dtype must be int32 or int64", 3)
+  end
+  local range_op = type(value_range) == "table" and
+    constant(graph, value_range, name .. "/range", value_dtype) or value_range
+  local desc = graph:new_operation("HistogramFixedWidth", name)
+  desc:add_input(values)
+  desc:add_input(range_op)
+  desc:add_input(constant(graph, nbins, name .. "/nbins", "int32"))
+  desc:set_type("T", value_dtype)
+  desc:set_type("dtype", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
 function Ops.bincount(graph, values, size, weights, name, dtype)
   if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
     error("bincount expects a positive integer size", 3)

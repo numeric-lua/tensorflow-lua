@@ -1474,6 +1474,17 @@ function Context:sparse_reduce_max_sparse(indices, values, shape,
     values, shape, reduction_axes, keep_dims)
 end
 
+function Context:histogram_fixed_width(values, value_range, nbins, dtype)
+  local value_dtype = values:dtype()
+  local range_tensor = type(value_range) == "table" and
+    self:constant(value_range, value_dtype) or value_range
+  return self:execute("HistogramFixedWidth", {
+    values, range_tensor, self:constant(nbins, "int32"),
+  }, {
+    attrs = { T = value_dtype, dtype = dtype or "int32" },
+  })[1]
+end
+
 function Context:dense_bincount(input, size, weights, options)
   options = options or {}
   local weights_tensor = weights
