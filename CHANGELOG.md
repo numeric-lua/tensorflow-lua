@@ -38,10 +38,12 @@
   bundled library has no `FFTND` kernel).
 - `tf.stft`, `tf.inverse_stft`, eager counterparts, `tf.layers.stft`/
   `inverse_stft`, and `tf.signal` entries (static rank-2 framing/overlap-add).
+- `tf.signal.hz_to_mel`, `mel_to_hz`, `hz_to_mels`, `mels_to_hz`, and
+  `window_values`.
 
 ### Tests
 
-- 737 dependency-free tests.
+- 738 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

@@ -2528,6 +2528,9 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.stft`, `tf.inverse_stft` | static STFT / inverse STFT composition |
 | `tf.fftshift(graph, x[, axes[, name[, dtype]]])` | frequency-bin shift |
 | `tf.ifftshift(graph, x[, axes[, name[, dtype]]])` | inverse frequency-bin shift |
+| `tf.signal.hz_to_mel(hz)`, `mel_to_hz(mel)` | scalar mel/hertz conversions |
+| `tf.signal.hz_to_mels(table)`, `mels_to_hz(table)` | table mel/hertz conversions |
+| `tf.signal.window_values(kind, length[, periodic[, beta[, param]]])` | pure-Lua window coefficients |
 | `tf.signal.stft(graph, signal, frame_length, frame_step[, fft_length[, name[, dtype[, opts]]]])` | STFT composition |
 | `tf.signal.inverse_stft(graph, stft, frame_length, frame_step[, fft_length[, name[, dtype[, opts]]]])` | inverse STFT composition |
 | `tf.signal.hann_window(graph, length[, periodic[, name]])` | Hann window constant |
