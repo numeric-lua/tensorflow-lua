@@ -856,6 +856,15 @@ num_classes[, opts])`
 
 Returns the row-label/column-prediction count matrix using one-hot encoding.
 
+### `tf.metrics.weighted_precision`, `weighted_recall`, `weighted_f1`
+
+Multiclass precision/recall/F1 averaged with per-class label support.
+
+### `tf.metrics.false_omission_rate`, `threat_score`
+
+Binary false omission rate (`fn / (tn + fn)`) and threat score
+(`tp / (tp + fn + fp)`) over thresholded predictions.
+
 ### `tf.metrics.binary_iou(graph, predictions, labels[, opts])`
 
 Binary intersection-over-union after thresholding probabilities.

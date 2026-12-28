@@ -29,10 +29,12 @@
 - `tf.metrics.hamming_loss`, `zero_one_loss`, `binary_confusion_matrix`,
   `multiclass_confusion_matrix`, `top_k_categorical_accuracy`, and
   `sparse_top_k_categorical_accuracy`.
+- `tf.metrics.weighted_precision`, `weighted_recall`, `weighted_f1`,
+  `false_omission_rate`, and `threat_score`.
 
 ### Tests
 
-- 727 dependency-free tests.
+- 728 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
