@@ -1340,4 +1340,77 @@ function Metrics.sparse_top_k_categorical_accuracy(graph, predictions, labels,
   return Metrics.sparse_top_k_accuracy(graph, predictions, labels, options)
 end
 
+function Metrics.false_omission_rate(graph, predictions, labels, options)
+  options = options or {}
+  local _, _, tn, fn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "false_omission_rate") .. "/confusion")
+  local api = require("tensorflow")
+  return ratio(graph, fn, api.add(graph, tn, fn,
+    (options.name or "false_omission_rate") .. "/negatives", "float32"),
+    options.name or "false_omission_rate")
+end
+
+function Metrics.threat_score(graph, predictions, labels, options)
+  options = options or {}
+  local tp, fp, _, fn = binary_confusion(graph, predictions, labels, options,
+    (options.name or "threat_score") .. "/confusion")
+  local api = require("tensorflow")
+  local union = api.add(graph, api.add(graph, tp, fp,
+    (options.name or "threat_score") .. "/fp", "float32"), fn,
+    (options.name or "threat_score") .. "/fn", "float32")
+  return ratio(graph, tp, union, options.name or "threat_score")
+end
+
+local function weighted_metric(graph, predictions, labels, num_classes,
+    options, metric_name, default_name)
+  options = options or {}
+  if type(num_classes) ~= "number" or num_classes < 2 then
+    error(default_name .. " requires at least two classes", 3)
+  end
+  local tf = require("tensorflow")
+  local prefix = options.name or default_name
+  local _, _, _, columns = Metrics.multiclass_prf(graph, predictions, labels,
+    num_classes, { name = prefix .. "/prf", dtype = "float32" })
+  local values = columns[metric_name]
+  local label_dtype = labels.dtype or "int32"
+  local total_support, weighted
+  for class = 0, num_classes - 1 do
+    local equal = graph:new_operation("Equal",
+      prefix .. "/support_equal_" .. class)
+    equal:add_input(labels)
+    equal:add_input(tf.constant(graph, class,
+      prefix .. "/support_value_" .. class, label_dtype))
+    equal:set_type("T", label_dtype)
+    local support = tf.reduce_sum(graph, tf.cast(graph, equal:finish(),
+      "bool", "float32", prefix .. "/support_float_" .. class), { 0 },
+      prefix .. "/support_" .. class, "float32", false)
+    total_support = total_support == nil and support or tf.add(graph,
+      total_support, support, prefix .. "/support_total_" .. class, "float32")
+    local weighted_value = tf.mul(graph, values[class], support,
+      prefix .. "/weighted_" .. class, "float32")
+    weighted = weighted == nil and weighted_value or tf.add(graph, weighted,
+      weighted_value, prefix .. "/weighted_total_" .. class, "float32")
+  end
+  local epsilon = tf.constant(graph, 1e-8, prefix .. "/epsilon", "float32")
+  return tf.div(graph, weighted, tf.maximum(graph, total_support, epsilon,
+    prefix .. "/safe_total", "float32"), prefix, "float32")
+end
+
+function Metrics.weighted_precision(graph, predictions, labels, num_classes,
+    options)
+  return weighted_metric(graph, predictions, labels, num_classes, options,
+    "precision", "weighted_precision")
+end
+
+function Metrics.weighted_recall(graph, predictions, labels, num_classes,
+    options)
+  return weighted_metric(graph, predictions, labels, num_classes, options,
+    "recall", "weighted_recall")
+end
+
+function Metrics.weighted_f1(graph, predictions, labels, num_classes, options)
+  return weighted_metric(graph, predictions, labels, num_classes, options,
+    "f1", "weighted_f1")
+end
+
 return Metrics
