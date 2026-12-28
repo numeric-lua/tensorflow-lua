@@ -838,6 +838,24 @@ Mean absolute/squared error over `opts.axes` (default `{ 0 }`).
 
 Top-k accuracy using `opts.k` (default `1`) and `int32` labels.
 
+### `tf.metrics.top_k_categorical_accuracy`, `sparse_top_k_categorical_accuracy`
+
+Aliases of `top_k_accuracy` and `sparse_top_k_accuracy`.
+
+### `tf.metrics.hamming_loss`, `zero_one_loss`
+
+Mean mismatch rate between integer predictions and labels over `opts.axes`
+(default `{ 0 }`).
+
+### `tf.metrics.binary_confusion_matrix(graph, predictions, labels[, opts])`
+
+Returns the `[[tp, fp], [fn, tn]]` matrix from thresholded binary predictions.
+
+### `tf.metrics.multiclass_confusion_matrix(graph, predictions, labels,
+num_classes[, opts])`
+
+Returns the row-label/column-prediction count matrix using one-hot encoding.
+
 ### `tf.metrics.binary_iou(graph, predictions, labels[, opts])`
 
 Binary intersection-over-union after thresholding probabilities.

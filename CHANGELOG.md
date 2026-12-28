@@ -26,10 +26,13 @@
 - `tf.histogram_fixed_width`, eager/layer counterparts,
   `tf.schedules.polynomial_decay_with_warmup`, and
   `tf.schedules.exponential_decay_restarts`.
+- `tf.metrics.hamming_loss`, `zero_one_loss`, `binary_confusion_matrix`,
+  `multiclass_confusion_matrix`, `top_k_categorical_accuracy`, and
+  `sparse_top_k_categorical_accuracy`.
 
 ### Tests
 
-- 725 dependency-free tests.
+- 727 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
