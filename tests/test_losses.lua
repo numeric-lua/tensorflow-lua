@@ -340,3 +340,27 @@ test("builds focal and softmax metric aliases", function()
   assert_true(math.abs(result[5]:totable() - math.log(2)) < 1e-5)
   session:close()
 end)
+
+test("builds confusion matrices and hamming metrics", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.constant(graph, { 0, 1, 2 }, "cm_pred", "int64")
+  local labels = tf.constant(graph, { 0, 1, 1 }, "cm_labels", "int32")
+  local hamming = tf.metrics.hamming_loss(graph, predictions, labels)
+  local zero_one = tf.metrics.zero_one_loss(graph, predictions, labels)
+  local matrix = tf.metrics.multiclass_confusion_matrix(graph, predictions,
+    labels, 3)
+  local binary_matrix = tf.metrics.binary_confusion_matrix(graph,
+    tf.constant(graph, { 0.9, 0.8, 0.2, 0.1 }, "cm_scores", "float32"),
+    tf.constant(graph, { 1, 0, 1, 0 }, "cm_targets", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { hamming, zero_one, matrix,
+    binary_matrix })
+  assert_true(math.abs(result[1]:totable() - 1 / 3) < 1e-5)
+  assert_true(math.abs(result[2]:totable() - 1 / 3) < 1e-5)
+  assert_eq(table.concat(result[3]:shape(), ","), "3,3")
+  assert_eq(table.concat(result[3]:totable()[1], ","), "1,0,0")
+  assert_eq(table.concat(result[3]:totable()[2], ","), "0,1,1")
+  assert_eq(table.concat(result[4]:totable()[1], ","), "1,1")
+  assert_eq(table.concat(result[4]:totable()[2], ","), "1,1")
+  session:close()
+end)

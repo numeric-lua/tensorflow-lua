@@ -572,3 +572,19 @@ test("computes categorical, focal, sparse, sigmoid, and KL losses", function()
   assert_true(math.abs(sparse_value - math.log(1 + math.exp(-1))) < 1e-5)
   session3:close()
 end)
+
+test("exposes top-k categorical metric aliases", function()
+  local graph = tf.Graph.new()
+  local logits = tf.constant(graph, { { 0.9, 0.1 }, { 0.2, 0.8 } },
+    "alias_logits", "float32")
+  local labels = tf.constant(graph, { 0, 0 }, "alias_labels", "int32")
+  local categorical = tf.metrics.top_k_categorical_accuracy(graph, logits,
+    labels, { k = 1 })
+  local sparse = tf.metrics.sparse_top_k_categorical_accuracy(graph, logits,
+    labels, { k = 1 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { categorical, sparse })
+  assert_true(math.abs(result[1]:totable() - 0.5) < 1e-6)
+  assert_true(math.abs(result[2]:totable() - 0.5) < 1e-6)
+  session:close()
+end)

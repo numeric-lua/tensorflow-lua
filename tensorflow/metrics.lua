@@ -1271,4 +1271,73 @@ function Metrics.sparse_softmax_cross_entropy(graph, logits, labels, options)
   return Metrics.sparse_softmax_crossentropy(graph, logits, labels, options)
 end
 
+local function mismatch_metric(graph, predictions, labels, options, name)
+  options = options or {}
+  local tf = require("tensorflow")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or name
+  local target_dtype = predictions.dtype or "int64"
+  local labels_dtype = labels.dtype or "int32"
+  local labels_cast = tf.cast(graph, labels, labels_dtype, target_dtype,
+    prefix .. "/labels")
+  local mismatch = tf.not_equal(graph, predictions, labels_cast,
+    prefix .. "/mismatch")
+  local values = tf.cast(graph, mismatch, "bool", dtype, prefix .. "/cast")
+  return tf.reduce_mean(graph, values, options.axes or { 0 },
+    prefix .. "/mean", dtype, options.keep_dims)
+end
+
+function Metrics.hamming_loss(graph, predictions, labels, options)
+  return mismatch_metric(graph, predictions, labels, options, "hamming_loss")
+end
+
+function Metrics.zero_one_loss(graph, predictions, labels, options)
+  return mismatch_metric(graph, predictions, labels, options, "zero_one_loss")
+end
+
+function Metrics.binary_confusion_matrix(graph, predictions, labels, options)
+  options = options or {}
+  local prefix = options.name or "binary_confusion_matrix"
+  local tp, fp, tn, fn = binary_confusion(graph, predictions, labels, options,
+    prefix .. "/confusion")
+  local tf = require("tensorflow")
+  local top = tf.stack(graph, { tp, fp }, 0, prefix .. "/top", "float32")
+  local bottom = tf.stack(graph, { fn, tn }, 0, prefix .. "/bottom",
+    "float32")
+  return tf.stack(graph, { top, bottom }, 0, prefix, "float32")
+end
+
+function Metrics.multiclass_confusion_matrix(graph, predictions, labels,
+    num_classes, options)
+  options = options or {}
+  if type(num_classes) ~= "number" or num_classes < 2 then
+    error("multiclass_confusion_matrix requires at least two classes", 3)
+  end
+  local tf = require("tensorflow")
+  local prefix = options.name or "multiclass_confusion_matrix"
+  local predictions_dtype = predictions.dtype or "int64"
+  local labels_dtype = labels.dtype or "int32"
+  local labels_cast = tf.cast(graph, labels, labels_dtype, predictions_dtype,
+    prefix .. "/labels")
+  local pred_one_hot = tf.one_hot(graph, predictions, num_classes,
+    { dtype = "float32", indices_dtype = predictions_dtype,
+      name = prefix .. "/pred_one_hot" })
+  local label_one_hot = tf.one_hot(graph, labels_cast, num_classes,
+    { dtype = "float32", indices_dtype = predictions_dtype,
+      name = prefix .. "/label_one_hot" })
+  local transposed = tf.transpose(graph, label_one_hot, { 1, 0 },
+    prefix .. "/labels_t", "float32")
+  return tf.matmul(graph, transposed, pred_one_hot, prefix, "float32")
+end
+
+function Metrics.top_k_categorical_accuracy(graph, predictions, labels,
+    options)
+  return Metrics.top_k_accuracy(graph, predictions, labels, options)
+end
+
+function Metrics.sparse_top_k_categorical_accuracy(graph, predictions, labels,
+    options)
+  return Metrics.sparse_top_k_accuracy(graph, predictions, labels, options)
+end
+
 return Metrics
