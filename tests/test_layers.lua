@@ -3481,3 +3481,19 @@ test("builds histogram_fixed_width layer", function()
   assert_eq(table.concat(result[1]:totable(), ","), "1,1,1,2")
   session:close()
 end)
+
+test("builds 3D real FFT layers", function()
+  local graph = tf.Graph.new()
+  local input = tf.ones(graph, { 1, 2, 2, 2 }, "layer_rfft3d_in", "float32")
+  local spectrum = tf.layers.rfft3d(graph, input, {
+    fft_length = { 2, 2, 2 },
+  })
+  local restored = tf.layers.irfft3d(graph, spectrum.output, {
+    fft_length = { 2, 2, 2 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { spectrum.output, restored.output })
+  assert_eq(result[1]:dtype(), "complex64")
+  assert_true(math.abs(result[2]:totable()[1][1][1][1] - 1) < 1e-4)
+  session:close()
+end)

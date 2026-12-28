@@ -3559,6 +3559,58 @@ function Ops.irfft2d(graph, input, fft_length, name, dtype)
   return output
 end
 
+function Ops.rfft3d(graph, input, fft_length, name, dtype)
+  local real_dtype = input_dtype(input, nil)
+  if real_dtype ~= "float32" and real_dtype ~= "float64" then
+    error("rfft3d expects float32 or float64 input", 3)
+  end
+  if dtype ~= nil and dtype ~= "complex64" and dtype ~= "complex128" then
+    error("rfft3d dtype must be complex64 or complex128", 3)
+  end
+  if type(fft_length) ~= "table" or #fft_length ~= 3 then
+    error("rfft3d expects a three-element fft_length", 3)
+  end
+  name = name or "rfft3d"
+  local complex_dtype = dtype or
+    (real_dtype == "float64" and "complex128" or "complex64")
+  local length_op = constant(graph, fft_length_table(fft_length, "rfft3d"),
+    name .. "/fft_length", "int32")
+  local desc = graph:new_operation("RFFT3D", name)
+  desc:add_input(input)
+  desc:add_input(length_op)
+  desc:set_type("Treal", real_dtype)
+  desc:set_type("Tcomplex", complex_dtype)
+  local output = desc:finish()
+  output.dtype = complex_dtype
+  return output
+end
+
+function Ops.irfft3d(graph, input, fft_length, name, dtype)
+  local complex_dtype = input_dtype(input, nil)
+  if complex_dtype ~= "complex64" and complex_dtype ~= "complex128" then
+    error("irfft3d expects complex64 or complex128 input", 3)
+  end
+  if dtype ~= nil and dtype ~= "float32" and dtype ~= "float64" then
+    error("irfft3d dtype must be float32 or float64", 3)
+  end
+  if type(fft_length) ~= "table" or #fft_length ~= 3 then
+    error("irfft3d expects a three-element fft_length", 3)
+  end
+  name = name or "irfft3d"
+  local real_dtype = dtype or
+    (complex_dtype == "complex128" and "float64" or "float32")
+  local length_op = constant(graph, fft_length_table(fft_length, "irfft3d"),
+    name .. "/fft_length", "int32")
+  local desc = graph:new_operation("IRFFT3D", name)
+  desc:add_input(input)
+  desc:add_input(length_op)
+  desc:set_type("Treal", real_dtype)
+  desc:set_type("Tcomplex", complex_dtype)
+  local output = desc:finish()
+  output.dtype = real_dtype
+  return output
+end
+
 function Ops.identity(graph, input, name, dtype)
   return typed_unary(graph, "Identity", input, name, dtype)
 end

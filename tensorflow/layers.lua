@@ -7622,4 +7622,28 @@ function Layers.histogram_fixed_width(graph, input, options)
   }
 end
 
+function Layers.rfft3d(graph, input, options)
+  options = options or {}
+  if type(options.fft_length) ~= "table" then
+    error("rfft3d layer requires options.fft_length", 3)
+  end
+  return {
+    output = require("tensorflow").rfft3d(graph, input, options.fft_length,
+      options.name or "rfft3d_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.irfft3d(graph, input, options)
+  options = options or {}
+  if type(options.fft_length) ~= "table" then
+    error("irfft3d layer requires options.fft_length", 3)
+  end
+  return {
+    output = require("tensorflow").irfft3d(graph, input, options.fft_length,
+      options.name or "irfft3d_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
