@@ -3532,3 +3532,18 @@ test("builds STFT and inverse STFT layers", function()
   assert_eq(table.concat(result[2]:shape(), ","), "1,4")
   session:close()
 end)
+
+test("builds static regex layers", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, {"aaa", "bbb"}, "layer_sregex_input",
+    "string")
+  local matched = tf.layers.static_regex_full_match(graph, input,
+    { pattern = "a+" })
+  local replaced = tf.layers.static_regex_replace(graph, input,
+    { pattern = "a+", rewrite = "x" })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { matched.output, replaced.output })
+  assert_true(result[1]:totable()[1])
+  assert_eq(result[2]:totable()[1], "x")
+  session:close()
+end)

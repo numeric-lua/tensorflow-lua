@@ -5136,6 +5136,33 @@ function Context:regex_full_match(a, pattern)
   return self:execute("RegexFullMatch", { a, pattern_tensor })[1]
 end
 
+function Context:static_regex_full_match(a, pattern)
+  if a:dtype() ~= "string" then
+    error("eager static_regex_full_match expects a string input", 2)
+  end
+  if type(pattern) ~= "string" then
+    error("eager static_regex_full_match pattern must be a string", 2)
+  end
+  return self:execute("StaticRegexFullMatch", { a },
+    { attrs = { pattern = { string = pattern } } })[1]
+end
+
+function Context:static_regex_replace(a, pattern, rewrite, replace_global)
+  if a:dtype() ~= "string" then
+    error("eager static_regex_replace expects a string input", 2)
+  end
+  if type(pattern) ~= "string" or type(rewrite) ~= "string" then
+    error("eager static_regex_replace pattern/rewrite must be strings", 2)
+  end
+  return self:execute("StaticRegexReplace", { a }, {
+    attrs = {
+      pattern = { string = pattern },
+      rewrite = { string = rewrite },
+      replace_global = replace_global ~= false,
+    },
+  })[1]
+end
+
 function Context:string_join(inputs, separator)
   if type(inputs) ~= "table" or #inputs == 0 then
     error("eager string_join expects a non-empty input list", 2)

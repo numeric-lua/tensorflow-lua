@@ -7692,4 +7692,30 @@ function Layers.inverse_stft(graph, input, options)
   }
 end
 
+function Layers.static_regex_full_match(graph, input, options)
+  options = options or {}
+  if type(options.pattern) ~= "string" then
+    error("static_regex_full_match layer requires options.pattern", 3)
+  end
+  return {
+    output = require("tensorflow").static_regex_full_match(graph, input,
+      options.pattern, options.name or "static_regex_full_match_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.static_regex_replace(graph, input, options)
+  options = options or {}
+  if type(options.pattern) ~= "string" or
+      type(options.rewrite) ~= "string" then
+    error("static_regex_replace layer requires pattern/rewrite", 3)
+  end
+  return {
+    output = require("tensorflow").static_regex_replace(graph, input,
+      options.pattern, options.rewrite, options.replace_global,
+      options.name or "static_regex_replace_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

@@ -747,6 +747,8 @@ tf.string_lower = Ops.string_lower
 tf.string_upper = Ops.string_upper
 tf.regex_replace = Ops.regex_replace
 tf.regex_full_match = Ops.regex_full_match
+tf.static_regex_full_match = Ops.static_regex_full_match
+tf.static_regex_replace = Ops.static_regex_replace
 tf.string_join = Ops.string_join
 tf.reduce_join = Ops.reduce_join
 tf.ngrams = Ops.ngrams
@@ -930,6 +932,8 @@ tf.strings = {
   to_number = tf.string_to_number, lower = tf.string_lower,
   upper = tf.string_upper, strip = tf.string_strip,
   regex_replace = tf.regex_replace, regex_full_match = tf.regex_full_match,
+  static_regex_replace = tf.static_regex_replace,
+  static_regex_full_match = tf.static_regex_full_match,
   reduce_join = tf.reduce_join, ngrams = tf.ngrams,
   unicode_decode = tf.unicode_decode, unicode_decode_with_offsets =
     tf.unicode_decode_with_offsets,

@@ -6883,6 +6883,41 @@ function Ops.regex_full_match(graph, input, pattern, name)
   return output
 end
 
+function Ops.static_regex_replace(graph, input, pattern, rewrite,
+    replace_global, name)
+  if string_dtype(input) ~= "string" then
+    error("static_regex_replace expects a string input", 3)
+  end
+  if type(pattern) ~= "string" or type(rewrite) ~= "string" then
+    error("static_regex_replace pattern and rewrite must be strings", 3)
+  end
+  name = name or "static_regex_replace"
+  local desc = graph:new_operation("StaticRegexReplace", name)
+  desc:add_input(input)
+  desc:set_string("pattern", pattern)
+  desc:set_string("rewrite", rewrite)
+  desc:set_bool("replace_global", replace_global ~= false)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.static_regex_full_match(graph, input, pattern, name)
+  if string_dtype(input) ~= "string" then
+    error("static_regex_full_match expects a string input", 3)
+  end
+  if type(pattern) ~= "string" then
+    error("static_regex_full_match pattern must be a string", 3)
+  end
+  name = name or "static_regex_full_match"
+  local desc = graph:new_operation("StaticRegexFullMatch", name)
+  desc:add_input(input)
+  desc:set_string("pattern", pattern)
+  local output = desc:finish()
+  output.dtype = "bool"
+  return output
+end
+
 function Ops.string_join(graph, inputs, separator, name)
   if type(inputs) ~= "table" or #inputs == 0 then
     error("string_join expects a non-empty input list", 3)
