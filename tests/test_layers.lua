@@ -3453,3 +3453,18 @@ test("builds dense_bincount layer", function()
   assert_eq(table.concat(result[1]:totable(), ","), "1,2,0")
   session:close()
 end)
+
+test("builds unique axis layers", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 1, 2, 1 }, "layer_uv2_x", "float32")
+  local unique = tf.layers.unique_v2(graph, values, { axis = 0 })
+  local counted = tf.layers.unique_with_counts_v2(graph, values,
+    { axis = 0 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { unique.outputs[1], unique.outputs[2],
+    counted.outputs[3] })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,2")
+  assert_eq(table.concat(result[2]:totable(), ","), "0,1,0")
+  assert_eq(table.concat(result[3]:totable(), ","), "2,1")
+  session:close()
+end)

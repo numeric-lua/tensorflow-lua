@@ -348,4 +348,25 @@ function Schedules.exponential_decay_with_warmup(initial_rate, warmup_steps,
   end
 end
 
+function Schedules.r_sqrt_decay(initial_rate, decay_steps)
+  positive(initial_rate, "r_sqrt_decay initial_rate")
+  positive(decay_steps, "r_sqrt_decay decay_steps")
+  return function(step)
+    return initial_rate / math.sqrt(1 + (step or 0) / decay_steps)
+  end
+end
+
+function Schedules.noam_schedule(model_dim, warmup_steps, scale)
+  positive(model_dim, "noam_schedule model_dim")
+  positive(warmup_steps, "noam_schedule warmup_steps")
+  scale = scale or 1
+  positive(scale, "noam_schedule scale")
+  return function(step)
+    local position = math.max(1, step or 0)
+    local inv_sqrt = position ^ -0.5
+    local linear = position * (warmup_steps ^ -1.5)
+    return scale * (model_dim ^ -0.5) * math.min(inv_sqrt, linear)
+  end
+end
+
 return Schedules

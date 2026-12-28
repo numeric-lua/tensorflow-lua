@@ -1509,6 +1509,22 @@ function Context:unique_with_counts_v2(input, axis, out_idx)
   })
 end
 
+function Context:fused_batch_norm_grad(y_backprop, x, scale, mean, variance,
+    options)
+  options = options or {}
+  return self:execute("FusedBatchNormGrad", {
+    y_backprop, x, scale, mean, variance,
+  }, {
+    attrs = {
+      T = x:dtype(),
+      epsilon = { float = options.epsilon or 1e-4 },
+      data_format = { string = string.upper(options.data_format or "NHWC") },
+      is_training = options.training ~= false,
+    },
+    num_outputs = 5,
+  })
+end
+
 function Context:pow(a, exponent)
   local exponent_tensor = type(exponent) == "number" and
     self:constant(exponent, a:dtype()) or exponent

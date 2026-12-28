@@ -7583,4 +7583,29 @@ function Layers.dense_bincount(graph, input, options)
   }
 end
 
+function Layers.unique_v2(graph, input, options)
+  options = options or {}
+  if options.axis == nil then
+    error("unique_v2 layer requires options.axis", 3)
+  end
+  return {
+    outputs = require("tensorflow").unique_v2(graph, input, options.axis,
+      options.name or "unique_v2_layer", options.dtype, options.out_idx),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.unique_with_counts_v2(graph, input, options)
+  options = options or {}
+  if options.axis == nil then
+    error("unique_with_counts_v2 layer requires options.axis", 3)
+  end
+  return {
+    outputs = require("tensorflow").unique_with_counts_v2(graph, input,
+      options.axis, options.name or "unique_with_counts_v2_layer",
+      options.dtype, options.out_idx),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
