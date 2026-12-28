@@ -642,4 +642,93 @@ function Losses.quantile_loss(graph, predictions, targets, options)
     prefix .. "/mean", dtype, options.keep_dims)
 end
 
+function Losses.dice(graph, predictions, targets, options)
+  options = options or {}
+  local api = require("tensorflow")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "dice"
+  local epsilon = options.epsilon or 1e-7
+  local axes = options.axes or { 0 }
+  local product = api.mul(graph, predictions, targets, prefix .. "/product",
+    dtype)
+  local intersection = api.reduce_sum(graph, product, axes,
+    prefix .. "/intersection", dtype, options.keep_dims)
+  local pred_sum = api.reduce_sum(graph, predictions, axes,
+    prefix .. "/pred_sum", dtype, options.keep_dims)
+  local target_sum = api.reduce_sum(graph, targets, axes,
+    prefix .. "/target_sum", dtype, options.keep_dims)
+  local two = api.constant(graph, 2, prefix .. "/two", dtype)
+  local numerator = api.mul(graph, two, intersection, prefix .. "/numerator",
+    dtype)
+  local denominator = api.add(graph,
+    api.add(graph, pred_sum, target_sum, prefix .. "/sum", dtype),
+    api.constant(graph, epsilon, prefix .. "/epsilon", dtype),
+    prefix .. "/denominator", dtype)
+  return api.sub(graph, api.constant(graph, 1, prefix .. "/one", dtype),
+    api.div(graph, numerator, denominator, prefix .. "/ratio", dtype),
+    prefix, dtype)
+end
+
+function Losses.tversky(graph, predictions, targets, options)
+  options = options or {}
+  local api = require("tensorflow")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "tversky"
+  local epsilon = options.epsilon or 1e-7
+  local alpha = options.alpha or 0.5
+  local beta = options.beta or 0.5
+  local axes = options.axes or { 0 }
+  local one = api.constant(graph, 1, prefix .. "/one", dtype)
+  local product = api.mul(graph, predictions, targets, prefix .. "/product",
+    dtype)
+  local intersection = api.reduce_sum(graph, product, axes,
+    prefix .. "/intersection", dtype, options.keep_dims)
+  local false_positive = api.reduce_sum(graph, api.mul(graph,
+    api.sub(graph, one, targets, prefix .. "/one_minus_target", dtype),
+    predictions, prefix .. "/fp_product", dtype), axes, prefix .. "/fp", dtype,
+    options.keep_dims)
+  local false_negative = api.reduce_sum(graph, api.mul(graph, targets,
+    api.sub(graph, one, predictions, prefix .. "/one_minus_pred", dtype),
+    prefix .. "/fn_product", dtype), axes, prefix .. "/fn", dtype,
+    options.keep_dims)
+  local alpha_c = api.constant(graph, alpha, prefix .. "/alpha", dtype)
+  local beta_c = api.constant(graph, beta, prefix .. "/beta", dtype)
+  local weighted = api.add(graph,
+    api.mul(graph, false_positive, alpha_c, prefix .. "/fp_weighted", dtype),
+    api.mul(graph, false_negative, beta_c, prefix .. "/fn_weighted", dtype),
+    prefix .. "/weighted", dtype)
+  local denominator = api.add(graph,
+    api.add(graph, intersection, weighted, prefix .. "/den_sum", dtype),
+    api.constant(graph, epsilon, prefix .. "/epsilon", dtype),
+    prefix .. "/denominator", dtype)
+  return api.sub(graph, one, api.div(graph, intersection, denominator,
+    prefix .. "/ratio", dtype), prefix, dtype)
+end
+
+function Losses.categorical_generalized_cross_entropy(graph, predictions,
+    targets, options)
+  options = options or {}
+  local api = require("tensorflow")
+  local dtype = options.dtype or "float32"
+  local prefix = options.name or "categorical_generalized_cross_entropy"
+  local q = options.q or 0.7
+  if type(q) ~= "number" or q <= 0 or q >= 1 then
+    error("categorical_generalized_cross_entropy q must be in (0, 1)", 3)
+  end
+  local labels_dtype = targets.dtype or "int32"
+  local one_hot = api.one_hot(graph, targets, options.num_classes or 10, {
+    dtype = dtype,
+    indices_dtype = labels_dtype,
+    name = prefix .. "/one_hot",
+  })
+  local powered = api.pow(graph, predictions,
+    api.constant(graph, q, prefix .. "/q", dtype), prefix .. "/powered", dtype)
+  local p = api.reduce_sum(graph, api.mul(graph, powered, one_hot,
+    prefix .. "/product", dtype), { -1 }, prefix .. "/p", dtype, false)
+  local one_minus = api.sub(graph, api.constant(graph, 1, prefix .. "/one",
+    dtype), p, prefix .. "/one_minus", dtype)
+  return api.div(graph, one_minus, api.constant(graph, q, prefix .. "/q_div",
+    dtype), prefix, dtype)
+end
+
 return Losses

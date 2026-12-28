@@ -1413,4 +1413,21 @@ function Metrics.weighted_f1(graph, predictions, labels, num_classes, options)
     "f1", "weighted_f1")
 end
 
+function Metrics.dice(graph, predictions, targets, options)
+  return loss_metric("dice", "dice_metric", graph, predictions, targets,
+    options)
+end
+
+function Metrics.tversky(graph, predictions, targets, options)
+  return loss_metric("tversky", "tversky_metric", graph, predictions, targets,
+    options)
+end
+
+function Metrics.categorical_generalized_cross_entropy(graph, predictions,
+    targets, options)
+  return loss_metric("categorical_generalized_cross_entropy",
+    "categorical_generalized_cross_entropy_metric", graph, predictions,
+    targets, options)
+end
+
 return Metrics

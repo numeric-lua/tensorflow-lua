@@ -386,3 +386,27 @@ test("builds weighted multiclass and binary omission/threat metrics", function()
   assert_true(math.abs(result[5]:totable() - 1 / 3) < 1e-5)
   session:close()
 end)
+
+test("builds dice, tversky, and generalized cross entropy losses", function()
+  local graph = tf.Graph.new()
+  local predictions = tf.constant(graph, { { 1, 0 } }, "gt_pred", "float32")
+  local targets = tf.constant(graph, { { 1, 1 } }, "gt_target", "float32")
+  local dice = tf.losses.dice(graph, predictions, targets,
+    { axes = { 1 } })
+  local tversky = tf.losses.tversky(graph, predictions, targets,
+    { axes = { 1 }, alpha = 0.5, beta = 0.5 })
+  local dice_metric = tf.metrics.dice(graph, predictions, targets,
+    { axes = { 1 } })
+  local probs = tf.constant(graph, { { 0.25, 0.75 } }, "gt_probs", "float32")
+  local labels = tf.constant(graph, { 1 }, "gt_labels", "int32")
+  local gce = tf.losses.categorical_generalized_cross_entropy(graph, probs,
+    labels, { q = 0.5, num_classes = 2 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { dice, tversky, dice_metric, gce })
+  assert_true(math.abs(result[1]:totable()[1] - 1 / 3) < 1e-5)
+  assert_true(math.abs(result[2]:totable()[1] - 1 / 3) < 1e-5)
+  assert_true(math.abs(result[3]:totable()[1] - 1 / 3) < 1e-5)
+  assert_true(math.abs(result[4]:totable()[1] - 2 * (1 - math.sqrt(0.75))) <
+    1e-5)
+  session:close()
+end)
