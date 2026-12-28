@@ -679,6 +679,23 @@ Cross entropy over probability predictions with epsilon clipping.
 
 Convenience aliases mirroring the corresponding existing loss builders.
 
+### `tf.losses.dice(graph, predictions, targets[, opts])`
+
+Soft Dice loss `1 - 2*sum(pred*target)/(sum(pred)+sum(target)+eps)` reduced over
+`opts.axes` (default `{ 0 }`).
+
+### `tf.losses.tversky(graph, predictions, targets[, opts])`
+
+Tversky loss with `opts.alpha`/`opts.beta` weights over false positives/false
+negatives and reduction over `opts.axes`.
+
+### `tf.losses.categorical_generalized_cross_entropy(graph, predictions,
+targets[, opts])`
+
+Noise-robust `(1 - p^q) / q` loss for integer class targets and probability
+predictions; `opts.q` must be in `(0, 1)` and `opts.num_classes` sets one-hot
+depth (default `10`).
+
 ### `tf.losses.quantile_loss(graph, predictions, targets[, opts])`
 
 Pinball loss with `opts.quantile` (or `opts.quantiles`, default `0.5`).
@@ -855,6 +872,10 @@ Returns the `[[tp, fp], [fn, tn]]` matrix from thresholded binary predictions.
 num_classes[, opts])`
 
 Returns the row-label/column-prediction count matrix using one-hot encoding.
+
+### `tf.metrics.dice`, `tversky`, `categorical_generalized_cross_entropy`
+
+Aliases of the corresponding loss builders, forwarding options.
 
 ### `tf.metrics.weighted_precision`, `weighted_recall`, `weighted_f1`
 

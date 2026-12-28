@@ -40,10 +40,13 @@
   `inverse_stft`, and `tf.signal` entries (static rank-2 framing/overlap-add).
 - `tf.signal.hz_to_mel`, `mel_to_hz`, `hz_to_mels`, `mels_to_hz`, and
   `window_values`.
+- `tf.losses.dice`, `tf.losses.tversky`,
+  `tf.losses.categorical_generalized_cross_entropy`, and matching
+  `tf.metrics` aliases.
 
 ### Tests
 
-- 738 dependency-free tests.
+- 739 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
