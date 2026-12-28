@@ -33,10 +33,13 @@
   `false_omission_rate`, and `threat_score`.
 - `tf.rfft3d`, `tf.irfft3d`, eager counterparts, and `tf.layers.rfft3d`/
   `irfft3d`.
+- `tf.fftnd`, `tf.ifftnd`, eager counterparts, and `tf.layers.fftnd`/
+  `ifftnd` (implemented by composing per-axis FFTs with transposes, since the
+  bundled library has no `FFTND` kernel).
 
 ### Tests
 
-- 731 dependency-free tests.
+- 734 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
