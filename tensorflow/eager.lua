@@ -1406,6 +1406,65 @@ function Context:sparse_slice(indices, values, shape, start, size)
   })
 end
 
+function Context:sparse_add_grad(backprop_val_grad, a_indices, b_indices,
+    sum_indices)
+  if a_indices:dtype() == "int32" then a_indices = self:cast(a_indices, "int64") end
+  if b_indices:dtype() == "int32" then b_indices = self:cast(b_indices, "int64") end
+  if sum_indices:dtype() == "int32" then
+    sum_indices = self:cast(sum_indices, "int64")
+  end
+  return self:execute("SparseAddGrad", {
+    backprop_val_grad, a_indices, b_indices, sum_indices,
+  }, {
+    attrs = { T = backprop_val_grad:dtype() },
+    num_outputs = 2,
+  })
+end
+
+function Context:sparse_fill_empty_rows_grad(reverse_index_map, grad_values)
+  if reverse_index_map:dtype() == "int32" then
+    reverse_index_map = self:cast(reverse_index_map, "int64")
+  end
+  return self:execute("SparseFillEmptyRowsGrad", {
+    reverse_index_map, grad_values,
+  }, {
+    attrs = { T = grad_values:dtype() },
+    num_outputs = 2,
+  })
+end
+
+local function eager_sparse_segment_grad(context, op_type, grad, indices,
+    segment_ids, output_dim0)
+  return context:execute(op_type, {
+    grad, indices, segment_ids,
+    context:constant(output_dim0, "int32"),
+  }, {
+    attrs = {
+      T = grad:dtype(),
+      Tidx = indices:dtype(),
+      Tsegmentids = segment_ids:dtype(),
+    },
+  })[1]
+end
+
+function Context:sparse_segment_sum_grad(grad, indices, segment_ids,
+    output_dim0)
+  return eager_sparse_segment_grad(self, "SparseSegmentSumGrad", grad,
+    indices, segment_ids, output_dim0)
+end
+
+function Context:sparse_segment_mean_grad(grad, indices, segment_ids,
+    output_dim0)
+  return eager_sparse_segment_grad(self, "SparseSegmentMeanGrad", grad,
+    indices, segment_ids, output_dim0)
+end
+
+function Context:sparse_segment_sqrt_n_grad(grad, indices, segment_ids,
+    output_dim0)
+  return eager_sparse_segment_grad(self, "SparseSegmentSqrtNGrad", grad,
+    indices, segment_ids, output_dim0)
+end
+
 function Context:sparse_add(a_indices, a_values, a_shape, b_indices,
     b_values, b_shape, threshold)
   if a_indices:dtype() == "int32" then a_indices = self:cast(a_indices, "int64") end

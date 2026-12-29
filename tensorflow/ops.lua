@@ -5876,6 +5876,83 @@ function Ops.sparse_concat(graph, indices, values, shapes, concat_dim, name,
   }
 end
 
+function Ops.sparse_add_grad(graph, backprop_val_grad, a_indices, b_indices,
+    sum_indices, name, dtype)
+  name = name or "sparse_add_grad"
+  local value_dtype = input_dtype(backprop_val_grad, dtype)
+  local desc = graph:new_operation("SparseAddGrad", name)
+  desc:add_input(backprop_val_grad)
+  desc:add_input(sparse_int64_cast(graph, a_indices, name, "a_indices"))
+  desc:add_input(sparse_int64_cast(graph, b_indices, name, "b_indices"))
+  desc:add_input(sparse_int64_cast(graph, sum_indices, name, "sum_indices"))
+  desc:set_type("T", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0",
+      dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+  }
+end
+
+function Ops.sparse_fill_empty_rows_grad(graph, reverse_index_map, grad_values,
+    name, dtype)
+  name = name or "sparse_fill_empty_rows_grad"
+  local value_dtype = input_dtype(grad_values, dtype)
+  local desc = graph:new_operation("SparseFillEmptyRowsGrad", name)
+  desc:add_input(sparse_int64_cast(graph, reverse_index_map, name,
+    "reverse_index_map"))
+  desc:add_input(grad_values)
+  desc:set_type("T", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0",
+      dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+  }
+end
+
+local function sparse_segment_grad_op(graph, op_type, grad, indices,
+    segment_ids, output_dim0, name, dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(grad, dtype)
+  local index_dtype = dtype_name(input_dtype(indices, nil) == "int64" and
+    "int64" or "int32")
+  local segment_dtype = dtype_name(input_dtype(segment_ids, nil) == "int64" and
+    "int64" or "int32")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(grad)
+  desc:add_input(indices)
+  desc:add_input(segment_ids)
+  desc:add_input(constant(graph, output_dim0, name .. "/output_dim0",
+    "int32"))
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tidx", index_dtype)
+  desc:set_type("Tsegmentids", segment_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.sparse_segment_sum_grad(graph, grad, indices, segment_ids,
+    output_dim0, name, dtype)
+  return sparse_segment_grad_op(graph, "SparseSegmentSumGrad", grad, indices,
+    segment_ids, output_dim0, name, dtype)
+end
+
+function Ops.sparse_segment_mean_grad(graph, grad, indices, segment_ids,
+    output_dim0, name, dtype)
+  return sparse_segment_grad_op(graph, "SparseSegmentMeanGrad", grad, indices,
+    segment_ids, output_dim0, name, dtype)
+end
+
+function Ops.sparse_segment_sqrt_n_grad(graph, grad, indices, segment_ids,
+    output_dim0, name, dtype)
+  return sparse_segment_grad_op(graph, "SparseSegmentSqrtNGrad", grad, indices,
+    segment_ids, output_dim0, name, dtype)
+end
+
 function Ops.sparse_dense_cwise_add(graph, indices, values, shape, dense, name,
     dtype)
   return sparse_dense_cwise(graph, "SparseDenseCwiseAdd", indices, values,

@@ -4623,3 +4623,40 @@ test("converts RGBA/RGB and image dtypes", function()
   assert_true(math.abs(result[4]:totable()[1][1][1][1] - 1) < 1e-4)
   session:close()
 end)
+
+test("computes sparse add and segment gradients", function()
+  local graph = tf.Graph.new()
+  local backprop = tf.constant(graph, { 2, 3 }, "sgrad_backprop", "float32")
+  local a_indices = tf.constant(graph, { { 0, 0 } }, "sgrad_a", "int32")
+  local b_indices = tf.constant(graph, { { 1, 1 } }, "sgrad_b", "int32")
+  local sum_indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } }, "sgrad_sum",
+    "int32")
+  local add_grad = tf.sparse_add_grad(graph, backprop, a_indices, b_indices,
+    sum_indices, "sgrad_add_op")
+  local reverse = tf.constant(graph, { 0 }, "sgrad_reverse", "int32")
+  local fill_backprop = tf.constant(graph, { 5, 6 }, "sgrad_fill_bp",
+    "float32")
+  local fill_grad = tf.sparse_fill_empty_rows_grad(graph, reverse,
+    fill_backprop, "sgrad_fill_op")
+  local segment_grad = tf.constant(graph, { 10, 20 }, "sgrad_seg_g",
+    "float32")
+  local indices = tf.constant(graph, { 0, 1 }, "sgrad_seg_indices", "int32")
+  local segments = tf.constant(graph, { 0, 1 }, "sgrad_seg_ids", "int32")
+  local sum_grad = tf.sparse_segment_sum_grad(graph, segment_grad, indices,
+    segments, 2, "sgrad_sum_op")
+  local mean_grad = tf.sparse_segment_mean_grad(graph, segment_grad, indices,
+    segments, 2, "sgrad_mean_op")
+  local sqrt_grad = tf.sparse_segment_sqrt_n_grad(graph, segment_grad,
+    indices, segments, 2, "sgrad_sqrt_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { add_grad[1], add_grad[2], fill_grad[1],
+    fill_grad[2], sum_grad, mean_grad, sqrt_grad })
+  assert_true(math.abs(result[1]:totable()[1] - 2) < 1e-6)
+  assert_true(math.abs(result[2]:totable()[1] - 3) < 1e-6)
+  assert_true(math.abs(result[3]:totable()[1] - 5) < 1e-6)
+  assert_true(math.abs(result[4]:totable() - 6) < 1e-6)
+  assert_true(math.abs(result[5]:totable()[1] - 10) < 1e-6)
+  assert_true(math.abs(result[6]:totable()[2] - 20) < 1e-6)
+  assert_true(math.abs(result[7]:totable()[1] - 10) < 1e-6)
+  session:close()
+end)
