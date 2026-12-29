@@ -1290,11 +1290,13 @@ Image rotation, crop, flip, and channel-transpose layer wrappers.
 `central_crop` requires `opts.fraction`; `rot90` accepts `opts.k`.
 
 ### `tf.layers.rgb_to_hsv`, `hsv_to_rgb`, `rgb_to_yiq`, `yiq_to_rgb`,
-`rgb_to_yuv`, `yuv_to_rgb`, `adjust_jpeg_quality`,
-`per_image_standardization`, `encode_jpeg_variable_quality`
+`rgb_to_yuv`, `yuv_to_rgb`, `rgba_to_rgb`, `rgb_to_rgba`,
+`convert_image_dtype`, `adjust_jpeg_quality`, `per_image_standardization`,
+`encode_jpeg_variable_quality`
 
 Color conversion, JPEG round-trip/encode, and standardization layer wrappers.
-JPEG helpers require `opts.quality`.
+JPEG helpers require `opts.quality`; `convert_image_dtype` requires
+`opts.dtype`.
 
 ### `tf.layers.is_non_decreasing`, `is_strictly_increasing`, `floor_mod`,
 `reciprocal_no_nan`, `cumulative_logsumexp`
@@ -2175,6 +2177,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `bartlett_hann_window`, `bohman_window`, `nuttall_window`, `flat_top_window`,
 `vorbis_window`, `adjust_gamma`, `adjust_brightness`, `rgb_to_hsv`,
 `hsv_to_rgb`, `rgb_to_yiq`, `yiq_to_rgb`, `rgb_to_yuv`, `yuv_to_rgb`,
+`rgba_to_rgb`, `rgb_to_rgba`, `convert_image_dtype`,
 `extract_image_patches`,
 `extract_glimpse`, `draw_bounding_boxes`, `crop_to_bounding_box`,
 `rgb_to_grayscale`, `grayscale_to_rgb`, `pow`, `sin`, `cos`, `tan`, `acos`,
@@ -2636,6 +2639,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.image.rgb_to_hsv`, `tf.image.hsv_to_rgb` | RGB/HSV conversion |
 | `tf.image.rgb_to_yiq`, `tf.image.yiq_to_rgb` | RGB/YIQ conversion |
 | `tf.image.rgb_to_yuv`, `tf.image.yuv_to_rgb` | RGB/YUV conversion |
+| `tf.image.rgba_to_rgb`, `tf.image.rgb_to_rgba` | alpha channel conversion |
+| `tf.image.convert_image_dtype` | image dtype scaling conversion |
 | `tf.image.extract_image_patches(graph, images, ksizes, strides, rates[, name[, dtype[, padding]]])` | ExtractImagePatches |
 | `tf.image.extract_glimpse(graph, image, size, offsets[, name[, dtype[, opts]]])` | ExtractGlimpse |
 | `tf.image.draw_bounding_boxes(graph, images, boxes[, name[, dtype]])` | DrawBoundingBoxes |

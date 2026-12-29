@@ -49,10 +49,12 @@
   and `get_learning_rate`.
 - `tf.rgb_to_yiq`, `tf.yiq_to_rgb`, `tf.rgb_to_yuv`, `tf.yuv_to_rgb`,
   eager counterparts, layer wrappers, and `tf.image`/top-level entries.
+- `tf.rgba_to_rgb`, `tf.rgb_to_rgba`, `tf.convert_image_dtype`, eager
+  counterparts, layer wrappers, and `tf.image`/top-level entries.
 
 ### Tests
 
-- 746 dependency-free tests.
+- 749 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
