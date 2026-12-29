@@ -596,6 +596,108 @@ function Tensor.from_bytes(dtype, shape, bytes)
     Tensor)
 end
 
+function Tensor:reshape(shape)
+  if self._dtype == "string" then
+    error("string tensors do not support reshape", 2)
+  end
+  if type(shape) ~= "table" then
+    error("Tensor:reshape expects a shape table", 2)
+  end
+  local count = 1
+  local normalized = {}
+  for index, dimension in ipairs(shape) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 0 then
+      error("Tensor:reshape dimensions must be non-negative integers", 2)
+    end
+    normalized[index] = dimension
+    count = count * dimension
+  end
+  if count ~= self:numel() then
+    error("Tensor:reshape element count mismatch", 2)
+  end
+  return Tensor.from_bytes(self:dtype(), normalized, self:bytes())
+end
+
+function Tensor:flatten()
+  return self:reshape({ self:numel() })
+end
+
+local function values_equal(left, right)
+  if type(left) ~= type(right) then return false end
+  if type(left) ~= "table" then
+    if type(left) == "number" and left ~= left and right ~= right then
+      return true
+    end
+    return left == right
+  end
+  if #left ~= #right then return false end
+  for index = 1, #left do
+    if not values_equal(left[index], right[index]) then return false end
+  end
+  return true
+end
+
+function Tensor:equals(other)
+  if getmetatable(other) ~= Tensor then return false end
+  if self:dtype() ~= other:dtype() then return false end
+  local left_shape, right_shape = self:shape(), other:shape()
+  if #left_shape ~= #right_shape then return false end
+  for index = 1, #left_shape do
+    if left_shape[index] ~= right_shape[index] then return false end
+  end
+  if self:dtype() == "string" then
+    return values_equal(self:totable(), other:totable())
+  end
+  return self:bytes() == other:bytes()
+end
+
+function Tensor:take(indices)
+  if self._dtype == "string" then
+    error("string tensors do not support take", 2)
+  end
+  if type(indices) ~= "table" or #indices == 0 then
+    error("Tensor:take expects a non-empty table of indices", 2)
+  end
+  local count = self:numel()
+  local _, info = dtype_info(self._dtype)
+  local bytes = self:bytes()
+  local pieces = {}
+  for position, index in ipairs(indices) do
+    if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or
+        index > count then
+      error("Tensor:take index " .. position .. " is out of range", 2)
+    end
+    local first = (index - 1) * info.size + 1
+    pieces[position] = bytes:sub(first, first + info.size - 1)
+  end
+  return Tensor.from_bytes(self:dtype(), { #indices }, table.concat(pieces))
+end
+
+function Tensor:concat_rows(other)
+  if getmetatable(other) ~= Tensor then
+    error("Tensor:concat_rows expects another Tensor", 2)
+  end
+  if self._dtype == "string" or other._dtype == "string" then
+    error("string tensors do not support concat_rows", 2)
+  end
+  if self:dtype() ~= other:dtype() then
+    error("Tensor:concat_rows dtypes differ", 2)
+  end
+  local left_shape, right_shape = self:shape(), other:shape()
+  if #left_shape == 0 or #left_shape ~= #right_shape then
+    error("Tensor:concat_rows requires matching ranks >= 1", 2)
+  end
+  for index = 2, #left_shape do
+    if left_shape[index] ~= right_shape[index] then
+      error("Tensor:concat_rows trailing shapes differ", 2)
+    end
+  end
+  local result_shape = { left_shape[1] + right_shape[1] }
+  for index = 2, #left_shape do result_shape[index] = left_shape[index] end
+  return Tensor.from_bytes(self:dtype(), result_shape,
+    self:bytes() .. other:bytes())
+end
+
 function Tensor:format()
   return string.format("tf.Tensor(shape=[%s], dtype=%s)",
     table.concat(self._shape, ", "), self._dtype)
