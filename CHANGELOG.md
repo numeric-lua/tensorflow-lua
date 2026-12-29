@@ -53,10 +53,13 @@
   counterparts, layer wrappers, and `tf.image`/top-level entries.
 - `Tensor:reshape`, `Tensor:flatten`, `Tensor:take`, `Tensor:concat_rows`, and
   `Tensor:equals`.
+- `tf.sparse_add_grad`, `tf.sparse_fill_empty_rows_grad`,
+  `tf.sparse_segment_sum_grad`, `tf.sparse_segment_mean_grad`,
+  `tf.sparse_segment_sqrt_n_grad`, eager counterparts, and `tf.sparse` entries.
 
 ### Tests
 
-- 750 dependency-free tests.
+- 752 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
