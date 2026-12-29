@@ -1611,6 +1611,57 @@ function Context:adjust_brightness(a, delta)
   return self:add(a, self:constant(delta, a:dtype()))
 end
 
+local COLOR_MATRICES = {
+  rgb_to_yiq = {
+    { 0.299, 0.587, 0.114 },
+    { 0.595716, -0.274453, -0.321263 },
+    { 0.211456, -0.522591, 0.311135 },
+  },
+  yiq_to_rgb = {
+    { 1, 0.9563, 0.6210 },
+    { 1, -0.2721, -0.6474 },
+    { 1, -1.1070, 1.7046 },
+  },
+  rgb_to_yuv = {
+    { 0.299, 0.587, 0.114 },
+    { -0.14713, -0.28886, 0.436 },
+    { 0.615, -0.51499, -0.10001 },
+  },
+  yuv_to_rgb = {
+    { 1, 0, 1.13983 },
+    { 1, -0.39465, -0.58060 },
+    { 1, 2.03211, 0 },
+  },
+}
+
+local function eager_color_matrix_convert(context, input, key)
+  local shape = input:shape()
+  if shape == nil or #shape < 1 or shape[#shape] ~= 3 then
+    error("eager " .. key .. " expects trailing channel dimension 3", 2)
+  end
+  local flat = context:reshape(input, { -1, 3 })
+  local matrix = context:constant(COLOR_MATRICES[key], input:dtype())
+  local matrix_t = context:transpose(matrix, { 1, 0 })
+  local product = context:matmul(flat, matrix_t)
+  return context:reshape(product, shape)
+end
+
+function Context:rgb_to_yiq(a)
+  return eager_color_matrix_convert(self, a, "rgb_to_yiq")
+end
+
+function Context:yiq_to_rgb(a)
+  return eager_color_matrix_convert(self, a, "yiq_to_rgb")
+end
+
+function Context:rgb_to_yuv(a)
+  return eager_color_matrix_convert(self, a, "rgb_to_yuv")
+end
+
+function Context:yuv_to_rgb(a)
+  return eager_color_matrix_convert(self, a, "yuv_to_rgb")
+end
+
 function Context:rgb_to_hsv(a)
   return unary(self, "RGBToHSV", a)
 end

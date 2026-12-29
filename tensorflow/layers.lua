@@ -7718,4 +7718,20 @@ function Layers.static_regex_replace(graph, input, options)
   }
 end
 
+local function color_conversion_layer(operation, label)
+  return function(graph, input, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, input,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.rgb_to_yiq = color_conversion_layer("rgb_to_yiq", "rgb_to_yiq")
+Layers.yiq_to_rgb = color_conversion_layer("yiq_to_rgb", "yiq_to_rgb")
+Layers.rgb_to_yuv = color_conversion_layer("rgb_to_yuv", "rgb_to_yuv")
+Layers.yuv_to_rgb = color_conversion_layer("yuv_to_rgb", "yuv_to_rgb")
+
 return Layers

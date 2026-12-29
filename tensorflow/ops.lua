@@ -2525,6 +2525,56 @@ function Ops.resize_with_pad(graph, images, target_height, target_width, name,
     name, dtype)
 end
 
+local function color_matrix_convert(graph, input, matrix, name, dtype)
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local shape = graph:shape(input)
+  if shape == nil or #shape < 1 or shape[#shape] ~= 3 then
+    error(name .. " expects a trailing channel dimension of 3", 3)
+  end
+  name = name or "color_convert"
+  local tf = require("tensorflow")
+  local flat = Ops.reshape(graph, input, { -1, 3 }, name .. "/flat",
+    value_dtype)
+  local matrix_op = constant(graph, matrix, name .. "/matrix", value_dtype)
+  local matrix_t = Ops.transpose(graph, matrix_op, { 1, 0 },
+    name .. "/matrix_t", value_dtype)
+  local product = tf.matmul(graph, flat, matrix_t, name .. "/matmul",
+    value_dtype)
+  return Ops.reshape(graph, product, shape, name, value_dtype)
+end
+
+function Ops.rgb_to_yiq(graph, input, name, dtype)
+  return color_matrix_convert(graph, input, {
+    { 0.299, 0.587, 0.114 },
+    { 0.595716, -0.274453, -0.321263 },
+    { 0.211456, -0.522591, 0.311135 },
+  }, name or "rgb_to_yiq", dtype)
+end
+
+function Ops.yiq_to_rgb(graph, input, name, dtype)
+  return color_matrix_convert(graph, input, {
+    { 1, 0.9563, 0.6210 },
+    { 1, -0.2721, -0.6474 },
+    { 1, -1.1070, 1.7046 },
+  }, name or "yiq_to_rgb", dtype)
+end
+
+function Ops.rgb_to_yuv(graph, input, name, dtype)
+  return color_matrix_convert(graph, input, {
+    { 0.299, 0.587, 0.114 },
+    { -0.14713, -0.28886, 0.436 },
+    { 0.615, -0.51499, -0.10001 },
+  }, name or "rgb_to_yuv", dtype)
+end
+
+function Ops.yuv_to_rgb(graph, input, name, dtype)
+  return color_matrix_convert(graph, input, {
+    { 1, 0, 1.13983 },
+    { 1, -0.39465, -0.58060 },
+    { 1, 2.03211, 0 },
+  }, name or "yuv_to_rgb", dtype)
+end
+
 function Ops.rgb_to_grayscale(graph, images, name, dtype)
   name = name or "rgb_to_grayscale"
   local value_dtype = input_dtype(images, dtype)
