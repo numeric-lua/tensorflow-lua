@@ -2015,6 +2015,9 @@ model:close()
   `on_epoch_end(history, epoch, model)`, and `on_train_end(history, model)`
   functions. Set `history.stop_training = true` to end training early.
 - `count_params()` returns the total number of weights and biases;
+  `layer_count()`, `get_layer(index)`, and `pop_layer()` inspect/modify the
+  layer definitions; `set_learning_rate(rate)`/`get_learning_rate()` control
+  the current learning rate;
   `summary()` renders the layer stack and total;
 - `get_config()` returns a serializable architecture/compile table;
   `save_config(path)` and `load_config(path)` use a trusted Lua-literal file;

@@ -45,10 +45,12 @@
   `tf.metrics` aliases.
 - `tf.static_regex_full_match`, `tf.static_regex_replace`, eager counterparts,
   and layer wrappers.
+- `Sequential:layer_count`, `get_layer`, `pop_layer`, `set_learning_rate`,
+  and `get_learning_rate`.
 
 ### Tests
 
-- 742 dependency-free tests.
+- 743 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
