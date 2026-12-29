@@ -1462,6 +1462,12 @@ and `opts.axes`.
 Fills empty sparse rows; requires `opts.indices`, `opts.values`,
 `opts.dense_shape`, and `opts.default_value` and returns `{ outputs }`.
 
+### `tf.layers.sparse_segment_sum_grad_v2`,
+`sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2`
+
+Sparse segment gradient V2 layers; require `opts.grad`, `opts.indices`,
+`opts.segment_ids`, and `opts.output_dim0`, returning `{ outputs }`.
+
 ### `tf.layers.sparse_reduce_sum_sparse`, `sparse_reduce_max_sparse`
 
 Layers returning sparse reduction components (`{ outputs }`); require
@@ -2167,6 +2173,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_dense_cwise_div`, `sparse_slice`, `sparse_tensor_dense_matmul`, `sparse_tensor_dense_add`,
 `sparse_matmul`, `sparse_slice_grad`, `sparse_add_grad`, `sparse_fill_empty_rows_grad`,
 `sparse_segment_sum_grad`, `sparse_segment_mean_grad`, `sparse_segment_sqrt_n_grad`,
+`sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2`,
 `sparse_concat`,
 `sparse_reduce_sum_sparse`,
 `sparse_reduce_max_sparse`,
@@ -2436,6 +2443,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_add_grad(graph, backprop, a_indices, b_indices, sum_indices[, name[, dtype]])` | SparseAddGrad (2 outputs) |
 | `tf.sparse_fill_empty_rows_grad(graph, reverse_index_map, grad_values[, name[, dtype]])` | SparseFillEmptyRowsGrad (2 outputs) |
 | `tf.sparse_segment_sum_grad`, `sparse_segment_mean_grad`, `sparse_segment_sqrt_n_grad` | sparse segment gradients |
+| `tf.sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2` | sparse segment gradient pairs (values, sorted indices) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
