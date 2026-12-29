@@ -2525,6 +2525,95 @@ function Ops.resize_with_pad(graph, images, target_height, target_width, name,
     name, dtype)
 end
 
+local function image_channels(graph, input, channels, name)
+  local shape = graph:shape(input)
+  if shape == nil or #shape < 1 or shape[#shape] ~= channels then
+    error(name .. " expects a static last dimension of " .. channels, 3)
+  end
+  return shape
+end
+
+function Ops.rgba_to_rgb(graph, input, name, dtype)
+  name = name or "rgba_to_rgb"
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local shape = image_channels(graph, input, 4, name)
+  local begin, size = {}, {}
+  for dimension = 1, #shape do
+    begin[dimension] = 0
+    size[dimension] = shape[dimension]
+  end
+  size[#shape] = 3
+  return Ops.slice(graph, input, begin, size, name, value_dtype)
+end
+
+function Ops.rgb_to_rgba(graph, input, name, dtype)
+  name = name or "rgb_to_rgba"
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local shape = image_channels(graph, input, 3, name)
+  local alpha_shape = {}
+  for dimension = 1, #shape do alpha_shape[dimension] = shape[dimension] end
+  alpha_shape[#shape] = 1
+  local alpha = Ops.ones(graph, alpha_shape, name .. "/alpha", value_dtype)
+  return Ops.concat(graph, { input, alpha }, #shape - 1, name, value_dtype)
+end
+
+local IMAGE_DTYPE_MAX = {
+  uint8 = 255,
+  uint16 = 65535,
+  int32 = 2147483647,
+  int64 = 9223372036854775807,
+  int16 = 32767,
+}
+
+local function image_integer_dtype(dtype)
+  return IMAGE_DTYPE_MAX[dtype] ~= nil
+end
+
+local function image_float_dtype(dtype)
+  return dtype == "float16" or dtype == "float32" or dtype == "float64" or
+    dtype == "bfloat16"
+end
+
+function Ops.convert_image_dtype(graph, input, dst_dtype, name, dtype)
+  name = name or "convert_image_dtype"
+  local source_dtype = input_dtype(input, nil)
+  dst_dtype = dtype_name(dtype or dst_dtype)
+  local tf = require("tensorflow")
+  local output
+  if source_dtype == dst_dtype then
+    return Ops.identity(graph, input, name, dst_dtype)
+  elseif image_float_dtype(source_dtype) and image_integer_dtype(dst_dtype) then
+    local scale = tf.constant(graph, IMAGE_DTYPE_MAX[dst_dtype],
+      name .. "/scale", source_dtype)
+    local scaled = tf.mul(graph, input, scale, name .. "/scaled",
+      source_dtype)
+    output = tf.cast(graph, scaled, source_dtype, dst_dtype, name)
+  elseif image_integer_dtype(source_dtype) and image_float_dtype(dst_dtype) then
+    local casted = tf.cast(graph, input, source_dtype, dst_dtype,
+      name .. "/cast")
+    local scale = tf.constant(graph, 1 / IMAGE_DTYPE_MAX[source_dtype],
+      name .. "/scale", dst_dtype)
+    output = tf.mul(graph, casted, scale, name, dst_dtype)
+  elseif image_float_dtype(source_dtype) and image_float_dtype(dst_dtype) then
+    output = tf.cast(graph, input, source_dtype, dst_dtype, name)
+  elseif image_integer_dtype(source_dtype) and image_integer_dtype(dst_dtype) then
+    local source_max = tf.constant(graph, IMAGE_DTYPE_MAX[source_dtype],
+      name .. "/source_max", "float64")
+    local target_max = tf.constant(graph, IMAGE_DTYPE_MAX[dst_dtype],
+      name .. "/target_max", "float64")
+    local casted = tf.cast(graph, input, source_dtype, "float64",
+      name .. "/cast")
+    local scaled = tf.mul(graph, tf.div(graph, casted, source_max,
+      name .. "/ratio", "float64"), target_max, name .. "/scaled", "float64")
+    output = tf.cast(graph, scaled, "float64", dst_dtype, name)
+  else
+    error("convert_image_dtype does not support " .. tostring(source_dtype) ..
+      " -> " .. tostring(dst_dtype), 3)
+  end
+  output.dtype = dst_dtype
+  return output
+end
+
 local function color_matrix_convert(graph, input, matrix, name, dtype)
   local value_dtype = input_dtype(input, dtype or "float32")
   local shape = graph:shape(input)

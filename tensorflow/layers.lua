@@ -7734,4 +7734,34 @@ Layers.yiq_to_rgb = color_conversion_layer("yiq_to_rgb", "yiq_to_rgb")
 Layers.rgb_to_yuv = color_conversion_layer("rgb_to_yuv", "rgb_to_yuv")
 Layers.yuv_to_rgb = color_conversion_layer("yuv_to_rgb", "yuv_to_rgb")
 
+function Layers.rgba_to_rgb(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").rgba_to_rgb(graph, input,
+      options.name or "rgba_to_rgb_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.rgb_to_rgba(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").rgb_to_rgba(graph, input,
+      options.name or "rgb_to_rgba_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.convert_image_dtype(graph, input, options)
+  options = options or {}
+  if type(options.dtype) ~= "string" then
+    error("convert_image_dtype layer requires options.dtype", 3)
+  end
+  return {
+    output = require("tensorflow").convert_image_dtype(graph, input,
+      options.dtype, options.name or "convert_image_dtype_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

@@ -1634,6 +1634,70 @@ local COLOR_MATRICES = {
   },
 }
 
+function Context:rgba_to_rgb(a)
+  local shape = a:shape()
+  if shape == nil or #shape < 1 or shape[#shape] ~= 4 then
+    error("eager rgba_to_rgb expects trailing channel dimension 4", 2)
+  end
+  local begin, size = {}, {}
+  for dimension = 1, #shape do
+    begin[dimension] = 0
+    size[dimension] = shape[dimension]
+  end
+  size[#shape] = 3
+  return self:slice(a, begin, size)
+end
+
+function Context:rgb_to_rgba(a)
+  local shape = a:shape()
+  if shape == nil or #shape < 1 or shape[#shape] ~= 3 then
+    error("eager rgb_to_rgba expects trailing channel dimension 3", 2)
+  end
+  local alpha_shape = {}
+  for dimension = 1, #shape do alpha_shape[dimension] = shape[dimension] end
+  alpha_shape[#shape] = 1
+  local alpha = self:ones(alpha_shape, a:dtype())
+  return self:concat({ a, alpha }, #shape - 1)
+end
+
+local IMAGE_DTYPE_MAX = {
+  uint8 = 255, uint16 = 65535, int32 = 2147483647,
+  int64 = 9223372036854775807, int16 = 32767,
+}
+
+local function eager_image_float(dtype)
+  return dtype == "float16" or dtype == "float32" or dtype == "float64" or
+    dtype == "bfloat16"
+end
+
+function Context:convert_image_dtype(a, dst_dtype)
+  local source_dtype = a:dtype()
+  if source_dtype == dst_dtype then return self:cast(a, dst_dtype) end
+  local source_integer = IMAGE_DTYPE_MAX[source_dtype] ~= nil
+  local target_integer = IMAGE_DTYPE_MAX[dst_dtype] ~= nil
+  local output
+  if eager_image_float(source_dtype) and target_integer then
+    output = self:cast(self:mul(a, self:constant(IMAGE_DTYPE_MAX[dst_dtype],
+      source_dtype)), dst_dtype)
+  elseif source_integer and eager_image_float(dst_dtype) then
+    output = self:mul(self:cast(a, dst_dtype),
+      self:constant(1 / IMAGE_DTYPE_MAX[source_dtype], dst_dtype))
+  elseif eager_image_float(source_dtype) and eager_image_float(dst_dtype) then
+    output = self:cast(a, dst_dtype)
+  elseif source_integer and target_integer then
+    local ratio = self:cast(a, "float64")
+    ratio = self:div(ratio, self:constant(IMAGE_DTYPE_MAX[source_dtype],
+      "float64"))
+    ratio = self:mul(ratio, self:constant(IMAGE_DTYPE_MAX[dst_dtype],
+      "float64"))
+    output = self:cast(ratio, dst_dtype)
+  else
+    error("eager convert_image_dtype does not support " ..
+      tostring(source_dtype) .. " -> " .. tostring(dst_dtype), 2)
+  end
+  return output
+end
+
 local function eager_color_matrix_convert(context, input, key)
   local shape = input:shape()
   if shape == nil or #shape < 1 or shape[#shape] ~= 3 then
