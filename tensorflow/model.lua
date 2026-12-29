@@ -1907,6 +1907,42 @@ function Sequential:count_params()
   return total
 end
 
+function Sequential:layer_count()
+  return #self._layers
+end
+
+function Sequential:get_layer(index)
+  if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or
+      index > #self._layers then
+    error("get_layer index out of range", 2)
+  end
+  return copy_table(self._layers[index])
+end
+
+function Sequential:pop_layer()
+  if #self._layers == 0 then
+    error("pop_layer on model with no layers", 2)
+  end
+  local removed = table.remove(self._layers)
+  if self._session ~= nil then self._session:close() end
+  self._session = nil
+  self._graph = nil
+  return copy_table(removed)
+end
+
+function Sequential:set_learning_rate(rate)
+  if type(rate) ~= "number" or rate <= 0 then
+    error("set_learning_rate expects a positive number", 2)
+  end
+  self._current_lr = rate
+  self._initial_lr = rate
+  return self
+end
+
+function Sequential:get_learning_rate()
+  return self._current_lr or self._initial_lr
+end
+
 function Sequential:summary()
   self:_build()
   local rows = { "Sequential" }
