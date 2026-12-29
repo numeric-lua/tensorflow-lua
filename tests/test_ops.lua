@@ -4660,3 +4660,24 @@ test("computes sparse add and segment gradients", function()
   assert_true(math.abs(result[7]:totable()[1] - 10) < 1e-6)
   session:close()
 end)
+
+test("computes sparse segment gradient V2 pairs", function()
+  local graph = tf.Graph.new()
+  local grad = tf.constant(graph, { 10, 20 }, "sgv2_grad", "float32")
+  local indices = tf.constant(graph, { 0, 1 }, "sgv2_indices", "int32")
+  local segments = tf.constant(graph, { 0, 1 }, "sgv2_segments", "int32")
+  local sum_grad = tf.sparse_segment_sum_grad_v2(graph, grad, indices,
+    segments, 2, "sgv2_sum")
+  local mean_grad = tf.sparse_segment_mean_grad_v2(graph, grad, indices,
+    segments, 2, "sgv2_mean")
+  local sqrt_grad = tf.sparse_segment_sqrt_n_grad_v2(graph, grad, indices,
+    segments, 2, "sgv2_sqrt")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sum_grad[1], sum_grad[2], mean_grad[1],
+    sqrt_grad[1] })
+  assert_true(math.abs(result[1]:totable()[1] - 10) < 1e-6)
+  assert_eq(result[2]:dtype(), "int32")
+  assert_true(math.abs(result[3]:totable()[2] - 20) < 1e-6)
+  assert_true(math.abs(result[4]:totable()[1] - 10) < 1e-6)
+  session:close()
+end)

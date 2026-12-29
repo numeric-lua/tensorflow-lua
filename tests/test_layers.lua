@@ -3581,3 +3581,28 @@ test("builds RGBA and image dtype layers", function()
   assert_eq(result[3]:dtype(), "uint8")
   session:close()
 end)
+
+test("builds sparse segment gradient V2 layers", function()
+  local graph = tf.Graph.new()
+  local grad = tf.constant(graph, { 10, 20 }, "layer_sgv2_grad", "float32")
+  local indices = tf.constant(graph, { 0, 1 }, "layer_sgv2_indices",
+    "int32")
+  local segments = tf.constant(graph, { 0, 1 }, "layer_sgv2_segments",
+    "int32")
+  local sum_grad = tf.layers.sparse_segment_sum_grad_v2(graph, {
+    grad = grad, indices = indices, segment_ids = segments, output_dim0 = 2,
+  })
+  local mean_grad = tf.layers.sparse_segment_mean_grad_v2(graph, {
+    grad = grad, indices = indices, segment_ids = segments, output_dim0 = 2,
+  })
+  local sqrt_grad = tf.layers.sparse_segment_sqrt_n_grad_v2(graph, {
+    grad = grad, indices = indices, segment_ids = segments, output_dim0 = 2,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sum_grad.outputs[1],
+    mean_grad.outputs[1], sqrt_grad.outputs[1] })
+  assert_true(math.abs(result[1]:totable()[1] - 10) < 1e-6)
+  assert_true(math.abs(result[2]:totable()[2] - 20) < 1e-6)
+  assert_true(math.abs(result[3]:totable()[1] - 10) < 1e-6)
+  session:close()
+end)

@@ -2693,3 +2693,21 @@ test("executes eager sparse add and segment gradients", function()
   assert_true(math.abs(sqrt_grad:totable()[1] - 10) < 1e-6)
   context:close()
 end)
+
+test("executes eager sparse segment gradient V2 pairs", function()
+  local context = tf.eager.Context.new()
+  local grad = context:constant({ 10, 20 })
+  local indices = context:constant({ 0, 1 }, "int32")
+  local segments = context:constant({ 0, 1 }, "int32")
+  local sum_grad = context:sparse_segment_sum_grad_v2(grad, indices,
+    segments, 2)
+  local mean_grad = context:sparse_segment_mean_grad_v2(grad, indices,
+    segments, 2)
+  local sqrt_grad = context:sparse_segment_sqrt_n_grad_v2(grad, indices,
+    segments, 2)
+  assert_eq(#sum_grad, 2)
+  assert_true(math.abs(sum_grad[1]:totable()[1] - 10) < 1e-6)
+  assert_true(math.abs(mean_grad[1]:totable()[2] - 20) < 1e-6)
+  assert_true(math.abs(sqrt_grad[1]:totable()[1] - 10) < 1e-6)
+  context:close()
+end)

@@ -1406,6 +1406,39 @@ function Context:sparse_slice(indices, values, shape, start, size)
   })
 end
 
+local function eager_sparse_segment_grad_v2(context, op_type, grad, indices,
+    segment_ids, output_dim0)
+  return context:execute(op_type, {
+    grad, indices, segment_ids,
+    context:constant(output_dim0, "int32"),
+  }, {
+    attrs = {
+      T = grad:dtype(),
+      Tidx = indices:dtype(),
+      Tsegmentids = segment_ids:dtype(),
+    },
+    num_outputs = 2,
+  })
+end
+
+function Context:sparse_segment_sum_grad_v2(grad, indices, segment_ids,
+    output_dim0)
+  return eager_sparse_segment_grad_v2(self, "SparseSegmentSumGradV2", grad,
+    indices, segment_ids, output_dim0)
+end
+
+function Context:sparse_segment_mean_grad_v2(grad, indices, segment_ids,
+    output_dim0)
+  return eager_sparse_segment_grad_v2(self, "SparseSegmentMeanGradV2", grad,
+    indices, segment_ids, output_dim0)
+end
+
+function Context:sparse_segment_sqrt_n_grad_v2(grad, indices, segment_ids,
+    output_dim0)
+  return eager_sparse_segment_grad_v2(self, "SparseSegmentSqrtNGradV2", grad,
+    indices, segment_ids, output_dim0)
+end
+
 function Context:sparse_add_grad(backprop_val_grad, a_indices, b_indices,
     sum_indices)
   if a_indices:dtype() == "int32" then a_indices = self:cast(a_indices, "int64") end

@@ -7764,4 +7764,27 @@ function Layers.convert_image_dtype(graph, input, options)
   }
 end
 
+local function sparse_segment_grad_v2_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if options.grad == nil or options.indices == nil or
+        options.segment_ids == nil or options.output_dim0 == nil then
+      error(label .. " layer requires grad/indices/segment_ids/output_dim0", 3)
+    end
+    return {
+      outputs = require("tensorflow")[operation](graph, options.grad,
+        options.indices, options.segment_ids, options.output_dim0,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.sparse_segment_sum_grad_v2 = sparse_segment_grad_v2_layer(
+  "sparse_segment_sum_grad_v2", "sparse_segment_sum_grad_v2")
+Layers.sparse_segment_mean_grad_v2 = sparse_segment_grad_v2_layer(
+  "sparse_segment_mean_grad_v2", "sparse_segment_mean_grad_v2")
+Layers.sparse_segment_sqrt_n_grad_v2 = sparse_segment_grad_v2_layer(
+  "sparse_segment_sqrt_n_grad_v2", "sparse_segment_sqrt_n_grad_v2")
+
 return Layers
