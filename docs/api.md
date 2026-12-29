@@ -75,6 +75,11 @@ local b = tf.tensor({ 1, 2 }, { dtype = "int64" })
 | `t:nbytes()` | backing byte count |
 | `t:totable()` | scalar or nested Lua table |
 | `t:bytes()` | raw tensor bytes |
+| `t:reshape(shape)` | byte-copy tensor with the same elements |
+| `t:flatten()` | byte-copy 1-D tensor |
+| `t:take(indices)` | 1-D tensor selecting 1-based flat indices |
+| `t:concat_rows(other)` | concatenates rows along the first dimension |
+| `t:equals(other)` | dtype/shape/value comparison |
 | `t:handle()` | raw `TF_Tensor*` (advanced) |
 | `tostring(t)` | shape/dtype summary |
 
@@ -85,7 +90,9 @@ also expose `t:destroy()` for deterministic cleanup.
 
 Returns rows `start..stop` along the first dimension as a new contiguous tensor.
 The copy is byte-level and does not add a graph operation. `tensor:take_rows(indices)`
-selects an arbitrary 1-based row order.
+selects an arbitrary 1-based row order. `reshape`/`flatten`/`take`/`concat_rows`
+also perform byte-level copies (non-string dtypes); `equals` compares dtype,
+shape, and bytes (or decoded values for strings).
 
 ## Graphs
 

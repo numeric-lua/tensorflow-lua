@@ -51,10 +51,12 @@
   eager counterparts, layer wrappers, and `tf.image`/top-level entries.
 - `tf.rgba_to_rgb`, `tf.rgb_to_rgba`, `tf.convert_image_dtype`, eager
   counterparts, layer wrappers, and `tf.image`/top-level entries.
+- `Tensor:reshape`, `Tensor:flatten`, `Tensor:take`, `Tensor:concat_rows`, and
+  `Tensor:equals`.
 
 ### Tests
 
-- 749 dependency-free tests.
+- 750 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
