@@ -1468,6 +1468,16 @@ Fills empty sparse rows; requires `opts.indices`, `opts.values`,
 Sparse segment gradient V2 layers; require `opts.grad`, `opts.indices`,
 `opts.segment_ids`, and `opts.output_dim0`, returning `{ outputs }`.
 
+### `tf.layers.sparse_add_grad`, `sparse_fill_empty_rows_grad`,
+`sparse_segment_sum_grad`, `sparse_segment_mean_grad`,
+`sparse_segment_sqrt_n_grad`
+
+Sparse gradient layer wrappers. `sparse_add_grad` requires `opts.backprop`,
+`opts.a_indices`, `opts.b_indices`, `opts.sum_indices`;
+`sparse_fill_empty_rows_grad` requires `opts.reverse_index_map` and
+`opts.grad_values`; segment gradient layers require `opts.grad`, `opts.indices`,
+`opts.segment_ids`, and `opts.output_dim0`.
+
 ### `tf.layers.sparse_reduce_sum_sparse`, `sparse_reduce_max_sparse`
 
 Layers returning sparse reduction components (`{ outputs }`); require

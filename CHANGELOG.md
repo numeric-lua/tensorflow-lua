@@ -59,10 +59,13 @@
 - `tf.sparse_segment_sum_grad_v2`, `tf.sparse_segment_mean_grad_v2`,
   `tf.sparse_segment_sqrt_n_grad_v2`, eager/layer counterparts, and
   `tf.sparse` entries.
+- `tf.layers.sparse_add_grad`, `sparse_fill_empty_rows_grad`,
+  `sparse_segment_sum_grad`, `sparse_segment_mean_grad`, and
+  `sparse_segment_sqrt_n_grad`.
 
 ### Tests
 
-- 755 dependency-free tests.
+- 756 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
