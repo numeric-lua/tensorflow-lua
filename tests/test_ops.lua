@@ -4681,3 +4681,27 @@ test("computes sparse segment gradient V2 pairs", function()
   assert_true(math.abs(result[4]:totable()[1] - 10) < 1e-6)
   session:close()
 end)
+
+test("computes sparse bincount and sparse count outputs", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 0, 1 }, { 1, 0 } },
+    "sbinc_indices", "int64")
+  local values = tf.constant(graph, { 0, 1, 1 }, "sbinc_values", "int32")
+  local shape = tf.constant(graph, { 2, 2 }, "sbinc_shape", "int64")
+  local weights = tf.constant(graph, { 1, 1, 1 }, "sbinc_weights",
+    "float32")
+  local bincount = tf.sparse_bincount(graph, indices, values, shape, 2,
+    weights, "sbinc_op")
+  local counted = tf.sparse_count_sparse_output(graph, indices,
+    tf.constant(graph, { 1, 2, 2 }, "sbc_values", "int32"), shape,
+    { 1, 1, 1 }, "sbc_op", { output_type = "int64" })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bincount, counted[1], counted[2],
+    counted[3] })
+  assert_eq(result[1]:shape()[1], 2)
+  assert_eq(table.concat(result[2]:totable()[1], ","), "0,1")
+  assert_eq(result[3]:totable()[1], 1)
+  assert_eq(result[4]:totable()[1], 2)
+  assert_eq(result[4]:totable()[2], 3)
+  session:close()
+end)

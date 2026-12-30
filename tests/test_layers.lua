@@ -3644,3 +3644,22 @@ test("builds sparse gradient layers", function()
   assert_true(math.abs(result[5]:totable()[1] - 10) < 1e-6)
   session:close()
 end)
+
+test("builds sparse_bincount layer", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 0, 1 }, { 1, 0 } },
+    "layer_sbinc_indices", "int64")
+  local values = tf.constant(graph, { 0, 1, 1 }, "layer_sbinc_values",
+    "int32")
+  local shape = tf.constant(graph, { 2, 2 }, "layer_sbinc_shape", "int64")
+  local weights = tf.constant(graph, { 1, 1, 1 }, "layer_sbinc_weights",
+    "float32")
+  local bincount = tf.layers.sparse_bincount(graph, {
+    indices = indices, values = values, dense_shape = shape, size = 2,
+    weights = weights,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bincount.output })
+  assert_eq(result[1]:shape()[1], 2)
+  session:close()
+end)

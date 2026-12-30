@@ -2711,3 +2711,20 @@ test("executes eager sparse segment gradient V2 pairs", function()
   assert_true(math.abs(sqrt_grad[1]:totable()[1] - 10) < 1e-6)
   context:close()
 end)
+
+test("executes eager sparse bincount and count outputs", function()
+  local context = tf.eager.Context.new()
+  local indices = context:constant({ { 0, 0 }, { 0, 1 }, { 1, 0 } }, "int64")
+  local values = context:constant({ 0, 1, 1 }, "int32")
+  local shape = context:constant({ 2, 2 }, "int64")
+  local weights = context:constant({ 1, 1, 1 })
+  local bincount = context:sparse_bincount(indices, values, shape, 2,
+    weights)
+  local counted = context:sparse_count_sparse_output(indices,
+    context:constant({ 1, 2, 2 }, "int32"), shape,
+    context:constant({ 1, 1, 1 }, "int64"), { output_type = "int64" })
+  assert_eq(bincount:shape()[1], 2)
+  assert_eq(#counted, 3)
+  assert_eq(counted[3]:totable()[1], 2)
+  context:close()
+end)

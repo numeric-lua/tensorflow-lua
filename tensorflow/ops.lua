@@ -5767,7 +5767,7 @@ local function sparse_int64_cast(graph, value, name, suffix)
 end
 
 local function sparse_int64_tensor(graph, value, name, suffix)
-  if type(value) == "table" then
+  if type(value) ~= "table" or value.dtype == nil then
     return constant(graph, value, name .. "/" .. suffix, "int64")
   end
   return value
@@ -5872,6 +5872,71 @@ function Ops.sparse_concat(graph, indices, values, shapes, concat_dim, name,
     { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
     { oper = result.oper, index = 1, name = name .. ":1",
       dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
+  }
+end
+
+function Ops.sparse_bincount(graph, indices, values, dense_shape, size, weights,
+    name, dtype, options)
+  name = name or "sparse_bincount"
+  options = options or {}
+  local value_dtype = input_dtype(values, nil)
+  local index_dtype = value_dtype == "int64" and "int64" or "int32"
+  local weight_dtype = dtype_name(dtype or
+    (type(weights) == "table" and weights.dtype) or "int32")
+  local weights_op = weights
+  if type(weights) ~= "table" or weights.dtype == nil then
+    weights_op = constant(graph, weights or 1, name .. "/weights",
+      weight_dtype)
+  end
+  local desc = graph:new_operation("SparseBincount", name)
+  desc:add_input(sparse_int64_cast(graph, indices, name, "indices"))
+  desc:add_input(values)
+  desc:add_input(sparse_int64_tensor(graph, dense_shape, name, "dense_shape"))
+  desc:add_input(type(size) == "table" and size or
+    constant(graph, size, name .. "/size", index_dtype))
+  desc:add_input(weights_op)
+  desc:set_type("Tidx", index_dtype)
+  desc:set_type("T", weight_dtype)
+  desc:set_bool("binary_output", options.binary_output == true)
+  local output = desc:finish()
+  output.dtype = weight_dtype
+  return output
+end
+
+function Ops.sparse_count_sparse_output(graph, indices, values, dense_shape,
+    weights, name, options)
+  name = name or "sparse_count_sparse_output"
+  options = options or {}
+  local value_dtype = dtype_name(input_dtype(values, nil))
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("sparse_count_sparse_output values must be int32 or int64", 3)
+  end
+  local output_dtype = dtype_name(options.output_type or "int64")
+  if output_dtype ~= "int32" and output_dtype ~= "int64" and
+      output_dtype ~= "float32" and output_dtype ~= "float64" then
+    error("sparse_count_sparse_output invalid output_type", 3)
+  end
+  local weights_op = weights
+  if type(weights) ~= "table" or weights.dtype == nil then
+    weights_op = constant(graph, weights or 1, name .. "/weights",
+      output_dtype)
+  end
+  local desc = graph:new_operation("SparseCountSparseOutput", name)
+  desc:add_input(sparse_int64_cast(graph, indices, name, "indices"))
+  desc:add_input(values)
+  desc:add_input(sparse_int64_tensor(graph, dense_shape, name, "dense_shape"))
+  desc:add_input(weights_op)
+  desc:set_type("T", value_dtype)
+  desc:set_type("output_type", output_dtype)
+  desc:set_int("minlength", options.minlength or -1)
+  desc:set_int("maxlength", options.maxlength or -1)
+  desc:set_bool("binary_output", options.binary_output == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = output_dtype },
     { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
   }
 end

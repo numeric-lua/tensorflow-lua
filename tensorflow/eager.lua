@@ -1253,6 +1253,7 @@ function Context:sparse_fill_empty_rows(indices, values, dense_shape,
     default_value)
   if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
   local shape_tensor = type(dense_shape) == "table" and
+    dense_shape._source == nil and
     self:constant(dense_shape, "int64") or dense_shape
   local value_dtype = values:dtype()
   local default_tensor = default_value
@@ -1437,6 +1438,56 @@ function Context:sparse_segment_sqrt_n_grad_v2(grad, indices, segment_ids,
     output_dim0)
   return eager_sparse_segment_grad_v2(self, "SparseSegmentSqrtNGradV2", grad,
     indices, segment_ids, output_dim0)
+end
+
+function Context:sparse_bincount(indices, values, dense_shape, size, weights,
+    options)
+  options = options or {}
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  local shape_tensor = type(dense_shape) == "table" and
+    dense_shape._source == nil and
+    self:constant(dense_shape, "int64") or dense_shape
+  local size_tensor = type(size) == "table" and
+    self:constant(size, values:dtype()) or self:constant(size, values:dtype())
+  local weights_tensor = weights
+  if type(weights) ~= "table" or weights._source == nil then
+    weights_tensor = self:constant(weights or 1, "int32")
+  end
+  return self:execute("SparseBincount", {
+    indices, values, shape_tensor, size_tensor, weights_tensor,
+  }, {
+    attrs = {
+      Tidx = values:dtype(),
+      T = weights_tensor:dtype(),
+      binary_output = options.binary_output == true,
+    },
+  })[1]
+end
+
+function Context:sparse_count_sparse_output(indices, values, dense_shape,
+    weights, options)
+  options = options or {}
+  if indices:dtype() == "int32" then indices = self:cast(indices, "int64") end
+  local shape_tensor = type(dense_shape) == "table" and
+    dense_shape._source == nil and
+    self:constant(dense_shape, "int64") or dense_shape
+  local output_dtype = options.output_type or "int64"
+  local weights_tensor = weights
+  if type(weights) ~= "table" or weights._source == nil then
+    weights_tensor = self:constant(weights or 1, output_dtype)
+  end
+  return self:execute("SparseCountSparseOutput", {
+    indices, values, shape_tensor, weights_tensor,
+  }, {
+    attrs = {
+      T = values:dtype(),
+      output_type = output_dtype,
+      minlength = { int = options.minlength or -1 },
+      maxlength = { int = options.maxlength or -1 },
+      binary_output = options.binary_output == true,
+    },
+    num_outputs = 3,
+  })
 end
 
 function Context:sparse_add_grad(backprop_val_grad, a_indices, b_indices,

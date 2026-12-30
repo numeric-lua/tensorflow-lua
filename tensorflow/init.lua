@@ -458,6 +458,8 @@ tf.sparse_softmax = Ops.sparse_softmax
 tf.sparse_reshape = Ops.sparse_reshape
 tf.sparse_add = Ops.sparse_add
 tf.sparse_reorder = Ops.sparse_reorder
+tf.sparse_bincount = Ops.sparse_bincount
+tf.sparse_count_sparse_output = Ops.sparse_count_sparse_output
 tf.sparse_add_grad = Ops.sparse_add_grad
 tf.sparse_fill_empty_rows_grad = Ops.sparse_fill_empty_rows_grad
 tf.sparse_segment_sum_grad_v2 = Ops.sparse_segment_sum_grad_v2
@@ -1031,6 +1033,8 @@ tf.sparse = {
   segment_sum_grad_v2 = tf.sparse_segment_sum_grad_v2,
   segment_mean_grad_v2 = tf.sparse_segment_mean_grad_v2,
   segment_sqrt_n_grad_v2 = tf.sparse_segment_sqrt_n_grad_v2,
+  bincount = tf.sparse_bincount,
+  count_sparse_output = tf.sparse_count_sparse_output,
 }
 
 function tf.version()

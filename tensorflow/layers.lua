@@ -7837,4 +7837,18 @@ Layers.sparse_segment_mean_grad = sparse_segment_grad_layer(
 Layers.sparse_segment_sqrt_n_grad = sparse_segment_grad_layer(
   "sparse_segment_sqrt_n_grad", "sparse_segment_sqrt_n_grad")
 
+function Layers.sparse_bincount(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.dense_shape == nil or options.size == nil then
+    error("sparse_bincount layer requires indices/values/dense_shape/size", 3)
+  end
+  return {
+    output = require("tensorflow").sparse_bincount(graph, options.indices,
+      options.values, options.dense_shape, options.size, options.weights,
+      options.name or "sparse_bincount_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
