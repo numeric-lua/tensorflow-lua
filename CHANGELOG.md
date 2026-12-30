@@ -66,10 +66,12 @@
   `tf.layers.sparse_bincount`, and `tf.sparse` entries.
 - `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum`,
   `tf.string_split_v2`, eager/layer counterparts, and namespace entries.
+- `tf.dense_count_sparse_output`, `tf.random_index_shuffle`, eager
+  counterparts, `tf.layers.dense_count_sparse_output`, and namespace entries.
 
 ### Tests
 
-- 762 dependency-free tests.
+- 765 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
