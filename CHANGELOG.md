@@ -64,10 +64,12 @@
   `sparse_segment_sqrt_n_grad`.
 - `tf.sparse_bincount`, `tf.sparse_count_sparse_output`, eager counterparts,
   `tf.layers.sparse_bincount`, and `tf.sparse` entries.
+- `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum`,
+  `tf.string_split_v2`, eager/layer counterparts, and namespace entries.
 
 ### Tests
 
-- 759 dependency-free tests.
+- 762 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

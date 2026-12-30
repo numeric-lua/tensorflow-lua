@@ -1506,6 +1506,13 @@ Additional sparse layer wrappers. `sparse_reshape` requires `opts.indices`,
 Sparse bincount layer; requires `opts.indices`, `opts.values`,
 `opts.dense_shape`, and `opts.size`, plus optional `opts.weights`.
 
+### `tf.layers.sparse_sparse_minimum`, `sparse_sparse_maximum`,
+`string_split_v2`
+
+Sparse-sparse min/max layers require both sparse triplets and return
+`{ outputs }`; `string_split_v2` requires `opts.separator` and accepts
+`opts.maxsplit`.
+
 ### `tf.layers.sparse_concat`, `sparse_tensor_dense_matmul`,
 `sparse_tensor_dense_add`, `sparse_matmul`
 
@@ -2189,7 +2196,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_matmul`, `sparse_slice_grad`, `sparse_add_grad`, `sparse_fill_empty_rows_grad`,
 `sparse_segment_sum_grad`, `sparse_segment_mean_grad`, `sparse_segment_sqrt_n_grad`,
 `sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2`,
-`sparse_bincount`, `sparse_count_sparse_output`,
+`sparse_bincount`, `sparse_count_sparse_output`, `sparse_sparse_minimum`,
+`sparse_sparse_maximum`, `string_split_v2`,
 `sparse_concat`,
 `sparse_reduce_sum_sparse`,
 `sparse_reduce_max_sparse`,
@@ -2462,6 +2470,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2` | sparse segment gradient pairs (values, sorted indices) |
 | `tf.sparse_bincount(graph, indices, values, dense_shape, size[, weights[, name[, dtype[, opts]]]])` | SparseBincount |
 | `tf.sparse_count_sparse_output(graph, indices, values, dense_shape, weights[, name[, opts]])` | SparseCountSparseOutput (3 outputs) |
+| `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum` | sparse-sparse min/max (2 outputs) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
@@ -2536,6 +2545,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.string_lower(graph, x[, name])` | StringLower |
 | `tf.string_upper(graph, x[, name])` | StringUpper |
 | `tf.regex_replace(graph, x, pattern, rewrite[, replace_global[, name]])` | RegexReplace |
+| `tf.string_split_v2(graph, x, separator[, maxsplit[, name]])` | StringSplitV2 (3 outputs) |
 | `tf.regex_full_match(graph, x, pattern[, name])` | RegexFullMatch |
 | `tf.static_regex_replace(graph, x, pattern, rewrite[, replace_global[, name]])` | StaticRegexReplace |
 | `tf.static_regex_full_match(graph, x, pattern[, name])` | StaticRegexFullMatch |
