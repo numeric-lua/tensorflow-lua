@@ -4485,6 +4485,49 @@ function Ops.stateless_normal(graph, shape, seed, name, dtype, mean, stddev)
     dtype, mean, stddev)
 end
 
+function Ops.random_gamma_grad(graph, alpha, sample, name, dtype)
+  name = name or "random_gamma_grad"
+  local alpha_dtype = input_dtype(alpha, dtype or "float32")
+  local sample_dtype = input_dtype(sample, alpha_dtype)
+  if alpha_dtype ~= "float32" and alpha_dtype ~= "float64" then
+    error("random_gamma_grad alpha must be float32 or float64", 3)
+  end
+  if sample_dtype ~= alpha_dtype then
+    error("random_gamma_grad sample dtype must match alpha", 3)
+  end
+  local desc = graph:new_operation("RandomGammaGrad", name)
+  desc:add_input(alpha)
+  desc:add_input(sample)
+  desc:set_type("T", alpha_dtype)
+  local output = desc:finish()
+  output.dtype = alpha_dtype
+  return output
+end
+
+function Ops.stateless_multinomial(graph, logits, num_samples, seed, name,
+    output_dtype)
+  name = name or "stateless_multinomial"
+  local logits_dtype = input_dtype(logits, nil)
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("stateless_multinomial seed must contain two integers", 3)
+  end
+  local result_dtype = dtype_name(output_dtype or "int64")
+  if result_dtype ~= "int32" and result_dtype ~= "int64" then
+    error("stateless_multinomial output_dtype must be int32 or int64", 3)
+  end
+  local desc = graph:new_operation("StatelessMultinomial", name)
+  desc:add_input(logits)
+  desc:add_input(constant(graph, num_samples, name .. "/num_samples",
+    "int32"))
+  desc:add_input(constant(graph, seed, name .. "/seed", "int32"))
+  desc:set_type("T", logits_dtype)
+  desc:set_type("Tseed", "int32")
+  desc:set_type("output_dtype", result_dtype)
+  local output = desc:finish()
+  output.dtype = result_dtype
+  return output
+end
+
 function Ops.stateless_random_uniform_full_int(graph, shape, seed, name, dtype)
   if type(shape) ~= "table" or #shape == 0 then
     error("stateless_random_uniform_full_int expects a non-empty shape", 3)

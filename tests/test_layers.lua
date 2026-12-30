@@ -3720,3 +3720,23 @@ test("builds random_uniform_int layer", function()
   end
   session:close()
 end)
+
+test("builds gamma grad and stateless multinomial layers", function()
+  local graph = tf.Graph.new()
+  local alpha = tf.constant(graph, { 2, 3 }, "layer_rgg_alpha", "float32")
+  local sample = tf.constant(graph, { 1.5, 2.5 }, "layer_rgg_sample",
+    "float32")
+  local grad = tf.layers.random_gamma_grad(graph, {
+    alpha = alpha, sample = sample,
+  })
+  local logits = tf.constant(graph, { { 1, 2, 3 } }, "layer_sm_logits",
+    "float32")
+  local sampled = tf.layers.stateless_multinomial(graph, {
+    logits = logits, num_samples = 3, seed = { 1, 2 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { grad.output, sampled.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,3")
+  session:close()
+end)

@@ -4776,3 +4776,26 @@ test("samples bounded random integers", function()
   end
   session:close()
 end)
+
+test("computes gamma gradients and stateless multinomial samples", function()
+  local graph = tf.Graph.new()
+  local alpha = tf.constant(graph, { 2, 3 }, "rgg_alpha", "float32")
+  local sample = tf.constant(graph, { 1.5, 2.5 }, "rgg_sample", "float32")
+  local grad = tf.random_gamma_grad(graph, alpha, sample, "rgg_op")
+  local logits = tf.constant(graph, { { 1, 2, 3 } }, "sm_logits", "float32")
+  local sampled = tf.stateless_multinomial(graph, logits, 3, { 1, 2 },
+    "sm_op")
+  local sampled_again = tf.stateless_multinomial(graph, logits, 3, { 1, 2 },
+    "sm_op2")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { grad, sampled, sampled_again })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_true(result[1]:totable()[1] > 0)
+  assert_eq(table.concat(result[2]:shape(), ","), "1,3")
+  for index = 1, 3 do
+    local value = result[2]:totable()[1][index]
+    assert_true(value >= 0 and value < 3)
+    assert_eq(value, result[3]:totable()[1][index])
+  end
+  session:close()
+end)

@@ -596,6 +596,39 @@ function Context:stateless_normal(shape, seed, dtype, mean, stddev)
   return output
 end
 
+function Context:random_gamma_grad(alpha, sample)
+  if alpha:dtype() ~= "float32" and alpha:dtype() ~= "float64" then
+    error("eager random_gamma_grad alpha must be float32 or float64", 2)
+  end
+  if sample:dtype() ~= alpha:dtype() then
+    error("eager random_gamma_grad sample dtype must match alpha", 2)
+  end
+  return self:execute("RandomGammaGrad", { alpha, sample }, {
+    attrs = { T = alpha:dtype() },
+  })[1]
+end
+
+function Context:stateless_multinomial(logits, num_samples, seed,
+    output_dtype)
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("eager stateless_multinomial seed must contain two integers", 2)
+  end
+  local result_dtype = output_dtype or "int64"
+  if result_dtype ~= "int32" and result_dtype ~= "int64" then
+    error("eager stateless_multinomial output_dtype must be int32 or int64", 2)
+  end
+  return self:execute("StatelessMultinomial", {
+    logits, self:constant(num_samples, "int32"),
+    self:constant(seed, "int32"),
+  }, {
+    attrs = {
+      T = logits:dtype(),
+      Tseed = "int32",
+      output_dtype = result_dtype,
+    },
+  })[1]
+end
+
 function Context:stateless_random_uniform_full_int(shape, seed, dtype)
   if type(shape) ~= "table" or #shape == 0 then
     error("eager stateless_random_uniform_full_int expects a shape table", 2)

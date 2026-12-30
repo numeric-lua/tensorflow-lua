@@ -2783,3 +2783,20 @@ test("executes eager bounded random integers", function()
   end
   context:close()
 end)
+
+test("executes eager gamma gradients and stateless multinomial", function()
+  local context = tf.eager.Context.new()
+  local grad = context:random_gamma_grad(context:constant({ 2, 3 }),
+    context:constant({ 1.5, 2.5 }))
+  local logits = context:constant({ { 1, 2, 3 } })
+  local sampled = context:stateless_multinomial(logits, 3, { 1, 2 })
+  local sampled_again = context:stateless_multinomial(logits, 3, { 1, 2 })
+  assert_eq(table.concat(grad:shape(), ","), "2")
+  assert_true(grad:totable()[1] > 0)
+  assert_eq(table.concat(sampled:shape(), ","), "1,3")
+  for index = 1, 3 do
+    assert_eq(sampled:totable()[1][index],
+      sampled_again:totable()[1][index])
+  end
+  context:close()
+end)

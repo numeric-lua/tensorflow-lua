@@ -7916,4 +7916,31 @@ function Layers.random_uniform_int(graph, options)
   }
 end
 
+function Layers.random_gamma_grad(graph, options)
+  options = options or {}
+  if options.alpha == nil or options.sample == nil then
+    error("random_gamma_grad layer requires alpha/sample", 3)
+  end
+  return {
+    output = require("tensorflow").random_gamma_grad(graph, options.alpha,
+      options.sample, options.name or "random_gamma_grad_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_multinomial(graph, options)
+  options = options or {}
+  if options.logits == nil or type(options.num_samples) ~= "number" or
+      type(options.seed) ~= "table" then
+    error("stateless_multinomial layer requires logits/num_samples/seed", 3)
+  end
+  return {
+    output = require("tensorflow").stateless_multinomial(graph,
+      options.logits, options.num_samples, options.seed,
+      options.name or "stateless_multinomial_layer", options.output_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
