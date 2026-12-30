@@ -7787,4 +7787,54 @@ Layers.sparse_segment_mean_grad_v2 = sparse_segment_grad_v2_layer(
 Layers.sparse_segment_sqrt_n_grad_v2 = sparse_segment_grad_v2_layer(
   "sparse_segment_sqrt_n_grad_v2", "sparse_segment_sqrt_n_grad_v2")
 
+function Layers.sparse_add_grad(graph, options)
+  options = options or {}
+  if options.backprop == nil or options.a_indices == nil or
+      options.b_indices == nil or options.sum_indices == nil then
+    error("sparse_add_grad layer requires backprop/indices triplets", 3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_add_grad(graph, options.backprop,
+      options.a_indices, options.b_indices, options.sum_indices,
+      options.name or "sparse_add_grad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_fill_empty_rows_grad(graph, options)
+  options = options or {}
+  if options.reverse_index_map == nil or options.grad_values == nil then
+    error("sparse_fill_empty_rows_grad layer requires map/grad_values", 3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_fill_empty_rows_grad(graph,
+      options.reverse_index_map, options.grad_values,
+      options.name or "sparse_fill_empty_rows_grad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+local function sparse_segment_grad_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if options.grad == nil or options.indices == nil or
+        options.segment_ids == nil or options.output_dim0 == nil then
+      error(label .. " layer requires grad/indices/segment_ids/output_dim0", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, options.grad,
+        options.indices, options.segment_ids, options.output_dim0,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.sparse_segment_sum_grad = sparse_segment_grad_layer(
+  "sparse_segment_sum_grad", "sparse_segment_sum_grad")
+Layers.sparse_segment_mean_grad = sparse_segment_grad_layer(
+  "sparse_segment_mean_grad", "sparse_segment_mean_grad")
+Layers.sparse_segment_sqrt_n_grad = sparse_segment_grad_layer(
+  "sparse_segment_sqrt_n_grad", "sparse_segment_sqrt_n_grad")
+
 return Layers
