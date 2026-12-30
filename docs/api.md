@@ -1266,6 +1266,12 @@ are passed by tensor through `opts.min_range`/`opts.max_range`.
 Bounded integer sampling layer; requires `opts.shape`, `opts.minval`, and
 `opts.maxval`, plus optional `opts.dtype`/`opts.seed`.
 
+### `tf.layers.random_gamma_grad`, `stateless_multinomial`
+
+Random helper layers. `random_gamma_grad` requires `opts.alpha`/`opts.sample`;
+`stateless_multinomial` requires `opts.logits`, `opts.num_samples`, and
+`opts.seed`.
+
 ### `tf.layers.random_uniform`, `random_normal`, `random_shuffle`,
 `random_gamma`, `random_poisson`, `truncated_normal`,
 `parameterized_truncated_normal`
@@ -2209,6 +2215,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2`,
 `sparse_bincount`, `sparse_count_sparse_output`, `dense_count_sparse_output`,
 `random_index_shuffle`, `random_uniform_int`, `stateless_random_uniform_int`,
+`random_gamma_grad`, `stateless_multinomial`,
 `sparse_sparse_minimum`,
 `sparse_sparse_maximum`, `string_split_v2`,
 `sparse_concat`,
@@ -2486,6 +2493,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.random_index_shuffle(graph, index, seed, max_index[, name[, opts]])` | RandomIndexShuffle |
 | `tf.random_uniform_int(graph, shape, minval, maxval[, name[, dtype[, seed]]])` | RandomUniformInt |
 | `tf.stateless_random_uniform_int(graph, shape, seed, minval, maxval[, name[, dtype]])` | StatelessRandomUniformInt |
+| `tf.random_gamma_grad(graph, alpha, sample[, name[, dtype]])` | RandomGammaGrad |
+| `tf.stateless_multinomial(graph, logits, num_samples, seed[, name[, out_dtype]])` | StatelessMultinomial |
 | `tf.sparse_count_sparse_output(graph, indices, values, dense_shape, weights[, name[, opts]])` | SparseCountSparseOutput (3 outputs) |
 | `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum` | sparse-sparse min/max (2 outputs) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |

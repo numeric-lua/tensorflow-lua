@@ -70,10 +70,12 @@
   counterparts, `tf.layers.dense_count_sparse_output`, and namespace entries.
 - `tf.random_uniform_int`, `tf.stateless_random_uniform_int`, eager
   counterparts, `tf.layers.random_uniform_int`, and namespace entries.
+- `tf.random_gamma_grad`, `tf.stateless_multinomial`, eager counterparts,
+  layer wrappers, and namespace entries.
 
 ### Tests
 
-- 768 dependency-free tests.
+- 771 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
