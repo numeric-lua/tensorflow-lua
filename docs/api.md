@@ -1261,6 +1261,11 @@ Additional reduction layer wrappers with `opts.axes` and `opts.keep_dims`.
 Quantization layer wrappers. `quantize` returns `{ outputs }`; range arguments
 are passed by tensor through `opts.min_range`/`opts.max_range`.
 
+### `tf.layers.random_uniform_int(graph, opts)`
+
+Bounded integer sampling layer; requires `opts.shape`, `opts.minval`, and
+`opts.maxval`, plus optional `opts.dtype`/`opts.seed`.
+
 ### `tf.layers.random_uniform`, `random_normal`, `random_shuffle`,
 `random_gamma`, `random_poisson`, `truncated_normal`,
 `parameterized_truncated_normal`
@@ -2203,7 +2208,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_segment_sum_grad`, `sparse_segment_mean_grad`, `sparse_segment_sqrt_n_grad`,
 `sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2`,
 `sparse_bincount`, `sparse_count_sparse_output`, `dense_count_sparse_output`,
-`random_index_shuffle`, `sparse_sparse_minimum`,
+`random_index_shuffle`, `random_uniform_int`, `stateless_random_uniform_int`,
+`sparse_sparse_minimum`,
 `sparse_sparse_maximum`, `string_split_v2`,
 `sparse_concat`,
 `sparse_reduce_sum_sparse`,
@@ -2478,6 +2484,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_bincount(graph, indices, values, dense_shape, size[, weights[, name[, dtype[, opts]]]])` | SparseBincount |
 | `tf.dense_count_sparse_output(graph, values[, weights[, name[, opts]]])` | DenseCountSparseOutput (3 outputs) |
 | `tf.random_index_shuffle(graph, index, seed, max_index[, name[, opts]])` | RandomIndexShuffle |
+| `tf.random_uniform_int(graph, shape, minval, maxval[, name[, dtype[, seed]]])` | RandomUniformInt |
+| `tf.stateless_random_uniform_int(graph, shape, seed, minval, maxval[, name[, dtype]])` | StatelessRandomUniformInt |
 | `tf.sparse_count_sparse_output(graph, indices, values, dense_shape, weights[, name[, opts]])` | SparseCountSparseOutput (3 outputs) |
 | `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum` | sparse-sparse min/max (2 outputs) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |

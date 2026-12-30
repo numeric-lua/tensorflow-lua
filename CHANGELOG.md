@@ -68,10 +68,12 @@
   `tf.string_split_v2`, eager/layer counterparts, and namespace entries.
 - `tf.dense_count_sparse_output`, `tf.random_index_shuffle`, eager
   counterparts, `tf.layers.dense_count_sparse_output`, and namespace entries.
+- `tf.random_uniform_int`, `tf.stateless_random_uniform_int`, eager
+  counterparts, `tf.layers.random_uniform_int`, and namespace entries.
 
 ### Tests
 
-- 765 dependency-free tests.
+- 768 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
