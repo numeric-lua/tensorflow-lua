@@ -1501,6 +1501,11 @@ Additional sparse layer wrappers. `sparse_reshape` requires `opts.indices`,
 `sparse_slice` requires `opts.start`/`opts.size`; the cwise variants require
 `opts.dense`. Multi-output variants return `{ outputs }`.
 
+### `tf.layers.sparse_bincount(graph, opts)`
+
+Sparse bincount layer; requires `opts.indices`, `opts.values`,
+`opts.dense_shape`, and `opts.size`, plus optional `opts.weights`.
+
 ### `tf.layers.sparse_concat`, `sparse_tensor_dense_matmul`,
 `sparse_tensor_dense_add`, `sparse_matmul`
 
@@ -2184,6 +2189,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_matmul`, `sparse_slice_grad`, `sparse_add_grad`, `sparse_fill_empty_rows_grad`,
 `sparse_segment_sum_grad`, `sparse_segment_mean_grad`, `sparse_segment_sqrt_n_grad`,
 `sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2`,
+`sparse_bincount`, `sparse_count_sparse_output`,
 `sparse_concat`,
 `sparse_reduce_sum_sparse`,
 `sparse_reduce_max_sparse`,
@@ -2454,6 +2460,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_fill_empty_rows_grad(graph, reverse_index_map, grad_values[, name[, dtype]])` | SparseFillEmptyRowsGrad (2 outputs) |
 | `tf.sparse_segment_sum_grad`, `sparse_segment_mean_grad`, `sparse_segment_sqrt_n_grad` | sparse segment gradients |
 | `tf.sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2` | sparse segment gradient pairs (values, sorted indices) |
+| `tf.sparse_bincount(graph, indices, values, dense_shape, size[, weights[, name[, dtype[, opts]]]])` | SparseBincount |
+| `tf.sparse_count_sparse_output(graph, indices, values, dense_shape, weights[, name[, opts]])` | SparseCountSparseOutput (3 outputs) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |
