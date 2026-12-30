@@ -629,6 +629,67 @@ function Context:stateless_multinomial(logits, num_samples, seed,
   })[1]
 end
 
+local function eager_stateless_random_v2_op(context, op_type, shape, key,
+    counter, alg, dtype, alpha)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("eager " .. op_type:lower() .. " expects a shape table", 2)
+  end
+  local key_tensor = key
+  if type(key) ~= "table" or
+      (key._source == nil and key._handle == nil) then
+    key_tensor = context:constant(type(key) == "table" and key or { key },
+      "uint64")
+  end
+  local counter_tensor = counter
+  if type(counter) ~= "table" or
+      (counter._source == nil and counter._handle == nil) then
+    counter_tensor = context:constant(type(counter) == "table" and counter or
+      { counter }, "uint64")
+  end
+  local alg_tensor = alg
+  if type(alg) ~= "table" or (alg._source == nil and alg._handle == nil) then
+    alg_tensor = context:constant(alg or 1, "int32")
+  end
+  local inputs = {
+    context:constant(shape, "int32"), key_tensor, counter_tensor, alg_tensor,
+  }
+  local attrs
+  if alpha ~= nil then
+    inputs[#inputs + 1] = alpha
+    attrs = { dtype = alpha:dtype(), shape_dtype = "int32" }
+  else
+    attrs = { dtype = dtype or "float32", Tshape = "int32" }
+  end
+  return context:execute(op_type, inputs, { attrs = attrs })[1]
+end
+
+function Context:stateless_random_uniform_v2(shape, key, counter, alg, dtype)
+  return eager_stateless_random_v2_op(self, "StatelessRandomUniformV2",
+    shape, key, counter, alg, dtype)
+end
+
+function Context:stateless_random_normal_v2(shape, key, counter, alg, dtype)
+  return eager_stateless_random_v2_op(self, "StatelessRandomNormalV2",
+    shape, key, counter, alg, dtype)
+end
+
+function Context:stateless_random_truncated_normal_v2(shape, key, counter, alg,
+    dtype)
+  return eager_stateless_random_v2_op(self, "StatelessTruncatedNormalV2",
+    shape, key, counter, alg, dtype)
+end
+
+function Context:stateless_random_uniform_full_int_v2(shape, key, counter, alg,
+    dtype)
+  return eager_stateless_random_v2_op(self, "StatelessRandomUniformFullIntV2",
+    shape, key, counter, alg, dtype or "uint64")
+end
+
+function Context:stateless_random_gamma_v3(shape, key, counter, alg, alpha)
+  return eager_stateless_random_v2_op(self, "StatelessRandomGammaV3", shape,
+    key, counter, alg, nil, alpha)
+end
+
 function Context:stateless_random_uniform_full_int(shape, seed, dtype)
   if type(shape) ~= "table" or #shape == 0 then
     error("eager stateless_random_uniform_full_int expects a shape table", 2)

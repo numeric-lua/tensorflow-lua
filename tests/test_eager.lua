@@ -2800,3 +2800,29 @@ test("executes eager gamma gradients and stateless multinomial", function()
   end
   context:close()
 end)
+
+test("executes eager stateless random V2 distributions", function()
+  local context = tf.eager.Context.new()
+  local pair = context:stateless_random_get_key_counter({ 1, 2 })
+  local alg = context:stateless_random_get_alg()
+  local shape = { 2 }
+  local uniform = context:stateless_random_uniform_v2(shape, pair[1], pair[2],
+    alg, "float32")
+  local normal = context:stateless_random_normal_v2(shape, pair[1], pair[2],
+    alg, "float32")
+  local truncated = context:stateless_random_truncated_normal_v2(shape,
+    pair[1], pair[2], alg, "float32")
+  local full_int = context:stateless_random_uniform_full_int_v2(shape,
+    pair[1], pair[2], alg, "int32")
+  local gamma = context:stateless_random_gamma_v3(shape, pair[1], pair[2], alg,
+    context:constant({ 2, 2 }))
+  local uniform_again = context:stateless_random_uniform_v2(shape, pair[1],
+    pair[2], alg, "float32")
+  assert_eq(table.concat(uniform:shape(), ","), "2")
+  assert_eq(normal:dtype(), "float32")
+  assert_eq(truncated:dtype(), "float32")
+  assert_eq(full_int:dtype(), "int32")
+  assert_eq(table.concat(gamma:shape(), ","), "2")
+  assert_eq(uniform:totable()[1], uniform_again:totable()[1])
+  context:close()
+end)

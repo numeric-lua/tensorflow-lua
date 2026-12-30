@@ -4461,6 +4461,85 @@ function Ops.stateless_random_get_alg(graph, name)
   return output
 end
 
+local function stateless_seed_tensor(graph, value, name, suffix, dtype)
+  if type(value) == "table" and value.dtype ~= nil then return value end
+  if type(value) == "table" then
+    return constant(graph, value, name .. "/" .. suffix, dtype)
+  end
+  return constant(graph, { value }, name .. "/" .. suffix, dtype)
+end
+
+local function stateless_random_v2_op(graph, op_type, shape, key, counter, alg,
+    name, dtype, alpha)
+  if type(shape) ~= "table" or #shape == 0 then
+    error(op_type:lower() .. " expects a non-empty shape table", 3)
+  end
+  name = name or op_type:lower()
+  local value_dtype = dtype_name(dtype or "float32")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(constant(graph, shape, name .. "/shape", "int32"))
+  desc:add_input(stateless_seed_tensor(graph, key, name, "key", "uint64"))
+  desc:add_input(stateless_seed_tensor(graph, counter, name, "counter",
+    "uint64"))
+  desc:add_input(type(alg) == "table" and alg.dtype ~= nil and alg or
+    constant(graph, alg or 1, name .. "/alg", "int32"))
+  local output
+  if alpha ~= nil then
+    local alpha_dtype = input_dtype(alpha, value_dtype)
+    if alpha_dtype ~= "float32" and alpha_dtype ~= "float64" and
+        alpha_dtype ~= "float16" then
+      error("stateless_random_gamma_v3 alpha dtype must be float", 3)
+    end
+    desc:add_input(alpha)
+    desc:set_type("dtype", alpha_dtype)
+    desc:set_type("shape_dtype", "int32")
+    output = desc:finish()
+    output.dtype = alpha_dtype
+  else
+    desc:set_type("dtype", value_dtype)
+    desc:set_type("Tshape", "int32")
+    output = desc:finish()
+    output.dtype = value_dtype
+  end
+  return output
+end
+
+function Ops.stateless_random_uniform_v2(graph, shape, key, counter, alg, name,
+    dtype)
+  return stateless_random_v2_op(graph, "StatelessRandomUniformV2", shape, key,
+    counter, alg, name, dtype)
+end
+
+function Ops.stateless_random_normal_v2(graph, shape, key, counter, alg, name,
+    dtype)
+  return stateless_random_v2_op(graph, "StatelessRandomNormalV2", shape, key,
+    counter, alg, name, dtype)
+end
+
+function Ops.stateless_random_truncated_normal_v2(graph, shape, key, counter,
+    alg, name, dtype)
+  return stateless_random_v2_op(graph, "StatelessTruncatedNormalV2",
+    shape, key, counter, alg, name, dtype)
+end
+
+function Ops.stateless_random_uniform_full_int_v2(graph, shape, key, counter,
+    alg, name, dtype)
+  local value_dtype = dtype_name(dtype or "uint64")
+  if value_dtype ~= "int32" and value_dtype ~= "int64" and
+      value_dtype ~= "uint32" and value_dtype ~= "uint64" then
+    error("stateless_random_uniform_full_int_v2 dtype must be integer", 3)
+  end
+  return stateless_random_v2_op(graph, "StatelessRandomUniformFullIntV2",
+    shape, key, counter, alg, name, value_dtype)
+end
+
+function Ops.stateless_random_gamma_v3(graph, shape, key, counter, alg, alpha,
+    name, dtype)
+  local alpha_dtype = input_dtype(alpha, dtype or "float32")
+  return stateless_random_v2_op(graph, "StatelessRandomGammaV3", shape, key,
+    counter, alg, name, alpha_dtype, alpha)
+end
+
 function Ops.stateless_shuffle(graph, value, key, counter, name, alg)
   name = name or "stateless_shuffle"
   local value_dtype = input_dtype(value, nil)

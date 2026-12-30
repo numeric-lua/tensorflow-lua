@@ -4799,3 +4799,34 @@ test("computes gamma gradients and stateless multinomial samples", function()
   end
   session:close()
 end)
+
+test("samples stateless random V2 distributions", function()
+  local graph = tf.Graph.new()
+  local seed = tf.constant(graph, { 1, 2 }, "sv2_seed", "int32")
+  local pair = tf.stateless_random_get_key_counter(graph, seed, "sv2_key")
+  local alg = tf.stateless_random_get_alg(graph, "sv2_alg")
+  local shape = { 2 }
+  local uniform = tf.stateless_random_uniform_v2(graph, shape, pair[1],
+    pair[2], alg, "sv2_uniform", "float32")
+  local normal = tf.stateless_random_normal_v2(graph, shape, pair[1], pair[2],
+    alg, "sv2_normal", "float32")
+  local truncated = tf.stateless_random_truncated_normal_v2(graph, shape,
+    pair[1], pair[2], alg, "sv2_truncated", "float32")
+  local full_int = tf.stateless_random_uniform_full_int_v2(graph, shape,
+    pair[1], pair[2], alg, "sv2_full_int", "int32")
+  local alpha = tf.constant(graph, { 2, 2 }, "sv2_alpha", "float32")
+  local gamma = tf.stateless_random_gamma_v3(graph, shape, pair[1], pair[2],
+    alg, alpha, "sv2_gamma", "float32")
+  local uniform_again = tf.stateless_random_uniform_v2(graph, shape, pair[1],
+    pair[2], alg, "sv2_uniform2", "float32")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { uniform, normal, truncated, full_int,
+    gamma, uniform_again })
+  assert_eq(table.concat(result[1]:shape(), ","), "2")
+  assert_eq(result[1]:dtype(), "float32")
+  assert_eq(table.concat(result[4]:shape(), ","), "2")
+  assert_eq(result[4]:dtype(), "int32")
+  assert_eq(table.concat(result[5]:shape(), ","), "2")
+  assert_eq(result[1]:totable()[1], result[6]:totable()[1])
+  session:close()
+end)
