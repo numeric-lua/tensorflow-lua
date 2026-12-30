@@ -3663,3 +3663,30 @@ test("builds sparse_bincount layer", function()
   assert_eq(result[1]:shape()[1], 2)
   session:close()
 end)
+
+test("builds sparse min/max and string split V2 layers", function()
+  local graph = tf.Graph.new()
+  local a_indices = tf.constant(graph, { { 0, 0 }, { 1, 1 } }, "layer_ssm_a_i",
+    "int64")
+  local a_values = tf.constant(graph, { 1, 2 }, "layer_ssm_a_v", "float32")
+  local b_indices = tf.constant(graph, { { 0, 0 } }, "layer_ssm_b_i", "int64")
+  local b_values = tf.constant(graph, { 3 }, "layer_ssm_b_v", "float32")
+  local minimum = tf.layers.sparse_sparse_minimum(graph, {
+    a_indices = a_indices, a_values = a_values, a_shape = { 2, 2 },
+    b_indices = b_indices, b_values = b_values, b_shape = { 2, 2 },
+  })
+  local maximum = tf.layers.sparse_sparse_maximum(graph, {
+    a_indices = a_indices, a_values = a_values, a_shape = { 2, 2 },
+    b_indices = b_indices, b_values = b_values, b_shape = { 2, 2 },
+  })
+  local split = tf.layers.string_split_v2(graph,
+    tf.constant(graph, { "a,b,c" }, "layer_ssm_text", "string"),
+    { separator = ",", maxsplit = 1 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { minimum.outputs[2], maximum.outputs[2],
+    split.outputs[2] })
+  assert_true(math.abs(result[1]:totable()[1] - 1) < 1e-6)
+  assert_true(math.abs(result[2]:totable()[1] - 3) < 1e-6)
+  assert_eq(result[3]:totable()[2], "b,c")
+  session:close()
+end)

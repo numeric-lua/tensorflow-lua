@@ -5876,6 +5876,38 @@ function Ops.sparse_concat(graph, indices, values, shapes, concat_dim, name,
   }
 end
 
+local function sparse_sparse_op(graph, op_type, a_indices, a_values, a_shape,
+    b_indices, b_values, b_shape, name, dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(a_values, dtype)
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(sparse_int64_cast(graph, a_indices, name, "a_indices"))
+  desc:add_input(a_values)
+  desc:add_input(sparse_int64_tensor(graph, a_shape, name, "a_shape"))
+  desc:add_input(sparse_int64_cast(graph, b_indices, name, "b_indices"))
+  desc:add_input(b_values)
+  desc:add_input(sparse_int64_tensor(graph, b_shape, name, "b_shape"))
+  desc:set_type("T", value_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+  }
+end
+
+function Ops.sparse_sparse_minimum(graph, a_indices, a_values, a_shape,
+    b_indices, b_values, b_shape, name, dtype)
+  return sparse_sparse_op(graph, "SparseSparseMinimum", a_indices, a_values,
+    a_shape, b_indices, b_values, b_shape, name, dtype)
+end
+
+function Ops.sparse_sparse_maximum(graph, a_indices, a_values, a_shape,
+    b_indices, b_values, b_shape, name, dtype)
+  return sparse_sparse_op(graph, "SparseSparseMaximum", a_indices, a_values,
+    a_shape, b_indices, b_values, b_shape, name, dtype)
+end
+
 function Ops.sparse_bincount(graph, indices, values, dense_shape, size, weights,
     name, dtype, options)
   name = name or "sparse_bincount"
@@ -7382,6 +7414,27 @@ function Ops.string_split(graph, input, separator, skip_empty, name)
   desc:add_input(input)
   desc:add_input(separator_op)
   desc:set_bool("skip_empty", skip_empty ~= false)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "string" },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "int64" },
+  }
+end
+
+function Ops.string_split_v2(graph, input, separator, maxsplit, name)
+  if string_dtype(input) ~= "string" then
+    error("string_split_v2 expects a string input", 3)
+  end
+  if type(separator) ~= "string" then
+    error("string_split_v2 separator must be a string", 3)
+  end
+  name = name or "string_split_v2"
+  local sep_op = constant(graph, separator, name .. "/separator", "string")
+  local desc = graph:new_operation("StringSplitV2", name)
+  desc:add_input(input)
+  desc:add_input(sep_op)
+  desc:set_int("maxsplit", maxsplit or -1)
   local result = desc:finish()
   return {
     { oper = result.oper, index = 0, name = name .. ":0", dtype = "int64" },

@@ -1440,6 +1440,35 @@ function Context:sparse_segment_sqrt_n_grad_v2(grad, indices, segment_ids,
     indices, segment_ids, output_dim0)
 end
 
+local function eager_sparse_sparse(context, op_type, a_indices, a_values,
+    a_shape, b_indices, b_values, b_shape)
+  if a_indices:dtype() == "int32" then a_indices = context:cast(a_indices, "int64") end
+  if b_indices:dtype() == "int32" then b_indices = context:cast(b_indices, "int64") end
+  local function shape_tensor(value)
+    return type(value) == "table" and value._source == nil and
+      context:constant(value, "int64") or value
+  end
+  return context:execute(op_type, {
+    a_indices, a_values, shape_tensor(a_shape),
+    b_indices, b_values, shape_tensor(b_shape),
+  }, {
+    attrs = { T = a_values:dtype() },
+    num_outputs = 2,
+  })
+end
+
+function Context:sparse_sparse_minimum(a_indices, a_values, a_shape,
+    b_indices, b_values, b_shape)
+  return eager_sparse_sparse(self, "SparseSparseMinimum", a_indices, a_values,
+    a_shape, b_indices, b_values, b_shape)
+end
+
+function Context:sparse_sparse_maximum(a_indices, a_values, a_shape,
+    b_indices, b_values, b_shape)
+  return eager_sparse_sparse(self, "SparseSparseMaximum", a_indices, a_values,
+    a_shape, b_indices, b_values, b_shape)
+end
+
 function Context:sparse_bincount(indices, values, dense_shape, size, weights,
     options)
   options = options or {}
@@ -5657,6 +5686,21 @@ function Context:string_split(a, separator, skip_empty)
   local separator_tensor = self:constant(separator, "string")
   return self:execute("StringSplit", { a, separator_tensor },
     { attrs = { skip_empty = skip_empty ~= false }, num_outputs = 3 })
+end
+
+function Context:string_split_v2(a, separator, maxsplit)
+  if a:dtype() ~= "string" then
+    error("eager string_split_v2 expects a string input", 2)
+  end
+  if type(separator) ~= "string" then
+    error("eager string_split_v2 separator must be a string", 2)
+  end
+  return self:execute("StringSplitV2", {
+    a, self:constant(separator, "string"),
+  }, {
+    attrs = { maxsplit = { int = maxsplit or -1 } },
+    num_outputs = 3,
+  })
 end
 
 function Context:bytes_split(a)

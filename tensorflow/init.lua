@@ -458,6 +458,8 @@ tf.sparse_softmax = Ops.sparse_softmax
 tf.sparse_reshape = Ops.sparse_reshape
 tf.sparse_add = Ops.sparse_add
 tf.sparse_reorder = Ops.sparse_reorder
+tf.sparse_sparse_minimum = Ops.sparse_sparse_minimum
+tf.sparse_sparse_maximum = Ops.sparse_sparse_maximum
 tf.sparse_bincount = Ops.sparse_bincount
 tf.sparse_count_sparse_output = Ops.sparse_count_sparse_output
 tf.sparse_add_grad = Ops.sparse_add_grad
@@ -778,6 +780,7 @@ tf.reduce_join = Ops.reduce_join
 tf.ngrams = Ops.ngrams
 tf.string_format = Ops.string_format
 tf.string_split = Ops.string_split
+tf.string_split_v2 = Ops.string_split_v2
 tf.bytes_split = Ops.bytes_split
 tf.unicode_decode = Ops.unicode_decode
 tf.unicode_script = Ops.unicode_script
@@ -952,6 +955,7 @@ tf.linalg = {
 tf.strings = {
   as_string = tf.as_string, format = tf.string_format, join = tf.string_join,
   length = tf.string_length, split = tf.string_split,
+  split_v2 = tf.string_split_v2,
   bytes_split = tf.bytes_split, substr = tf.substr,
   to_number = tf.string_to_number, lower = tf.string_lower,
   upper = tf.string_upper, strip = tf.string_strip,
@@ -1035,6 +1039,8 @@ tf.sparse = {
   segment_sqrt_n_grad_v2 = tf.sparse_segment_sqrt_n_grad_v2,
   bincount = tf.sparse_bincount,
   count_sparse_output = tf.sparse_count_sparse_output,
+  sparse_minimum = tf.sparse_sparse_minimum,
+  sparse_maximum = tf.sparse_sparse_maximum,
 }
 
 function tf.version()

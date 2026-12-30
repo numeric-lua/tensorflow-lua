@@ -2728,3 +2728,23 @@ test("executes eager sparse bincount and count outputs", function()
   assert_eq(counted[3]:totable()[1], 2)
   context:close()
 end)
+
+test("executes eager sparse min/max and string split V2", function()
+  local context = tf.eager.Context.new()
+  local a_indices = context:constant({ { 0, 0 }, { 1, 1 } }, "int64")
+  local a_values = context:constant({ 1, 2 })
+  local b_indices = context:constant({ { 0, 0 } }, "int64")
+  local b_values = context:constant({ 3 })
+  local minimum = context:sparse_sparse_minimum(a_indices, a_values, { 2, 2 },
+    b_indices, b_values, { 2, 2 })
+  local maximum = context:sparse_sparse_maximum(a_indices, a_values, { 2, 2 },
+    b_indices, b_values, { 2, 2 })
+  local split = context:string_split_v2(context:constant({ "a,b,c" },
+    "string"), ",", 1)
+  assert_eq(#minimum, 2)
+  assert_true(math.abs(minimum[2]:totable()[1] - 1) < 1e-6)
+  assert_true(math.abs(maximum[2]:totable()[1] - 3) < 1e-6)
+  assert_eq(#split, 3)
+  assert_eq(split[2]:totable()[2], "b,c")
+  context:close()
+end)

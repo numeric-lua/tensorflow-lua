@@ -7851,4 +7851,40 @@ function Layers.sparse_bincount(graph, options)
   }
 end
 
+local function sparse_sparse_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if options.a_indices == nil or options.a_values == nil or
+        options.a_shape == nil or options.b_indices == nil or
+        options.b_values == nil or options.b_shape == nil then
+      error(label .. " layer requires both sparse triplets", 3)
+    end
+    return {
+      outputs = require("tensorflow")[operation](graph, options.a_indices,
+        options.a_values, options.a_shape, options.b_indices,
+        options.b_values, options.b_shape,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.sparse_sparse_minimum = sparse_sparse_layer("sparse_sparse_minimum",
+  "sparse_sparse_minimum")
+Layers.sparse_sparse_maximum = sparse_sparse_layer("sparse_sparse_maximum",
+  "sparse_sparse_maximum")
+
+function Layers.string_split_v2(graph, input, options)
+  options = options or {}
+  if type(options.separator) ~= "string" then
+    error("string_split_v2 layer requires options.separator", 3)
+  end
+  return {
+    outputs = require("tensorflow").string_split_v2(graph, input,
+      options.separator, options.maxsplit,
+      options.name or "string_split_v2_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
