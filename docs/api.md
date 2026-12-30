@@ -2216,6 +2216,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_bincount`, `sparse_count_sparse_output`, `dense_count_sparse_output`,
 `random_index_shuffle`, `random_uniform_int`, `stateless_random_uniform_int`,
 `random_gamma_grad`, `stateless_multinomial`,
+`stateless_random_uniform_v2`, `stateless_random_normal_v2`,
+`stateless_random_truncated_normal_v2`, `stateless_random_uniform_full_int_v2`,
+`stateless_random_gamma_v3`,
 `sparse_sparse_minimum`,
 `sparse_sparse_maximum`, `string_split_v2`,
 `sparse_concat`,
@@ -2495,6 +2498,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.stateless_random_uniform_int(graph, shape, seed, minval, maxval[, name[, dtype]])` | StatelessRandomUniformInt |
 | `tf.random_gamma_grad(graph, alpha, sample[, name[, dtype]])` | RandomGammaGrad |
 | `tf.stateless_multinomial(graph, logits, num_samples, seed[, name[, out_dtype]])` | StatelessMultinomial |
+| `tf.stateless_random_uniform_v2`, `stateless_random_normal_v2`, `stateless_random_truncated_normal_v2`, `stateless_random_uniform_full_int_v2` | key/counter/alg V2 samplers |
+| `tf.stateless_random_gamma_v3` | key/counter/alg gamma sampler |
 | `tf.sparse_count_sparse_output(graph, indices, values, dense_shape, weights[, name[, opts]])` | SparseCountSparseOutput (3 outputs) |
 | `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum` | sparse-sparse min/max (2 outputs) |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |

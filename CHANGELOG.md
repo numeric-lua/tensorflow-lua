@@ -72,10 +72,14 @@
   counterparts, `tf.layers.random_uniform_int`, and namespace entries.
 - `tf.random_gamma_grad`, `tf.stateless_multinomial`, eager counterparts,
   layer wrappers, and namespace entries.
+- `tf.stateless_random_uniform_v2`, `tf.stateless_random_normal_v2`,
+  `tf.stateless_random_truncated_normal_v2`,
+  `tf.stateless_random_uniform_full_int_v2`, `tf.stateless_random_gamma_v3`,
+  eager counterparts, and namespace entries.
 
 ### Tests
 
-- 771 dependency-free tests.
+- 773 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
