@@ -460,6 +460,8 @@ tf.sparse_add = Ops.sparse_add
 tf.sparse_reorder = Ops.sparse_reorder
 tf.sparse_sparse_minimum = Ops.sparse_sparse_minimum
 tf.sparse_sparse_maximum = Ops.sparse_sparse_maximum
+tf.dense_count_sparse_output = Ops.dense_count_sparse_output
+tf.random_index_shuffle = Ops.random_index_shuffle
 tf.sparse_bincount = Ops.sparse_bincount
 tf.sparse_count_sparse_output = Ops.sparse_count_sparse_output
 tf.sparse_add_grad = Ops.sparse_add_grad
@@ -1001,6 +1003,7 @@ tf.random.stateless = {
   get_key_counter = tf.stateless_random_get_key_counter,
   get_key_counter_alg = tf.stateless_random_get_key_counter_alg,
   get_alg = tf.stateless_random_get_alg,
+  index_shuffle = tf.random_index_shuffle,
 }
 
 tf.audio = {
@@ -1038,6 +1041,7 @@ tf.sparse = {
   segment_mean_grad_v2 = tf.sparse_segment_mean_grad_v2,
   segment_sqrt_n_grad_v2 = tf.sparse_segment_sqrt_n_grad_v2,
   bincount = tf.sparse_bincount,
+  dense_count_sparse_output = tf.dense_count_sparse_output,
   count_sparse_output = tf.sparse_count_sparse_output,
   sparse_minimum = tf.sparse_sparse_minimum,
   sparse_maximum = tf.sparse_sparse_maximum,

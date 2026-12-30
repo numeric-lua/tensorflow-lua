@@ -7887,4 +7887,17 @@ function Layers.string_split_v2(graph, input, options)
   }
 end
 
+function Layers.dense_count_sparse_output(graph, options)
+  options = options or {}
+  if options.values == nil then
+    error("dense_count_sparse_output layer requires options.values", 3)
+  end
+  return {
+    outputs = require("tensorflow").dense_count_sparse_output(graph,
+      options.values, options.weights,
+      options.name or "dense_count_sparse_output_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

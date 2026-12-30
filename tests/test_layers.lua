@@ -3690,3 +3690,18 @@ test("builds sparse min/max and string split V2 layers", function()
   assert_eq(result[3]:totable()[2], "b,c")
   session:close()
 end)
+
+test("builds dense_count_sparse_output layer", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 1, 2, 2 }, "layer_dcso_values",
+    "int32")
+  local weights = tf.constant(graph, { 1, 1, 1 }, "layer_dcso_weights",
+    "int64")
+  local counted = tf.layers.dense_count_sparse_output(graph, {
+    values = values, weights = weights, output_type = "int64",
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { counted.outputs[2] })
+  assert_eq(result[1]:totable()[1], 1)
+  session:close()
+end)

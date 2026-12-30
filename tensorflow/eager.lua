@@ -1469,6 +1469,48 @@ function Context:sparse_sparse_maximum(a_indices, a_values, a_shape,
     a_shape, b_indices, b_values, b_shape)
 end
 
+function Context:dense_count_sparse_output(values, weights, options)
+  options = options or {}
+  local output_dtype = options.output_type or "int64"
+  local weights_tensor = weights
+  if type(weights) ~= "table" or weights._source == nil then
+    weights_tensor = self:constant(weights or 1, output_dtype)
+  end
+  return self:execute("DenseCountSparseOutput", { values, weights_tensor }, {
+    attrs = {
+      T = values:dtype(),
+      output_type = output_dtype,
+      minlength = { int = options.minlength or -1 },
+      maxlength = { int = options.maxlength or -1 },
+      binary_output = options.binary_output == true,
+    },
+    num_outputs = 3,
+  })
+end
+
+function Context:random_index_shuffle(index, seed, max_index, options)
+  options = options or {}
+  local index_dtype = index:dtype()
+  local seed_tensor = seed
+  if type(seed) ~= "table" or seed._source == nil then
+    seed_tensor = type(seed) == "table" and self:constant(seed, "int64") or
+      self:constant(seed, "int64")
+  end
+  local max_tensor = max_index
+  if type(max_index) ~= "table" or max_index._source == nil then
+    max_tensor = self:constant(max_index, index_dtype)
+  end
+  return self:execute("RandomIndexShuffle", {
+    index, seed_tensor, max_tensor,
+  }, {
+    attrs = {
+      dtype = index_dtype,
+      Tseed = seed_tensor:dtype(),
+      rounds = { int = options.rounds or 4 },
+    },
+  })[1]
+end
+
 function Context:sparse_bincount(indices, values, dense_shape, size, weights,
     options)
   options = options or {}

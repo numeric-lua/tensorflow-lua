@@ -4731,3 +4731,28 @@ test("computes sparse min/max and string split V2", function()
   assert_eq(result[6]:dtype(), "int64")
   session:close()
 end)
+
+test("computes dense sparse counts and random index shuffle", function()
+  local graph = tf.Graph.new()
+  local values = tf.constant(graph, { 1, 2, 2 }, "dcso_values", "int32")
+  local counted = tf.dense_count_sparse_output(graph, values, { 1, 1, 1 },
+    "dcso_op", { output_type = "int64" })
+  local index = tf.constant(graph, 0, "dcso_index", "int64")
+  local max_index = tf.constant(graph, 10, "dcso_max", "int64")
+  local seed = tf.constant(graph, { 1, 2, 3 }, "dcso_seed", "int64")
+  local shuffled = tf.random_index_shuffle(graph, index, seed, max_index,
+    "dcso_shuffle")
+  local shuffled_again = tf.random_index_shuffle(graph, index, seed, max_index,
+    "dcso_shuffle2")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { counted[1], counted[2], counted[3],
+    shuffled, shuffled_again })
+  assert_eq(table.concat(result[1]:totable()[1], ","), "1")
+  assert_eq(result[2]:totable()[1], 1)
+  assert_eq(result[2]:totable()[2], 2)
+  assert_eq(result[3]:totable()[1], 3)
+  local shuffled_value = result[4]:totable()
+  assert_true(shuffled_value >= 0 and shuffled_value < 10)
+  assert_eq(shuffled_value, result[5]:totable())
+  session:close()
+end)
