@@ -706,6 +706,8 @@ tf.fill = Ops.fill
 tf.zeros = Ops.zeros
 tf.ones = Ops.ones
 tf.random_uniform = Ops.random_uniform
+tf.random_uniform_int = Ops.random_uniform_int
+tf.stateless_random_uniform_int = Ops.stateless_random_uniform_int
 tf.random_normal = Ops.random_normal
 tf.truncated_normal = Ops.truncated_normal
 tf.parameterized_truncated_normal = Ops.parameterized_truncated_normal
@@ -976,7 +978,8 @@ tf.strings = {
 }
 
 tf.random = {
-  uniform = tf.random_uniform, normal = tf.random_normal,
+  uniform = tf.random_uniform, uniform_int = tf.random_uniform_int,
+  normal = tf.random_normal,
   truncated_normal = tf.truncated_normal,
   parameterized_truncated_normal = tf.parameterized_truncated_normal,
   shuffle = tf.random_shuffle, gamma = tf.random_gamma,
@@ -984,6 +987,7 @@ tf.random = {
   stateless_normal = tf.stateless_normal,
   stateless_truncated_normal = tf.stateless_truncated_normal,
   stateless_random_uniform_full_int = tf.stateless_random_uniform_full_int,
+  stateless_random_uniform_int = tf.stateless_random_uniform_int,
   stateless_random_gamma = tf.stateless_random_gamma,
   stateless_random_poisson = tf.stateless_random_poisson,
   stateless_random_binomial = tf.stateless_random_binomial,
@@ -998,6 +1002,7 @@ tf.random.stateless = {
   uniform = tf.stateless_uniform, normal = tf.stateless_normal,
   truncated_normal = tf.stateless_truncated_normal,
   random_uniform_full_int = tf.stateless_random_uniform_full_int,
+  uniform_int = tf.stateless_random_uniform_int,
   gamma = tf.stateless_random_gamma, poisson = tf.stateless_random_poisson,
   binomial = tf.stateless_random_binomial, shuffle = tf.stateless_shuffle,
   get_key_counter = tf.stateless_random_get_key_counter,

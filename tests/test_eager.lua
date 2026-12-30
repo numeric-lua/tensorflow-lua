@@ -2766,3 +2766,20 @@ test("executes eager dense sparse counts and random index shuffle", function()
   assert_eq(value, shuffled_again:totable())
   context:close()
 end)
+
+test("executes eager bounded random integers", function()
+  local context = tf.eager.Context.new()
+  local sampled = context:random_uniform_int({ 4 }, 1, 4, "int32", 7)
+  local stateless = context:stateless_random_uniform_int({ 4 }, { 1, 2 }, 1,
+    4, "int32")
+  local stateless_again = context:stateless_random_uniform_int({ 4 }, { 1, 2 },
+    1, 4, "int32")
+  assert_eq(sampled:dtype(), "int32")
+  assert_eq(table.concat(sampled:shape(), ","), "4")
+  for index = 1, 4 do
+    local value = sampled:totable()[index]
+    assert_true(value >= 1 and value < 4)
+    assert_eq(stateless:totable()[index], stateless_again:totable()[index])
+  end
+  context:close()
+end)

@@ -3705,3 +3705,18 @@ test("builds dense_count_sparse_output layer", function()
   assert_eq(result[1]:totable()[1], 1)
   session:close()
 end)
+
+test("builds random_uniform_int layer", function()
+  local graph = tf.Graph.new()
+  local sampled = tf.layers.random_uniform_int(graph, {
+    shape = { 4 }, minval = 1, maxval = 4, dtype = "int32", seed = 7,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sampled.output })
+  assert_eq(result[1]:dtype(), "int32")
+  for index = 1, 4 do
+    local value = result[1]:totable()[index]
+    assert_true(value >= 1 and value < 4)
+  end
+  session:close()
+end)

@@ -4253,6 +4253,78 @@ function Ops.random_uniform(graph, shape, name, dtype, seed)
   return random_tensor(graph, "RandomUniform", shape, name, dtype, seed)
 end
 
+function Ops.random_uniform_int(graph, shape, minval, maxval, name, dtype,
+    seed)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("random_uniform_int expects a non-empty shape table", 3)
+  end
+  for i, dimension in ipairs(shape) do
+    if type(dimension) ~= "number" or dimension % 1 ~= 0 or dimension < 0 then
+      error("random_uniform_int dimensions must be non-negative integers (index " ..
+        tostring(i) .. ")", 3)
+    end
+  end
+  if seed ~= nil and (type(seed) ~= "number" or seed % 1 ~= 0) then
+    error("random_uniform_int seed must be an integer", 3)
+  end
+  local value_dtype = dtype_name(dtype or "int32")
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("random_uniform_int dtype must be int32 or int64", 3)
+  end
+  name = name or "random_uniform_int"
+  local function bound(value, label)
+    if type(value) == "table" and value.dtype ~= nil then return value end
+    return constant(graph, value, name .. "/" .. label, value_dtype)
+  end
+  local desc = graph:new_operation("RandomUniformInt", name)
+  desc:add_input(constant(graph, shape, name .. "/shape", "int32"))
+  desc:add_input(bound(minval, "minval"))
+  desc:add_input(bound(maxval, "maxval"))
+  desc:set_type("T", "int32")
+  desc:set_type("Tout", value_dtype)
+  desc:set_int("seed", seed or 0)
+  desc:set_int("seed2", 0)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.stateless_random_uniform_int(graph, shape, seed, minval, maxval,
+    name, dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("stateless_random_uniform_int expects a non-empty shape table", 3)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("stateless_random_uniform_int seed must contain two integers", 3)
+  end
+  for i, value in ipairs(seed) do
+    if type(value) ~= "number" or value % 1 ~= 0 then
+      error("stateless_random_uniform_int seed values must be integers (index " ..
+        tostring(i) .. ")", 3)
+    end
+  end
+  local value_dtype = dtype_name(dtype or "int32")
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("stateless_random_uniform_int dtype must be int32 or int64", 3)
+  end
+  name = name or "stateless_random_uniform_int"
+  local function bound(value, label)
+    if type(value) == "table" and value.dtype ~= nil then return value end
+    return constant(graph, value, name .. "/" .. label, value_dtype)
+  end
+  local desc = graph:new_operation("StatelessRandomUniformInt", name)
+  desc:add_input(constant(graph, shape, name .. "/shape", "int32"))
+  desc:add_input(constant(graph, seed, name .. "/seed", "int32"))
+  desc:add_input(bound(minval, "minval"))
+  desc:add_input(bound(maxval, "maxval"))
+  desc:set_type("T", "int32")
+  desc:set_type("Tseed", "int32")
+  desc:set_type("dtype", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.random_normal(graph, shape, name, dtype, seed)
   return random_tensor(graph, "RandomStandardNormal", shape, name, dtype, seed)
 end

@@ -484,6 +484,63 @@ function Context:random_uniform(shape, dtype, seed)
   return random_tensor(self, "RandomUniform", shape, dtype, seed)
 end
 
+function Context:random_uniform_int(shape, minval, maxval, dtype, seed)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("eager random_uniform_int expects a non-empty shape table", 2)
+  end
+  if seed ~= nil and (type(seed) ~= "number" or seed % 1 ~= 0) then
+    error("eager random_uniform_int seed must be an integer", 2)
+  end
+  local value_dtype = dtype or "int32"
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("eager random_uniform_int dtype must be int32 or int64", 2)
+  end
+  local function bound(value)
+    if type(value) == "table" and value._source ~= nil then return value end
+    return self:constant(value, value_dtype)
+  end
+  return self:execute("RandomUniformInt", {
+    self:constant(shape, "int32"), bound(minval), bound(maxval),
+  }, {
+    attrs = {
+      T = "int32",
+      Tout = value_dtype,
+      seed = { int = seed or 0 },
+      seed2 = { int = 0 },
+    },
+  })[1]
+end
+
+function Context:stateless_random_uniform_int(shape, seed, minval, maxval,
+    dtype)
+  if type(shape) ~= "table" or #shape == 0 then
+    error("eager stateless_random_uniform_int expects a shape table", 2)
+  end
+  if type(seed) ~= "table" or #seed ~= 2 then
+    error("eager stateless_random_uniform_int seed must contain two integers",
+      2)
+  end
+  local value_dtype = dtype or "int32"
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("eager stateless_random_uniform_int dtype must be int32 or int64", 2)
+  end
+  local function bound(value)
+    if type(value) == "table" and value._source ~= nil then return value end
+    return self:constant(value, value_dtype)
+  end
+  return self:execute("StatelessRandomUniformInt", {
+    self:constant(shape, "int32"),
+    self:constant(seed, "int32"),
+    bound(minval), bound(maxval),
+  }, {
+    attrs = {
+      T = "int32",
+      Tseed = "int32",
+      dtype = value_dtype,
+    },
+  })[1]
+end
+
 function Context:random_normal(shape, dtype, seed)
   return random_tensor(self, "RandomStandardNormal", shape, dtype, seed)
 end

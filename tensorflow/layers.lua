@@ -7900,4 +7900,20 @@ function Layers.dense_count_sparse_output(graph, options)
   }
 end
 
+function Layers.random_uniform_int(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" then
+    error("random_uniform_int layer requires options.shape", 3)
+  end
+  if options.minval == nil or options.maxval == nil then
+    error("random_uniform_int layer requires minval/maxval", 3)
+  end
+  return {
+    output = require("tensorflow").random_uniform_int(graph, options.shape,
+      options.minval, options.maxval,
+      options.name or "random_uniform_int_layer", options.dtype, options.seed),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

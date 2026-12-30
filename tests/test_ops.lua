@@ -4756,3 +4756,23 @@ test("computes dense sparse counts and random index shuffle", function()
   assert_eq(shuffled_value, result[5]:totable())
   session:close()
 end)
+
+test("samples bounded random integers", function()
+  local graph = tf.Graph.new()
+  local sampled = tf.random_uniform_int(graph, { 4 }, 1, 4,
+    "rui_op", "int32", 7)
+  local stateless = tf.stateless_random_uniform_int(graph, { 4 }, { 1, 2 },
+    1, 4, "srui_op", "int32")
+  local stateless_again = tf.stateless_random_uniform_int(graph, { 4 },
+    { 1, 2 }, 1, 4, "srui_op2", "int32")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sampled, stateless, stateless_again })
+  assert_eq(result[1]:dtype(), "int32")
+  assert_eq(table.concat(result[1]:shape(), ","), "4")
+  for index = 1, 4 do
+    local value = result[1]:totable()[index]
+    assert_true(value >= 1 and value < 4)
+    assert_eq(result[2]:totable()[index], result[3]:totable()[index])
+  end
+  session:close()
+end)
