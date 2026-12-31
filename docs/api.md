@@ -1480,6 +1480,14 @@ optional `opts.mode` (`mirror_pad`/`mirror_pad_grad`).
 Complex/bit/special layer wrappers. `conjugate_transpose` requires
 `opts.perm`; `list_diff` returns `{ outputs }`.
 
+### `tf.layers.dynamic_partition`, `dynamic_stitch`, `parallel_concat`,
+`fingerprint`
+
+Dynamic partition/merge and fingerprint layers. `dynamic_partition` requires
+`opts.partitions`/`opts.num_partitions` and returns `{ outputs }`;
+`dynamic_stitch` requires `opts.indices`/`opts.data`;
+`parallel_concat` requires `opts.values`/`opts.shape`.
+
 ### `tf.layers.sparse_to_dense(graph, opts)`
 
 Sparse-to-dense layer; requires `opts.indices`, `opts.output_shape`,
@@ -2252,7 +2260,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `scale_and_translate_grad`, `random_index_shuffle`,
 `sparse_count_sparse_output`, `mirror_pad_grad`, `inv_grad`,
 `conjugate_transpose`, `population_count`, `list_diff`, `igamma_grad_a`,
-`dawsn`,
+`dawsn`, `dynamic_partition`, `dynamic_stitch`, `parallel_concat`,
+`fingerprint`,
 `stateless_random_uniform_int`,
 `stateless_random_uniform_v2`, `stateless_random_normal_v2`,
 `stateless_random_truncated_normal_v2`,
@@ -2548,6 +2557,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.decode_padded_raw(graph, input, fixed_length[, name[, out_type[, little_endian]]])` | DecodePaddedRaw |
 | `tf.mirror_pad_grad`, `tf.inv_grad` | padding/reciprocal gradients |
 | `tf.conjugate_transpose`, `tf.population_count`, `tf.list_diff`, `tf.igamma_grad_a`, `tf.dawsn` | complex/bit/special helpers |
+| `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.parallel_concat`, `tf.fingerprint` | dynamic split/merge and fingerprint helpers |
 | `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad` | image resampling gradients |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
