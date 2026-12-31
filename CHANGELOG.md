@@ -76,10 +76,12 @@
   `tf.stateless_random_truncated_normal_v2`,
   `tf.stateless_random_uniform_full_int_v2`, `tf.stateless_random_gamma_v3`,
   eager counterparts, and namespace entries.
+- `tf.tensor_strided_slice_update`, `tf.decode_padded_raw`, eager/layer
+  counterparts, and `tf.io` entries.
 
 ### Tests
 
-- 773 dependency-free tests.
+- 776 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
