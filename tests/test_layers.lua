@@ -3833,3 +3833,15 @@ test("builds dense/sparse count and stateless random layers", function()
   assert_eq(table.concat(result[8]:shape(), ","), "2")
   session:close()
 end)
+
+test("builds mirror_pad_grad layer", function()
+  local graph = tf.Graph.new()
+  local padded = tf.ones(graph, { 5 }, "layer_mpg_input", "float32")
+  local grad = tf.layers.mirror_pad_grad(graph, {
+    input = padded, paddings = { { 0, 2 } }, mode = "REFLECT",
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { grad.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "2,2,1")
+  session:close()
+end)

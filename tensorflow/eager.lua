@@ -1373,6 +1373,27 @@ function Context:pad_constant(a, paddings, constant_value)
   })[1]
 end
 
+function Context:mirror_pad_grad(a, paddings, mode)
+  return self:execute("MirrorPadGrad", {
+    a, self:constant(paddings, "int32"),
+  }, {
+    attrs = {
+      T = a:dtype(),
+      Tpaddings = "int32",
+      mode = { string = string.upper(mode or "REFLECT") },
+    },
+  })[1]
+end
+
+function Context:inv_grad(y, dy)
+  if dy:dtype() ~= y:dtype() then
+    error("eager inv_grad dy dtype must match y", 2)
+  end
+  return self:execute("InvGrad", { y, dy }, {
+    attrs = { T = y:dtype() },
+  })[1]
+end
+
 function Context:mirror_pad(a, paddings, mode)
   return self:execute("MirrorPad", {
     a, self:constant(paddings, "int32"),

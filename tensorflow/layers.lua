@@ -8082,4 +8082,17 @@ function Layers.stateless_random_gamma_v3(graph, options)
   }
 end
 
+function Layers.mirror_pad_grad(graph, options)
+  options = options or {}
+  if options.paddings == nil then
+    error("mirror_pad_grad layer requires options.paddings", 3)
+  end
+  return {
+    output = require("tensorflow").mirror_pad_grad(graph, options.input,
+      options.paddings, options.mode,
+      options.name or "mirror_pad_grad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

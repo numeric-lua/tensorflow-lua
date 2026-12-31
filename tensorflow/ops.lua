@@ -5125,6 +5125,42 @@ function Ops.pad_constant(graph, input, paddings, constant_value, name, dtype)
   return output
 end
 
+function Ops.mirror_pad_grad(graph, input, paddings, mode, name, dtype)
+  if type(paddings) ~= "table" or #paddings == 0 then
+    error("mirror_pad_grad expects a non-empty paddings table", 3)
+  end
+  mode = string.upper(mode or "REFLECT")
+  if mode ~= "REFLECT" and mode ~= "SYMMETRIC" then
+    error("mirror_pad_grad mode must be REFLECT or SYMMETRIC", 3)
+  end
+  name = name or "mirror_pad_grad"
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("MirrorPadGrad", name)
+  desc:add_input(input)
+  desc:add_input(constant(graph, paddings, name .. "/paddings", "int32"))
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tpaddings", "int32")
+  desc:set_string("mode", mode)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.inv_grad(graph, y, dy, name, dtype)
+  name = name or "inv_grad"
+  local y_dtype = input_dtype(y, dtype or "float32")
+  if input_dtype(dy, y_dtype) ~= y_dtype then
+    error("inv_grad dy dtype must match y", 3)
+  end
+  local desc = graph:new_operation("InvGrad", name)
+  desc:add_input(y)
+  desc:add_input(dy)
+  desc:set_type("T", y_dtype)
+  local output = desc:finish()
+  output.dtype = y_dtype
+  return output
+end
+
 function Ops.mirror_pad(graph, input, paddings, mode, name, dtype)
   mode = string.upper(mode or "REFLECT")
   if mode ~= "REFLECT" and mode ~= "SYMMETRIC" then

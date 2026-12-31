@@ -499,6 +499,8 @@ tf.sparse_reduce_max = Ops.sparse_reduce_max
 
 tf.pad_constant = Ops.pad_constant
 tf.mirror_pad = Ops.mirror_pad
+tf.mirror_pad_grad = Ops.mirror_pad_grad
+tf.inv_grad = Ops.inv_grad
 
 tf.stateless_random_get_key_counter = Ops.stateless_random_get_key_counter
 tf.stateless_random_get_key_counter_alg =
