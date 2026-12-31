@@ -3761,3 +3761,22 @@ test("builds strided slice update and padded decode layers", function()
   assert_eq(table.concat(result[2]:totable(), ","), "1,2")
   session:close()
 end)
+
+test("builds resize bicubic and scale-translate gradient layers", function()
+  local graph = tf.Graph.new()
+  local original = tf.ones(graph, { 1, 2, 2, 1 }, "layer_rsg_original",
+    "float32")
+  local grads = tf.ones(graph, { 1, 4, 4, 1 }, "layer_rsg_grads", "float32")
+  local bicubic = tf.layers.resize_bicubic_grad(graph, {
+    grads = grads, original_image = original,
+  })
+  local scaled = tf.layers.scale_and_translate_grad(graph, {
+    grads = tf.ones(graph, { 1, 2, 2, 1 }, "layer_rsg_same", "float32"),
+    original_image = original, scale = { 1, 1 }, translation = { 0, 0 },
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bicubic.output, scaled.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  session:close()
+end)

@@ -3898,6 +3898,54 @@ function Context:crop_and_resize_grad_boxes(grads, image, boxes, box_ind,
   })[1]
 end
 
+function Context:resize_bicubic_grad(grads, original_image, options)
+  options = options or {}
+  if grads:dtype() ~= "float32" then
+    error("eager resize_bicubic_grad grads must be float32", 2)
+  end
+  if original_image:dtype() ~= "float32" and
+      original_image:dtype() ~= "float64" then
+    error("eager resize_bicubic_grad original_image dtype must be float", 2)
+  end
+  return self:execute("ResizeBicubicGrad", { grads, original_image }, {
+    attrs = {
+      T = original_image:dtype(),
+      align_corners = options.align_corners == true,
+      half_pixel_centers = options.half_pixel_centers == true,
+    },
+  })[1]
+end
+
+function Context:scale_and_translate_grad(grads, original_image, scale,
+    translation, options)
+  options = options or {}
+  if original_image:dtype() ~= "float32" then
+    error("eager scale_and_translate_grad supports float32 only", 2)
+  end
+  if type(scale) ~= "table" or #scale ~= 2 or type(translation) ~= "table" or
+      #translation ~= 2 then
+    error("eager scale_and_translate_grad expects scale/translation pairs", 2)
+  end
+  local kernel = options.kernel_type or "lanczos3"
+  local allowed = {
+    lanczos1 = true, lanczos3 = true, lanczos5 = true, gaussian = true,
+    box = true, triangle = true, keyscubic = true, mitchellcubic = true,
+  }
+  if not allowed[kernel] then
+    error("eager scale_and_translate_grad kernel_type is unsupported", 2)
+  end
+  return self:execute("ScaleAndTranslateGrad", {
+    grads, original_image, self:constant(scale, "float32"),
+    self:constant(translation, "float32"),
+  }, {
+    attrs = {
+      T = "float32",
+      kernel_type = { string = kernel },
+      antialias = options.antialias ~= false,
+    },
+  })[1]
+end
+
 function Context:resize_bilinear_grad(grads, original_image, options)
   options = options or {}
   return self:execute("ResizeBilinearGrad", { grads, original_image }, {

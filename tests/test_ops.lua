@@ -4847,3 +4847,21 @@ test("updates strided slices and decodes padded raw bytes", function()
   assert_eq(table.concat(result[2]:totable(), ","), "1,2")
   session:close()
 end)
+
+test("computes bicubic resize and scale-translate gradients", function()
+  local graph = tf.Graph.new()
+  local original = tf.ones(graph, { 1, 2, 2, 1 }, "rsg_original",
+    "float32")
+  local grads = tf.ones(graph, { 1, 4, 4, 1 }, "rsg_grads", "float32")
+  local bicubic = tf.resize_bicubic_grad(graph, grads, original, "rsg_bicubic")
+  local same_grads = tf.ones(graph, { 1, 2, 2, 1 }, "rsg_same_grads",
+    "float32")
+  local scaled = tf.scale_and_translate_grad(graph, same_grads, original,
+    { 1, 1 }, { 0, 0 }, "rsg_scaled")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { bicubic, scaled })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_true(result[1]:totable()[1][1][1][1] > 0)
+  session:close()
+end)

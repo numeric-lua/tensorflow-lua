@@ -1525,6 +1525,62 @@ function Ops.resize_bicubic(graph, images, size, name, dtype, options)
     options)
 end
 
+function Ops.resize_bicubic_grad(graph, grads, original_image, name, dtype,
+    options)
+  options = options or {}
+  if input_dtype(grads, nil) ~= "float32" then
+    error("resize_bicubic_grad grads must be float32", 3)
+  end
+  local value_dtype = input_dtype(original_image, dtype or "float32")
+  if value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("resize_bicubic_grad original_image dtype must be float", 3)
+  end
+  name = name or "resize_bicubic_grad"
+  local desc = graph:new_operation("ResizeBicubicGrad", name)
+  desc:add_input(grads)
+  desc:add_input(original_image)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("align_corners", options.align_corners == true)
+  desc:set_bool("half_pixel_centers", options.half_pixel_centers == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.scale_and_translate_grad(graph, grads, original_image, scale,
+    translation, name, options)
+  options = options or {}
+  local value_dtype = input_dtype(original_image, "float32")
+  if value_dtype ~= "float32" then
+    error("scale_and_translate_grad supports float32 only", 3)
+  end
+  if type(scale) ~= "table" or #scale ~= 2 or type(translation) ~= "table" or
+      #translation ~= 2 then
+    error("scale_and_translate_grad expects scale/translation pairs", 3)
+  end
+  local kernel = options.kernel_type or "lanczos3"
+  local allowed = {
+    lanczos1 = true, lanczos3 = true, lanczos5 = true, gaussian = true,
+    box = true, triangle = true, keyscubic = true, mitchellcubic = true,
+  }
+  if not allowed[kernel] then
+    error("scale_and_translate_grad kernel_type is unsupported", 3)
+  end
+  name = name or "scale_and_translate_grad"
+  local desc = graph:new_operation("ScaleAndTranslateGrad", name)
+  desc:add_input(grads)
+  desc:add_input(original_image)
+  desc:add_input(constant(graph, scale, name .. "/scale", "float32"))
+  desc:add_input(constant(graph, translation, name .. "/translation",
+    "float32"))
+  desc:set_type("T", "float32")
+  desc:set_string("kernel_type", kernel)
+  desc:set_bool("antialias", options.antialias ~= false)
+  local output = desc:finish()
+  output.dtype = "float32"
+  return output
+end
+
 function Ops.resize_bilinear_grad(graph, grads, original_image, name, dtype,
     options)
   options = options or {}

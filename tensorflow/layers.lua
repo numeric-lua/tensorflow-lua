@@ -7971,4 +7971,32 @@ function Layers.decode_padded_raw(graph, input, options)
   }
 end
 
+function Layers.resize_bicubic_grad(graph, options)
+  options = options or {}
+  if options.grads == nil or options.original_image == nil then
+    error("resize_bicubic_grad layer requires grads/original_image", 3)
+  end
+  return {
+    output = require("tensorflow").resize_bicubic_grad(graph, options.grads,
+      options.original_image, options.name or "resize_bicubic_grad_layer",
+      options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.scale_and_translate_grad(graph, options)
+  options = options or {}
+  if options.grads == nil or options.original_image == nil or
+      options.scale == nil or options.translation == nil then
+    error("scale_and_translate_grad layer requires all fields", 3)
+  end
+  return {
+    output = require("tensorflow").scale_and_translate_grad(graph,
+      options.grads, options.original_image, options.scale,
+      options.translation, options.name or "scale_and_translate_grad_layer",
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
