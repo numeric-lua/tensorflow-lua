@@ -7943,4 +7943,32 @@ function Layers.stateless_multinomial(graph, options)
   }
 end
 
+function Layers.tensor_strided_slice_update(graph, options)
+  options = options or {}
+  if options.input == nil or options.begin == nil or options.finish == nil or
+      options.strides == nil or options.value == nil then
+    error("tensor_strided_slice_update layer requires all fields", 3)
+  end
+  return {
+    output = require("tensorflow").tensor_strided_slice_update(graph,
+      options.input, options.begin, options.finish, options.strides,
+      options.value, options.name or "tensor_strided_slice_update_layer",
+      options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.decode_padded_raw(graph, input, options)
+  options = options or {}
+  if type(options.fixed_length) ~= "number" then
+    error("decode_padded_raw layer requires options.fixed_length", 3)
+  end
+  return {
+    output = require("tensorflow").decode_padded_raw(graph, input,
+      options.fixed_length, options.name or "decode_padded_raw_layer",
+      options.out_type, options.little_endian),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

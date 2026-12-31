@@ -902,6 +902,44 @@ function Context:right_shift(a, b)
   return eager_bitwise_binary(self, "RightShift", a, b)
 end
 
+function Context:tensor_strided_slice_update(a, begin_values, end_values,
+    strides, value, options)
+  options = options or {}
+  return self:execute("TensorStridedSliceUpdate", {
+    a, self:constant(begin_values, "int32"),
+    self:constant(end_values, "int32"),
+    self:constant(strides or { 1 }, "int32"), value,
+  }, {
+    attrs = {
+      T = a:dtype(),
+      Index = "int32",
+      begin_mask = { int = options.begin_mask or 0 },
+      end_mask = { int = options.end_mask or 0 },
+      ellipsis_mask = { int = options.ellipsis_mask or 0 },
+      new_axis_mask = { int = options.new_axis_mask or 0 },
+      shrink_axis_mask = { int = options.shrink_axis_mask or 0 },
+    },
+  })[1]
+end
+
+function Context:decode_padded_raw(a, fixed_length, out_type, little_endian)
+  if a:dtype() ~= "string" then
+    error("eager decode_padded_raw expects a string input", 2)
+  end
+  if type(fixed_length) ~= "number" or fixed_length % 1 ~= 0 or
+      fixed_length < 1 then
+    error("eager decode_padded_raw fixed_length must be positive", 2)
+  end
+  return self:execute("DecodePaddedRaw", {
+    a, self:constant(fixed_length, "int32"),
+  }, {
+    attrs = {
+      out_type = out_type or "float32",
+      little_endian = little_endian ~= false,
+    },
+  })[1]
+end
+
 function Context:strided_slice(a, begin_values, end_values, strides, options)
   options = options or {}
   return self:execute("StridedSlice", {

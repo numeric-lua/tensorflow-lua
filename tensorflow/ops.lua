@@ -5388,6 +5388,51 @@ function Ops.strided_slice(graph, input, begin, finish, strides, name, dtype,
   return desc:finish()
 end
 
+function Ops.tensor_strided_slice_update(graph, input, begin, finish, strides,
+    value, name, dtype, options)
+  name = name or "tensor_strided_slice_update"
+  options = options or {}
+  local value_dtype = input_dtype(input, dtype)
+  local desc = graph:new_operation("TensorStridedSliceUpdate", name)
+  desc:add_input(input)
+  desc:add_input(constant(graph, begin, name .. "/begin", "int32"))
+  desc:add_input(constant(graph, finish, name .. "/end", "int32"))
+  desc:add_input(constant(graph, strides, name .. "/strides", "int32"))
+  desc:add_input(value)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Index", "int32")
+  desc:set_int("begin_mask", options.begin_mask or 0)
+  desc:set_int("end_mask", options.end_mask or 0)
+  desc:set_int("ellipsis_mask", options.ellipsis_mask or 0)
+  desc:set_int("new_axis_mask", options.new_axis_mask or 0)
+  desc:set_int("shrink_axis_mask", options.shrink_axis_mask or 0)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.decode_padded_raw(graph, input, fixed_length, name, out_type,
+    little_endian)
+  if input_dtype(input, nil) ~= "string" then
+    error("decode_padded_raw expects a string input", 3)
+  end
+  if type(fixed_length) ~= "number" or fixed_length % 1 ~= 0 or
+      fixed_length < 1 then
+    error("decode_padded_raw fixed_length must be a positive integer", 3)
+  end
+  local value_dtype = dtype_name(out_type or "float32")
+  name = name or "decode_padded_raw"
+  local desc = graph:new_operation("DecodePaddedRaw", name)
+  desc:add_input(input)
+  desc:add_input(constant(graph, fixed_length, name .. "/fixed_length",
+    "int32"))
+  desc:set_type("out_type", value_dtype)
+  desc:set_bool("little_endian", little_endian ~= false)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.slice(graph, input, begin, size, name, dtype)
   if type(begin) ~= "table" or #begin == 0 or type(size) ~= "table" or
       #size ~= #begin then

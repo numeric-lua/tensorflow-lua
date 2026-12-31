@@ -3740,3 +3740,24 @@ test("builds gamma grad and stateless multinomial layers", function()
   assert_eq(table.concat(result[2]:shape(), ","), "1,3")
   session:close()
 end)
+
+test("builds strided slice update and padded decode layers", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { 1, 2, 3, 4 }, "layer_ssu_input",
+    "float32")
+  local value = tf.constant(graph, { 8, 9 }, "layer_ssu_value", "float32")
+  local updated = tf.layers.tensor_strided_slice_update(graph, {
+    input = input, begin = { 1 }, finish = { 3 }, strides = { 1 },
+    value = value,
+  })
+  local bytes = tf.constant(graph, string.char(1, 2), "layer_dpr_bytes",
+    "string")
+  local decoded = tf.layers.decode_padded_raw(graph, bytes, {
+    fixed_length = 2, out_type = "uint8",
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { updated.output, decoded.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,8,9,4")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,2")
+  session:close()
+end)
