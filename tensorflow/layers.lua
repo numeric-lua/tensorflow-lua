@@ -8144,4 +8144,50 @@ function Layers.dawsn(graph, input, options)
   }
 end
 
+function Layers.dynamic_partition(graph, input, options)
+  options = options or {}
+  if options.partitions == nil or type(options.num_partitions) ~= "number" then
+    error("dynamic_partition layer requires partitions/num_partitions", 3)
+  end
+  return {
+    outputs = require("tensorflow").dynamic_partition(graph, input,
+      options.partitions, options.num_partitions,
+      options.name or "dynamic_partition_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.dynamic_stitch(graph, options)
+  options = options or {}
+  if type(options.indices) ~= "table" or type(options.data) ~= "table" then
+    error("dynamic_stitch layer requires indices/data lists", 3)
+  end
+  return {
+    output = require("tensorflow").dynamic_stitch(graph, options.indices,
+      options.data, options.name or "dynamic_stitch_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.parallel_concat(graph, options)
+  options = options or {}
+  if type(options.values) ~= "table" or type(options.shape) ~= "table" then
+    error("parallel_concat layer requires values/shape", 3)
+  end
+  return {
+    output = require("tensorflow").parallel_concat(graph, options.values,
+      options.shape, options.name or "parallel_concat_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fingerprint(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").fingerprint(graph, input, options.method,
+      options.name or "fingerprint_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

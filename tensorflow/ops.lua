@@ -5125,6 +5125,74 @@ function Ops.pad_constant(graph, input, paddings, constant_value, name, dtype)
   return output
 end
 
+function Ops.dynamic_partition(graph, data, partitions, num_partitions, name,
+    dtype)
+  name = name or "dynamic_partition"
+  if type(num_partitions) ~= "number" or num_partitions % 1 ~= 0 or
+      num_partitions < 1 then
+    error("dynamic_partition num_partitions must be positive", 3)
+  end
+  local value_dtype = input_dtype(data, dtype)
+  local desc = graph:new_operation("DynamicPartition", name)
+  desc:add_input(data)
+  desc:add_input(partitions)
+  desc:set_type("T", value_dtype)
+  desc:set_int("num_partitions", num_partitions)
+  local result = desc:finish()
+  local outputs = {}
+  for index = 0, num_partitions - 1 do
+    outputs[#outputs + 1] = {
+      oper = result.oper, index = index, name = name .. ":" .. index,
+      dtype = value_dtype,
+    }
+  end
+  return outputs
+end
+
+function Ops.dynamic_stitch(graph, indices, data, name, dtype)
+  if type(indices) ~= "table" or type(data) ~= "table" or
+      #indices ~= #data or #indices == 0 then
+    error("dynamic_stitch expects matching non-empty index/data lists", 3)
+  end
+  name = name or "dynamic_stitch"
+  local value_dtype = input_dtype(data[1], dtype)
+  local desc = graph:new_operation("DynamicStitch", name)
+  desc:add_inputs(indices)
+  desc:add_inputs(data)
+  desc:set_type("T", value_dtype)
+  desc:set_int("N", #indices)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.parallel_concat(graph, values, shape, name, dtype)
+  if type(values) ~= "table" or #values == 0 then
+    error("parallel_concat expects a non-empty value list", 3)
+  end
+  if type(shape) ~= "table" then
+    error("parallel_concat shape must be a table", 3)
+  end
+  name = name or "parallel_concat"
+  local value_dtype = input_dtype(values[1], dtype)
+  local output = Ops.concat(graph, values, 0, name, value_dtype)
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.fingerprint(graph, data, method, name)
+  name = name or "fingerprint"
+  local value_dtype = input_dtype(data, nil)
+  local desc = graph:new_operation("Fingerprint", name)
+  desc:add_input(data)
+  desc:add_input(constant(graph, method or "farmhash64", name .. "/method",
+    "string"))
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = "uint8"
+  return output
+end
+
 function Ops.conjugate_transpose(graph, input, perm, name, dtype)
   name = name or "conjugate_transpose"
   local value_dtype = input_dtype(input, dtype or "complex64")

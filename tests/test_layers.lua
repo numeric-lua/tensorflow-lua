@@ -3873,3 +3873,39 @@ test("builds conjugate, bitcount, diff, and special layers", function()
   assert_true(math.abs(result[5]:totable()[1]) < 1e-6)
   session:close()
 end)
+
+test("builds partition, stitch, concat, and fingerprint layers", function()
+  local graph = tf.Graph.new()
+  local data = tf.constant(graph, { 1, 2, 3 }, "layer_dp_data", "int32")
+  local split = tf.layers.dynamic_partition(graph, data, {
+    partitions = tf.constant(graph, { 0, 1, 0 }, "layer_dp_parts", "int32"),
+    num_partitions = 2,
+  })
+  local stitch = tf.layers.dynamic_stitch(graph, {
+    indices = {
+      tf.constant(graph, { 0, 1 }, "layer_ds_i1", "int32"),
+      tf.constant(graph, { 2 }, "layer_ds_i2", "int32"),
+    },
+    data = {
+      tf.constant(graph, { 1, 2 }, "layer_ds_v1", "int32"),
+      tf.constant(graph, { 3 }, "layer_ds_v2", "int32"),
+    },
+  })
+  local concat = tf.layers.parallel_concat(graph, {
+    values = {
+      tf.constant(graph, { 1, 2 }, "layer_pc_v1", "int32"),
+      tf.constant(graph, { 3, 4 }, "layer_pc_v2", "int32"),
+    },
+    shape = { 4 },
+  })
+  local printed = tf.layers.fingerprint(graph,
+    tf.constant(graph, { 1, 2 }, "layer_fp_data", "int32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { split.outputs[1], stitch.output,
+    concat.output, printed.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,2,3")
+  assert_eq(table.concat(result[3]:totable(), ","), "1,2,3,4")
+  assert_eq(result[4]:dtype(), "uint8")
+  session:close()
+end)

@@ -2887,3 +2887,26 @@ test("executes eager conjugate transpose, bitcount, list diff, special ops", fun
   assert_true(math.abs(dawsn:totable()[1]) < 1e-6)
   context:close()
 end)
+
+test("executes eager partition, stitch, concat, and fingerprint", function()
+  local context = tf.eager.Context.new()
+  local data = context:constant({ 1, 2, 3 }, "int32")
+  local partitions = context:constant({ 0, 1, 0 }, "int32")
+  local split = context:dynamic_partition(data, partitions, 2)
+  local stitch = context:dynamic_stitch({
+    context:constant({ 0, 1 }, "int32"), context:constant({ 2 }, "int32"),
+  }, {
+    context:constant({ 1, 2 }, "int32"), context:constant({ 3 }, "int32"),
+  })
+  local concat = context:parallel_concat({
+    context:constant({ 1, 2 }, "int32"),
+    context:constant({ 3, 4 }, "int32"),
+  }, { 4 })
+  local printed = context:fingerprint(context:constant({ 1, 2 }, "int32"))
+  assert_eq(table.concat(split[1]:totable(), ","), "1,3")
+  assert_eq(table.concat(split[2]:totable(), ","), "2")
+  assert_eq(table.concat(stitch:totable(), ","), "1,2,3")
+  assert_eq(table.concat(concat:totable(), ","), "1,2,3,4")
+  assert_eq(printed:dtype(), "uint8")
+  context:close()
+end)

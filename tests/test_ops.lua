@@ -4911,3 +4911,32 @@ test("computes conjugate transpose, bitcount, list diff, and special ops", funct
   assert_true(math.abs(result[6]:totable()[1]) < 1e-6)
   session:close()
 end)
+
+test("partitions, stitches, concatenates, and fingerprints tensors", function()
+  local graph = tf.Graph.new()
+  local data = tf.constant(graph, { 1, 2, 3 }, "dp_data", "int32")
+  local partitions = tf.constant(graph, { 0, 1, 0 }, "dp_parts", "int32")
+  local split = tf.dynamic_partition(graph, data, partitions, 2, "dp_op")
+  local stitch = tf.dynamic_stitch(graph, {
+    tf.constant(graph, { 0, 1 }, "ds_i1", "int32"),
+    tf.constant(graph, { 2 }, "ds_i2", "int32"),
+  }, {
+    tf.constant(graph, { 1, 2 }, "ds_v1", "int32"),
+    tf.constant(graph, { 3 }, "ds_v2", "int32"),
+  }, "ds_op")
+  local concat = tf.parallel_concat(graph, {
+    tf.constant(graph, { 1, 2 }, "pc_v1", "int32"),
+    tf.constant(graph, { 3, 4 }, "pc_v2", "int32"),
+  }, { 4 }, "pc_op")
+  local printed = tf.fingerprint(graph,
+    tf.constant(graph, { 1, 2 }, "fp_data", "int32"), "farmhash64", "fp_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { split[1], split[2], stitch, concat,
+    printed })
+  assert_eq(table.concat(result[1]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[2]:totable(), ","), "2")
+  assert_eq(table.concat(result[3]:totable(), ","), "1,2,3")
+  assert_eq(table.concat(result[4]:totable(), ","), "1,2,3,4")
+  assert_eq(result[5]:dtype(), "uint8")
+  session:close()
+end)

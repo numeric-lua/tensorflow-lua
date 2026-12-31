@@ -1373,6 +1373,41 @@ function Context:pad_constant(a, paddings, constant_value)
   })[1]
 end
 
+function Context:dynamic_partition(data, partitions, num_partitions)
+  return self:execute("DynamicPartition", { data, partitions }, {
+    attrs = { T = data:dtype(), num_partitions = { int = num_partitions } },
+    num_outputs = num_partitions,
+  })
+end
+
+function Context:dynamic_stitch(indices, data)
+  if type(indices) ~= "table" or type(data) ~= "table" or
+      #indices ~= #data or #indices == 0 then
+    error("eager dynamic_stitch expects matching lists", 2)
+  end
+  local inputs = {}
+  for i = 1, #indices do inputs[#inputs + 1] = indices[i] end
+  for i = 1, #data do inputs[#inputs + 1] = data[i] end
+  return self:execute("DynamicStitch", inputs, {
+    attrs = { T = data[1]:dtype(), N = { int = #indices } },
+  })[1]
+end
+
+function Context:parallel_concat(values, shape)
+  if type(values) ~= "table" or #values == 0 or type(shape) ~= "table" then
+    error("eager parallel_concat expects values/shape", 2)
+  end
+  return self:concat(values, 0)
+end
+
+function Context:fingerprint(data, method)
+  return self:execute("Fingerprint", {
+    data, self:constant(method or "farmhash64", "string"),
+  }, {
+    attrs = { T = data:dtype() },
+  })[1]
+end
+
 function Context:conjugate_transpose(a, perm)
   return self:execute("ConjugateTranspose", {
     a, self:constant(perm, "int32"),

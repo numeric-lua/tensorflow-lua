@@ -505,6 +505,10 @@ tf.population_count = Ops.population_count
 tf.list_diff = Ops.list_diff
 tf.igamma_grad_a = Ops.igamma_grad_a
 tf.dawsn = Ops.dawsn
+tf.dynamic_partition = Ops.dynamic_partition
+tf.dynamic_stitch = Ops.dynamic_stitch
+tf.parallel_concat = Ops.parallel_concat
+tf.fingerprint = Ops.fingerprint
 tf.inv_grad = Ops.inv_grad
 
 tf.stateless_random_get_key_counter = Ops.stateless_random_get_key_counter
