@@ -1373,6 +1373,45 @@ function Context:pad_constant(a, paddings, constant_value)
   })[1]
 end
 
+function Context:conjugate_transpose(a, perm)
+  return self:execute("ConjugateTranspose", {
+    a, self:constant(perm, "int32"),
+  }, {
+    attrs = { T = a:dtype(), Tperm = "int32" },
+  })[1]
+end
+
+function Context:population_count(a)
+  return self:execute("PopulationCount", { a }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:list_diff(x, y, out_idx)
+  if y:dtype() ~= x:dtype() then
+    error("eager list_diff dtypes must match", 2)
+  end
+  return self:execute("ListDiff", { x, y }, {
+    attrs = { T = x:dtype(), out_idx = out_idx or "int32" },
+    num_outputs = 2,
+  })
+end
+
+function Context:igamma_grad_a(a, x)
+  if x:dtype() ~= a:dtype() then
+    error("eager igamma_grad_a dtypes must match", 2)
+  end
+  return self:execute("IgammaGradA", { a, x }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
+function Context:dawsn(a)
+  return self:execute("Dawsn", { a }, {
+    attrs = { T = a:dtype() },
+  })[1]
+end
+
 function Context:mirror_pad_grad(a, paddings, mode)
   return self:execute("MirrorPadGrad", {
     a, self:constant(paddings, "int32"),

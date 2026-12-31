@@ -500,6 +500,11 @@ tf.sparse_reduce_max = Ops.sparse_reduce_max
 tf.pad_constant = Ops.pad_constant
 tf.mirror_pad = Ops.mirror_pad
 tf.mirror_pad_grad = Ops.mirror_pad_grad
+tf.conjugate_transpose = Ops.conjugate_transpose
+tf.population_count = Ops.population_count
+tf.list_diff = Ops.list_diff
+tf.igamma_grad_a = Ops.igamma_grad_a
+tf.dawsn = Ops.dawsn
 tf.inv_grad = Ops.inv_grad
 
 tf.stateless_random_get_key_counter = Ops.stateless_random_get_key_counter
@@ -957,7 +962,8 @@ tf.linalg = {
   matrix_rank = tf.matrix_rank, logdet = tf.logdet, slogdet = tf.slogdet,
   matrix_diag = tf.matrix_diag, matrix_diag_part = tf.matrix_diag_part,
   matrix_set_diag = tf.matrix_set_diag, matrix_band_part = tf.matrix_band_part,
-  matrix_transpose = tf.matrix_transpose, matvec = tf.matvec,
+  matrix_transpose = tf.matrix_transpose,
+  conjugate_transpose = tf.conjugate_transpose, matvec = tf.matvec,
   vecmat = tf.vecmat, outer = tf.outer, tensordot = tf.tensordot,
   trace = tf.trace, diag = tf.diag, diag_part = tf.diag_part,
   banded_triangular_solve = tf.banded_triangular_solve,

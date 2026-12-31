@@ -4881,3 +4881,33 @@ test("computes mirror pad and reciprocal gradients", function()
   assert_true(math.abs(result[2]:totable()[1] - (-4)) < 1e-5)
   session:close()
 end)
+
+test("computes conjugate transpose, bitcount, list diff, and special ops", function()
+  local graph = tf.Graph.new()
+  local real = tf.constant(graph, { { 1 } }, "ct_real", "float32")
+  local imag = tf.constant(graph, { { 2 } }, "ct_imag", "float32")
+  local complex_input = tf.complex_tensor(graph, real, imag, "ct_input")
+  local transposed = tf.conjugate_transpose(graph, complex_input, { 1, 0 },
+    "ct_op")
+  local bits = tf.population_count(graph,
+    tf.constant(graph, { 7 }, "pc_input", "int32"), "pc_op")
+  local diff = tf.list_diff(graph,
+    tf.constant(graph, { 1, 2, 3 }, "ld_x", "int32"),
+    tf.constant(graph, { 2 }, "ld_y", "int32"), "ld_op")
+  local igamma = tf.igamma_grad_a(graph, tf.constant(graph, { 2 }, "iga_a",
+    "float32"), tf.constant(graph, { 1 }, "iga_x", "float32"), "iga_op")
+  local dawsn = tf.dawsn(graph, tf.constant(graph, { 0 }, "dawsn_x",
+    "float32"), "dawsn_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { transposed, bits, diff[1], diff[2],
+    igamma, dawsn })
+  assert_eq(result[1]:dtype(), "complex64")
+  assert_true(math.abs(result[1]:totable()[1][1].imag + 2) < 1e-5)
+  assert_eq(result[2]:dtype(), "uint8")
+  assert_eq(result[2]:totable()[1], 3)
+  assert_eq(table.concat(result[3]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[4]:totable(), ","), "0,2")
+  assert_eq(table.concat(result[5]:shape(), ","), "1")
+  assert_true(math.abs(result[6]:totable()[1]) < 1e-6)
+  session:close()
+end)

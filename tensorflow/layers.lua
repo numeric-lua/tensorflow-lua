@@ -8095,4 +8095,53 @@ function Layers.mirror_pad_grad(graph, options)
   }
 end
 
+function Layers.conjugate_transpose(graph, input, options)
+  options = options or {}
+  if type(options.perm) ~= "table" then
+    error("conjugate_transpose layer requires options.perm", 3)
+  end
+  return {
+    output = require("tensorflow").conjugate_transpose(graph, input,
+      options.perm, options.name or "conjugate_transpose_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.population_count(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").population_count(graph, input,
+      options.name or "population_count_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.list_diff(graph, x, y, options)
+  options = options or {}
+  return {
+    outputs = require("tensorflow").list_diff(graph, x, y,
+      options.name or "list_diff_layer", options.dtype, options.out_idx),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.igamma_grad_a(graph, a, x, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").igamma_grad_a(graph, a, x,
+      options.name or "igamma_grad_a_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.dawsn(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").dawsn(graph, input,
+      options.name or "dawsn_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

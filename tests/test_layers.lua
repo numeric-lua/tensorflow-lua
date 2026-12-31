@@ -3845,3 +3845,31 @@ test("builds mirror_pad_grad layer", function()
   assert_eq(table.concat(result[1]:totable(), ","), "2,2,1")
   session:close()
 end)
+
+test("builds conjugate, bitcount, diff, and special layers", function()
+  local graph = tf.Graph.new()
+  local real = tf.constant(graph, { { 1 } }, "layer_ct_real", "float32")
+  local imag = tf.constant(graph, { { 2 } }, "layer_ct_imag", "float32")
+  local complex_input = tf.complex_tensor(graph, real, imag, "layer_ct_in")
+  local transposed = tf.layers.conjugate_transpose(graph, complex_input,
+    { perm = { 1, 0 } })
+  local bits = tf.layers.population_count(graph,
+    tf.constant(graph, { 7 }, "layer_pc_in", "int32"))
+  local diff = tf.layers.list_diff(graph,
+    tf.constant(graph, { 1, 2, 3 }, "layer_ld_x", "int32"),
+    tf.constant(graph, { 2 }, "layer_ld_y", "int32"))
+  local igamma = tf.layers.igamma_grad_a(graph,
+    tf.constant(graph, { 2 }, "layer_iga_a", "float32"),
+    tf.constant(graph, { 1 }, "layer_iga_x", "float32"))
+  local dawsn = tf.layers.dawsn(graph,
+    tf.constant(graph, { 0 }, "layer_dawsn_x", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { transposed.output, bits.output,
+    diff.outputs[1], igamma.output, dawsn.output })
+  assert_true(math.abs(result[1]:totable()[1][1].imag + 2) < 1e-5)
+  assert_eq(result[2]:totable()[1], 3)
+  assert_eq(table.concat(result[3]:totable(), ","), "1,3")
+  assert_eq(table.concat(result[4]:shape(), ","), "1")
+  assert_true(math.abs(result[5]:totable()[1]) < 1e-6)
+  session:close()
+end)

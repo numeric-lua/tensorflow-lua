@@ -5125,6 +5125,84 @@ function Ops.pad_constant(graph, input, paddings, constant_value, name, dtype)
   return output
 end
 
+function Ops.conjugate_transpose(graph, input, perm, name, dtype)
+  name = name or "conjugate_transpose"
+  local value_dtype = input_dtype(input, dtype or "complex64")
+  local desc = graph:new_operation("ConjugateTranspose", name)
+  desc:add_input(input)
+  desc:add_input(type(perm) == "table" and perm.dtype ~= nil and perm or
+    constant(graph, perm, name .. "/perm", "int32"))
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tperm", "int32")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.population_count(graph, input, name, dtype)
+  name = name or "population_count"
+  local value_dtype = input_dtype(input, dtype or "int32")
+  local desc = graph:new_operation("PopulationCount", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = "uint8"
+  return output
+end
+
+function Ops.list_diff(graph, x, y, name, dtype, out_idx)
+  name = name or "list_diff"
+  local value_dtype = input_dtype(x, dtype)
+  if input_dtype(y, value_dtype) ~= value_dtype then
+    error("list_diff y dtype must match x", 3)
+  end
+  local index_dtype = dtype_name(out_idx or "int32")
+  if index_dtype ~= "int32" and index_dtype ~= "int64" then
+    error("list_diff out_idx must be int32 or int64", 3)
+  end
+  local desc = graph:new_operation("ListDiff", name)
+  desc:add_input(x)
+  desc:add_input(y)
+  desc:set_type("T", value_dtype)
+  desc:set_type("out_idx", index_dtype)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0",
+      dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = index_dtype },
+  }
+end
+
+function Ops.igamma_grad_a(graph, a, x, name, dtype)
+  name = name or "igamma_grad_a"
+  local value_dtype = input_dtype(a, dtype or "float32")
+  if input_dtype(x, value_dtype) ~= value_dtype then
+    error("igamma_grad_a x dtype must match a", 3)
+  end
+  if value_dtype ~= "float32" and value_dtype ~= "float64" then
+    error("igamma_grad_a dtype must be float32 or float64", 3)
+  end
+  local desc = graph:new_operation("IgammaGradA", name)
+  desc:add_input(a)
+  desc:add_input(x)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.dawsn(graph, input, name, dtype)
+  name = name or "dawsn"
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local desc = graph:new_operation("Dawsn", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.mirror_pad_grad(graph, input, paddings, mode, name, dtype)
   if type(paddings) ~= "table" or #paddings == 0 then
     error("mirror_pad_grad expects a non-empty paddings table", 3)
