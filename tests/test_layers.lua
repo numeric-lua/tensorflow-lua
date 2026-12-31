@@ -3780,3 +3780,56 @@ test("builds resize bicubic and scale-translate gradient layers", function()
   assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
   session:close()
 end)
+
+test("builds dense/sparse count and stateless random layers", function()
+  local graph = tf.Graph.new()
+  local indices = tf.constant(graph, { { 0, 0 }, { 0, 1 }, { 1, 0 } },
+    "layer_scso_indices", "int64")
+  local values = tf.constant(graph, { 1, 2, 2 }, "layer_scso_values",
+    "int32")
+  local dense_shape = tf.constant(graph, { 2, 2 }, "layer_scso_shape",
+    "int64")
+  local counted = tf.layers.sparse_count_sparse_output(graph, {
+    indices = indices, values = values, dense_shape = dense_shape,
+    weights = { 1, 1, 1 }, output_type = "int64",
+  })
+  local shuffled = tf.layers.random_index_shuffle(graph, {
+    index = tf.constant(graph, 0, "layer_ris_index", "int64"),
+    seed = { 1, 2, 3 }, max_index = 10,
+  })
+  local bounded = tf.layers.stateless_random_uniform_int(graph, {
+    shape = { 3 }, seed = { 1, 2 }, minval = 1, maxval = 4,
+  })
+  local seed = tf.constant(graph, { 1, 2 }, "layer_sr_seed", "int32")
+  local pair = tf.stateless_random_get_key_counter(graph, seed, "layer_sr_key")
+  local alg = tf.stateless_random_get_alg(graph, "layer_sr_alg")
+  local uniform = tf.layers.stateless_random_uniform_v2(graph, {
+    shape = { 2 }, key = pair[1], counter = pair[2], alg = alg,
+    dtype = "float32",
+  })
+  local normal = tf.layers.stateless_random_normal_v2(graph, {
+    shape = { 2 }, key = pair[1], counter = pair[2], alg = alg,
+    dtype = "float32",
+  })
+  local truncated = tf.layers.stateless_random_truncated_normal_v2(graph, {
+    shape = { 2 }, key = pair[1], counter = pair[2], alg = alg,
+    dtype = "float32",
+  })
+  local full_int = tf.layers.stateless_random_uniform_full_int_v2(graph, {
+    shape = { 2 }, key = pair[1], counter = pair[2], alg = alg,
+    dtype = "int32",
+  })
+  local gamma = tf.layers.stateless_random_gamma_v3(graph, {
+    shape = { 2 }, key = pair[1], counter = pair[2], alg = alg,
+    alpha = tf.constant(graph, { 2, 2 }, "layer_sr_alpha", "float32"),
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { counted.outputs[2], shuffled.output,
+    bounded.output, uniform.output, normal.output, truncated.output,
+    full_int.output, gamma.output })
+  assert_eq(result[1]:totable()[1], 1)
+  assert_eq(result[3]:dtype(), "int32")
+  assert_eq(table.concat(result[4]:shape(), ","), "2")
+  assert_eq(table.concat(result[8]:shape(), ","), "2")
+  session:close()
+end)

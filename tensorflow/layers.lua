@@ -7999,4 +7999,87 @@ function Layers.scale_and_translate_grad(graph, options)
   }
 end
 
+function Layers.random_index_shuffle(graph, options)
+  options = options or {}
+  if options.index == nil or options.seed == nil or
+      options.max_index == nil then
+    error("random_index_shuffle layer requires index/seed/max_index", 3)
+  end
+  return {
+    output = require("tensorflow").random_index_shuffle(graph,
+      options.index, options.seed, options.max_index,
+      options.name or "random_index_shuffle_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.sparse_count_sparse_output(graph, options)
+  options = options or {}
+  if options.indices == nil or options.values == nil or
+      options.dense_shape == nil then
+    error("sparse_count_sparse_output layer requires indices/values/shape", 3)
+  end
+  return {
+    outputs = require("tensorflow").sparse_count_sparse_output(graph,
+      options.indices, options.values, options.dense_shape, options.weights,
+      options.name or "sparse_count_sparse_output_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.stateless_random_uniform_int(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or options.seed == nil or
+      options.minval == nil or options.maxval == nil then
+    error("stateless_random_uniform_int layer requires shape/seed/bounds", 3)
+  end
+  return {
+    output = require("tensorflow").stateless_random_uniform_int(graph,
+      options.shape, options.seed, options.minval, options.maxval,
+      options.name or "stateless_random_uniform_int_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+local function stateless_random_v2_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if type(options.shape) ~= "table" or options.key == nil or
+        options.counter == nil or options.alg == nil then
+      error(label .. " layer requires shape/key/counter/alg", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, options.shape,
+        options.key, options.counter, options.alg,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.stateless_random_uniform_v2 = stateless_random_v2_layer(
+  "stateless_random_uniform_v2", "stateless_random_uniform_v2")
+Layers.stateless_random_normal_v2 = stateless_random_v2_layer(
+  "stateless_random_normal_v2", "stateless_random_normal_v2")
+Layers.stateless_random_truncated_normal_v2 = stateless_random_v2_layer(
+  "stateless_random_truncated_normal_v2",
+  "stateless_random_truncated_normal_v2")
+Layers.stateless_random_uniform_full_int_v2 = stateless_random_v2_layer(
+  "stateless_random_uniform_full_int_v2",
+  "stateless_random_uniform_full_int_v2")
+
+function Layers.stateless_random_gamma_v3(graph, options)
+  options = options or {}
+  if type(options.shape) ~= "table" or options.key == nil or
+      options.counter == nil or options.alg == nil or options.alpha == nil then
+    error("stateless_random_gamma_v3 layer requires shape/seed/alpha", 3)
+  end
+  return {
+    output = require("tensorflow").stateless_random_gamma_v3(graph,
+      options.shape, options.key, options.counter, options.alg, options.alpha,
+      options.name or "stateless_random_gamma_v3_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
