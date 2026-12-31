@@ -84,10 +84,12 @@
   `stateless_random_uniform_int`, `stateless_random_uniform_v2`,
   `stateless_random_normal_v2`, `stateless_random_truncated_normal_v2`,
   `stateless_random_uniform_full_int_v2`, and `stateless_random_gamma_v3`.
+- `tf.mirror_pad_grad`, `tf.inv_grad`, eager/layer counterparts, and namespace
+  entries.
 
 ### Tests
 
-- 780 dependency-free tests.
+- 783 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

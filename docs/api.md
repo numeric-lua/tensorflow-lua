@@ -1469,10 +1469,10 @@ Counting, bound, unraveling, and sparse-slice gradient layers. `unravel_index`
 requires `opts.dims`; `sparse_slice_grad` requires `opts.backprop`,
 `opts.indices`, `opts.start`, and `opts.output_indices`.
 
-### `tf.layers.pad_constant`, `mirror_pad`
+### `tf.layers.pad_constant`, `mirror_pad`, `mirror_pad_grad`
 
 Padding layers; require `opts.paddings` plus `opts.value` (`pad_constant`) or
-optional `opts.mode` (`mirror_pad`).
+optional `opts.mode` (`mirror_pad`/`mirror_pad_grad`).
 
 ### `tf.layers.sparse_to_dense(graph, opts)`
 
@@ -2244,7 +2244,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `random_index_shuffle`, `random_uniform_int`, `stateless_random_uniform_int`,
 `random_gamma_grad`, `stateless_multinomial`, `resize_bicubic_grad`,
 `scale_and_translate_grad`, `random_index_shuffle`,
-`sparse_count_sparse_output`, `stateless_random_uniform_int`,
+`sparse_count_sparse_output`, `mirror_pad_grad`, `inv_grad`,
+`stateless_random_uniform_int`,
 `stateless_random_uniform_v2`, `stateless_random_normal_v2`,
 `stateless_random_truncated_normal_v2`,
 `stateless_random_uniform_full_int_v2`, `stateless_random_gamma_v3`,
@@ -2537,6 +2538,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum` | sparse-sparse min/max (2 outputs) |
 | `tf.tensor_strided_slice_update(graph, input, begin, end, strides, value[, name[, dtype[, opts]]])` | TensorStridedSliceUpdate |
 | `tf.decode_padded_raw(graph, input, fixed_length[, name[, out_type[, little_endian]]])` | DecodePaddedRaw |
+| `tf.mirror_pad_grad`, `tf.inv_grad` | padding/reciprocal gradients |
 | `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad` | image resampling gradients |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
