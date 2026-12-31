@@ -1316,6 +1316,12 @@ Color conversion, JPEG round-trip/encode, and standardization layer wrappers.
 JPEG helpers require `opts.quality`; `convert_image_dtype` requires
 `opts.dtype`.
 
+### `tf.layers.resize_bicubic_grad`, `scale_and_translate_grad`
+
+Image gradient layers. `resize_bicubic_grad` requires `opts.grads` and
+`opts.original_image`; `scale_and_translate_grad` also requires `opts.scale`
+and `opts.translation` and supports `opts.kernel_type`/`opts.antialias`.
+
 ### `tf.layers.is_non_decreasing`, `is_strictly_increasing`, `floor_mod`,
 `reciprocal_no_nan`, `cumulative_logsumexp`
 
@@ -2217,7 +2223,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_segment_sum_grad_v2`, `sparse_segment_mean_grad_v2`, `sparse_segment_sqrt_n_grad_v2`,
 `sparse_bincount`, `sparse_count_sparse_output`, `dense_count_sparse_output`,
 `random_index_shuffle`, `random_uniform_int`, `stateless_random_uniform_int`,
-`random_gamma_grad`, `stateless_multinomial`,
+`random_gamma_grad`, `stateless_multinomial`, `resize_bicubic_grad`,
+`scale_and_translate_grad`,
 `stateless_random_uniform_v2`, `stateless_random_normal_v2`,
 `stateless_random_truncated_normal_v2`, `stateless_random_uniform_full_int_v2`,
 `stateless_random_gamma_v3`,
@@ -2507,6 +2514,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum` | sparse-sparse min/max (2 outputs) |
 | `tf.tensor_strided_slice_update(graph, input, begin, end, strides, value[, name[, dtype[, opts]]])` | TensorStridedSliceUpdate |
 | `tf.decode_padded_raw(graph, input, fixed_length[, name[, out_type[, little_endian]]])` | DecodePaddedRaw |
+| `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad` | image resampling gradients |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |
 | `tf.tensor_scatter_nd_sub(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterSub |

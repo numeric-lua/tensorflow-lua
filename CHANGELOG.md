@@ -78,10 +78,12 @@
   eager counterparts, and namespace entries.
 - `tf.tensor_strided_slice_update`, `tf.decode_padded_raw`, eager/layer
   counterparts, and `tf.io` entries.
+- `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad`, eager/layer
+  counterparts, and `tf.image`/top-level entries.
 
 ### Tests
 
-- 776 dependency-free tests.
+- 779 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
