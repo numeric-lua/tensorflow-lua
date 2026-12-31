@@ -80,10 +80,14 @@
   counterparts, and `tf.io` entries.
 - `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad`, eager/layer
   counterparts, and `tf.image`/top-level entries.
+- `tf.layers.random_index_shuffle`, `sparse_count_sparse_output`,
+  `stateless_random_uniform_int`, `stateless_random_uniform_v2`,
+  `stateless_random_normal_v2`, `stateless_random_truncated_normal_v2`,
+  `stateless_random_uniform_full_int_v2`, and `stateless_random_gamma_v3`.
 
 ### Tests
 
-- 779 dependency-free tests.
+- 780 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

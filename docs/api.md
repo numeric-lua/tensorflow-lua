@@ -1272,6 +1272,16 @@ Random helper layers. `random_gamma_grad` requires `opts.alpha`/`opts.sample`;
 `stateless_multinomial` requires `opts.logits`, `opts.num_samples`, and
 `opts.seed`.
 
+### `tf.layers.stateless_random_uniform_int`,
+`stateless_random_uniform_v2`, `stateless_random_normal_v2`,
+`stateless_random_truncated_normal_v2`,
+`stateless_random_uniform_full_int_v2`, `stateless_random_gamma_v3`
+
+Stateless samplers. Bounded integer sampling requires `opts.shape`,
+`opts.seed`, `opts.minval`, and `opts.maxval`; V2/V3 layers require
+`opts.shape`, `opts.key`, `opts.counter`, and `opts.alg` (plus `opts.alpha`
+for gamma).
+
 ### `tf.layers.random_uniform`, `random_normal`, `random_shuffle`,
 `random_gamma`, `random_poisson`, `truncated_normal`,
 `parameterized_truncated_normal`
@@ -1528,6 +1538,15 @@ Sparse bincount layer; requires `opts.indices`, `opts.values`,
 Dense sparse count layer; requires `opts.values` and accepts optional
 `opts.weights`, `opts.output_type`, `opts.minlength`, `opts.maxlength`, and
 `opts.binary_output`.
+
+### `tf.layers.sparse_count_sparse_output(graph, opts)`
+
+Sparse count layer; requires `opts.indices`, `opts.values`, and
+`opts.dense_shape`, returning `{ outputs }`.
+
+### `tf.layers.random_index_shuffle(graph, opts)`
+
+Shuffle layer; requires `opts.index`, `opts.seed`, and `opts.max_index`.
 
 ### `tf.layers.sparse_sparse_minimum`, `sparse_sparse_maximum`,
 `string_split_v2`
@@ -2224,7 +2243,11 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_bincount`, `sparse_count_sparse_output`, `dense_count_sparse_output`,
 `random_index_shuffle`, `random_uniform_int`, `stateless_random_uniform_int`,
 `random_gamma_grad`, `stateless_multinomial`, `resize_bicubic_grad`,
-`scale_and_translate_grad`,
+`scale_and_translate_grad`, `random_index_shuffle`,
+`sparse_count_sparse_output`, `stateless_random_uniform_int`,
+`stateless_random_uniform_v2`, `stateless_random_normal_v2`,
+`stateless_random_truncated_normal_v2`,
+`stateless_random_uniform_full_int_v2`, `stateless_random_gamma_v3`,
 `stateless_random_uniform_v2`, `stateless_random_normal_v2`,
 `stateless_random_truncated_normal_v2`, `stateless_random_uniform_full_int_v2`,
 `stateless_random_gamma_v3`,
