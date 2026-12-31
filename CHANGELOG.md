@@ -86,10 +86,12 @@
   `stateless_random_uniform_full_int_v2`, and `stateless_random_gamma_v3`.
 - `tf.mirror_pad_grad`, `tf.inv_grad`, eager/layer counterparts, and namespace
   entries.
+- `tf.conjugate_transpose`, `tf.population_count`, `tf.list_diff`,
+  `tf.igamma_grad_a`, `tf.dawsn`, and eager/layer counterparts.
 
 ### Tests
 
-- 783 dependency-free tests.
+- 786 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
