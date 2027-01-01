@@ -99,10 +99,12 @@
   `tf.fake_quant_with_min_max_vars_gradient`,
   `tf.fake_quant_with_min_max_vars_per_channel_gradient`, and eager/layer
   counterparts.
+- `tf.decode_compressed`, `tf.decode_json_example`, eager/layer counterparts,
+  and `tf.io` entries.
 
 ### Tests
 
-- 798 dependency-free tests.
+- 801 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

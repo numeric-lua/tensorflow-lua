@@ -1715,12 +1715,14 @@ Normalization and gradient-clipping layer wrappers. Clip layers require
 `opts.clip_norm`; `clip_by_value` requires `opts.minimum` and `opts.maximum`.
 
 ### `tf.layers.slice`, `strided_slice`, `gather_nd`, `scatter_nd`,
-`tensor_scatter_nd_update`, `tensor_strided_slice_update`, `decode_padded_raw`
+`tensor_scatter_nd_update`, `tensor_strided_slice_update`, `decode_padded_raw`,
+`decode_compressed`, `decode_json_example`
 
 Advanced indexing and decoding layer wrappers. `slice`/`strided_slice` require
 `opts.begin` and `opts.size`/`opts.end`; `scatter_nd` requires `opts.shape`;
 `tensor_strided_slice_update` requires input/begin/finish/strides/value;
-`decode_padded_raw` requires `opts.fixed_length`.
+`decode_padded_raw` requires `opts.fixed_length`; `decode_compressed` accepts
+`opts.compression_type`.
 
 ### `tf.layers.depth_to_space`, `space_to_depth`, `batch_to_space`,
 `space_to_batch`, `extract_image_patches`
@@ -2346,7 +2348,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `stateless_random_get_alg`, `fused_batch_norm_grad`,
 `stateless_truncated_normal`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
-`decode_base64`, `decode_padded_raw`, `tensor_strided_slice_update`,
+`decode_base64`, `decode_padded_raw`, `decode_compressed`,
+`decode_json_example`, `tensor_strided_slice_update`,
 `read_file`, `write_file`, `matching_files`, `random_hue`,
 `random_jpeg_quality`, `unicode_script`, `unicode_decode_with_offsets`,
 `string_lower`, `string_upper`, `regex_replace`,
@@ -2580,6 +2583,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.sparse_sparse_minimum`, `tf.sparse_sparse_maximum` | sparse-sparse min/max (2 outputs) |
 | `tf.tensor_strided_slice_update(graph, input, begin, end, strides, value[, name[, dtype[, opts]]])` | TensorStridedSliceUpdate |
 | `tf.decode_padded_raw(graph, input, fixed_length[, name[, out_type[, little_endian]]])` | DecodePaddedRaw |
+| `tf.decode_compressed`, `tf.decode_json_example` | compressed/JSON Example string decoding |
 | `tf.mirror_pad_grad`, `tf.inv_grad` | padding/reciprocal gradients |
 | `tf.conjugate_transpose`, `tf.population_count`, `tf.list_diff`, `tf.igamma_grad_a`, `tf.dawsn` | complex/bit/special helpers |
 | `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.parallel_concat`, `tf.fingerprint` | dynamic split/merge and fingerprint helpers |
