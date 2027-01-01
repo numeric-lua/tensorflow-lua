@@ -103,10 +103,12 @@
   and `tf.io` entries.
 - `tf.data_format_dim_map`, `tf.data_format_vec_permute`, `tf.euclidean_norm`,
   `tf.tile_grad`, `tf.check_numerics_v2`, and eager/layer counterparts.
+- `tf.accumulate_n_v2`, `tf.mfcc`, eager/layer counterparts, and
+  `tf.signal.mfcc` entry.
 
 ### Tests
 
-- 804 dependency-free tests.
+- 807 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

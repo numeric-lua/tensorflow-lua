@@ -1724,6 +1724,12 @@ Advanced indexing and decoding layer wrappers. `slice`/`strided_slice` require
 `decode_padded_raw` requires `opts.fixed_length`; `decode_compressed` accepts
 `opts.compression_type`.
 
+### `tf.layers.accumulate_n_v2`, `mfcc`
+
+Accumulation/MFCC layers. `accumulate_n_v2` requires `opts.inputs`/`opts.shape`;
+`mfcc` requires `opts.sample_rate` and accepts frequency/channel/coefficient
+options.
+
 ### `tf.layers.data_format_dim_map`, `data_format_vec_permute`,
 `euclidean_norm`, `tile_grad`, `check_numerics_v2`
 
@@ -2357,7 +2363,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `decode_padded_raw`, `decode_compressed`,
 `decode_json_example`, `data_format_dim_map`, `data_format_vec_permute`,
-`euclidean_norm`, `tile_grad`, `check_numerics_v2`,
+`euclidean_norm`, `tile_grad`, `check_numerics_v2`, `accumulate_n_v2`,
+`mfcc`,
 `tensor_strided_slice_update`,
 `read_file`, `write_file`, `matching_files`, `random_hue`,
 `random_jpeg_quality`, `unicode_script`, `unicode_decode_with_offsets`,
@@ -2594,6 +2601,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.decode_padded_raw(graph, input, fixed_length[, name[, out_type[, little_endian]]])` | DecodePaddedRaw |
 | `tf.decode_compressed`, `tf.decode_json_example` | compressed/JSON Example string decoding |
 | `tf.data_format_dim_map`, `tf.data_format_vec_permute`, `tf.euclidean_norm`, `tf.tile_grad`, `tf.check_numerics_v2` | layout, norm, tile gradient, and numerics V2 helpers |
+| `tf.accumulate_n_v2`, `tf.mfcc` | shaped accumulation and raw MFCC op |
 | `tf.mirror_pad_grad`, `tf.inv_grad` | padding/reciprocal gradients |
 | `tf.conjugate_transpose`, `tf.population_count`, `tf.list_diff`, `tf.igamma_grad_a`, `tf.dawsn` | complex/bit/special helpers |
 | `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.parallel_concat`, `tf.fingerprint` | dynamic split/merge and fingerprint helpers |
