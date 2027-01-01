@@ -3981,3 +3981,17 @@ test("builds QDQ V3 and fake-quant gradient layers", function()
   assert_eq(result[4]:dtype(), "float32")
   session:close()
 end)
+
+test("builds decode compressed and JSON example layers", function()
+  local graph = tf.Graph.new()
+  local decoded = tf.layers.decode_compressed(graph,
+    tf.constant(graph, "abc", "layer_dc_data", "string"),
+    { compression_type = "" })
+  local binary = tf.layers.decode_json_example(graph,
+    tf.constant(graph, '{"features":{"feature":{}}}', "layer_dj_json", "string"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { decoded.output, binary.output })
+  assert_eq(result[1]:totable(), "abc")
+  assert_eq(result[2]:dtype(), "string")
+  session:close()
+end)

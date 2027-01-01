@@ -5006,3 +5006,19 @@ test("computes QDQ V3 and fake-quant gradients", function()
   for index = 4, 7 do assert_eq(result[index]:dtype(), "float32") end
   session:close()
 end)
+
+test("decodes uncompressed data and JSON examples", function()
+  local graph = tf.Graph.new()
+  local data = tf.constant(graph, "abc", "dc_data", "string")
+  local decoded = tf.decode_compressed(graph, data, "", "dc_op")
+  local json = tf.constant(graph,
+    '{"features":{"feature":{"a":{"float_list":{"value":[1.0]}}}}}',
+    "dj_json", "string")
+  local binary = tf.decode_json_example(graph, json, "dj_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { decoded, binary })
+  assert_eq(result[1]:totable(), "abc")
+  assert_eq(result[2]:dtype(), "string")
+  assert_true(#result[2]:totable() > 0)
+  session:close()
+end)

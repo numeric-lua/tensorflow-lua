@@ -2965,3 +2965,15 @@ test("executes eager QDQ V3 and fake-quant gradients", function()
   assert_eq(#per_channel, 3)
   context:close()
 end)
+
+test("executes eager decode compressed and JSON example", function()
+  local context = tf.eager.Context.new()
+  local decoded = context:decode_compressed(context:constant("abc",
+    "string"), "")
+  local binary = context:decode_json_example(context:constant(
+    '{"features":{"feature":{"a":{"float_list":{"value":[1.0]}}}}}', "string"))
+  assert_eq(decoded:totable(), "abc")
+  assert_eq(binary:dtype(), "string")
+  assert_true(#binary:totable() > 0)
+  context:close()
+end)

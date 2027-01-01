@@ -8288,4 +8288,23 @@ Layers.fake_quant_with_min_max_vars_per_channel_gradient =
     "fake_quant_with_min_max_vars_per_channel_gradient",
     "fake_quant_with_min_max_vars_per_channel_gradient")
 
+function Layers.decode_compressed(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").decode_compressed(graph, input,
+      options.compression_type,
+      options.name or "decode_compressed_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.decode_json_example(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").decode_json_example(graph, input,
+      options.name or "decode_json_example_layer"),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

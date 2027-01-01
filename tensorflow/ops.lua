@@ -7873,6 +7873,31 @@ function Ops.parse_tensor(graph, serialized, name, dtype)
   return output
 end
 
+function Ops.decode_compressed(graph, input, compression_type, name)
+  if string_dtype(input) ~= "string" then
+    error("decode_compressed expects a string input", 3)
+  end
+  name = name or "decode_compressed"
+  local desc = graph:new_operation("DecodeCompressed", name)
+  desc:add_input(input)
+  desc:set_string("compression_type", compression_type or "")
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
+function Ops.decode_json_example(graph, input, name)
+  if string_dtype(input) ~= "string" then
+    error("decode_json_example expects a string input", 3)
+  end
+  name = name or "decode_json_example"
+  local desc = graph:new_operation("DecodeJSONExample", name)
+  desc:add_input(input)
+  local output = desc:finish()
+  output.dtype = "string"
+  return output
+end
+
 function Ops.encode_base64(graph, input, name, pad)
   if string_dtype(input) ~= "string" then
     error("encode_base64 expects a string input", 3)

@@ -922,6 +922,24 @@ function Context:tensor_strided_slice_update(a, begin_values, end_values,
   })[1]
 end
 
+function Context:decode_compressed(a, compression_type)
+  if a:dtype() ~= "string" then
+    error("eager decode_compressed expects a string input", 2)
+  end
+  return self:execute("DecodeCompressed", { a }, {
+    attrs = { compression_type = { string = compression_type or "" } },
+  })[1]
+end
+
+function Context:decode_json_example(a)
+  if a:dtype() ~= "string" then
+    error("eager decode_json_example expects a string input", 2)
+  end
+  return self:execute("DecodeJSONExample", { a }, {
+    attrs = {},
+  })[1]
+end
+
 function Context:decode_padded_raw(a, fixed_length, out_type, little_endian)
   if a:dtype() ~= "string" then
     error("eager decode_padded_raw expects a string input", 2)
