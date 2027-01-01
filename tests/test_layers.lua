@@ -3995,3 +3995,30 @@ test("builds decode compressed and JSON example layers", function()
   assert_eq(result[2]:dtype(), "string")
   session:close()
 end)
+
+test("builds data format, norm, tile grad, and numerics layers", function()
+  local graph = tf.Graph.new()
+  local dims = tf.constant(graph, { 0, 1, 2, 3 }, "layer_df_dims", "int32")
+  local mapped = tf.layers.data_format_dim_map(graph, dims,
+    { src_format = "NHWC", dst_format = "NCHW" })
+  local permuted = tf.layers.data_format_vec_permute(graph,
+    tf.constant(graph, { 1, 2, 3, 4 }, "layer_df_vec", "int32"),
+    { src_format = "NHWC", dst_format = "NCHW" })
+  local norm = tf.layers.euclidean_norm(graph,
+    tf.constant(graph, { { 3, 4 } }, "layer_en_matrix", "float32"),
+    { axes = { 1 } })
+  local tile_grad = tf.layers.tile_grad(graph,
+    tf.ones(graph, { 4 }, "layer_tg_input", "float32"),
+    { multiples = { 2 } })
+  local checked = tf.layers.check_numerics_v2(graph,
+    tf.constant(graph, { 1 }, "layer_cn_input", "float32"))
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { mapped.output, permuted.output, norm.output,
+    tile_grad.output, checked.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "0,2,3,1")
+  assert_eq(table.concat(result[2]:totable(), ","), "1,4,2,3")
+  assert_true(math.abs(result[3]:totable()[1] - 5) < 1e-6)
+  assert_eq(table.concat(result[4]:totable(), ","), "2,2")
+  assert_true(math.abs(result[5]:totable()[1] - 1) < 1e-6)
+  session:close()
+end)

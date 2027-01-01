@@ -5204,6 +5204,110 @@ local function special_unary(graph, op_type, input, name, dtype)
   return output
 end
 
+function Ops.data_format_dim_map(graph, input, src_format, dst_format, name,
+    dtype)
+  name = name or "data_format_dim_map"
+  local value_dtype = input_dtype(input, dtype or "int32")
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("data_format_dim_map dtype must be int32 or int64", 3)
+  end
+  local desc = graph:new_operation("DataFormatDimMap", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_string("src_format", src_format or "NHWC")
+  desc:set_string("dst_format", dst_format or "NCHW")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.data_format_vec_permute(graph, input, src_format, dst_format, name,
+    dtype)
+  name = name or "data_format_vec_permute"
+  local value_dtype = input_dtype(input, dtype or "int32")
+  if value_dtype ~= "int32" and value_dtype ~= "int64" then
+    error("data_format_vec_permute dtype must be int32 or int64", 3)
+  end
+  local desc = graph:new_operation("DataFormatVecPermute", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_string("src_format", src_format or "NHWC")
+  desc:set_string("dst_format", dst_format or "NCHW")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.euclidean_norm(graph, input, axes, name, dtype, keep_dims,
+    indices_dtype)
+  name = name or "euclidean_norm"
+  local value_dtype = input_dtype(input, dtype)
+  local index_dtype = dtype_name(indices_dtype or "int32")
+  local axes_op = axes
+  if type(axes) ~= "table" or axes.dtype == nil then
+    axes_op = constant(graph, axes or {}, name .. "/axes", index_dtype)
+  end
+  local desc = graph:new_operation("EuclideanNorm", name)
+  desc:add_input(input)
+  desc:add_input(axes_op)
+  desc:set_type("T", value_dtype)
+  desc:set_type("Tidx", index_dtype)
+  desc:set_bool("keep_dims", keep_dims == true)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.tile_grad(graph, input, multiples, name, dtype)
+  name = name or "tile_grad"
+  local value_dtype = input_dtype(input, dtype)
+  local shape = graph:shape(input)
+  if shape == nil or #shape == 0 then
+    error("tile_grad expects a static ranked input", 3)
+  end
+  local rank = #shape
+  local factors = {}
+  if type(multiples) == "number" then
+    for dimension = 1, rank do factors[dimension] = multiples end
+  elseif type(multiples) == "table" then
+    if #multiples ~= rank then
+      error("tile_grad multiples length must match rank", 3)
+    end
+    for dimension = 1, rank do factors[dimension] = multiples[dimension] end
+  else
+    error("tile_grad expects a table or number multiples", 3)
+  end
+  local reshape_shape, reduce_axes = {}, {}
+  for dimension = 1, rank do
+    local factor = factors[dimension]
+    if type(factor) ~= "number" or factor % 1 ~= 0 or factor < 1 then
+      error("tile_grad multiples must be positive integers", 3)
+    end
+    local size = shape[dimension]
+    if size < 0 or size % factor ~= 0 then
+      error("tile_grad input dimensions must divide multiples", 3)
+    end
+    reshape_shape[#reshape_shape + 1] = factor
+    reshape_shape[#reshape_shape + 1] = size / factor
+    reduce_axes[#reduce_axes + 1] = (dimension - 1) * 2
+  end
+  local reshaped = Ops.reshape(graph, input, reshape_shape,
+    name .. "/reshape", value_dtype)
+  return Ops.reduce_sum(graph, reshaped, reduce_axes, name, value_dtype, false)
+end
+
+function Ops.check_numerics_v2(graph, input, message, name, dtype)
+  name = name or "check_numerics_v2"
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local desc = graph:new_operation("CheckNumericsV2", name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  desc:set_string("message", message or "check numerics v2")
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.quantize_and_dequantize_v3(graph, input, input_min, input_max,
     num_bits, name, dtype, options)
   options = options or {}

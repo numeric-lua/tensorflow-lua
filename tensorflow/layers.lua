@@ -8307,4 +8307,56 @@ function Layers.decode_json_example(graph, input, options)
   }
 end
 
+function Layers.data_format_dim_map(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").data_format_dim_map(graph, input,
+      options.src_format, options.dst_format,
+      options.name or "data_format_dim_map_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.data_format_vec_permute(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").data_format_vec_permute(graph, input,
+      options.src_format, options.dst_format,
+      options.name or "data_format_vec_permute_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.euclidean_norm(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").euclidean_norm(graph, input,
+      options.axes, options.name or "euclidean_norm_layer", options.dtype,
+      options.keep_dims, options.indices_dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.tile_grad(graph, input, options)
+  options = options or {}
+  if options.multiples == nil then
+    error("tile_grad layer requires options.multiples", 3)
+  end
+  return {
+    output = require("tensorflow").tile_grad(graph, input,
+      options.multiples, options.name or "tile_grad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.check_numerics_v2(graph, input, options)
+  options = options or {}
+  return {
+    output = require("tensorflow").check_numerics_v2(graph, input,
+      options.message, options.name or "check_numerics_v2_layer",
+      options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

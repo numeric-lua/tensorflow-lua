@@ -922,6 +922,76 @@ function Context:tensor_strided_slice_update(a, begin_values, end_values,
   })[1]
 end
 
+function Context:data_format_dim_map(a, src_format, dst_format)
+  return self:execute("DataFormatDimMap", { a }, {
+    attrs = {
+      T = a:dtype(),
+      src_format = { string = src_format or "NHWC" },
+      dst_format = { string = dst_format or "NCHW" },
+    },
+  })[1]
+end
+
+function Context:data_format_vec_permute(a, src_format, dst_format)
+  return self:execute("DataFormatVecPermute", { a }, {
+    attrs = {
+      T = a:dtype(),
+      src_format = { string = src_format or "NHWC" },
+      dst_format = { string = dst_format or "NCHW" },
+    },
+  })[1]
+end
+
+function Context:euclidean_norm(a, axes, keep_dims)
+  local axes_tensor = type(axes) == "table" and axes._source == nil and
+    self:constant(axes, "int32") or axes
+  return self:execute("EuclideanNorm", { a, axes_tensor }, {
+    attrs = { T = a:dtype(), Tidx = "int32", keep_dims = keep_dims == true },
+  })[1]
+end
+
+function Context:tile_grad(a, multiples)
+  local shape = a:shape()
+  if shape == nil or #shape == 0 then
+    error("eager tile_grad expects a static ranked input", 2)
+  end
+  local rank = #shape
+  local factors = {}
+  if type(multiples) == "number" then
+    for dimension = 1, rank do factors[dimension] = multiples end
+  elseif type(multiples) == "table" then
+    if #multiples ~= rank then
+      error("eager tile_grad multiples length must match rank", 2)
+    end
+    for dimension = 1, rank do factors[dimension] = multiples[dimension] end
+  else
+    error("eager tile_grad expects multiples table or number", 2)
+  end
+  local reshape_shape, reduce_axes = {}, {}
+  for dimension = 1, rank do
+    local factor = factors[dimension]
+    if type(factor) ~= "number" or factor % 1 ~= 0 or factor < 1 then
+      error("eager tile_grad multiples must be positive integers", 2)
+    end
+    local size = shape[dimension]
+    if size < 0 or size % factor ~= 0 then
+      error("eager tile_grad dimensions must divide multiples", 2)
+    end
+    reshape_shape[#reshape_shape + 1] = factor
+    reshape_shape[#reshape_shape + 1] = size / factor
+    reduce_axes[#reduce_axes + 1] = (dimension - 1) * 2
+  end
+  local reshaped = self:reshape(a, reshape_shape)
+  return self:reduce_sum(reshaped, reduce_axes)
+end
+
+function Context:check_numerics_v2(a, message)
+  return self:execute("CheckNumericsV2", { a }, {
+    attrs = { T = a:dtype(),
+      message = { string = message or "check numerics v2" } },
+  })[1]
+end
+
 function Context:decode_compressed(a, compression_type)
   if a:dtype() ~= "string" then
     error("eager decode_compressed expects a string input", 2)
