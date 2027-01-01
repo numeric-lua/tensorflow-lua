@@ -1480,6 +1480,12 @@ optional `opts.mode` (`mirror_pad`/`mirror_pad_grad`).
 Complex/bit/special layer wrappers. `conjugate_transpose` requires
 `opts.perm`; `list_diff` returns `{ outputs }`.
 
+### `tf.layers.quantize_and_dequantize_v4(graph, opts)`
+
+Quantize/dequantize V4 layer; requires `opts.input`, `opts.input_min`, and
+`opts.input_max` and accepts the V4 attributes such as `opts.num_bits`,
+`opts.range_given`, `opts.signed_input`, and `opts.round_mode`.
+
 ### `tf.layers.expint`, `fresnel_cos`, `fresnel_sin`, `spence`, `lrn_grad`
 
 Special-function and LRN-gradient layers. `lrn_grad` requires
@@ -2266,7 +2272,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_count_sparse_output`, `mirror_pad_grad`, `inv_grad`,
 `conjugate_transpose`, `population_count`, `list_diff`, `igamma_grad_a`,
 `dawsn`, `dynamic_partition`, `dynamic_stitch`, `parallel_concat`,
-`fingerprint`, `expint`, `fresnel_cos`, `fresnel_sin`, `spence`, `lrn_grad`,
+`fingerprint`, `quantize_and_dequantize_v4`, `expint`, `fresnel_cos`,
+`fresnel_sin`, `spence`, `lrn_grad`,
 `stateless_random_uniform_int`,
 `stateless_random_uniform_v2`, `stateless_random_normal_v2`,
 `stateless_random_truncated_normal_v2`,
@@ -2564,6 +2571,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.conjugate_transpose`, `tf.population_count`, `tf.list_diff`, `tf.igamma_grad_a`, `tf.dawsn` | complex/bit/special helpers |
 | `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.parallel_concat`, `tf.fingerprint` | dynamic split/merge and fingerprint helpers |
 | `tf.expint`, `tf.fresnel_cos`, `tf.fresnel_sin`, `tf.spence`, `tf.lrn_grad` | special functions and LRN gradient |
+| `tf.quantize_and_dequantize_v4`, `tf.quantize_and_dequantize_v4_grad` | quantize/dequantize V4 and its 3-output gradient |
 | `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad` | image resampling gradients |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |

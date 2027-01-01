@@ -92,10 +92,12 @@
   counterparts, and `tf.parallel_concat` (axis-0 concat composition).
 - `tf.expint`, `tf.fresnel_cos`, `tf.fresnel_sin`, `tf.spence`, `tf.lrn_grad`,
   and eager/layer counterparts.
+- `tf.quantize_and_dequantize_v4`, `tf.quantize_and_dequantize_v4_grad`,
+  eager/layer counterparts, and `tf.quantization` entry.
 
 ### Tests
 
-- 792 dependency-free tests.
+- 795 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
