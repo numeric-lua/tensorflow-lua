@@ -223,7 +223,7 @@ tf.nn = {
   weighted_cross_entropy_with_logits = Ops.weighted_cross_entropy_with_logits,
   l2_normalize = Ops.l2_normalize,
   moments = Ops.moments,
-  lrn = Ops.lrn,
+  lrn = Ops.lrn, lrn_grad = Ops.lrn_grad,
   embedding_lookup = Ops.embedding_lookup,
   softmax_cross_entropy_with_logits = Ops.softmax_cross_entropy_with_logits,
   conv2d = Ops.conv2d,
@@ -508,6 +508,11 @@ tf.dawsn = Ops.dawsn
 tf.dynamic_partition = Ops.dynamic_partition
 tf.dynamic_stitch = Ops.dynamic_stitch
 tf.parallel_concat = Ops.parallel_concat
+tf.expint = Ops.expint
+tf.fresnel_cos = Ops.fresnel_cos
+tf.fresnel_sin = Ops.fresnel_sin
+tf.spence = Ops.spence
+tf.lrn_grad = Ops.lrn_grad
 tf.fingerprint = Ops.fingerprint
 tf.inv_grad = Ops.inv_grad
 

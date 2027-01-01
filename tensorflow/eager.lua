@@ -1373,6 +1373,42 @@ function Context:pad_constant(a, paddings, constant_value)
   })[1]
 end
 
+local function eager_special_unary(context, op_type, input)
+  return context:execute(op_type, { input }, {
+    attrs = { T = input:dtype() },
+  })[1]
+end
+
+function Context:expint(input)
+  return eager_special_unary(self, "Expint", input)
+end
+
+function Context:fresnel_cos(input)
+  return eager_special_unary(self, "FresnelCos", input)
+end
+
+function Context:fresnel_sin(input)
+  return eager_special_unary(self, "FresnelSin", input)
+end
+
+function Context:spence(input)
+  return eager_special_unary(self, "Spence", input)
+end
+
+function Context:lrn_grad(input_grads, input_image, output_image, options)
+  options = options or {}
+  return self:execute("LRNGrad", { input_grads, input_image, output_image },
+    {
+      attrs = {
+        T = input_image:dtype(),
+        depth_radius = { int = options.depth_radius or 5 },
+        bias = { float = options.bias or 1 },
+        alpha = { float = options.alpha or 1 },
+        beta = { float = options.beta or 0.5 },
+      },
+    })[1]
+end
+
 function Context:dynamic_partition(data, partitions, num_partitions)
   return self:execute("DynamicPartition", { data, partitions }, {
     attrs = { T = data:dtype(), num_partitions = { int = num_partitions } },

@@ -8190,4 +8190,34 @@ function Layers.fingerprint(graph, input, options)
   }
 end
 
+local function special_unary_layer(operation, label)
+  return function(graph, input, options)
+    options = options or {}
+    return {
+      output = require("tensorflow")[operation](graph, input,
+        options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.expint = special_unary_layer("expint", "expint")
+Layers.fresnel_cos = special_unary_layer("fresnel_cos", "fresnel_cos")
+Layers.fresnel_sin = special_unary_layer("fresnel_sin", "fresnel_sin")
+Layers.spence = special_unary_layer("spence", "spence")
+
+function Layers.lrn_grad(graph, options)
+  options = options or {}
+  if options.input_grads == nil or options.input_image == nil or
+      options.output_image == nil then
+    error("lrn_grad layer requires input_grads/input_image/output_image", 3)
+  end
+  return {
+    output = require("tensorflow").lrn_grad(graph, options.input_grads,
+      options.input_image, options.output_image,
+      options.name or "lrn_grad_layer", options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

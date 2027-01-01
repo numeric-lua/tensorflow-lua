@@ -5193,6 +5193,56 @@ function Ops.fingerprint(graph, data, method, name)
   return output
 end
 
+local function special_unary(graph, op_type, input, name, dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(input)
+  desc:set_type("T", value_dtype)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.expint(graph, input, name, dtype)
+  return special_unary(graph, "Expint", input, name, dtype)
+end
+
+function Ops.fresnel_cos(graph, input, name, dtype)
+  return special_unary(graph, "FresnelCos", input, name, dtype)
+end
+
+function Ops.fresnel_sin(graph, input, name, dtype)
+  return special_unary(graph, "FresnelSin", input, name, dtype)
+end
+
+function Ops.spence(graph, input, name, dtype)
+  return special_unary(graph, "Spence", input, name, dtype)
+end
+
+function Ops.lrn_grad(graph, input_grads, input_image, output_image, name,
+    dtype, options)
+  options = options or {}
+  name = name or "lrn_grad"
+  local value_dtype = input_dtype(input_image, dtype or "float32")
+  if input_dtype(input_grads, value_dtype) ~= value_dtype or
+      input_dtype(output_image, value_dtype) ~= value_dtype then
+    error("lrn_grad dtypes must match", 3)
+  end
+  local desc = graph:new_operation("LRNGrad", name)
+  desc:add_input(input_grads)
+  desc:add_input(input_image)
+  desc:add_input(output_image)
+  desc:set_type("T", value_dtype)
+  desc:set_int("depth_radius", options.depth_radius or 5)
+  desc:set_float("bias", options.bias or 1)
+  desc:set_float("alpha", options.alpha or 1)
+  desc:set_float("beta", options.beta or 0.5)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.conjugate_transpose(graph, input, perm, name, dtype)
   name = name or "conjugate_transpose"
   local value_dtype = input_dtype(input, dtype or "complex64")
