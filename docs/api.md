@@ -1724,6 +1724,13 @@ Advanced indexing and decoding layer wrappers. `slice`/`strided_slice` require
 `decode_padded_raw` requires `opts.fixed_length`; `decode_compressed` accepts
 `opts.compression_type`.
 
+### `tf.layers.data_format_dim_map`, `data_format_vec_permute`,
+`euclidean_norm`, `tile_grad`, `check_numerics_v2`
+
+Layout mapping, norm, tile-gradient, and numerics layer wrappers.
+`tile_grad` requires `opts.multiples`; data-format layers accept
+`opts.src_format`/`opts.dst_format`.
+
 ### `tf.layers.depth_to_space`, `space_to_depth`, `batch_to_space`,
 `space_to_batch`, `extract_image_patches`
 
@@ -2349,7 +2356,9 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `stateless_truncated_normal`,
 `string_length`, `substr`, `string_to_number`, `encode_base64`,
 `decode_base64`, `decode_padded_raw`, `decode_compressed`,
-`decode_json_example`, `tensor_strided_slice_update`,
+`decode_json_example`, `data_format_dim_map`, `data_format_vec_permute`,
+`euclidean_norm`, `tile_grad`, `check_numerics_v2`,
+`tensor_strided_slice_update`,
 `read_file`, `write_file`, `matching_files`, `random_hue`,
 `random_jpeg_quality`, `unicode_script`, `unicode_decode_with_offsets`,
 `string_lower`, `string_upper`, `regex_replace`,
@@ -2584,6 +2593,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.tensor_strided_slice_update(graph, input, begin, end, strides, value[, name[, dtype[, opts]]])` | TensorStridedSliceUpdate |
 | `tf.decode_padded_raw(graph, input, fixed_length[, name[, out_type[, little_endian]]])` | DecodePaddedRaw |
 | `tf.decode_compressed`, `tf.decode_json_example` | compressed/JSON Example string decoding |
+| `tf.data_format_dim_map`, `tf.data_format_vec_permute`, `tf.euclidean_norm`, `tf.tile_grad`, `tf.check_numerics_v2` | layout, norm, tile gradient, and numerics V2 helpers |
 | `tf.mirror_pad_grad`, `tf.inv_grad` | padding/reciprocal gradients |
 | `tf.conjugate_transpose`, `tf.population_count`, `tf.list_diff`, `tf.igamma_grad_a`, `tf.dawsn` | complex/bit/special helpers |
 | `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.parallel_concat`, `tf.fingerprint` | dynamic split/merge and fingerprint helpers |

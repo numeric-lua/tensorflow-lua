@@ -101,10 +101,12 @@
   counterparts.
 - `tf.decode_compressed`, `tf.decode_json_example`, eager/layer counterparts,
   and `tf.io` entries.
+- `tf.data_format_dim_map`, `tf.data_format_vec_permute`, `tf.euclidean_norm`,
+  `tf.tile_grad`, `tf.check_numerics_v2`, and eager/layer counterparts.
 
 ### Tests
 
-- 801 dependency-free tests.
+- 804 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
