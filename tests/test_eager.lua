@@ -2994,3 +2994,17 @@ test("executes eager data format, norm, tile grad, numerics V2", function()
   assert_true(math.abs(checked:totable()[1] - 1) < 1e-6)
   context:close()
 end)
+
+test("executes eager accumulate_n_v2 and MFCC", function()
+  local context = tf.eager.Context.new()
+  local sum = context:accumulate_n_v2({
+    context:constant({ 1, 2 }), context:constant({ 3, 4 }),
+  }, { 2 })
+  local spectrogram = context:ones({ 1, 1, 16 })
+  local coeffs = context:mfcc(spectrogram, 16000,
+    { filterbank_channel_count = 4, dct_coefficient_count = 2 })
+  assert_eq(table.concat(sum:totable(), ","), "4,6")
+  assert_eq(coeffs:dtype(), "float32")
+  assert_eq(table.concat(coeffs:shape(), ","), "1,1,2")
+  context:close()
+end)

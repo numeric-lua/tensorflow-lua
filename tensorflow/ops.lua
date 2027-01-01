@@ -5204,6 +5204,48 @@ local function special_unary(graph, op_type, input, name, dtype)
   return output
 end
 
+function Ops.accumulate_n_v2(graph, inputs, shape, name, dtype)
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error("accumulate_n_v2 expects a non-empty input list", 3)
+  end
+  if type(shape) ~= "table" then
+    error("accumulate_n_v2 shape must be a table", 3)
+  end
+  name = name or "accumulate_n_v2"
+  local value_dtype = input_dtype(inputs[1], dtype)
+  local desc = graph:new_operation("AccumulateNV2", name)
+  desc:add_inputs(inputs)
+  desc:set_type("T", value_dtype)
+  desc:set_int("N", #inputs)
+  desc:set_shape("shape", shape)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.mfcc(graph, spectrogram, sample_rate, name, options)
+  options = options or {}
+  if input_dtype(spectrogram, nil) ~= "float32" then
+    error("mfcc expects a float32 spectrogram", 3)
+  end
+  name = name or "mfcc"
+  local rate_op = sample_rate
+  if type(sample_rate) ~= "table" or sample_rate.dtype == nil then
+    rate_op = constant(graph, sample_rate, name .. "/sample_rate", "int32")
+  end
+  local desc = graph:new_operation("Mfcc", name)
+  desc:add_input(spectrogram)
+  desc:add_input(rate_op)
+  desc:set_float("upper_frequency_limit", options.upper_frequency_limit or 4000)
+  desc:set_float("lower_frequency_limit", options.lower_frequency_limit or 20)
+  desc:set_int("filterbank_channel_count",
+    options.filterbank_channel_count or 40)
+  desc:set_int("dct_coefficient_count", options.dct_coefficient_count or 13)
+  local output = desc:finish()
+  output.dtype = "float32"
+  return output
+end
+
 function Ops.data_format_dim_map(graph, input, src_format, dst_format, name,
     dtype)
   name = name or "data_format_dim_map"

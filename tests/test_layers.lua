@@ -4022,3 +4022,25 @@ test("builds data format, norm, tile grad, and numerics layers", function()
   assert_true(math.abs(result[5]:totable()[1] - 1) < 1e-6)
   session:close()
 end)
+
+test("builds accumulate_n_v2 and mfcc layers", function()
+  local graph = tf.Graph.new()
+  local sum = tf.layers.accumulate_n_v2(graph, {
+    inputs = {
+      tf.constant(graph, { 1, 2 }, "layer_anv_a", "float32"),
+      tf.constant(graph, { 3, 4 }, "layer_anv_b", "float32"),
+    },
+    shape = { 2 },
+  })
+  local spectrogram = tf.ones(graph, { 1, 1, 16 }, "layer_mfcc_spec",
+    "float32")
+  local coeffs = tf.layers.mfcc(graph, spectrogram, {
+    sample_rate = 16000, filterbank_channel_count = 4,
+    dct_coefficient_count = 2,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sum.output, coeffs.output })
+  assert_eq(table.concat(result[1]:totable(), ","), "4,6")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,1,2")
+  session:close()
+end)

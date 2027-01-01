@@ -5048,3 +5048,20 @@ test("maps data formats, norms, tile gradients, and numerics V2", function()
   assert_true(math.abs(result[5]:totable()[1] - 1) < 1e-6)
   session:close()
 end)
+
+test("accumulates inputs with shape and computes MFCC", function()
+  local graph = tf.Graph.new()
+  local sum = tf.accumulate_n_v2(graph, {
+    tf.constant(graph, { 1, 2 }, "anv_a", "float32"),
+    tf.constant(graph, { 3, 4 }, "anv_b", "float32"),
+  }, { 2 }, "anv_op")
+  local spectrogram = tf.ones(graph, { 1, 1, 16 }, "mfcc_spec", "float32")
+  local coeffs = tf.mfcc(graph, spectrogram, 16000, "mfcc_op",
+    { filterbank_channel_count = 4, dct_coefficient_count = 2 })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { sum, coeffs })
+  assert_eq(table.concat(result[1]:totable(), ","), "4,6")
+  assert_eq(result[2]:dtype(), "float32")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,1,2")
+  session:close()
+end)

@@ -8359,4 +8359,28 @@ function Layers.check_numerics_v2(graph, input, options)
   }
 end
 
+function Layers.accumulate_n_v2(graph, options)
+  options = options or {}
+  if type(options.inputs) ~= "table" or type(options.shape) ~= "table" then
+    error("accumulate_n_v2 layer requires inputs/shape", 3)
+  end
+  return {
+    output = require("tensorflow").accumulate_n_v2(graph, options.inputs,
+      options.shape, options.name or "accumulate_n_v2_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.mfcc(graph, input, options)
+  options = options or {}
+  if options.sample_rate == nil then
+    error("mfcc layer requires options.sample_rate", 3)
+  end
+  return {
+    output = require("tensorflow").mfcc(graph, input, options.sample_rate,
+      options.name or "mfcc_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

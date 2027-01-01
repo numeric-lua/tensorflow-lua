@@ -922,6 +922,34 @@ function Context:tensor_strided_slice_update(a, begin_values, end_values,
   })[1]
 end
 
+function Context:accumulate_n_v2(inputs, shape)
+  if type(inputs) ~= "table" or #inputs == 0 or type(shape) ~= "table" then
+    error("eager accumulate_n_v2 expects inputs/shape", 2)
+  end
+  local total = inputs[1]
+  for index = 2, #inputs do total = self:add(total, inputs[index]) end
+  return total
+end
+
+function Context:mfcc(spectrogram, sample_rate, options)
+  options = options or {}
+  if spectrogram:dtype() ~= "float32" then
+    error("eager mfcc expects a float32 spectrogram", 2)
+  end
+  local rate_tensor = type(sample_rate) == "table" and
+    sample_rate._source ~= nil and sample_rate or
+    self:constant(sample_rate, "int32")
+  return self:execute("Mfcc", { spectrogram, rate_tensor }, {
+    attrs = {
+      upper_frequency_limit = { float = options.upper_frequency_limit or 4000 },
+      lower_frequency_limit = { float = options.lower_frequency_limit or 20 },
+      filterbank_channel_count = { int =
+        options.filterbank_channel_count or 40 },
+      dct_coefficient_count = { int = options.dct_coefficient_count or 13 },
+    },
+  })[1]
+end
+
 function Context:data_format_dim_map(a, src_format, dst_format)
   return self:execute("DataFormatDimMap", { a }, {
     attrs = {

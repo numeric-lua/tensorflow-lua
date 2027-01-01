@@ -378,7 +378,7 @@ tf.signal = {
   power_to_db = Ops.power_to_db,
   amplitude_to_db = Ops.amplitude_to_db,
   log_mel_spectrogram = Ops.log_mel_spectrogram,
-  mfccs = Ops.mfccs,
+  mfccs = Ops.mfccs, mfcc = Ops.mfcc,
   mfccs_from_log_mel_spectrograms = Ops.mfccs_from_log_mel_spectrograms,
   linear_to_mel_weight_matrix = Ops.linear_to_mel_weight_matrix,
   encode_wav = Ops.encode_wav,
@@ -808,6 +808,8 @@ tf.string_to_number = Ops.string_to_number
 tf.encode_base64 = Ops.encode_base64
 tf.bucketize = Ops.bucketize
 tf.decode_base64 = Ops.decode_base64
+tf.accumulate_n_v2 = Ops.accumulate_n_v2
+tf.mfcc = Ops.mfcc
 tf.data_format_dim_map = Ops.data_format_dim_map
 tf.data_format_vec_permute = Ops.data_format_vec_permute
 tf.euclidean_norm = Ops.euclidean_norm
