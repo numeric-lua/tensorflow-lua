@@ -1486,6 +1486,16 @@ Quantize/dequantize V4 layer; requires `opts.input`, `opts.input_min`, and
 `opts.input_max` and accepts the V4 attributes such as `opts.num_bits`,
 `opts.range_given`, `opts.signed_input`, and `opts.round_mode`.
 
+### `tf.layers.quantize_and_dequantize_v3`,
+`fake_quant_with_min_max_args_gradient`,
+`fake_quant_with_min_max_vars_gradient`,
+`fake_quant_with_min_max_vars_per_channel_gradient`
+
+Quantization helpers. QDQ V3 requires `opts.input`/`opts.input_min`/
+`opts.input_max`; fake-quant gradients require `opts.gradients` and
+`opts.inputs` (plus `opts.min`/`opts.max` for the vars variants; per-channel
+uses rank-1 min/max).
+
 ### `tf.layers.expint`, `fresnel_cos`, `fresnel_sin`, `spence`, `lrn_grad`
 
 Special-function and LRN-gradient layers. `lrn_grad` requires
@@ -2272,7 +2282,10 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_count_sparse_output`, `mirror_pad_grad`, `inv_grad`,
 `conjugate_transpose`, `population_count`, `list_diff`, `igamma_grad_a`,
 `dawsn`, `dynamic_partition`, `dynamic_stitch`, `parallel_concat`,
-`fingerprint`, `quantize_and_dequantize_v4`, `expint`, `fresnel_cos`,
+`fingerprint`, `quantize_and_dequantize_v4`, `quantize_and_dequantize_v3`,
+`fake_quant_with_min_max_args_gradient`,
+`fake_quant_with_min_max_vars_gradient`,
+`fake_quant_with_min_max_vars_per_channel_gradient`, `expint`, `fresnel_cos`,
 `fresnel_sin`, `spence`, `lrn_grad`,
 `stateless_random_uniform_int`,
 `stateless_random_uniform_v2`, `stateless_random_normal_v2`,
@@ -2572,6 +2585,8 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.parallel_concat`, `tf.fingerprint` | dynamic split/merge and fingerprint helpers |
 | `tf.expint`, `tf.fresnel_cos`, `tf.fresnel_sin`, `tf.spence`, `tf.lrn_grad` | special functions and LRN gradient |
 | `tf.quantize_and_dequantize_v4`, `tf.quantize_and_dequantize_v4_grad` | quantize/dequantize V4 and its 3-output gradient |
+| `tf.quantize_and_dequantize_v3` | quantize/dequantize V3 with dynamic `num_bits` |
+| `tf.fake_quant_with_min_max_args_gradient`, `fake_quant_with_min_max_vars_gradient`, `fake_quant_with_min_max_vars_per_channel_gradient` | fake-quant gradients |
 | `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad` | image resampling gradients |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |

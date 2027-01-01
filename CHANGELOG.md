@@ -94,10 +94,15 @@
   and eager/layer counterparts.
 - `tf.quantize_and_dequantize_v4`, `tf.quantize_and_dequantize_v4_grad`,
   eager/layer counterparts, and `tf.quantization` entry.
+- `tf.quantize_and_dequantize_v3`,
+  `tf.fake_quant_with_min_max_args_gradient`,
+  `tf.fake_quant_with_min_max_vars_gradient`,
+  `tf.fake_quant_with_min_max_vars_per_channel_gradient`, and eager/layer
+  counterparts.
 
 ### Tests
 
-- 795 dependency-free tests.
+- 798 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
