@@ -1480,6 +1480,11 @@ optional `opts.mode` (`mirror_pad`/`mirror_pad_grad`).
 Complex/bit/special layer wrappers. `conjugate_transpose` requires
 `opts.perm`; `list_diff` returns `{ outputs }`.
 
+### `tf.layers.expint`, `fresnel_cos`, `fresnel_sin`, `spence`, `lrn_grad`
+
+Special-function and LRN-gradient layers. `lrn_grad` requires
+`opts.input_grads`, `opts.input_image`, and `opts.output_image`.
+
 ### `tf.layers.dynamic_partition`, `dynamic_stitch`, `parallel_concat`,
 `fingerprint`
 
@@ -2261,7 +2266,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `sparse_count_sparse_output`, `mirror_pad_grad`, `inv_grad`,
 `conjugate_transpose`, `population_count`, `list_diff`, `igamma_grad_a`,
 `dawsn`, `dynamic_partition`, `dynamic_stitch`, `parallel_concat`,
-`fingerprint`,
+`fingerprint`, `expint`, `fresnel_cos`, `fresnel_sin`, `spence`, `lrn_grad`,
 `stateless_random_uniform_int`,
 `stateless_random_uniform_v2`, `stateless_random_normal_v2`,
 `stateless_random_truncated_normal_v2`,
@@ -2558,6 +2563,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.mirror_pad_grad`, `tf.inv_grad` | padding/reciprocal gradients |
 | `tf.conjugate_transpose`, `tf.population_count`, `tf.list_diff`, `tf.igamma_grad_a`, `tf.dawsn` | complex/bit/special helpers |
 | `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.parallel_concat`, `tf.fingerprint` | dynamic split/merge and fingerprint helpers |
+| `tf.expint`, `tf.fresnel_cos`, `tf.fresnel_sin`, `tf.spence`, `tf.lrn_grad` | special functions and LRN gradient |
 | `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad` | image resampling gradients |
 | `tf.tensor_scatter_nd_update(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterUpdate |
 | `tf.tensor_scatter_nd_add(graph, tensor, indices, updates[, name[, dtype[, indices_dtype]]])` | TensorScatterAdd |

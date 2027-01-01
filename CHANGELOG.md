@@ -90,10 +90,12 @@
   `tf.igamma_grad_a`, `tf.dawsn`, and eager/layer counterparts.
 - `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.fingerprint`, eager/layer
   counterparts, and `tf.parallel_concat` (axis-0 concat composition).
+- `tf.expint`, `tf.fresnel_cos`, `tf.fresnel_sin`, `tf.spence`, `tf.lrn_grad`,
+  and eager/layer counterparts.
 
 ### Tests
 
-- 789 dependency-free tests.
+- 792 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
