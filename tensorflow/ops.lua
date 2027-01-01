@@ -5204,6 +5204,88 @@ local function special_unary(graph, op_type, input, name, dtype)
   return output
 end
 
+function Ops.quantize_and_dequantize_v3(graph, input, input_min, input_max,
+    num_bits, name, dtype, options)
+  options = options or {}
+  name = name or "quantize_and_dequantize_v3"
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local bits_op = num_bits
+  if type(num_bits) ~= "table" or num_bits.dtype == nil then
+    bits_op = constant(graph, num_bits or 8, name .. "/num_bits", "int32")
+  end
+  local desc = graph:new_operation("QuantizeAndDequantizeV3", name)
+  desc:add_input(input)
+  desc:add_input(input_min)
+  desc:add_input(input_max)
+  desc:add_input(bits_op)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("signed_input", options.signed_input ~= false)
+  desc:set_bool("range_given", options.range_given ~= false)
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  desc:set_int("axis", options.axis or -1)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.fake_quant_with_min_max_args_gradient(graph, gradients, inputs,
+    name, options)
+  options = options or {}
+  name = name or "fake_quant_with_min_max_args_gradient"
+  if input_dtype(gradients, nil) ~= "float32" or
+      input_dtype(inputs, nil) ~= "float32" then
+    error("fake_quant_with_min_max_args_gradient expects float32", 3)
+  end
+  local desc = graph:new_operation("FakeQuantWithMinMaxArgsGradient", name)
+  desc:add_input(gradients)
+  desc:add_input(inputs)
+  desc:set_float("min", options.min or -6)
+  desc:set_float("max", options.max or 6)
+  desc:set_int("num_bits", options.num_bits or 8)
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  local output = desc:finish()
+  output.dtype = "float32"
+  return output
+end
+
+local function fake_quant_grad_vars(graph, op_type, gradients, inputs, min,
+    max, name, options)
+  options = options or {}
+  name = name or op_type:lower()
+  for label, value in pairs({ gradients = gradients, inputs = inputs,
+      min = min, max = max }) do
+    if input_dtype(value, nil) ~= "float32" then
+      error(op_type:lower() .. " " .. label .. " must be float32", 3)
+    end
+  end
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(gradients)
+  desc:add_input(inputs)
+  desc:add_input(min)
+  desc:add_input(max)
+  desc:set_int("num_bits", options.num_bits or 8)
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0", dtype = "float32" },
+    { oper = result.oper, index = 1, name = name .. ":1", dtype = "float32" },
+    { oper = result.oper, index = 2, name = name .. ":2", dtype = "float32" },
+  }
+end
+
+function Ops.fake_quant_with_min_max_vars_gradient(graph, gradients, inputs,
+    min, max, name, options)
+  return fake_quant_grad_vars(graph, "FakeQuantWithMinMaxVarsGradient",
+    gradients, inputs, min, max, name, options)
+end
+
+function Ops.fake_quant_with_min_max_vars_per_channel_gradient(graph, gradients,
+    inputs, min, max, name, options)
+  return fake_quant_grad_vars(graph,
+    "FakeQuantWithMinMaxVarsPerChannelGradient", gradients, inputs, min, max,
+    name, options)
+end
+
 function Ops.quantize_and_dequantize_v4(graph, input, input_min, input_max,
     name, dtype, options)
   options = options or {}

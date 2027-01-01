@@ -1379,6 +1379,63 @@ local function eager_special_unary(context, op_type, input)
   })[1]
 end
 
+function Context:quantize_and_dequantize_v3(input, input_min, input_max,
+    num_bits, options)
+  options = options or {}
+  local bits_tensor = type(num_bits) == "table" and num_bits._source ~= nil and
+    num_bits or self:constant(num_bits or 8, "int32")
+  return self:execute("QuantizeAndDequantizeV3", {
+    input, input_min, input_max, bits_tensor,
+  }, {
+    attrs = {
+      T = input:dtype(),
+      signed_input = options.signed_input ~= false,
+      range_given = options.range_given ~= false,
+      narrow_range = options.narrow_range == true,
+      axis = { int = options.axis or -1 },
+    },
+  })[1]
+end
+
+function Context:fake_quant_with_min_max_args_gradient(gradients, inputs,
+    options)
+  options = options or {}
+  return self:execute("FakeQuantWithMinMaxArgsGradient",
+    { gradients, inputs }, {
+      attrs = {
+        min = { float = options.min or -6 },
+        max = { float = options.max or 6 },
+        num_bits = { int = options.num_bits or 8 },
+        narrow_range = options.narrow_range == true,
+      },
+    })[1]
+end
+
+local function eager_fake_quant_grad_vars(context, op_type, gradients,
+    inputs, min, max, options)
+  options = options or {}
+  return context:execute(op_type, { gradients, inputs, min, max }, {
+    attrs = {
+      num_bits = { int = options.num_bits or 8 },
+      narrow_range = options.narrow_range == true,
+    },
+    num_outputs = 3,
+  })
+end
+
+function Context:fake_quant_with_min_max_vars_gradient(gradients, inputs,
+    min, max, options)
+  return eager_fake_quant_grad_vars(self, "FakeQuantWithMinMaxVarsGradient",
+    gradients, inputs, min, max, options)
+end
+
+function Context:fake_quant_with_min_max_vars_per_channel_gradient(gradients,
+    inputs, min, max, options)
+  return eager_fake_quant_grad_vars(self,
+    "FakeQuantWithMinMaxVarsPerChannelGradient", gradients, inputs, min, max,
+    options)
+end
+
 function Context:quantize_and_dequantize_v4(input, input_min, input_max,
     options)
   options = options or {}

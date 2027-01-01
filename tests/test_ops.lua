@@ -4980,3 +4980,29 @@ test("quantizes and dequantizes with V4 and computes gradients", function()
   assert_eq(result[4]:dtype(), "float32")
   session:close()
 end)
+
+test("computes QDQ V3 and fake-quant gradients", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { 0.5, -0.5 }, "q3_input", "float32")
+  local minimum = tf.constant(graph, -1, "q3_min", "float32")
+  local maximum = tf.constant(graph, 1, "q3_max", "float32")
+  local quantized = tf.quantize_and_dequantize_v3(graph, input, minimum,
+    maximum, 8, "q3_op", "float32", { range_given = true })
+  local gradients = tf.ones(graph, { 2 }, "fq_grads", "float32")
+  local args_grad = tf.fake_quant_with_min_max_args_gradient(graph, gradients,
+    input, "fq_args_op", { min = -1, max = 1 })
+  local vars_grad = tf.fake_quant_with_min_max_vars_gradient(graph, gradients,
+    input, minimum, maximum, "fq_vars_op")
+  local min_vec = tf.constant(graph, { -1, -1 }, "fq_min_vec", "float32")
+  local max_vec = tf.constant(graph, { 1, 1 }, "fq_max_vec", "float32")
+  local per_channel = tf.fake_quant_with_min_max_vars_per_channel_gradient(
+    graph, gradients, input, min_vec, max_vec, "fq_channel_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { quantized, args_grad, vars_grad[1],
+    vars_grad[2], vars_grad[3], per_channel[1], per_channel[3] })
+  assert_true(math.abs(result[1]:totable()[1] - 0.5) < 0.02)
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_eq(table.concat(result[3]:shape(), ","), "2")
+  for index = 4, 7 do assert_eq(result[index]:dtype(), "float32") end
+  session:close()
+end)

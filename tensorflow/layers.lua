@@ -8235,4 +8235,57 @@ function Layers.quantize_and_dequantize_v4(graph, options)
   }
 end
 
+function Layers.quantize_and_dequantize_v3(graph, options)
+  options = options or {}
+  if options.input == nil or options.input_min == nil or
+      options.input_max == nil then
+    error("quantize_and_dequantize_v3 layer requires input/min/max", 3)
+  end
+  return {
+    output = require("tensorflow").quantize_and_dequantize_v3(graph,
+      options.input, options.input_min, options.input_max, options.num_bits,
+      options.name or "quantize_and_dequantize_v3_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.fake_quant_with_min_max_args_gradient(graph, options)
+  options = options or {}
+  if options.gradients == nil or options.inputs == nil then
+    error("fake_quant_with_min_max_args_gradient layer requires grads/inputs",
+      3)
+  end
+  return {
+    output = require("tensorflow").fake_quant_with_min_max_args_gradient(
+      graph, options.gradients, options.inputs,
+      options.name or "fake_quant_args_grad_layer", options),
+    variables = {}, initializers = {},
+  }
+end
+
+local function fake_quant_vars_grad_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if options.gradients == nil or options.inputs == nil or options.min == nil or
+        options.max == nil then
+      error(label .. " layer requires gradients/inputs/min/max", 3)
+    end
+    return {
+      outputs = require("tensorflow")[operation](graph, options.gradients,
+        options.inputs, options.min, options.max,
+        options.name or label .. "_layer", options),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.fake_quant_with_min_max_vars_gradient = fake_quant_vars_grad_layer(
+  "fake_quant_with_min_max_vars_gradient",
+  "fake_quant_with_min_max_vars_gradient")
+Layers.fake_quant_with_min_max_vars_per_channel_gradient =
+  fake_quant_vars_grad_layer(
+    "fake_quant_with_min_max_vars_per_channel_gradient",
+    "fake_quant_with_min_max_vars_per_channel_gradient")
+
 return Layers

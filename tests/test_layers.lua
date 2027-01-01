@@ -3948,3 +3948,36 @@ test("builds quantize_and_dequantize_v4 layer", function()
   assert_true(math.abs(result[1]:totable()[1] - 0.5) < 0.02)
   session:close()
 end)
+
+test("builds QDQ V3 and fake-quant gradient layers", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { 0.5, -0.5 }, "layer_q3_input",
+    "float32")
+  local minimum = tf.constant(graph, -1, "layer_q3_min", "float32")
+  local maximum = tf.constant(graph, 1, "layer_q3_max", "float32")
+  local quantized = tf.layers.quantize_and_dequantize_v3(graph, {
+    input = input, input_min = minimum, input_max = maximum, num_bits = 8,
+    range_given = true,
+  })
+  local gradients = tf.ones(graph, { 2 }, "layer_fq_grads", "float32")
+  local args_grad = tf.layers.fake_quant_with_min_max_args_gradient(graph, {
+    gradients = gradients, inputs = input, min = -1, max = 1,
+  })
+  local vars_grad = tf.layers.fake_quant_with_min_max_vars_gradient(graph, {
+    gradients = gradients, inputs = input, min = minimum, max = maximum,
+  })
+  local per_channel =
+    tf.layers.fake_quant_with_min_max_vars_per_channel_gradient(graph, {
+      gradients = gradients, inputs = input,
+      min = tf.constant(graph, { -1, -1 }, "layer_fq_min_vec", "float32"),
+      max = tf.constant(graph, { 1, 1 }, "layer_fq_max_vec", "float32"),
+    })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { quantized.output, args_grad.output,
+    vars_grad.outputs[1], per_channel.outputs[3] })
+  assert_true(math.abs(result[1]:totable()[1] - 0.5) < 0.02)
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_eq(table.concat(result[3]:shape(), ","), "2")
+  assert_eq(result[4]:dtype(), "float32")
+  session:close()
+end)

@@ -2943,3 +2943,25 @@ test("executes eager quantize-dequantize V4 and gradients", function()
   assert_eq(table.concat(grad[1]:shape(), ","), "2")
   context:close()
 end)
+
+test("executes eager QDQ V3 and fake-quant gradients", function()
+  local context = tf.eager.Context.new()
+  local input = context:constant({ 0.5, -0.5 })
+  local minimum = context:constant(-1)
+  local maximum = context:constant(1)
+  local quantized = context:quantize_and_dequantize_v3(input, minimum,
+    maximum, 8, { range_given = true })
+  local gradients = context:ones({ 2 })
+  local args_grad = context:fake_quant_with_min_max_args_gradient(gradients,
+    input, { min = -1, max = 1 })
+  local vars_grad = context:fake_quant_with_min_max_vars_gradient(gradients,
+    input, minimum, maximum)
+  local per_channel = context:fake_quant_with_min_max_vars_per_channel_gradient(
+    gradients, input, context:constant({ -1, -1 }),
+    context:constant({ 1, 1 }))
+  assert_true(math.abs(quantized:totable()[1] - 0.5) < 0.02)
+  assert_eq(table.concat(args_grad:shape(), ","), "2")
+  assert_eq(#vars_grad, 3)
+  assert_eq(#per_channel, 3)
+  context:close()
+end)
