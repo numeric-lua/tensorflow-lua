@@ -5204,6 +5204,54 @@ local function special_unary(graph, op_type, input, name, dtype)
   return output
 end
 
+function Ops.quantize_and_dequantize_v4(graph, input, input_min, input_max,
+    name, dtype, options)
+  options = options or {}
+  name = name or "quantize_and_dequantize_v4"
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local round_mode = string.upper(options.round_mode or "HALF_TO_EVEN")
+  if round_mode ~= "HALF_TO_EVEN" and round_mode ~= "HALF_UP" then
+    error("quantize_and_dequantize_v4 invalid round_mode", 3)
+  end
+  local desc = graph:new_operation("QuantizeAndDequantizeV4", name)
+  desc:add_input(input)
+  desc:add_input(input_min)
+  desc:add_input(input_max)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("signed_input", options.signed_input ~= false)
+  desc:set_int("num_bits", options.num_bits or 8)
+  desc:set_bool("range_given", options.range_given == true)
+  desc:set_string("round_mode", round_mode)
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  desc:set_int("axis", options.axis or -1)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.quantize_and_dequantize_v4_grad(graph, gradients, input,
+    input_min, input_max, name, dtype, options)
+  options = options or {}
+  name = name or "quantize_and_dequantize_v4_grad"
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local desc = graph:new_operation("QuantizeAndDequantizeV4Grad", name)
+  desc:add_input(gradients)
+  desc:add_input(input)
+  desc:add_input(input_min)
+  desc:add_input(input_max)
+  desc:set_type("T", value_dtype)
+  desc:set_int("axis", options.axis or -1)
+  local result = desc:finish()
+  return {
+    { oper = result.oper, index = 0, name = name .. ":0",
+      dtype = value_dtype },
+    { oper = result.oper, index = 1, name = name .. ":1",
+      dtype = value_dtype },
+    { oper = result.oper, index = 2, name = name .. ":2",
+      dtype = value_dtype },
+  }
+end
+
 function Ops.expint(graph, input, name, dtype)
   return special_unary(graph, "Expint", input, name, dtype)
 end

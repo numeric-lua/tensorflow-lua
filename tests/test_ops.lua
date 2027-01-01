@@ -4960,3 +4960,23 @@ test("computes special unary functions and LRN gradients", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,2")
   session:close()
 end)
+
+test("quantizes and dequantizes with V4 and computes gradients", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { 0.5, -0.5 }, "qdq_input", "float32")
+  local minimum = tf.constant(graph, -1, "qdq_min", "float32")
+  local maximum = tf.constant(graph, 1, "qdq_max", "float32")
+  local quantized = tf.quantize_and_dequantize_v4(graph, input, minimum,
+    maximum, "qdq_op", "float32",
+    { range_given = true, num_bits = 8, signed_input = true })
+  local gradients = tf.ones(graph, { 2 }, "qdq_grads", "float32")
+  local grad = tf.quantize_and_dequantize_v4_grad(graph, gradients, input,
+    minimum, maximum, "qdq_grad_op")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { quantized, grad[1], grad[2], grad[3] })
+  assert_true(math.abs(result[1]:totable()[1] - 0.5) < 0.02)
+  assert_eq(table.concat(result[2]:shape(), ","), "2")
+  assert_eq(result[3]:dtype(), "float32")
+  assert_eq(result[4]:dtype(), "float32")
+  session:close()
+end)

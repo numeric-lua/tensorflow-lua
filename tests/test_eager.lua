@@ -2928,3 +2928,18 @@ test("executes eager special unary functions and LRN gradients", function()
   assert_eq(table.concat(lrn_grad:shape(), ","), "1,2,2,2")
   context:close()
 end)
+
+test("executes eager quantize-dequantize V4 and gradients", function()
+  local context = tf.eager.Context.new()
+  local input = context:constant({ 0.5, -0.5 })
+  local minimum = context:constant(-1)
+  local maximum = context:constant(1)
+  local quantized = context:quantize_and_dequantize_v4(input, minimum,
+    maximum, { range_given = true })
+  local grad = context:quantize_and_dequantize_v4_grad(context:ones({ 2 }),
+    input, minimum, maximum)
+  assert_true(math.abs(quantized:totable()[1] - 0.5) < 0.02)
+  assert_eq(#grad, 3)
+  assert_eq(table.concat(grad[1]:shape(), ","), "2")
+  context:close()
+end)

@@ -8220,4 +8220,19 @@ function Layers.lrn_grad(graph, options)
   }
 end
 
+function Layers.quantize_and_dequantize_v4(graph, options)
+  options = options or {}
+  if options.input == nil or options.input_min == nil or
+      options.input_max == nil then
+    error("quantize_and_dequantize_v4 layer requires input/min/max", 3)
+  end
+  return {
+    output = require("tensorflow").quantize_and_dequantize_v4(graph,
+      options.input, options.input_min, options.input_max,
+      options.name or "quantize_and_dequantize_v4_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers

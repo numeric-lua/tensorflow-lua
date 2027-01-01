@@ -1379,6 +1379,42 @@ local function eager_special_unary(context, op_type, input)
   })[1]
 end
 
+function Context:quantize_and_dequantize_v4(input, input_min, input_max,
+    options)
+  options = options or {}
+  local round_mode = string.upper(options.round_mode or "HALF_TO_EVEN")
+  if round_mode ~= "HALF_TO_EVEN" and round_mode ~= "HALF_UP" then
+    error("eager quantize_and_dequantize_v4 invalid round_mode", 2)
+  end
+  return self:execute("QuantizeAndDequantizeV4", {
+    input, input_min, input_max,
+  }, {
+    attrs = {
+      T = input:dtype(),
+      signed_input = options.signed_input ~= false,
+      num_bits = { int = options.num_bits or 8 },
+      range_given = options.range_given == true,
+      round_mode = { string = round_mode },
+      narrow_range = options.narrow_range == true,
+      axis = { int = options.axis or -1 },
+    },
+  })[1]
+end
+
+function Context:quantize_and_dequantize_v4_grad(gradients, input, input_min,
+    input_max, options)
+  options = options or {}
+  return self:execute("QuantizeAndDequantizeV4Grad", {
+    gradients, input, input_min, input_max,
+  }, {
+    attrs = {
+      T = input:dtype(),
+      axis = { int = options.axis or -1 },
+    },
+    num_outputs = 3,
+  })
+end
+
 function Context:expint(input)
   return eager_special_unary(self, "Expint", input)
 end

@@ -3932,3 +3932,19 @@ test("builds special unary and LRN gradient layers", function()
   assert_eq(table.concat(result[5]:shape(), ","), "1,2,2,2")
   session:close()
 end)
+
+test("builds quantize_and_dequantize_v4 layer", function()
+  local graph = tf.Graph.new()
+  local input = tf.constant(graph, { 0.5, -0.5 }, "layer_qdq_input",
+    "float32")
+  local minimum = tf.constant(graph, -1, "layer_qdq_min", "float32")
+  local maximum = tf.constant(graph, 1, "layer_qdq_max", "float32")
+  local quantized = tf.layers.quantize_and_dequantize_v4(graph, {
+    input = input, input_min = minimum, input_max = maximum,
+    range_given = true,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { quantized.output })
+  assert_true(math.abs(result[1]:totable()[1] - 0.5) < 0.02)
+  session:close()
+end)
