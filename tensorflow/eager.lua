@@ -922,6 +922,37 @@ function Context:tensor_strided_slice_update(a, begin_values, end_values,
   })[1]
 end
 
+local function eager_dilation2d(context, op_type, net, filter, out_backprop,
+    strides, rates, padding)
+  local inputs = { net, filter }
+  if out_backprop ~= nil then inputs[#inputs + 1] = out_backprop end
+  return context:execute(op_type, inputs, {
+    attrs = {
+      T = net:dtype(),
+      strides = { ints = strides or { 1, 1, 1, 1 } },
+      rates = { ints = rates or { 1, 1, 1, 1 } },
+      padding = { string = string.upper(padding or "VALID") },
+    },
+  })[1]
+end
+
+function Context:dilation2d(input, filter, strides, rates, padding)
+  return eager_dilation2d(self, "Dilation2D", input, filter, nil, strides,
+    rates, padding)
+end
+
+function Context:dilation2d_backprop_input(input, filter, out_backprop,
+    strides, rates, padding)
+  return eager_dilation2d(self, "Dilation2DBackpropInput", input, filter,
+    out_backprop, strides, rates, padding)
+end
+
+function Context:dilation2d_backprop_filter(input, filter, out_backprop,
+    strides, rates, padding)
+  return eager_dilation2d(self, "Dilation2DBackpropFilter", input, filter,
+    out_backprop, strides, rates, padding)
+end
+
 function Context:accumulate_n_v2(inputs, shape)
   if type(inputs) ~= "table" or #inputs == 0 or type(shape) ~= "table" then
     error("eager accumulate_n_v2 expects inputs/shape", 2)

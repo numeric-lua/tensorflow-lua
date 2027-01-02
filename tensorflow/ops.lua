@@ -5204,6 +5204,48 @@ local function special_unary(graph, op_type, input, name, dtype)
   return output
 end
 
+local function dilation2d_op(graph, op_type, net, filter, out_backprop,
+    strides, rates, padding, name, dtype)
+  name = name or op_type:lower()
+  local value_dtype = input_dtype(net, dtype)
+  if input_dtype(filter, value_dtype) ~= value_dtype then
+    error(op_type:lower() .. " filter dtype must match input", 3)
+  end
+  if out_backprop ~= nil and input_dtype(out_backprop, value_dtype) ~=
+      value_dtype then
+    error(op_type:lower() .. " out_backprop dtype must match input", 3)
+  end
+  local desc = graph:new_operation(op_type, name)
+  desc:add_input(net)
+  desc:add_input(filter)
+  if out_backprop ~= nil then desc:add_input(out_backprop) end
+  desc:set_type("T", value_dtype)
+  desc:set_int_list("strides", strides or { 1, 1, 1, 1 })
+  desc:set_int_list("rates", rates or { 1, 1, 1, 1 })
+  desc:set_string("padding", string.upper(padding or "VALID"))
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
+function Ops.dilation2d(graph, input, filter, strides, rates, padding, name,
+    dtype)
+  return dilation2d_op(graph, "Dilation2D", input, filter, nil, strides,
+    rates, padding, name, dtype)
+end
+
+function Ops.dilation2d_backprop_input(graph, input, filter, out_backprop,
+    strides, rates, padding, name, dtype)
+  return dilation2d_op(graph, "Dilation2DBackpropInput", input, filter,
+    out_backprop, strides, rates, padding, name, dtype)
+end
+
+function Ops.dilation2d_backprop_filter(graph, input, filter, out_backprop,
+    strides, rates, padding, name, dtype)
+  return dilation2d_op(graph, "Dilation2DBackpropFilter", input, filter,
+    out_backprop, strides, rates, padding, name, dtype)
+end
+
 function Ops.accumulate_n_v2(graph, inputs, shape, name, dtype)
   if type(inputs) ~= "table" or #inputs == 0 then
     error("accumulate_n_v2 expects a non-empty input list", 3)

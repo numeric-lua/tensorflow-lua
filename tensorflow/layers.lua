@@ -8425,4 +8425,38 @@ function Layers.quantize_and_dequantize_v2(graph, options)
   }
 end
 
+function Layers.dilation2d(graph, options)
+  options = options or {}
+  if options.input == nil or options.filter == nil then
+    error("dilation2d layer requires input/filter", 3)
+  end
+  return {
+    output = require("tensorflow").dilation2d(graph, options.input,
+      options.filter, options.strides, options.rates, options.padding,
+      options.name or "dilation2d_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+local function dilation2d_grad_layer(operation, label)
+  return function(graph, options)
+    options = options or {}
+    if options.input == nil or options.filter == nil or
+        options.out_backprop == nil then
+      error(label .. " layer requires input/filter/out_backprop", 3)
+    end
+    return {
+      output = require("tensorflow")[operation](graph, options.input,
+        options.filter, options.out_backprop, options.strides, options.rates,
+        options.padding, options.name or label .. "_layer", options.dtype),
+      variables = {}, initializers = {},
+    }
+  end
+end
+
+Layers.dilation2d_backprop_input = dilation2d_grad_layer(
+  "dilation2d_backprop_input", "dilation2d_backprop_input")
+Layers.dilation2d_backprop_filter = dilation2d_grad_layer(
+  "dilation2d_backprop_filter", "dilation2d_backprop_filter")
+
 return Layers

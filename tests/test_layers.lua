@@ -4069,3 +4069,28 @@ test("builds inv_grad, QDQ V4 grad, and QDQ V2 layers", function()
   assert_eq(table.concat(result[3]:shape(), ","), "2")
   session:close()
 end)
+
+test("builds dilation2d and gradient layers", function()
+  local graph = tf.Graph.new()
+  local input = tf.ones(graph, { 1, 2, 2, 1 }, "layer_d2_input", "float32")
+  local filter = tf.ones(graph, { 2, 2, 1 }, "layer_d2_filter", "float32")
+  local output = tf.layers.dilation2d(graph, {
+    input = input, filter = filter, strides = { 1, 1, 1, 1 },
+    rates = { 1, 1, 1, 1 }, padding = "VALID",
+  })
+  local grad_input = tf.layers.dilation2d_backprop_input(graph, {
+    input = input, filter = filter, out_backprop = output.output,
+    strides = { 1, 1, 1, 1 }, rates = { 1, 1, 1, 1 }, padding = "VALID",
+  })
+  local grad_filter = tf.layers.dilation2d_backprop_filter(graph, {
+    input = input, filter = filter, out_backprop = output.output,
+    strides = { 1, 1, 1, 1 }, rates = { 1, 1, 1, 1 }, padding = "VALID",
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { output.output, grad_input.output,
+    grad_filter.output })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2,1")
+  session:close()
+end)

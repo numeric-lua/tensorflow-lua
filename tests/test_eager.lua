@@ -3017,3 +3017,19 @@ test("executes eager quantize-dequantize V2", function()
   assert_true(math.abs(quantized:totable()[1] - 0.5) < 0.02)
   context:close()
 end)
+
+test("executes eager dilation2d and gradients", function()
+  local context = tf.eager.Context.new()
+  local input = context:ones({ 1, 2, 2, 1 })
+  local filter = context:ones({ 2, 2, 1 })
+  local output = context:dilation2d(input, filter, { 1, 1, 1, 1 },
+    { 1, 1, 1, 1 }, "VALID")
+  local grad_input = context:dilation2d_backprop_input(input, filter, output,
+    { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, "VALID")
+  local grad_filter = context:dilation2d_backprop_filter(input, filter,
+    output, { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, "VALID")
+  assert_eq(table.concat(output:shape(), ","), "1,1,1,1")
+  assert_eq(table.concat(grad_input:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(grad_filter:shape(), ","), "2,2,1")
+  context:close()
+end)

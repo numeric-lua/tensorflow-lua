@@ -5078,3 +5078,22 @@ test("quantizes and dequantizes with V2 attributes", function()
   assert_true(math.abs(result[1]:totable()[1] - 0.5) < 0.02)
   session:close()
 end)
+
+test("computes dilation2d and its gradients", function()
+  local graph = tf.Graph.new()
+  local input = tf.ones(graph, { 1, 2, 2, 1 }, "d2_input", "float32")
+  local filter = tf.ones(graph, { 2, 2, 1 }, "d2_filter", "float32")
+  local output = tf.dilation2d(graph, input, filter, { 1, 1, 1, 1 },
+    { 1, 1, 1, 1 }, "VALID", "d2_op")
+  local grad_input = tf.dilation2d_backprop_input(graph, input, filter,
+    output, { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, "VALID", "d2_gi")
+  local grad_filter = tf.dilation2d_backprop_filter(graph, input, filter,
+    output, { 1, 1, 1, 1 }, { 1, 1, 1, 1 }, "VALID", "d2_gf")
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { output, grad_input, grad_filter })
+  assert_eq(table.concat(result[1]:shape(), ","), "1,1,1,1")
+  assert_eq(math.abs(result[1]:totable()[1][1][1][1]), 2)
+  assert_eq(table.concat(result[2]:shape(), ","), "1,2,2,1")
+  assert_eq(table.concat(result[3]:shape(), ","), "2,2,1")
+  session:close()
+end)
