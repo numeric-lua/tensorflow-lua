@@ -1727,6 +1727,13 @@ Advanced indexing and decoding layer wrappers. `slice`/`strided_slice` require
 `decode_padded_raw` requires `opts.fixed_length`; `decode_compressed` accepts
 `opts.compression_type`.
 
+### `tf.layers.dilation2d`, `dilation2d_backprop_input`,
+`dilation2d_backprop_filter`
+
+Grayscale dilation layers. `dilation2d` requires `opts.input`/`opts.filter`;
+gradient layers also require `opts.out_backprop`; strides/rates/padding are
+optional.
+
 ### `tf.layers.accumulate_n_v2`, `mfcc`
 
 Accumulation/MFCC layers. `accumulate_n_v2` requires `opts.inputs`/`opts.shape`;
@@ -2367,7 +2374,8 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `decode_base64`, `decode_padded_raw`, `decode_compressed`,
 `decode_json_example`, `data_format_dim_map`, `data_format_vec_permute`,
 `euclidean_norm`, `tile_grad`, `check_numerics_v2`, `accumulate_n_v2`,
-`mfcc`, `inv_grad`, `quantize_and_dequantize_v2`,
+`mfcc`, `dilation2d`, `dilation2d_backprop_input`,
+`dilation2d_backprop_filter`, `inv_grad`, `quantize_and_dequantize_v2`,
 `tensor_strided_slice_update`,
 `read_file`, `write_file`, `matching_files`, `random_hue`,
 `random_jpeg_quality`, `unicode_script`, `unicode_decode_with_offsets`,
@@ -2611,6 +2619,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.expint`, `tf.fresnel_cos`, `tf.fresnel_sin`, `tf.spence`, `tf.lrn_grad` | special functions and LRN gradient |
 | `tf.quantize_and_dequantize_v4`, `tf.quantize_and_dequantize_v4_grad` | quantize/dequantize V4 and its 3-output gradient |
 | `tf.quantize_and_dequantize_v2` | quantize/dequantize V2 |
+| `tf.dilation2d`, `tf.dilation2d_backprop_input`, `tf.dilation2d_backprop_filter` | grayscale dilation and gradients |
 | `tf.quantize_and_dequantize_v3` | quantize/dequantize V3 with dynamic `num_bits` |
 | `tf.fake_quant_with_min_max_args_gradient`, `fake_quant_with_min_max_vars_gradient`, `fake_quant_with_min_max_vars_per_channel_gradient` | fake-quant gradients |
 | `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad` | image resampling gradients |

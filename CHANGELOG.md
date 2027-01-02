@@ -107,10 +107,12 @@
   `tf.signal.mfcc` entry.
 - `tf.quantize_and_dequantize_v2`, `tf.layers.inv_grad`, and
   `tf.layers.quantize_and_dequantize_v4_grad`.
+- `tf.dilation2d`, `tf.dilation2d_backprop_input`,
+  `tf.dilation2d_backprop_filter`, and eager/layer counterparts.
 
 ### Tests
 
-- 810 dependency-free tests.
+- 813 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 
