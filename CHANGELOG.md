@@ -105,10 +105,12 @@
   `tf.tile_grad`, `tf.check_numerics_v2`, and eager/layer counterparts.
 - `tf.accumulate_n_v2`, `tf.mfcc`, eager/layer counterparts, and
   `tf.signal.mfcc` entry.
+- `tf.quantize_and_dequantize_v2`, `tf.layers.inv_grad`, and
+  `tf.layers.quantize_and_dequantize_v4_grad`.
 
 ### Tests
 
-- 807 dependency-free tests.
+- 810 dependency-free tests.
 
 ## [3.4.0] — 2026-12-26
 

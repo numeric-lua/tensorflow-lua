@@ -1486,20 +1486,23 @@ Quantize/dequantize V4 layer; requires `opts.input`, `opts.input_min`, and
 `opts.input_max` and accepts the V4 attributes such as `opts.num_bits`,
 `opts.range_given`, `opts.signed_input`, and `opts.round_mode`.
 
-### `tf.layers.quantize_and_dequantize_v3`,
+### `tf.layers.quantize_and_dequantize_v3`, `quantize_and_dequantize_v2`,
+`quantize_and_dequantize_v4_grad`,
 `fake_quant_with_min_max_args_gradient`,
 `fake_quant_with_min_max_vars_gradient`,
 `fake_quant_with_min_max_vars_per_channel_gradient`
 
-Quantization helpers. QDQ V3 requires `opts.input`/`opts.input_min`/
-`opts.input_max`; fake-quant gradients require `opts.gradients` and
-`opts.inputs` (plus `opts.min`/`opts.max` for the vars variants; per-channel
-uses rank-1 min/max).
+Quantization helpers. QDQ V2/V3/V4-grad require `opts.input`/`opts.input_min`/
+`opts.input_max` (and `opts.gradients` for the V4 gradient); fake-quant
+gradients require `opts.gradients` and `opts.inputs` (plus `opts.min`/`opts.max`
+for the vars variants; per-channel uses rank-1 min/max).
 
-### `tf.layers.expint`, `fresnel_cos`, `fresnel_sin`, `spence`, `lrn_grad`
+### `tf.layers.expint`, `fresnel_cos`, `fresnel_sin`, `spence`, `lrn_grad`,
+`inv_grad`
 
-Special-function and LRN-gradient layers. `lrn_grad` requires
-`opts.input_grads`, `opts.input_image`, and `opts.output_image`.
+Special-function and gradient layers. `lrn_grad` requires
+`opts.input_grads`, `opts.input_image`, and `opts.output_image`; `inv_grad`
+requires `opts.y`/`opts.dy`.
 
 ### `tf.layers.dynamic_partition`, `dynamic_stitch`, `parallel_concat`,
 `fingerprint`
@@ -2364,7 +2367,7 @@ methods: `add`, `sub`, `mul`, `div`, `matmul`, `maximum`, `minimum`, `cast`,
 `decode_base64`, `decode_padded_raw`, `decode_compressed`,
 `decode_json_example`, `data_format_dim_map`, `data_format_vec_permute`,
 `euclidean_norm`, `tile_grad`, `check_numerics_v2`, `accumulate_n_v2`,
-`mfcc`,
+`mfcc`, `inv_grad`, `quantize_and_dequantize_v2`,
 `tensor_strided_slice_update`,
 `read_file`, `write_file`, `matching_files`, `random_hue`,
 `random_jpeg_quality`, `unicode_script`, `unicode_decode_with_offsets`,
@@ -2607,6 +2610,7 @@ Graph-output arguments can be operation results or `"name:index"` strings.
 | `tf.dynamic_partition`, `tf.dynamic_stitch`, `tf.parallel_concat`, `tf.fingerprint` | dynamic split/merge and fingerprint helpers |
 | `tf.expint`, `tf.fresnel_cos`, `tf.fresnel_sin`, `tf.spence`, `tf.lrn_grad` | special functions and LRN gradient |
 | `tf.quantize_and_dequantize_v4`, `tf.quantize_and_dequantize_v4_grad` | quantize/dequantize V4 and its 3-output gradient |
+| `tf.quantize_and_dequantize_v2` | quantize/dequantize V2 |
 | `tf.quantize_and_dequantize_v3` | quantize/dequantize V3 with dynamic `num_bits` |
 | `tf.fake_quant_with_min_max_args_gradient`, `fake_quant_with_min_max_vars_gradient`, `fake_quant_with_min_max_vars_per_channel_gradient` | fake-quant gradients |
 | `tf.resize_bicubic_grad`, `tf.scale_and_translate_grad` | image resampling gradients |
