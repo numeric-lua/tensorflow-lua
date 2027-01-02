@@ -5350,6 +5350,31 @@ function Ops.check_numerics_v2(graph, input, message, name, dtype)
   return output
 end
 
+function Ops.quantize_and_dequantize_v2(graph, input, input_min, input_max,
+    name, dtype, options)
+  options = options or {}
+  name = name or "quantize_and_dequantize_v2"
+  local value_dtype = input_dtype(input, dtype or "float32")
+  local round_mode = string.upper(options.round_mode or "HALF_TO_EVEN")
+  if round_mode ~= "HALF_TO_EVEN" and round_mode ~= "HALF_UP" then
+    error("quantize_and_dequantize_v2 invalid round_mode", 3)
+  end
+  local desc = graph:new_operation("QuantizeAndDequantizeV2", name)
+  desc:add_input(input)
+  desc:add_input(input_min)
+  desc:add_input(input_max)
+  desc:set_type("T", value_dtype)
+  desc:set_bool("signed_input", options.signed_input ~= false)
+  desc:set_int("num_bits", options.num_bits or 8)
+  desc:set_bool("range_given", options.range_given == true)
+  desc:set_string("round_mode", round_mode)
+  desc:set_bool("narrow_range", options.narrow_range == true)
+  desc:set_int("axis", options.axis or -1)
+  local output = desc:finish()
+  output.dtype = value_dtype
+  return output
+end
+
 function Ops.quantize_and_dequantize_v3(graph, input, input_min, input_max,
     num_bits, name, dtype, options)
   options = options or {}

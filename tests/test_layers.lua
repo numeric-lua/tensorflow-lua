@@ -4044,3 +4044,28 @@ test("builds accumulate_n_v2 and mfcc layers", function()
   assert_eq(table.concat(result[2]:shape(), ","), "1,1,2")
   session:close()
 end)
+
+test("builds inv_grad, QDQ V4 grad, and QDQ V2 layers", function()
+  local graph = tf.Graph.new()
+  local y = tf.constant(graph, { 2 }, "layer_inv_y", "float32")
+  local dy = tf.ones(graph, { 1 }, "layer_inv_dy", "float32")
+  local inv = tf.layers.inv_grad(graph, { y = y, dy = dy })
+  local input = tf.constant(graph, { 0.5, -0.5 }, "layer_q2_input",
+    "float32")
+  local minimum = tf.constant(graph, -1, "layer_q2_min", "float32")
+  local maximum = tf.constant(graph, 1, "layer_q2_max", "float32")
+  local q2 = tf.layers.quantize_and_dequantize_v2(graph, {
+    input = input, input_min = minimum, input_max = maximum,
+    range_given = true,
+  })
+  local q4_grad = tf.layers.quantize_and_dequantize_v4_grad(graph, {
+    gradients = tf.ones(graph, { 2 }, "layer_q4_grads", "float32"),
+    input = input, input_min = minimum, input_max = maximum,
+  })
+  local session = tf.Session.new(graph)
+  local result = session:run({}, { inv.output, q2.output, q4_grad.outputs[1] })
+  assert_true(math.abs(result[1]:totable()[1] + 4) < 1e-5)
+  assert_true(math.abs(result[2]:totable()[1] - 0.5) < 0.02)
+  assert_eq(table.concat(result[3]:shape(), ","), "2")
+  session:close()
+end)

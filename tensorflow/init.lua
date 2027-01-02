@@ -509,6 +509,7 @@ tf.dawsn = Ops.dawsn
 tf.dynamic_partition = Ops.dynamic_partition
 tf.dynamic_stitch = Ops.dynamic_stitch
 tf.parallel_concat = Ops.parallel_concat
+tf.quantize_and_dequantize_v2 = Ops.quantize_and_dequantize_v2
 tf.quantize_and_dequantize_v3 = Ops.quantize_and_dequantize_v3
 tf.fake_quant_with_min_max_args_gradient = Ops.fake_quant_with_min_max_args_gradient
 tf.fake_quant_with_min_max_vars_gradient = Ops.fake_quant_with_min_max_vars_gradient
@@ -962,6 +963,7 @@ tf.quantization = {
   quantize = tf.quantize, dequantize = tf.dequantize,
   quantize_and_dequantize_v4 = tf.quantize_and_dequantize_v4,
   quantize_and_dequantize_v3 = tf.quantize_and_dequantize_v3,
+  quantize_and_dequantize_v2 = tf.quantize_and_dequantize_v2,
   fake_quant_with_min_max_args = tf.fake_quant_with_min_max_args,
   fake_quant_with_min_max_vars = tf.fake_quant_with_min_max_vars,
   fake_quant_with_min_max_vars_per_channel =

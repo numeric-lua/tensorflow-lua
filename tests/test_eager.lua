@@ -3008,3 +3008,12 @@ test("executes eager accumulate_n_v2 and MFCC", function()
   assert_eq(table.concat(coeffs:shape(), ","), "1,1,2")
   context:close()
 end)
+
+test("executes eager quantize-dequantize V2", function()
+  local context = tf.eager.Context.new()
+  local input = context:constant({ 0.5, -0.5 })
+  local quantized = context:quantize_and_dequantize_v2(input,
+    context:constant(-1), context:constant(1), { range_given = true })
+  assert_true(math.abs(quantized:totable()[1] - 0.5) < 0.02)
+  context:close()
+end)

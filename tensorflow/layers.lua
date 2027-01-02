@@ -8383,4 +8383,46 @@ function Layers.mfcc(graph, input, options)
   }
 end
 
+function Layers.inv_grad(graph, options)
+  options = options or {}
+  if options.y == nil or options.dy == nil then
+    error("inv_grad layer requires y/dy", 3)
+  end
+  return {
+    output = require("tensorflow").inv_grad(graph, options.y, options.dy,
+      options.name or "inv_grad_layer", options.dtype),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.quantize_and_dequantize_v4_grad(graph, options)
+  options = options or {}
+  if options.gradients == nil or options.input == nil or
+      options.input_min == nil or options.input_max == nil then
+    error("quantize_and_dequantize_v4_grad layer requires all fields", 3)
+  end
+  return {
+    outputs = require("tensorflow").quantize_and_dequantize_v4_grad(graph,
+      options.gradients, options.input, options.input_min, options.input_max,
+      options.name or "quantize_and_dequantize_v4_grad_layer",
+      options.dtype, options),
+    variables = {}, initializers = {},
+  }
+end
+
+function Layers.quantize_and_dequantize_v2(graph, options)
+  options = options or {}
+  if options.input == nil or options.input_min == nil or
+      options.input_max == nil then
+    error("quantize_and_dequantize_v2 layer requires input/min/max", 3)
+  end
+  return {
+    output = require("tensorflow").quantize_and_dequantize_v2(graph,
+      options.input, options.input_min, options.input_max,
+      options.name or "quantize_and_dequantize_v2_layer", options.dtype,
+      options),
+    variables = {}, initializers = {},
+  }
+end
+
 return Layers
